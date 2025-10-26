@@ -8,8 +8,8 @@ use App\models\finance\finance_movement as FinanceMovement;
 use App\models\finance\finance_settings as FinanceSettings;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\offers\coupons as Coupon;
-use App\models\pos\Pos as Pos;
-use App\models\pos\PosLine as PosLine;
+use App\models\pos\Pos;
+use App\models\pos\PosLine;
 use App\models\product\category as Category;
 use App\models\product\product as Product;
 use App\models\unit\unit as Unit;
@@ -107,11 +107,13 @@ class Manage extends Component
         'amount_paid' => 'nullable|numeric|min:0',
     ];
 
-    public function mount(?int $posId = null): void
+    public function mount($id = null, ?int $posId = null): void
     {
-        $this->pos_id = $posId;
+        // دعم كلا الاسمين القادمين من الراوت
+        $this->pos_id = $posId ?? (is_numeric($id) ? (int) $id : null);
         $this->pos_date = Carbon::today()->toDateString();
 
+        // التحميل المبدئي
         $this->products = Product::query()->with('unit')->latest('id')->limit(500)->get();
         $this->categories = Category::query()->orderBy('id')->get();
         $this->warehouses = Warehouse::query()->orderBy('id')->get();
@@ -127,13 +129,24 @@ class Manage extends Component
             $this->finance_settings_id = (int) $this->finSettings->first()->id;
         }
         if (blank($this->currency_id) && $this->currencies->count() >= 1) {
-            // اختَر الافتراضية إن وُجدت
             $def = $this->currencies->firstWhere('is_default', 1) ?: $this->currencies->first();
             $this->currency_id = (int) $def->id;
         }
 
+        // وضع التعديل
         if ($this->pos_id) {
             $pos = Pos::with('lines.product')->find($this->pos_id);
+
+            // تأكد إن كل منتجات سطور الفاتورة موجودة في $this->products حتى لو أقدم من آخر 500
+            if ($pos && $pos->lines->isNotEmpty()) {
+                $lineProductIds = $pos->lines->pluck('product_id')->all();
+                $missingIds = array_diff($lineProductIds, $this->products->pluck('id')->all());
+                if (! empty($missingIds)) {
+                    $extra = Product::with('unit')->whereIn('id', $missingIds)->get();
+                    $this->products = $this->products->merge($extra)->unique('id')->values();
+                }
+            }
+
             if ($pos) {
                 $this->warehouse_id = (int) ($pos->warehouse_id ?? 0) ?: null;
                 $this->customer_id = (int) ($pos->customer_id ?? 0) ?: null;
@@ -141,18 +154,38 @@ class Manage extends Component
                 $this->notes_ar = (string) ($pos->notes ?? '');
                 $this->discount = (float) $pos->discount;
                 $this->tax = (float) $pos->tax;
+
                 $this->rows = [];
                 foreach ($pos->lines as $line) {
                     $p = $line->product;
+
+                    // ابنِ خيارات الوحدات + حدِّد المفتاح المطابق لنص وحدة السطر
+                    $units = $this->loadUnitOptions($p);
+                    $unitKey = $units['defaultUnitId'];
+                    if (! empty($line->uom_text)) {
+                        foreach ($units['map'] as $k => $info) {
+                            if (trim((string) $info['uom']) === trim((string) $line->uom_text)) {
+                                $unitKey = $k;
+                                break;
+                            }
+                        }
+                    }
+
+                    // إن لم توجد أسعار في المصفوفة، استخدم سعر السطر
+                    $price = (float) ($line->unit_price ?? 0);
+                    if ($price <= 0 && isset($units['map'][$unitKey]['price'])) {
+                        $price = (float) $units['map'][$unitKey]['price'];
+                    }
+
                     $this->rows[] = [
                         'product_id' => (int) $line->product_id,
                         'qty' => (float) $line->qty,
-                        'unit_id' => null,
-                        'unit_price' => (float) $line->unit_price,
-                        'unit_options' => [],
+                        'unit_id' => $unitKey,
+                        'unit_price' => $price,
+                        'unit_options' => $units['options'],
                         'preview' => [
-                            'name' => $this->localize($p->name ?? $line->uom_text ?? __('pos.unit')),
-                            'uom' => $line->uom_text ?? ($p?->unit?->name ?? __('pos.unit')),
+                            'name' => $this->localize($p->name ?? ''),
+                            'uom' => $units['map'][$unitKey]['uom'] ?? ($line->uom_text ?? __('pos.unit')),
                             'image' => $this->productThumbUrl($p),
                         ],
                     ];

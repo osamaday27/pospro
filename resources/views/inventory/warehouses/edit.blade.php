@@ -11,6 +11,6 @@
         </a>
     </div>
 
-    @livewire('inventory.warehouses.edit', ['warehouse_id' => request()->route('warehouse')])
+  <livewire:inventory.warehouses.edit :id="$id" />
 </div>
 @endsection

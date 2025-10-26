@@ -2700,4 +2700,43 @@ return [
     // --- Payment amounts ---
     'amount_paid'      => 'المبلغ المدفوع',
     'change_due'       => 'المتبقي/الفرق',
+    'categories' => 'الأقسام',
+            'products_all_selected_categories'=>' تحدد كل ما في الاقسام المحدده',
+             'active'   => 'نشط',
+    'inactive' => 'غير نشط',
+    'main'     => 'رئيسي',
+    'sub'      => 'فرعي',
+
+    'wh' => [
+        'title_details' => 'تفاصيل المخزن',
+        'no_branch'     => 'بدون فرع',
+
+        'sections' => 'قسم',
+        'products' => 'منتج',
+
+        'btn_back'  => 'رجوع',
+        'btn_edit'  => 'تعديل',
+        'btn_print' => 'طباعة',
+        'last_update'=> 'آخر تحديث',
+
+        'block_info'  => 'معلومات المخزن',
+        'name_ar'     => 'الاسم (ع)',
+        'name_en'     => 'الاسم (En)',
+        'code'        => 'الكود',
+        'branch'      => 'الفرع',
+        'address'     => 'العنوان',
+
+        'block_managers'  => 'المسئولون',
+        'no_managers'     => 'لا يوجد مسئولون محددون',
+
+        'block_categories'=> 'الأقسام',
+        'no_categories'   => 'لم يتم ربط أقسام بهذا المخزن',
+
+        'block_products'  => 'المنتجات المسجلة بالمخزن',
+        'no_products'     => 'لا توجد منتجات لعرضها. تأكد من ضبط الأقسام/المنتجات في هذا المخزن.',
+    ],
+
+    'wh.total'=>'عدد المخازن',
+    'wh.msg_deleted'=>'تم الحذف ',
+
 ];

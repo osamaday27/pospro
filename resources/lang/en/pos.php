@@ -2666,6 +2666,49 @@ return [
 
     // --- Payment amounts ---
     'amount_paid'      => 'Amount Paid',
+        'categories' => 'categories',
+        'products_all_selected_categories'=>'  selected all products in categories',
+
     'change_due'       => 'Change Due',
+
+    
+    // ... your current keys
+
+    'active'   => 'Active',
+    'inactive' => 'Inactive',
+    'main'     => 'Main',
+    'sub'      => 'Sub',
+
+    'wh' => [
+        'title_details' => 'Warehouse Details',
+        'no_branch'     => 'No branch',
+
+        'sections' => 'section(s)',
+        'products' => 'product(s)',
+
+        'btn_back'  => 'Back',
+        'btn_edit'  => 'Edit',
+        'btn_print' => 'Print',
+        'last_update'=> 'Last updated',
+
+        'block_info'  => 'Warehouse Information',
+        'name_ar'     => 'Name (AR)',
+        'name_en'     => 'Name (EN)',
+        'code'        => 'Code',
+        'branch'      => 'Branch',
+        'address'     => 'Address',
+
+        'block_managers'  => 'Managers',
+        'no_managers'     => 'No managers assigned',
+    'wh.msg_deleted'=>'Deleted Done ',
+
+        'block_categories'=> 'Categories',
+        'no_categories'   => 'No categories linked to this warehouse',
+
+        'block_products'  => 'Products in Warehouse',
+        'no_products'     => 'No products to display. Please configure categories/products for this warehouse.',
+    ],
+        'wh.total'=>'Total ',
+
 
 ];

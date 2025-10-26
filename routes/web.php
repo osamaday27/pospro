@@ -17,7 +17,7 @@ use App\Http\Controllers\inventory\settingscontroller;
 use App\Http\Controllers\Inventory\stockbalancecontroller;
 use App\Http\Controllers\inventory\transactionscontroller;
 use App\Http\Controllers\inventory\warehousescontroller;
-use App\Http\Controllers\offers\couponscontroller; // اسم الكلاس بالحروف الصغيرة كما طلبت
+use App\Http\Controllers\offers\couponscontroller;
 use App\Http\Controllers\offers\offerscontroller;
 use App\Http\Controllers\placescontroller;
 use App\Http\Controllers\poscontroller;
@@ -127,10 +127,10 @@ Route::group(
             Route::get('warehouses', [warehousescontroller::class, 'index'])->name('inventory.warehouses.index');
             Route::get('warehouses/create', [warehousescontroller::class, 'create'])->name('inventory.warehouses.create');
             Route::post('warehouses/store', [warehousescontroller::class, 'store'])->name('inventory.warehouses.store');
-            Route::get('warehouses/{id}/edit', [warehousescontroller::class, 'edit'])->name('inventory.warehouses.edit');
+            Route::get('warehouses/{id}/edit', [warehousescontroller::class, 'edit'])->name('inventory.warehouses.edit');     // {id}
             Route::post('warehouses/{id}/update', [warehousescontroller::class, 'update'])->name('inventory.warehouses.update');
             Route::post('warehouses/{id}/delete', [warehousescontroller::class, 'destroy'])->name('inventory.warehouses.destroy');
-            Route::get('warehouses/{warehouse}', [warehousescontroller::class, 'show'])->name('inventory.warehouses.show');
+            Route::get('warehouses/{warehouse}', [warehousescontroller::class, 'show'])->name('inventory.warehouses.show');     // {warehouse} (model binding)
 
             // 📋 Counts
             Route::get('counts', [countscontroller::class, 'index'])->name('inventory.counts.index');

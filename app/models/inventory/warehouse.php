@@ -4,15 +4,18 @@ namespace App\models\inventory;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
 class warehouse extends Model
 {
-    use HasFactory, SoftDeletes, HasTranslations;
+    use HasFactory, HasTranslations, SoftDeletes;
 
     protected $table = 'warehouses';
+    protected $primaryKey = 'id';
+    public $incrementing = true;
+    protected $keyType = 'int';
 
     protected $fillable = [
         'name',
@@ -22,16 +25,18 @@ class warehouse extends Model
         'warehouse_type',
         'manager_ids',
         'address',
-        'category_id',
+        'category_id',   // للتوافق الخلفي (قسم واحد)
+        'category_ids',  // ✅ الجديد (أكثر من قسم أو "__ALL__")
         'product_ids',
     ];
 
     protected array $translatable = ['name'];
 
     protected $casts = [
-        'name'        => 'array',
-        'manager_ids' => 'array',
-        'product_ids' => 'array',
+        'name'         => 'array',
+        'manager_ids'  => 'array',
+        'category_ids' => 'array',
+        'product_ids'  => 'array',
     ];
 
     public function branch(): BelongsTo

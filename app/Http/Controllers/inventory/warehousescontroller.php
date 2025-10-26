@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\inventory;
 
 use App\Http\Controllers\Controller;
+use App\models\inventory\warehouse as Warehouse; // ✅ استيراد صحيح للموديل
 
 class warehousescontroller extends Controller
 {
@@ -15,16 +16,13 @@ class warehousescontroller extends Controller
     {
         return view('inventory.warehouses.create');
     }
+public function edit($id)
+{
+    return view('inventory.warehouses.edit', ['id' => (int)$id]);
+}
 
-    public function edit($id)
-    {
-        return view('inventory.warehouses.edit', ['id' => $id]);
-    }
-
-    public function show(\App\models\inventory\warehouse $warehouse)
-    {
-        return view('inventory.warehouses.show', [
-            'warehouse_id' => $warehouse->getKey(),
-        ]);
-    }
+public function show(Warehouse $warehouse) // Route Model Binding
+{
+    return view('inventory.warehouses.show', compact('warehouse'));
+}
 }
