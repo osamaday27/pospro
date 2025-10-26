@@ -40,7 +40,6 @@ class Manage extends Component
             // ✅ كارت الفروع (عدّل اسم الراوت لو مختلف عندك)
             ['route' => 'branches.index',               'icon' => 'mdi-office-building-outline', 'key' => 'branches'],
 
-            ['route' => 'product.index',                'icon' => 'mdi-package-variant-closed',   'key' => 'products'],
         ];
 
         // فلترة أي عنصر ملوش Route عشان مانشوفش 404

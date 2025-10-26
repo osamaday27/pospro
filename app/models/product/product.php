@@ -8,10 +8,11 @@ use App\models\inventory\serial;
 use App\models\inventory\stock_transaction_line;
 use App\models\unit\unit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-// علاقات خارجية
 use Illuminate\Database\Eloquent\Model;
-// مخازن (بحسب كودك الحالي)
+// علاقات خارجية
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+// مخازن (بحسب كودك الحالي)
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Spatie\Translatable\HasTranslations;
@@ -56,7 +57,7 @@ class product extends Model
         return $this->belongsTo(\App\models\unit\unit::class, 'unit_id');
     }
 
-        public function getUnitsMapAttribute(): array
+    public function getUnitsMapAttribute(): array
     {
         $arr = [];
         // ناخد الـ raw سواء من attributes أو من خاصية Eloquent
@@ -87,20 +88,22 @@ class product extends Model
     public function saleUnitOptions(): array
     {
         $options = [];
-        $map     = [];
+        $map = [];
         $default = null;
 
         $matrix = $this->units_map; // يستخدم الـ accessor الآمن بالأعلى
 
-        foreach (['minor','middle','major'] as $key) {
-            if (!isset($matrix[$key])) continue;
+        foreach (['minor', 'middle', 'major'] as $key) {
+            if (! isset($matrix[$key])) {
+                continue;
+            }
             $label = $matrix[$key]['label'] ?? ucfirst($key);
-            $price = (float)($matrix[$key]['price'] ?? 0);
+            $price = (float) ($matrix[$key]['price'] ?? 0);
             $options[$key] = $label;
-            $map[$key]     = ['price' => $price, 'uom' => $label];
+            $map[$key] = ['price' => $price, 'uom' => $label];
         }
 
-        if (!empty($this->sale_unit_key) && isset($options[$this->sale_unit_key])) {
+        if (! empty($this->sale_unit_key) && isset($options[$this->sale_unit_key])) {
             $default = $this->sale_unit_key;
         } else {
             $default = array_key_first($options);
@@ -114,17 +117,16 @@ class product extends Model
             }
             $uomName = $uomName ?: 'وحدة';
             $options = ['base' => $uomName];
-            $map     = ['base' => ['price' => 0.0, 'uom' => $uomName]];
+            $map = ['base' => ['price' => 0.0, 'uom' => $uomName]];
             $default = 'base';
         }
 
         return [
-            'options'        => $options,
-            'map'            => $map,
+            'options' => $options,
+            'map' => $map,
             'defaultUnitKey' => $default,
         ];
     }
-
 
     public function transactions()
     {
@@ -281,5 +283,15 @@ class product extends Model
         }
 
         $this->attributes['units_matrix'] = json_encode($value, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function warehouses(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            \App\models\inventory\warehouse::class,
+            'warehouse_product',
+            'product_id',
+            'warehouse_id'
+        )->withPivot('status')->withTimestamps();
     }
 }

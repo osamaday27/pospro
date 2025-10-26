@@ -13,7 +13,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-
+        
     {{-- Header --}}
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>

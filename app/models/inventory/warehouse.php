@@ -5,6 +5,7 @@ namespace App\models\inventory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
@@ -13,8 +14,11 @@ class warehouse extends Model
     use HasFactory, HasTranslations, SoftDeletes;
 
     protected $table = 'warehouses';
+
     protected $primaryKey = 'id';
+
     public $incrementing = true;
+
     protected $keyType = 'int';
 
     protected $fillable = [
@@ -33,10 +37,10 @@ class warehouse extends Model
     protected array $translatable = ['name'];
 
     protected $casts = [
-        'name'         => 'array',
-        'manager_ids'  => 'array',
+        'name' => 'array',
+        'manager_ids' => 'array',
         'category_ids' => 'array',
-        'product_ids'  => 'array',
+        'product_ids' => 'array',
     ];
 
     public function branch(): BelongsTo
@@ -57,5 +61,25 @@ class warehouse extends Model
     public function setCodeAttribute($value): void
     {
         $this->attributes['code'] = strtoupper(trim((string) $value));
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            \App\models\product\product::class, // عدّل للمسار الصحيح عندك
+            'warehouse_product',
+            'warehouse_id',
+            'product_id'
+        )->withPivot('status')->withTimestamps();
+    }
+
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            \App\models\product\category::class, // عدّل للمسار الصحيح عندك
+            'warehouse_category',
+            'warehouse_id',
+            'category_id'
+        )->withPivot('status')->withTimestamps();
     }
 }
