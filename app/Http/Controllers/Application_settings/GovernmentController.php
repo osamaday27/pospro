@@ -51,7 +51,7 @@ class governorateController extends Controller
         $validated = $request->validated();
         $governoratees=new governorate();
         $governoratees->name=['en'=>$request->name_en,'ar'=>$request->name_ar];
-        $governoratees->id_country=$request->id_country;
+        $governoratees->country_id=$request->country_id;
         $governoratees->user_add=(Auth::user()->id);
         $governoratees->account_id=(Auth::user()->id_account);
         $governoratees->save();
@@ -100,7 +100,7 @@ class governorateController extends Controller
     $governoratees= governorate::findorFail($request->id);
     $governoratees->update([
         $governoratees->Name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-        $governoratees->id_country=$request->id_country,
+        $governoratees->country_id=$request->country_id,
         $governoratees->user_add=(Auth::user()->id),
     ]);
     session()->flash('edit_m');

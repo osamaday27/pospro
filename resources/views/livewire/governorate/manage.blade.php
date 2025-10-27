@@ -85,13 +85,13 @@
                 </div>
                 <div class="mb-2">
                     <label class="form-label">{{ trans('settings_trans.country_select') }}</label>
-                    <select class="form-select" wire:model.defer="id_country">
+                    <select class="form-select" wire:model.defer="country_id">
                         <option value="">{{ trans('settings_trans.country_select') }}</option>
                         @foreach($countries as $c)
                             <option value="{{ $c->id }}">{{ $c->name }}</option>
                         @endforeach
                     </select>
-                    @error('id_country') <small class="text-danger">{{ $message }}</small> @enderror
+                    @error('country_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
             </div>
             <div class="modal-footer">

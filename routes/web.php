@@ -130,8 +130,7 @@ Route::group(
             Route::get('warehouses/{id}/edit', [warehousescontroller::class, 'edit'])->name('inventory.warehouses.edit');     // {id}
             Route::post('warehouses/{id}/update', [warehousescontroller::class, 'update'])->name('inventory.warehouses.update');
             Route::post('warehouses/{id}/delete', [warehousescontroller::class, 'destroy'])->name('inventory.warehouses.destroy');
-            Route::get('warehouses/{warehouse}', [warehousescontroller::class, 'show'])->name('inventory.warehouses.show');     // {warehouse} (model binding)
-
+            Route::get('warehouses/{warehouse}', [warehousescontroller::class,'show'])->name('inventory.warehouses.show');
             // 📋 Counts
             Route::get('counts', [countscontroller::class, 'index'])->name('inventory.counts.index');
             Route::post('counts/filter', [countscontroller::class, 'filter'])->name('inventory.counts.filter');

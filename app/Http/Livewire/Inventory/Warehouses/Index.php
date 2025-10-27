@@ -5,7 +5,6 @@ namespace App\Http\Livewire\Inventory\Warehouses;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\DB;
-
 use App\models\inventory\warehouse as Warehouse;
 use App\models\general\branch as Branch;
 
@@ -13,83 +12,82 @@ class Index extends Component
 {
     use WithPagination;
 
-    /** فلاتر */
-    public string $q = '';
-    public ?int $branch_id = null;
-    public string $warehouse_type = '';   // main|sub|''
-    public string $status = '';           // active|inactive|''
-    public int $perPage = 10;
+    // لو كنت تستخدم Bootstrap للباجينيشن
+    protected $paginationTheme = 'bootstrap';
 
-    /** قوائم مساعدة */
+    // فلاتر
+    public $q = '';
+    public $branch_id = '';
+    public $warehouse_type = '';
+    public $status = '';
+    public $perPage = 15;
+
+    // قوائم
     public $branches = [];
 
-    /** مزامنة الفلاتر مع رابط الصفحة */
-    protected $queryString = [
-        'q'              => ['except' => ''],
-        'branch_id'      => ['except' => null],
-        'warehouse_type' => ['except' => ''],
-        'status'         => ['except' => ''],
-        'perPage'        => ['except' => 10],
-        'page'           => ['except' => 1],
-    ];
-
-    /** الاستماع لزر الحذف من الـ SweetAlert */
     protected $listeners = [
-        'deleteConfirmed' => 'deleteWarehouse',
+        'deleteConfirmed' => 'delete',
     ];
-
-    /* إعادة ضبط رقم الصفحة عند تغيير أي فلتر */
-    public function updatingQ()              { $this->resetPage(); }
-    public function updatingBranchId()       { $this->resetPage(); }
-    public function updatingWarehouseType()  { $this->resetPage(); }
-    public function updatingStatus()         { $this->resetPage(); }
-    public function updatingPerPage()        { $this->resetPage(); }
 
     public function mount(): void
     {
-        $this->branches = Branch::select('id','name')->orderBy('id')->get();
+        $this->perPage = (int)($this->perPage ?: 15);
+
+        // تحميل الفروع (سنقرأ الاسم حسب اللغة في الفيو كما وضعت)
+        $this->branches = Branch::query()
+            ->select('id', 'name')
+            ->orderByDesc('id')
+            ->get();
     }
+
+    public function updatingQ() { $this->resetPage(); }
+    public function updatingBranchId() { $this->resetPage(); }
+    public function updatingWarehouseType() { $this->resetPage(); }
+    public function updatingStatus() { $this->resetPage(); }
+    public function updatingPerPage() { $this->resetPage(); }
 
     public function clearFilters(): void
     {
-        $this->reset(['q','branch_id','warehouse_type','status','perPage']);
-        $this->perPage = 10;
+        $this->q = '';
+        $this->branch_id = '';
+        $this->warehouse_type = '';
+        $this->status = '';
+        $this->perPage = 15;
         $this->resetPage();
     }
 
-    public function deleteWarehouse(int $id): void
+    public function delete($id): void
     {
-        if ($wh = Warehouse::find($id)) {
+        $wh = Warehouse::find($id);
+        if ($wh) {
             $wh->delete();
-            session()->flash('success', __('pos.wh.msg_deleted') ?? 'Deleted successfully');
-            $this->resetPage();
+            session()->flash('success', __('pos.deleted_successfully') ?? 'تم الحذف بنجاح');
         }
+        $this->resetPage();
     }
 
     public function render()
     {
-        $locale   = app()->getLocale() ?: 'ar';
-        $nameExpr = "CASE WHEN JSON_VALID(name)
-                        THEN JSON_UNQUOTE(JSON_EXTRACT(name, '$.\"{$locale}\"'))
-                        ELSE name END";
+        $lang = app()->getLocale() ?: 'ar';
 
-        $query = Warehouse::query()
-            ->with('branch') // لعرض اسم الفرع في الجدول
-            ->when(trim($this->q) !== '', function ($q) use ($nameExpr) {
-                $term = '%'.trim($this->q).'%';
-                $q->where(function ($w) use ($term, $nameExpr) {
-                    $w->where('code', 'like', $term)
-                      ->orWhere(DB::raw($nameExpr), 'like', $term);
-                });
+        $warehouses = Warehouse::query()
+            ->with(['branch']) // حمّل الفرع فقط (العلاقات الأخرى اختيارية)
+            ->when($this->q, function ($q) use ($lang) {
+                $term = '%' . trim($this->q) . '%';
+                // البحث في الكود + الاسم (JSON أو نص عادي)
+                $q->where('code', 'like', $term)
+                  ->orWhere(function($qq) use ($term, $lang) {
+                      $qq->whereRaw("IF(JSON_VALID(name),
+                              JSON_UNQUOTE(JSON_EXTRACT(name, '$.\"{$lang}\"')),
+                              name
+                          ) LIKE ?", [$term]);
+                  });
             })
-            ->when($this->branch_id, fn($q) => $q->where('branch_id', $this->branch_id))
-            ->when(in_array($this->warehouse_type, ['main','sub'], true),
-                   fn($q) => $q->where('warehouse_type', $this->warehouse_type))
-            ->when(in_array($this->status, ['active','inactive'], true),
-                   fn($q) => $q->where('status', $this->status))
-            ->orderByDesc('id');
-
-        $warehouses = $query->paginate($this->perPage);
+            ->when($this->branch_id, fn($q) => $q->where('branch_id', (int)$this->branch_id))
+            ->when($this->warehouse_type !== '', fn($q) => $q->where('warehouse_type', $this->warehouse_type))
+            ->when($this->status !== '', fn($q) => $q->where('status', $this->status))
+            ->orderByDesc('id')
+            ->paginate((int)$this->perPage);
 
         return view('livewire.inventory.warehouses.index', [
             'warehouses' => $warehouses,

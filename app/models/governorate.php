@@ -19,7 +19,7 @@ class governorate extends Model
 
     protected $fillable = [
         'name',          // JSON: {"ar": "...", "en": "..."}
-        'id_country',
+        'country_id',
         'status',
         'user_add',
         'user_update',
@@ -37,7 +37,7 @@ class governorate extends Model
 
     public function country(): BelongsTo
     {
-        return $this->belongsTo(country::class, 'id_country');
+        return $this->belongsTo(country::class, 'country_id');
     }
 
     public function scopeActive($q)

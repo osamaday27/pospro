@@ -1,21 +1,21 @@
 <script>
     $(document).ready(function() {
-        $('select[name="id_country"]').on('change', function() {
-            var id_country = $(this).val();
-            if (id_country) {
+        $('select[name="country_id"]').on('change', function() {
+            var country_id = $(this).val();
+            if (country_id) {
                 $.ajax({
-                    url: "{{ URL::to('get_governoratees') }}/" + id_country,
+                    url: "{{ URL::to('get_governoratees') }}/" + country_id,
                     type: "GET",
                     dataType: "json",
                     success: function(data) {
-                        $('select[name="id_governoratees"]').empty();
-                        $('select[name="id_city"]').empty();
-                        $('select[name="id_area"]').empty();
-                        $('select[name="id_area"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
-                        $('select[name="id_city"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
-                        $('select[name="id_governoratees"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                        $('select[name="governorate_ides"]').empty();
+                        $('select[name="city_id"]').empty();
+                        $('select[name="area_id"]').empty();
+                        $('select[name="area_id"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                        $('select[name="city_id"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                        $('select[name="governorate_ides"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
                         $.each(data, function(key, value) {
-                            $('select[name="id_governoratees"]').append('<option value="' +
+                            $('select[name="governorate_ides"]').append('<option value="' +
                             key + '">' + value + '</option>');
                         });
                     },
@@ -27,21 +27,21 @@
         });
 
     });
-    function get_city(id_governoratees)
+    function get_city(governorate_ides)
      {
-           var id_governoratees =id_governoratees;
-            if (id_governoratees) {
+           var governorate_ides =governorate_ides;
+            if (governorate_ides) {
                               $.ajax({
-                                    url: "{{ URL::to('get_city') }}/" + id_governoratees,
+                                    url: "{{ URL::to('get_city') }}/" + governorate_ides,
                                     type: "GET",
                                     dataType: "json",
                                     success: function(data) {
-                                        $('select[name="id_city"]').empty();
-                                        $('select[name="id_area"]').empty();
-                                        $('select[name="id_area"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
-                                        $('select[name="id_city"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                                        $('select[name="city_id"]').empty();
+                                        $('select[name="area_id"]').empty();
+                                        $('select[name="area_id"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                                        $('select[name="city_id"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
                                         $.each(data, function(key, value) {
-                                            $('select[name="id_city"]').append('<option value="' + key + '">' + value + '</option>');
+                                            $('select[name="city_id"]').append('<option value="' + key + '">' + value + '</option>');
                                         });
                                     },
                                 });
@@ -50,23 +50,23 @@
                                 console.log('AJAX load did not work');
                             }
         }
-     function get_area(id_city) 
+     function get_area(city_id) 
                     {
-                        var id_city =id_city;
-                        if (id_city) 
+                        var city_id =city_id;
+                        if (city_id) 
                              {
                             $.ajax
                             ({
-                                url: "{{ URL::to('get_area') }}/" + id_city,
+                                url: "{{ URL::to('get_area') }}/" + city_id,
                                 type: "GET",
                                 dataType: "json",
                                 success: function(data) 
                                 {
-                                     $('select[name="id_area"]').empty();
-                                     $('select[name="id_area"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
+                                     $('select[name="area_id"]').empty();
+                                     $('select[name="area_id"]').append('<option value="" selected disabled>{{ trans('patient_trans.select_option') }}</option>');
                                     $.each(data, function(key, value)
                                     {
-                                        $('select[name="id_area"]').append('<option value="' +
+                                        $('select[name="area_id"]').append('<option value="' +
                                         key + '">' + value + '</option>');
                                     });
                                  },

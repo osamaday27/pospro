@@ -150,10 +150,10 @@
                                                             </div>
                                                             <div class="form-group">
                                                                 <label for="name_en" class="form-label">{{ trans('settings_trans.country_select') }}</label>
-                                                                <select name="id_country" id="id_country" class="form-control" required>
+                                                                <select name="country_id" id="country_id" class="form-control" required>
                                                                     <option value="" selected disabled>{{ trans('nationalities_trans.Country') }}</option>
                                                                     @foreach ($country as $Country)
-                                                                        <option value="{{ $Country->id }}" <?php if($Country->id==$nationalities->id_country){echo 'selected="true"';}?> >{{ $Country->name }}</option>
+                                                                        <option value="{{ $Country->id }}" <?php if($Country->id==$nationalities->country_id){echo 'selected="true"';}?> >{{ $Country->name }}</option>
                                                                     @endforeach
                                                                 </select>                                                           
                                                              </div>
@@ -230,7 +230,7 @@
                             <div class="mb-3">
                                 <label for="ForminputState" class="form-label">{{ trans('settings_trans.country_select') }}</label>
                                 
-                                <select name="id_country" id="id_country" class="form-select" data-choices data-choices-sorting="true" required>
+                                <select name="country_id" id="country_id" class="form-select" data-choices data-choices-sorting="true" required>
                                     <option value="" selected disabled>{{ trans('settings_trans.country_select') }}</option>
                                     @foreach ($country as $nationalities)
                                         <option value="{{ $nationalities->id }}">{{ $nationalities->name }}</option>

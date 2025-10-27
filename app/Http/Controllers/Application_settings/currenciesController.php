@@ -53,7 +53,7 @@ class currenciesController extends Controller
         $currencieses->name=['en'=>$request->name_en,'ar'=>$request->name_ar];
         $currencieses->default=$request->default;
         $currencieses->status=1;
-        $currencieses->id_country=$request->id_country;
+        $currencieses->country_id=$request->country_id;
         $currencieses->account_id=(Auth::user()->id_account);
         $currencieses->save();
         session()->flash('add');
@@ -101,7 +101,7 @@ class currenciesController extends Controller
     $currencieses= currencies::findorFail($request->id);
     $currencieses->update([
         $currencieses->name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-        $currencieses->id_country=$request->id_country,
+        $currencieses->country_id=$request->country_id,
         $currencieses->status=$request->status,
         $currencieses->default=$request->default,
 

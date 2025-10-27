@@ -18,9 +18,9 @@ class area extends Model
 
     protected $fillable = [
         'name',
-        'id_country',
-        'id_governoratees',
-        'id_city',
+        'country_id',
+        'governorate_ides',
+        'city_id',
         'status',
         'user_add',
         'user_update',
@@ -38,17 +38,17 @@ class area extends Model
 
     public function country()
     {
-        return $this->belongsTo(country::class, 'id_country');
+        return $this->belongsTo(country::class, 'country_id');
     }
 
     public function governoratees()
     {
-        return $this->belongsTo(governorate::class, 'id_governoratees');
+        return $this->belongsTo(governorate::class, 'governorate_ides');
     }
 
     public function city()
     {
-        return $this->belongsTo(city::class, 'id_city');
+        return $this->belongsTo(city::class, 'city_id');
     }
 
     protected static function booted()

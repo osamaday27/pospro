@@ -56,8 +56,8 @@ class cityController extends Controller
         $validated = $request->validated();
         $cityes=new city();
         $cityes->name=['en'=>$request->name_en,'ar'=>$request->name_ar];
-        $cityes->id_country=$request->id_country;
-        $cityes->id_governorate=$request->id_governoratees;
+        $cityes->country_id=$request->country_id;
+        $cityes->governorate_id=$request->governorate_ides;
         $cityes->user_add=(Auth::user()->id);
         $cityes->account_id=(Auth::user()->id_account);
         $cityes->save();
@@ -113,12 +113,12 @@ class cityController extends Controller
       
     $validated = $request->validated();
     $cityes= city::findorFail($request->id);
-    if(isset($request->id_governoratees))
+    if(isset($request->governorate_ides))
         {    
           $cityes->update([
           $cityes->name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-          $cityes->id_country=$request->id_country,
-          $cityes->id_governorate=$request->id_governoratees,
+          $cityes->country_id=$request->country_id,
+          $cityes->governorate_id=$request->governorate_ides,
           $cityes->user_add=(Auth::user()->id),
             ]);
 
@@ -126,7 +126,7 @@ class cityController extends Controller
         {
           $cityes->update([
             $cityes->name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-            $cityes->id_country=$request->id_country,
+            $cityes->country_id=$request->country_id,
             $cityes->user_add=(Auth::user()->id),
               ]);
         }
@@ -165,7 +165,7 @@ class cityController extends Controller
 
   public function getgovernorate($id)
   {
-      $governoratees = governorate::where("id_country", $id)->pluck("name", "id");
+      $governoratees = governorate::where("country_id", $id)->pluck("name", "id");
       return json_encode($governoratees);
   }
 

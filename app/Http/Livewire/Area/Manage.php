@@ -32,11 +32,11 @@ class Manage extends Component
 
     public $name_en = '';
 
-    public $id_country = '';
+    public $country_id = '';
 
-    public $id_governoratees = '';
+    public $governorate_ides = '';
 
-    public $id_city = '';
+    public $city_id = '';
 
     public $countries = [];
 
@@ -58,9 +58,9 @@ class Manage extends Component
         return [
             'name_ar' => ['required', 'string', 'max:255'],
             'name_en' => ['required', 'string', 'max:255'],
-            'id_country' => ['required', 'integer', Rule::exists((new Country)->getTable(), 'id')],
-            'id_governoratees' => ['required', 'integer', Rule::exists((new Governorate)->getTable(), 'id')],
-            'id_city' => ['required', 'integer', Rule::exists((new City)->getTable(), 'id')],
+            'country_id' => ['required', 'integer', Rule::exists((new Country)->getTable(), 'id')],
+            'governorate_ides' => ['required', 'integer', Rule::exists((new Governorate)->getTable(), 'id')],
+            'city_id' => ['required', 'integer', Rule::exists((new City)->getTable(), 'id')],
         ];
     }
 
@@ -89,23 +89,23 @@ class Manage extends Component
 
     public function updatedIdCountry()
     {
-        $this->id_governoratees = '';
-        $this->id_city = '';
+        $this->governorate_ides = '';
+        $this->city_id = '';
         $this->loadGovernorates();
         $this->citiesOptions = [];
     }
 
     public function updatedIdGovernoratees()
     {
-        $this->id_city = '';
+        $this->city_id = '';
         $this->loadCities();
     }
 
     protected function loadGovernorates()
     {
         $this->governoratesOptions = [];
-        if ($this->id_country) {
-            $this->governoratesOptions = Governorate::where('id_country', $this->id_country)
+        if ($this->country_id) {
+            $this->governoratesOptions = Governorate::where('country_id', $this->country_id)
                 ->select('id', 'name')->orderBy('name')->get();
         }
     }
@@ -113,15 +113,15 @@ class Manage extends Component
     protected function loadCities()
     {
         $this->citiesOptions = [];
-        if ($this->id_governoratees) {
-            $this->citiesOptions = City::where('id_governoratees', $this->id_governoratees)
+        if ($this->governorate_ides) {
+            $this->citiesOptions = City::where('governorate_ides', $this->governorate_ides)
                 ->select('id', 'name')->orderBy('name')->get();
         }
     }
 
     public function openCreate()
     {
-        $this->reset(['editingId', 'name_ar', 'name_en', 'id_country', 'id_governoratees', 'id_city']);
+        $this->reset(['editingId', 'name_ar', 'name_en', 'country_id', 'governorate_ides', 'city_id']);
         $this->governoratesOptions = [];
         $this->citiesOptions = [];
         $this->showModal = true;
@@ -133,11 +133,11 @@ class Manage extends Component
         $this->editingId = $row->id;
         $this->name_ar = $row->getTranslation('name', 'ar');
         $this->name_en = $row->getTranslation('name', 'en');
-        $this->id_country = $row->id_country;
+        $this->country_id = $row->country_id;
         $this->loadGovernorates();
-        $this->id_governoratees = $row->id_governoratees;
+        $this->governorate_ides = $row->governorate_ides;
         $this->loadCities();
-        $this->id_city = $row->id_city;
+        $this->city_id = $row->city_id;
         $this->showModal = true;
     }
 
@@ -149,16 +149,16 @@ class Manage extends Component
             $row = Area::findOrFail($this->editingId);
             $row->setTranslations('name', ['ar' => $data['name_ar'], 'en' => $data['name_en']]);
             $row->fill([
-                'id_country' => $data['id_country'],
-                'id_governoratees' => $data['id_governoratees'],
-                'id_city' => $data['id_city'],
+                'country_id' => $data['country_id'],
+                'governorate_ides' => $data['governorate_ides'],
+                'city_id' => $data['city_id'],
             ])->save();
         } else {
             Area::create([
                 'name' => ['ar' => $data['name_ar'], 'en' => $data['name_en']],
-                'id_country' => $data['id_country'],
-                'id_governoratees' => $data['id_governoratees'],
-                'id_city' => $data['id_city'],
+                'country_id' => $data['country_id'],
+                'governorate_ides' => $data['governorate_ides'],
+                'city_id' => $data['city_id'],
                 'status' => 'active',
             ]);
         }
@@ -178,13 +178,13 @@ class Manage extends Component
         $q = Area::with(['country:id,name', 'governoratees:id,name', 'city:id,name']);
 
         if ($this->filterCountry) {
-            $q->where('id_country', $this->filterCountry);
+            $q->where('country_id', $this->filterCountry);
         }
         if ($this->filterGovernorate) {
-            $q->where('id_governoratees', $this->filterGovernorate);
+            $q->where('governorate_ides', $this->filterGovernorate);
         }
         if ($this->filterCity) {
-            $q->where('id_city', $this->filterCity);
+            $q->where('city_id', $this->filterCity);
         }
 
         if (filled($this->search)) {
@@ -198,11 +198,11 @@ class Manage extends Component
     public function render()
     {
         $govsFilter = $this->filterCountry
-            ? Governorate::where('id_country', $this->filterCountry)->select('id', 'name')->orderBy('name')->get()
+            ? Governorate::where('country_id', $this->filterCountry)->select('id', 'name')->orderBy('name')->get()
             : collect();
 
         $citiesFilter = $this->filterGovernorate
-            ? City::where('id_governoratees', $this->filterGovernorate)->select('id', 'name')->orderBy('name')->get()
+            ? City::where('governorate_ides', $this->filterGovernorate)->select('id', 'name')->orderBy('name')->get()
             : collect();
 
         return view('livewire.area.manage', [

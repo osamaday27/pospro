@@ -2709,6 +2709,16 @@ return [
         'no_products'     => 'No products to display. Please configure categories/products for this warehouse.',
     ],
         'wh.total'=>'Total ',
+ // ...
+    'address'         => 'Address',
+    'select'          => 'Select',
+    'report'          => 'Inventory Reports',
+    'adjust'          => 'Stock Adjustment',
+    'receive'         => 'Stock Receipt',
+    'issue'           => 'Stock Issue',
+    'primary_keeper'  => 'Primary Storekeeper',
+    'assign'          => 'Assign',
+        'all_categories'=>'All categories',
 
 
 ];

@@ -26,7 +26,7 @@ class Manage extends Component
 
     public $name_en = '';
 
-    public $id_country = '';
+    public $country_id = '';
 
     public $countries = [];
 
@@ -44,7 +44,7 @@ class Manage extends Component
         return [
             'name_ar' => ['required', 'string', 'max:255'],
             'name_en' => ['required', 'string', 'max:255'],
-            'id_country' => ['required', 'integer', Rule::exists((new Country)->getTable(), 'id')],
+            'country_id' => ['required', 'integer', Rule::exists((new Country)->getTable(), 'id')],
         ];
     }
 
@@ -60,7 +60,7 @@ class Manage extends Component
 
     public function openCreate()
     {
-        $this->reset(['editingId', 'name_ar', 'name_en', 'id_country']);
+        $this->reset(['editingId', 'name_ar', 'name_en', 'country_id']);
         $this->showModal = true;
     }
 
@@ -70,7 +70,7 @@ class Manage extends Component
         $this->editingId = $row->id;
         $this->name_ar = $row->getTranslation('name', 'ar');
         $this->name_en = $row->getTranslation('name', 'en');
-        $this->id_country = $row->id_country;
+        $this->country_id = $row->country_id;
         $this->showModal = true;
     }
 
@@ -81,12 +81,12 @@ class Manage extends Component
         if ($this->editingId) {
             $row = Governorate::findOrFail($this->editingId);
             $row->setTranslations('name', ['ar' => $data['name_ar'], 'en' => $data['name_en']]);
-            $row->id_country = $data['id_country'];
+            $row->country_id = $data['country_id'];
             $row->save();
         } else {
             Governorate::create([
                 'name' => ['ar' => $data['name_ar'], 'en' => $data['name_en']],
-                'id_country' => $data['id_country'],
+                'country_id' => $data['country_id'],
                 'status' => 'active',
             ]);
         }
@@ -106,7 +106,7 @@ class Manage extends Component
         $q = Governorate::with('country:id,name');
 
         if ($this->filterCountry) {
-            $q->where('id_country', $this->filterCountry);
+            $q->where('country_id', $this->filterCountry);
         }
         if (filled($this->search)) {
             $s = "%{$this->search}%";

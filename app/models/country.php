@@ -34,6 +34,6 @@ class country extends Model
     // علاقات
     public function governorates()
     {
-        return $this->hasMany(governorate::class, 'id_country');
+        return $this->hasMany(governorate::class, 'country_id');
     }
 }

@@ -2,290 +2,456 @@
 
 namespace App\Http\Livewire\Inventory\Warehouses;
 
-use Livewire\Component;
+use App\models\inventory\warehouse as Warehouse;
+use App\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Illuminate\Support\Collection;
-use Illuminate\Validation\Rule;
-use Throwable;
-
-use App\models\inventory\warehouse as Warehouse;
-use App\models\general\branch as Branch;
-use App\User;
+use Livewire\Component; // لو عندك App\Models\User غيّر السطر ده لـ use App\Models\User;
 
 class Edit extends Component
 {
-    public ?int $warehouse_id = null;
+    public $warehouse_id;
 
-    // form fields
+    // Basic
     public $name = ['ar' => '', 'en' => ''];
+
     public $code;
+
     public $branch_id;
+
     public $status = 'active';
+
     public $warehouse_type = 'main';
-    public $manager_ids = [];
+
     public $address = '';
 
-    public $category_ids = [];   // ['__ALL__'] أو [1,2,...]
-    public $product_ids  = [];   // ['__ALL__'] أو [10,11,...]
+    // Address chain
+    public $country_id;
 
-    // lists
-    public $branches = [];       // {id,label}
-    public $users = [];          // {id,name}
-    public $categories = [];     // {id,label}
-    public $products = [];       // {id,label,sku,category_label}
+    public $governorate_id;
+
+    public $city_id;
+
+    public $area_id;
+
+    // Category / Product
+    public $category_ids = []; // ids or ['__ALL__']
+
+    public $product_ids = []; // ids or ['__ALL__']
+
+    // Managers (permissions)
+    /** @var array<int,array> */
+    public $managers = [];
+
+    // Lists for view
+    public $branches = [];
+
+    public $countries = [];
+
+    public $governorates = [];
+
+    public $cities = [];
+
+    public $areas = [];
+
+    public $categories = [];
+
+    public $products = [];
+
+    public $users = [];
 
     protected string $lang = 'ar';
 
     protected function rules()
     {
         return [
-            'name.ar'           => ['required','string','max:255'],
-            'name.en'           => ['required','string','max:255'],
-            'code'              => ['required','string','max:50', Rule::unique('warehouses','code')->ignore($this->warehouse_id)],
-            'branch_id'         => ['nullable','integer','exists:branches,id'],
-            'status'            => ['required','in:active,inactive'],
-            'warehouse_type'    => ['required','in:main,sub'],
-            'manager_ids'       => ['array'],
-            'manager_ids.*'     => ['integer','exists:users,id'],
-            'address'           => ['nullable','string','max:2000'],
-            'category_ids'      => ['array'],
-            'category_ids.*'    => ['nullable'], // نسمح بـ "__ALL__"
-            'product_ids'       => ['array'],
-            'product_ids.*'     => ['nullable'], // نسمح بـ "__ALL__"
+            'name.ar' => ['required', 'string', 'max:255'],
+            'name.en' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:50', 'unique:warehouses,code,'.$this->warehouse_id],
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'status' => ['required', 'in:active,inactive'],
+            'warehouse_type' => ['required', 'in:main,sub'],
+            'address' => ['nullable', 'string', 'max:2000'],
+
+            'country_id' => ['nullable', 'integer'],
+            'governorate_id' => ['nullable', 'integer'],
+            'city_id' => ['nullable', 'integer'],
+            'area_id' => ['nullable', 'integer'],
+
+            'category_ids' => ['array'],
+            'category_ids.*' => ['nullable'],
+            'product_ids' => ['array'],
+            'product_ids.*' => ['nullable'],
+
+            'managers' => ['array'],
+            'managers.*.assigned' => ['boolean'],
+            'managers.*.is_primary' => ['boolean'],
+            'managers.*.can_issue' => ['boolean'],
+            'managers.*.can_receive' => ['boolean'],
+            'managers.*.can_adjust' => ['boolean'],
+            'managers.*.can_report' => ['boolean'],
+            'managers.*.status' => ['nullable', 'in:active,inactive'],
+            'managers.*.notes' => ['nullable', 'string'],
         ];
     }
 
-    private function mapWithLabel($rows, string $lang): Collection
+    /** يُرجِع id, name مع دعم JSON داخل عمود name */
+    private function mapTransName(string $table, string $nameCol = 'name', ?callable $where = null): Collection
     {
-        return collect($rows)->map(function ($row) use ($lang) {
-            $name  = data_get($row, 'name');
-            $label = is_array($name) ? ($name[$lang] ?? '') : (string) $name;
-            $label = trim($label) !== '' ? $label : '—';
-            return (object)['id'=>data_get($row,'id'),'label'=>$label];
-        });
-    }
-
-    private function asNameArray($raw): array
-    {
-        if (is_array($raw)) return ['ar'=>$raw['ar'] ?? '', 'en'=>$raw['en'] ?? ''];
-        if (is_string($raw)) {
-            $t = trim($raw);
-            if ($t !== '' && ($t[0] === '{' || $t[0] === '[')) {
-                $arr = json_decode($t, true);
-                if (is_array($arr)) return ['ar'=>$arr['ar'] ?? ($arr['en'] ?? ''), 'en'=>$arr['en'] ?? ''];
-            }
-            return ['ar'=>$t, 'en'=>''];
+        if (! Schema::hasTable($table)) {
+            return collect();
         }
-        return ['ar'=>'','en'=>''];
-    }
-
-    private function arrify($raw): array
-    {
-        if (is_array($raw)) return array_values($raw);
-        if (is_string($raw) && $raw !== '') {
-            $arr = json_decode($raw, true);
-            if (is_array($arr)) return array_values($arr);
+        $namePath = '$."'.$this->lang.'"';
+        $q = DB::table($table)->select([
+            'id',
+            DB::raw("IF(JSON_VALID({$nameCol}), JSON_UNQUOTE(JSON_EXTRACT({$nameCol}, '{$namePath}')), {$nameCol}) AS name"),
+        ]);
+        if ($where) {
+            $q = $where($q);
         }
-        return [];
+
+        return $q->orderBy('id', 'desc')->get()->map(fn ($r) => (object) ['id' => $r->id, 'name' => $r->name ?: '—']);
     }
 
-    public function mount($id = null): void
+    /** categories تُرجِع id,label */
+    private function mapCategories(): Collection
+    {
+        if (! Schema::hasTable('categories')) {
+            return collect();
+        }
+        $namePath = '$."'.$this->lang.'"';
+
+        return DB::table('categories')->select([
+            'id',
+            DB::raw("IF(JSON_VALID(name), JSON_UNQUOTE(JSON_EXTRACT(name, '{$namePath}')), name) AS label"),
+        ])->orderBy('id', 'desc')->get()->map(fn ($r) => (object) ['id' => $r->id, 'label' => $r->label ?: '—']);
+    }
+
+    private function productsQuery(?array $categoryIds = null): Collection
+    {
+        if (! Schema::hasTable('products')) {
+            return collect();
+        }
+        $namePath = '$."'.$this->lang.'"';
+        $q = DB::table('products as p')
+            ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
+            ->select([
+                'p.id', 'p.sku', 'p.category_id',
+                DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$namePath}')), p.name) AS label"),
+                DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$namePath}')), c.name) AS category_label"),
+            ]);
+        if ($categoryIds && count($categoryIds)) {
+            $q->whereIn('p.category_id', $categoryIds);
+        }
+
+        return $q->orderBy('p.id', 'desc')->get()->map(fn ($r) => (object) [
+            'id' => $r->id, 'label' => $r->label ?: '—', 'sku' => $r->sku, 'category_label' => $r->category_label,
+        ]);
+    }
+
+    public function mount($id): void
     {
         $this->lang = app()->getLocale() ?: 'ar';
+        $this->warehouse_id = (int) $id;
 
-        // التقاط id من وسيط/route
-        $this->warehouse_id = is_numeric($id)
-            ? (int)$id
-            : (is_numeric(request()->route('id')) ? (int)request()->route('id') : null);
+        // ثابتة
+        $this->branches = $this->mapTransName('branches');      // لو فرعك JSON بداخل name
+        $this->countries = $this->mapTransName('country');
+        $this->categories = $this->mapCategories();
 
-        if (!$this->warehouse_id) abort(404, 'Warehouse id missing');
-
-        // القوائم
-        $this->branches = $this->mapWithLabel(
-            Branch::query()->select('id','name')->orderByDesc('id')->get(), $this->lang
-        );
-        $this->users = User::query()->select('id','name')->orderBy('name')->get();
-
-        $namePath = '$."'.$this->lang.'"';
-        $this->categories = DB::table('categories')
-            ->select([
-                'id',
-                DB::raw("IF(JSON_VALID(name), JSON_UNQUOTE(JSON_EXTRACT(name, '{$namePath}')), name) AS label"),
-            ])->orderByDesc('id')->get();
-
-        // السجل
-        $wh = Warehouse::findOrFail($this->warehouse_id);
-
-        // تعبئة
-        $this->name           = $this->asNameArray($wh->name);
-        $this->code           = (string)$wh->code;
-        $this->branch_id      = $wh->branch_id ?: null;
-        $this->status         = (string)($wh->status ?: 'active');
-        $this->warehouse_type = (string)($wh->warehouse_type ?: 'main');
-        $this->address        = (string)($wh->address ?? '');
-        $this->manager_ids    = $this->arrify($wh->manager_ids);
-
-        // الأقسام المختارة
-        if (Schema::hasColumn('warehouses', 'category_ids')) {
-            $this->category_ids = $this->arrify($wh->category_ids);
-        }
-        if (empty($this->category_ids) && !empty($wh->category_id)) {
-            $this->category_ids = [(int)$wh->category_id]; // توافق خلفي
+        $this->users = User::query()->select('id', 'name', 'email')->orderBy('name')->get();
+        foreach ($this->users as $u) {
+            $this->managers[(int) $u->id] = [
+                'assigned' => false, 'is_primary' => false, 'can_issue' => false, 'can_receive' => false,
+                'can_adjust' => false, 'can_report' => false, 'status' => 'active', 'notes' => '',
+            ];
         }
 
-        // المنتجات المختارة
-        $loadedProductIds = $this->arrify($wh->product_ids);
-        $this->product_ids = in_array('__ALL__', $loadedProductIds, true) ? ['__ALL__'] : $loadedProductIds;
+        /** @var Warehouse $wh */
+        $wh = Warehouse::query()->findOrFail($this->warehouse_id);
 
-        // المنتجات المبدئية حسب الأقسام الحالية
-        $this->loadProducts();
+        // Basic
+        $this->name = is_string($wh->name) ? (json_decode($wh->name, true) ?: ['ar' => $wh->name, 'en' => $wh->name]) : (array) $wh->name;
+        $this->code = $wh->code;
+        $this->branch_id = $wh->branch_id;
+        $this->status = $wh->status;
+        $this->warehouse_type = $wh->warehouse_type ?? 'main';
+        $this->address = $wh->address ?? '';
+
+        // Address values
+        foreach (['country_id', 'governorate_id', 'city_id', 'area_id'] as $col) {
+            if (Schema::hasColumn('warehouses', $col)) {
+                $this->{$col} = $wh->{$col};
+            }
+        }
+
+        // Dependent lists
+        $this->governorates = $this->country_id
+            ? $this->mapTransName('governorate', 'name', fn ($q) => $q->where('country_id', (int) $this->country_id))
+            : collect();
+        $this->cities = $this->governorate_id
+            ? $this->mapTransName('city', 'name', fn ($q) => $q->where('governorate_id', (int) $this->governorate_id))
+            : collect();
+        $this->areas = $this->city_id
+            ? $this->mapTransName('area', 'name', fn ($q) => $q->where('city_id', (int) $this->city_id))
+            : collect();
+
+        // Selected categories
+        if (Schema::hasColumn('warehouses', 'category_ids') && is_array($wh->category_ids)) {
+            $this->category_ids = $wh->category_ids;
+        } elseif (Schema::hasTable('warehouse_category')) {
+            $this->category_ids = DB::table('warehouse_category')
+                ->where('warehouse_id', $this->warehouse_id)
+                ->pluck('category_id')
+                ->map(fn ($v) => (int) $v)
+                ->all();
+        } else {
+            $this->category_ids = [];
+        }
+
+        // Load products
+        if ($this->category_ids === ['__ALL__']) {
+            $this->products = $this->productsQuery()->values();
+        } elseif (! empty($this->category_ids)) {
+            $catIds = collect($this->category_ids)->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->all();
+            $this->products = $this->productsQuery($catIds)->values();
+        } else {
+            $this->products = collect();
+        }
+
+        // Selected products
+        if (Schema::hasColumn('warehouses', 'product_ids') && is_array($wh->product_ids)) {
+            $this->product_ids = $wh->product_ids;
+        } elseif (Schema::hasTable('warehouse_product')) {
+            $this->product_ids = DB::table('warehouse_product')
+                ->where('warehouse_id', $this->warehouse_id)
+                ->pluck('product_id')
+                ->map(fn ($v) => (int) $v)
+                ->all();
+        } else {
+            $this->product_ids = [];
+        }
+
+        // Managers
+        if (Schema::hasTable('warehouse_managers')) {
+            $rows = DB::table('warehouse_managers')->where('warehouse_id', $this->warehouse_id)->get();
+            foreach ($rows as $r) {
+                $this->managers[(int) $r->user_id] = [
+                    'assigned' => true,
+                    'is_primary' => (bool) $r->is_primary,
+                    'can_issue' => (bool) $r->can_issue,
+                    'can_receive' => (bool) $r->can_receive,
+                    'can_adjust' => (bool) $r->can_adjust,
+                    'can_report' => (bool) $r->can_report,
+                    'status' => (string) $r->status,
+                    'notes' => (string) ($r->notes ?? ''),
+                ];
+            }
+        }
     }
 
-    /** يتنادى تلقائياً مع أي تغيير لـ category_ids */
-    public function updatedCategoryIds($value = null): void
+    /* ===== Address chain ===== */
+    public function updatedCountryId(): void
+    {
+        $cid = (int) ($this->country_id ?: 0);
+        $this->governorate_id = $this->city_id = $this->area_id = null;
+        $this->governorates = $cid
+            ? $this->mapTransName('governorate', 'name', fn ($q) => $q->where('country_id', $cid))
+            : collect();
+        $this->cities = collect();
+        $this->areas = collect();
+    }
+
+    public function updatedGovernorateId(): void
+    {
+        $gid = (int) ($this->governorate_id ?: 0);
+        $this->city_id = $this->area_id = null;
+        $this->cities = $gid
+            ? $this->mapTransName('city', 'name', fn ($q) => $q->where('governorate_id', $gid))
+            : collect();
+        $this->areas = collect();
+    }
+
+    public function updatedCityId(): void
+    {
+        $cid = (int) ($this->city_id ?: 0);
+        $this->area_id = null;
+        $this->areas = $cid
+            ? $this->mapTransName('area', 'name', fn ($q) => $q->where('city_id', $cid))
+            : collect();
+    }
+
+    /* ===== Category -> Product chain ===== */
+    public function updatedCategoryIds(): void
     {
         $ids = collect($this->category_ids ?? []);
-
         if ($ids->contains('__ALL__')) {
-            $this->category_ids = ['__ALL__']; // قفل باقي الاختيارات
-        } else {
-            $this->category_ids = $ids
-                ->filter(fn($v) => is_numeric($v))
-                ->unique()
-                ->values()
-                ->all();
-        }
+            $this->category_ids = ['__ALL__'];
+            $this->products = $this->productsQuery()->values();
+            $this->product_ids = [];
 
-        $this->loadProducts();
-        $this->product_ids = []; // تصفير اختيارات المنتجات بعد تغيير الأقسام
-    }
-
-    protected function loadProducts(): void
-    {
-        $namePath = '$."'.$this->lang.'"';
-
-        // كل الأقسام ⇒ كل المنتجات
-        if (collect($this->category_ids)->contains('__ALL__')) {
-            $this->products = DB::table('products as p')
-                ->leftJoin('categories as c','c.id','=','p.category_id')
-                ->select([
-                    'p.id',
-                    DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$namePath}')), p.name) AS label"),
-                    'p.sku',
-                    'p.category_id',
-                    DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$namePath}')), c.name) AS category_label"),
-                ])->orderByDesc('p.id')->get();
             return;
         }
-
-        // منتجات الأقسام المحددة فقط
-        $catIds = collect($this->category_ids)
-            ->filter(fn($v) => is_numeric($v))
-            ->map(fn($v) => (int)$v)
-            ->values()
-            ->all();
-
-        if (empty($catIds)) { $this->products = collect(); return; }
-
-        $this->products = DB::table('products as p')
-            ->join('categories as c', 'c.id', '=', 'p.category_id')
-            ->whereIn('p.category_id', $catIds)
-            ->select([
-                'p.id',
-                DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$namePath}')), p.name) AS label"),
-                'p.sku',
-                'p.category_id',
-                DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$namePath}')), c.name) AS category_label"),
-            ])->orderByDesc('p.id')->get();
+        $catIds = $ids->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->unique()->values()->all();
+        $this->category_ids = $catIds;
+        $this->products = ! empty($catIds) ? $this->productsQuery($catIds)->values() : collect();
+        $this->product_ids = [];
     }
 
-    /** يتنادى تلقائياً مع أي تغيير لـ product_ids */
-    public function updatedProductIds($value = null): void
+    public function updatedProductIds(): void
     {
         $ids = collect($this->product_ids ?? []);
-
         if ($ids->contains('__ALL__')) {
-            $this->product_ids = ['__ALL__']; // قفل باقي الاختيارات
+            $this->product_ids = ['__ALL__'];
+
             return;
         }
-
-        $this->product_ids = $ids
-            ->filter(fn($v) => is_numeric($v))
-            ->unique()
-            ->values()
-            ->all();
+        $this->product_ids = $ids->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->unique()->values()->all();
     }
 
+    /* ===== Handlers ===== */
+
+    /** استُدعيت من الـ View (wire:submit.prevent="save") */
     public function save()
+    {
+        return $this->update();
+    }
+
+    public function update()
     {
         $this->validate();
 
+        /** @var Warehouse $wh */
+        $wh = Warehouse::findOrFail($this->warehouse_id);
+
+        $data = [
+            'name' => $this->name,
+            'code' => Str::upper(trim((string) $this->code)),
+            'branch_id' => $this->branch_id ?: null,
+            'status' => $this->status,
+            'warehouse_type' => $this->warehouse_type,
+        ];
+
+        // خزّن العنوان فقط إذا العمود موجود
+        if (Schema::hasColumn('warehouses', 'address')) {
+            $data['address'] = (string) $this->address;
+        }
+
+        // الأعمدة الخاصة بسلسلة العنوان إن وُجدت
+        foreach (['country_id', 'governorate_id', 'city_id', 'area_id'] as $col) {
+            if (Schema::hasColumn('warehouses', $col)) {
+                $data[$col] = $this->{$col} ?: null;
+            }
+        }
+
+        // الحقول JSON إن وُجدت
+        if (Schema::hasColumn('warehouses', 'category_ids')) {
+            $data['category_ids'] = $this->category_ids;
+        }
+        if (Schema::hasColumn('warehouses', 'product_ids')) {
+            $data['product_ids'] = $this->product_ids;
+        }
+
+        DB::beginTransaction();
         try {
-            DB::transaction(function () {
-                $wh = Warehouse::findOrFail($this->warehouse_id);
+            $wh->update($data);
 
-                // تنظيف المنتجات
-                $selectedProducts = collect($this->product_ids ?? []);
-                if ($selectedProducts->isNotEmpty()) {
-                    if ($selectedProducts->contains('__ALL__')) {
-                        $selectedProducts = collect(['__ALL__']);
-                    } else {
-                        $valid = collect($this->products ?? [])->pluck('id')->map(fn($v) => (string)$v)->all();
-                        $selectedProducts = $selectedProducts->filter(fn($id) => in_array((string)$id, $valid))->values();
+            // re-sync category pivot
+            if (Schema::hasTable('warehouse_category')) {
+                DB::table('warehouse_category')->where('warehouse_id', $wh->id)->delete();
+                $selected = $this->category_ids ?? [];
+                $catIds = $selected === ['__ALL__']
+                    ? (Schema::hasTable('categories') ? DB::table('categories')->pluck('id')->all() : [])
+                    : collect($selected)->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->values()->all();
+
+                if ($catIds) {
+                    $rows = [];
+                    $ts = now();
+                    foreach ($catIds as $cid) {
+                        $rows[] = ['warehouse_id' => $wh->id, 'category_id' => $cid, 'status' => 'active', 'created_at' => $ts, 'updated_at' => $ts];
                     }
+                    DB::table('warehouse_category')->insert($rows);
                 }
+            }
 
-                // تنظيف الأقسام
-                $selectedCategories = collect($this->category_ids ?? []);
-                if ($selectedCategories->contains('__ALL__')) {
-                    $categoryIds = ['__ALL__'];
-                    $firstCat    = null;
+            // re-sync product pivot
+            if (Schema::hasTable('warehouse_product')) {
+                DB::table('warehouse_product')->where('warehouse_id', $wh->id)->delete();
+
+                $prodChoice = $this->product_ids ?? [];
+                if ($prodChoice === ['__ALL__']) {
+                    if ($this->category_ids === ['__ALL__']) {
+                        $prodIds = DB::table('products')->pluck('id')->all();
+                    } else {
+                        $catIds = collect($this->category_ids)->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->values()->all();
+                        $prodIds = DB::table('products')->whereIn('category_id', $catIds ?: [-1])->pluck('id')->all();
+                    }
                 } else {
-                    $categoryIds = $selectedCategories
-                        ->filter(fn($v) => is_numeric($v))
-                        ->map(fn($v) => (int)$v)
-                        ->values()
-                        ->all();
-                    $firstCat    = $categoryIds[0] ?? null;
+                    $prodIds = collect($prodChoice)->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (int) $v)->values()->all();
                 }
 
-                // بناء البيانات (نراعي وجود عمود category_ids)
-                $data = [
-                    'name'           => $this->name,
-                    'code'           => Str::upper(trim($this->code)),
-                    'branch_id'      => $this->branch_id ?: null,
-                    'status'         => $this->status,
-                    'warehouse_type' => $this->warehouse_type,
-                    'manager_ids'    => array_values($this->manager_ids ?: []),
-                    'address'        => (string)$this->address,
-                    'category_id'    => $firstCat,               // توافق خلفي
-                    'product_ids'    => $selectedProducts->all() // JSON عبر $casts
-                ];
-
-                if (Schema::hasColumn('warehouses', 'category_ids')) {
-                    $data['category_ids'] = $categoryIds;        // JSON عبر $casts
+                if ($prodIds) {
+                    $rows = [];
+                    $ts = now();
+                    foreach ($prodIds as $pid) {
+                        $rows[] = ['warehouse_id' => $wh->id, 'product_id' => $pid, 'status' => 'active', 'created_at' => $ts, 'updated_at' => $ts];
+                    }
+                    DB::table('warehouse_product')->insert($rows);
                 }
+            }
 
-                $wh->update($data);
-            });
+            // re-sync managers
+            if (Schema::hasTable('warehouse_managers')) {
+                DB::table('warehouse_managers')->where('warehouse_id', $wh->id)->delete();
+                $rows = [];
+                $ts = now();
+                foreach ($this->managers as $uid => $m) {
+                    if (! data_get($m, 'assigned')) {
+                        continue;
+                    }
+                    $rows[] = [
+                        'warehouse_id' => $wh->id, 'user_id' => (int) $uid,
+                        'is_primary' => (bool) data_get($m, 'is_primary', false),
+                        'can_issue' => (bool) data_get($m, 'can_issue', false),
+                        'can_receive' => (bool) data_get($m, 'can_receive', false),
+                        'can_adjust' => (bool) data_get($m, 'can_adjust', false),
+                        'can_report' => (bool) data_get($m, 'can_report', false),
+                        'status' => (string) data_get($m, 'status', 'active'),
+                        'notes' => (string) data_get($m, 'notes', ''),
+                        'created_at' => $ts, 'updated_at' => $ts,
+                    ];
+                }
+                if ($rows) {
+                    DB::table('warehouse_managers')->insert($rows);
+                }
+            }
 
-            session()->flash('success', __('pos.msg_updated'));
+            DB::commit();
+            session()->flash('success', __('pos.msg_updated') ?? 'تم التحديث بنجاح');
+
             return redirect()->route('inventory.warehouses.index');
 
-        } catch (Throwable $e) {
-            session()->flash('error', 'Update failed: '.$e->getMessage());
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Warehouse Update failed', ['err' => $e->getMessage()]);
+            session()->flash('error', 'خطأ أثناء التحديث: '.$e->getMessage());
         }
     }
 
     public function render()
     {
         return view('livewire.inventory.warehouses.edit', [
-            'branches'   => $this->branches,
-            'users'      => $this->users,
+            'branches' => $this->branches,
+            'countries' => $this->countries,
+            'governorates' => $this->governorates,
+            'cities' => $this->cities,
+            'areas' => $this->areas,
             'categories' => $this->categories,
-            'products'   => $this->products,
+            'products' => $this->products,
+            'users' => $this->users,
         ]);
     }
 }

@@ -56,9 +56,9 @@ class areaController extends Controller
         $validated = $request->validated();
         $areaes=new area();
         $areaes->name=['en'=>$request->name_en,'ar'=>$request->name_ar];
-        $areaes->id_country=$request->id_country;
-        $areaes->id_governorate=$request->id_governoratees;
-        $areaes->id_city=$request->id_city;
+        $areaes->country_id=$request->country_id;
+        $areaes->governorate_id=$request->governorate_ides;
+        $areaes->city_id=$request->city_id;
         $areaes->account_id=(Auth::user()->id_account);
         $areaes->user_add=(Auth::user()->id);
         $areaes->save();
@@ -107,9 +107,9 @@ class areaController extends Controller
     $areaes= area::findorFail($request->id);
     $areaes->update([
         $areaes->name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-        $areaes->id_country=$request->id_country,
-        $areaes->id_governorate=$request->id_governoratees,
-        $areaes->id_city=$request->id_city,
+        $areaes->country_id=$request->country_id,
+        $areaes->governorate_id=$request->governorate_ides,
+        $areaes->city_id=$request->city_id,
         $areaes->notes=$request->notes,
         $areaes->user_add=(Auth::user()->id),
     ]);
@@ -149,7 +149,7 @@ class areaController extends Controller
 
   public function getcity($id)
   {
-      $city = city::where("id_governorate", $id)->pluck("name", "id");
+      $city = city::where("governorate_id", $id)->pluck("name", "id");
       return json_encode($city);
   }
 

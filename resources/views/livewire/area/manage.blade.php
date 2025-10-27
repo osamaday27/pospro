@@ -108,33 +108,33 @@
                 <div class="row g-2">
                     <div class="col-md-4">
                         <label class="form-label">{{ trans('settings_trans.country_select') }}</label>
-                        <select class="form-select" wire:model="id_country">
+                        <select class="form-select" wire:model="country_id">
                             <option value="">{{ trans('settings_trans.country_select') }}</option>
                             @foreach($countries as $c)
                                 <option value="{{ $c->id }}">{{ $c->name }}</option>
                             @endforeach
                         </select>
-                        @error('id_country') <small class="text-danger">{{ $message }}</small> @enderror
+                        @error('country_id') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">{{ trans('settings_trans.governorate_select') }}</label>
-                        <select class="form-select" wire:model="id_governoratees">
+                        <select class="form-select" wire:model="governorate_ides">
                             <option value="">{{ trans('settings_trans.governorate_select') }}</option>
                             @foreach($governoratesOptions as $g)
                                 <option value="{{ $g->id }}">{{ is_array($g->name) ? ($g->name[app()->getLocale()] ?? $g->name['ar'] ?? $g->name['en']) : $g->name }}</option>
                             @endforeach
                         </select>
-                        @error('id_governoratees') <small class="text-danger">{{ $message }}</small> @enderror
+                        @error('governorate_ides') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">{{ trans('settings_trans.city_select') }}</label>
-                        <select class="form-select" wire:model="id_city">
+                        <select class="form-select" wire:model="city_id">
                             <option value="">{{ trans('settings_trans.city_select') }}</option>
                             @foreach($citiesOptions as $ct)
                                 <option value="{{ $ct->id }}">{{ is_array($ct->name) ? ($ct->name[app()->getLocale()] ?? $ct->name['ar'] ?? $ct->name['en']) : $ct->name }}</option>
                             @endforeach
                         </select>
-                        @error('id_city') <small class="text-danger">{{ $message }}</small> @enderror
+                        @error('city_id') <small class="text-danger">{{ $message }}</small> @enderror
                     </div>
                 </div>
             </div>

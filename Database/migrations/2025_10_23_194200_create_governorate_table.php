@@ -14,7 +14,7 @@ return new class extends Migration
             $table->json('name');
 
             // اختَر النوع المتوافق مع country.id
-            $table->foreignId('id_country')
+            $table->foreignId('country_id')
                   ->constrained('country')
                   ->restrictOnDelete()
                   ->cascadeOnUpdate();
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_update')->nullable();
             $table->timestamps();
             $table->softDeletes();
-            $table->index(['id_country','status']);
+            $table->index(['country_id','status']);
         });
     }
 }

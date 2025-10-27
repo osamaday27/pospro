@@ -53,7 +53,7 @@ class nationalities_settingsController extends Controller
         $nationalitieses->name=['en'=>$request->name_en,'ar'=>$request->name_ar];
         $nationalitieses->default=$request->default;
         $nationalitieses->status=1;
-        $nationalitieses->id_country=$request->id_country;
+        $nationalitieses->country_id=$request->country_id;
         $nationalitieses->account_id=(Auth::user()->id_account);
         $nationalitieses->save();
         session()->flash('add');
@@ -101,7 +101,7 @@ class nationalities_settingsController extends Controller
     $nationalitieses= nationalities::findorFail($request->id);
     $nationalitieses->update([
         $nationalitieses->name=['en'=>$request->name_en,'ar'=>$request->name_ar],
-        $nationalitieses->id_country=$request->id_country,
+        $nationalitieses->country_id=$request->country_id,
         $nationalitieses->status=$request->status,
         $nationalitieses->default=$request->default,
 

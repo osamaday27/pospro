@@ -13,17 +13,17 @@ return new class extends Migration
             $table->json('name');
 
             // ✅ جميع الـ FK كـ BIGINT UNSIGNED (مطابقة لـ $table->id() في الجداول الأب)
-            $table->foreignId('id_country')
+            $table->foreignId('country_id')
                   ->constrained('country')
                   ->restrictOnDelete()
                   ->cascadeOnUpdate();
 
-            $table->foreignId('id_governoratees')
+            $table->foreignId('governorate_ides')
                   ->constrained('governorate')
                   ->restrictOnDelete()
                   ->cascadeOnUpdate();
 
-            $table->foreignId('id_city')
+            $table->foreignId('city_id')
                   ->constrained('city')
                   ->restrictOnDelete()
                   ->cascadeOnUpdate();
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index(['id_country','id_governoratees','id_city','status']);
+            $table->index(['country_id','governorate_ides','city_id','status']);
         });
     }
 

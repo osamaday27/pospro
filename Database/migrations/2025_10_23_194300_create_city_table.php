@@ -13,12 +13,12 @@ return new class extends Migration
     $table->json('name');
 
     // ✅ اجعلها foreignId لتطابق BIGINT UNSIGNED في country/governorate
-    $table->foreignId('id_country')
+    $table->foreignId('country_id')
           ->constrained('country')
           ->restrictOnDelete()
           ->cascadeOnUpdate();
 
-    $table->foreignId('id_governoratees')
+    $table->foreignId('governorate_ides')
           ->constrained('governorate')
           ->restrictOnDelete()
           ->cascadeOnUpdate();
@@ -30,7 +30,7 @@ return new class extends Migration
     $table->timestamps();
     $table->softDeletes();
 
-    $table->index(['id_country','id_governoratees','status']);
+    $table->index(['country_id','governorate_ides','status']);
 });
 
 

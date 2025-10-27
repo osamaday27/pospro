@@ -12,7 +12,7 @@ class nationalities extends Model
     protected $fillable = [
         'name',
         'default',
-        'id_country',
+        'country_id',
         'status',
 
     ];
@@ -23,7 +23,7 @@ class nationalities extends Model
     protected $dates = ['deleted_at'];
 
     public function country(){
-        return $this->belongsTo (country::class, 'id_country');
+        return $this->belongsTo (country::class, 'country_id');
     }
 
 }

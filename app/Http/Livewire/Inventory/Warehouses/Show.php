@@ -4,212 +4,128 @@ namespace App\Http\Livewire\Inventory\Warehouses;
 
 use Livewire\Component;
 use Illuminate\Support\Facades\DB;
-
 use App\models\inventory\warehouse as Warehouse;
-use App\models\general\branch as Branch;
-use App\User;
 
 class Show extends Component
 {
-    public ?int $warehouse_id = null;
+    public Warehouse $wh;
 
-    public $wh;
-    public array $nameArr = ['ar' => '', 'en' => ''];
-    public ?string $branchLabel = null;
-    public array $managers = [];
-    public array $categoryChips = [];
-    public array $products = [];
-    public array $stats = ['categories' => 0, 'products' => 0, 'managers' => 0];
+    public array $stats = ['categories' => 0, 'products' => 0];
+    public string $branchLabel = '';
 
-    protected string $lang = 'ar';
+    // العنوان
+    public array $address = [
+        'country'     => null,
+        'governorate' => null,
+        'city'        => null,
+        'area'        => null,
+    ];
 
-    public function mount($warehouse = null, $id = null): void
+    // الجداول المرتبطة للعرض
+    /** @var \Illuminate\Support\Collection */
+    public $managers;   // من warehouse_managers
+    /** @var \Illuminate\Support\Collection */
+    public $products;   // من warehouse_product
+    public array $categoryLabels = [];
+
+    /**
+     * مهم: نستقبل الموديل نفسه من الكنترولر (مش id)
+     * علشان يتوافق مع الراوت والبلـيد اللي هتبعته كـ :warehouse="$warehouse"
+     */
+    public function mount(Warehouse $warehouse): void
     {
-        $this->lang = app()->getLocale() ?: 'ar';
+        $this->wh = $warehouse->load('branch');
 
-        // التعرّف على المستودع
-        if ($warehouse instanceof Warehouse) {
-            $this->wh = $warehouse;
+        // اسم الفرع حسب اللغة (لو name JSON)
+        $this->branchLabel = $this->label($this->wh->branch?->name);
+
+        // العنوان من الجداول: country / governorate / city / area  (مفردة)
+        $this->address['country']     = optional(DB::table('country')->where('id', $this->wh->country_id)->first())->name;
+        $this->address['governorate'] = optional(DB::table('governorate')->where('id', $this->wh->governorate_id)->first())->name;
+        $this->address['city']        = optional(DB::table('city')->where('id', $this->wh->city_id)->first())->name;
+        $this->address['area']        = optional(DB::table('area')->where('id', $this->wh->area_id)->first())->name;
+
+        // ===== المسئولون من الجدول الصحيح warehouse_managers =====
+        $this->managers = DB::table('warehouse_managers as wm')
+            ->leftJoin('users as u', 'u.id', '=', 'wm.user_id')
+            ->where('wm.warehouse_id', $this->wh->id)
+            ->select([
+                'wm.user_id',
+                DB::raw('COALESCE(u.name, CONCAT("#", wm.user_id)) as user_name'),
+                'wm.is_primary',
+                'wm.can_issue',
+                'wm.can_receive',
+                'wm.can_adjust',
+                'wm.can_report',
+                'wm.status',
+                'wm.notes',
+            ])->get();
+
+        // ===== الأقسام المرتبطة (warehouse_category) =====
+        $cats = DB::table('warehouse_category as wc')
+            ->join('categories as c', 'c.id', '=', 'wc.category_id')
+            ->where('wc.warehouse_id', $this->wh->id)
+            ->select('c.id', 'c.name')
+            ->get();
+
+        $this->categoryLabels = $cats->map(fn ($r) => $this->label($r->name))->values()->all();
+
+        // ===== المنتجات المرتبطة (warehouse_product) =====
+        $this->products = DB::table('warehouse_product as wp')
+            ->join('products as p', 'p.id', '=', 'wp.product_id')
+            ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
+            ->where('wp.warehouse_id', $this->wh->id)
+            
+            ->select([
+                'p.id',
+                'p.sku',
+                'p.name as product_name',
+                'c.name as category_name',
+            ])->get()
+            ->map(function ($r) {
+                return (object) [
+                    'id'             => $r->id,
+                    'sku'            => $r->sku,
+                    'label'          => $this->label($r->product_name),
+                    'category_label' => $this->label($r->category_name),
+                ];
+
+            });
+
+        $this->stats = [
+            'categories' => $cats->count(),
+            'products'   => $this->products->count(),
+        ];
+    }
+
+    /** إرجاع الاسم حسب اللغة سواء كان JSON أو نص عادي */
+    private function label($raw): string
+    {
+        $lang = app()->getLocale() ?: 'ar';
+
+        if (is_array($raw)) {
+            $arr = $raw;
         } else {
-            $wid = $id ?? request()->route('warehouse') ?? request()->route('id');
-            $wid = is_object($wid) ? $wid->id : (int) $wid;
-            $this->wh = Warehouse::findOrFail($wid);
+            $arr = json_decode((string) $raw, true);
         }
-        $this->warehouse_id = (int) $this->wh->id;
 
-        // الاسم (يطبع كـ Array مهما كان شكله)
-        $this->nameArr = $this->asNameArray($this->wh->name);
-
-        // اسم الفرع (محلّي) — آمن لو JSON أو نص
-        $this->branchLabel = $this->fetchBranchLabel($this->wh->branch_id);
-
-        // المسئولون
-        $mgr = $this->toArray($this->wh->manager_ids);
-        $ids = array_values(array_filter($mgr, fn ($v) => is_numeric($v)));
-        $this->managers = empty($ids) ? [] : User::query()
-            ->select('id','name')
-            ->whereIn('id', $ids)
-            ->orderBy('name')
-            ->get()
-            ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])
-            ->values()
-            ->all();
-
-        // الأقسام
-        $catIds = $this->toArray($this->wh->category_ids);
-        if (empty($catIds) && !empty($this->wh->category_id)) {
-            $catIds = [(int) $this->wh->category_id];
+        if (is_array($arr)) {
+            return (string) ($arr[$lang] ?? ($arr['ar'] ?? ($arr['en'] ?? '')));
         }
-        $this->categoryChips = $this->fetchCategoryLabels($catIds);
-        $this->stats['categories'] = count($this->categoryChips);
 
-        // المنتجات
-        $this->products = $this->fetchWarehouseProducts($catIds, $this->wh->product_ids);
-        $this->stats['products'] = count($this->products);
-        $this->stats['managers'] = count($this->managers);
+        return (string) $raw;
     }
 
     public function render()
     {
         return view('livewire.inventory.warehouses.show', [
-            'wh'            => $this->wh,
-            'nameArr'       => $this->nameArr,
-            'branchLabel'   => $this->branchLabel,
-            'managers'      => $this->managers,
-            'categoryChips' => $this->categoryChips,
-            'products'      => $this->products,
-            'stats'         => $this->stats,
+            'wh'             => $this->wh,
+            'branchLabel'    => $this->branchLabel,
+            'address'        => $this->address,
+            'managers'       => $this->managers,
+            'categoryLabels' => $this->categoryLabels,
+            'products'       => $this->products,
+            'stats'          => $this->stats,
         ]);
-    }
-
-    /* ========== Helpers ========== */
-
-    private function toArray($raw): array
-    {
-        if (is_array($raw)) return $raw;
-        if (is_string($raw) && trim($raw) !== '') {
-            $arr = json_decode($raw, true);
-            return is_array($arr) ? $arr : [];
-        }
-        return [];
-    }
-
-    /** طبيع "name" إلى ['ar','en'] مع fallback داخلي */
-    private function asNameArray($raw): array
-    {
-        $out = ['ar' => '', 'en' => ''];
-
-        if (is_array($raw)) {
-            $out['ar'] = (string)($raw['ar'] ?? '');
-            $out['en'] = (string)($raw['en'] ?? '');
-        } elseif (is_string($raw)) {
-            $trim = trim($raw);
-            if ($trim !== '' && ($trim[0] === '{' || $trim[0] === '[')) {
-                $arr = json_decode($trim, true);
-                if (is_array($arr)) {
-                    $out['ar'] = (string)($arr['ar'] ?? '');
-                    $out['en'] = (string)($arr['en'] ?? '');
-                }
-            } else {
-                // نص عادي => اعتبره AR
-                $out['ar'] = $trim;
-            }
-        }
-
-        // fallback عرضي (لو واحدة فاضية نملأها بالأخرى)
-        if ($out['ar'] === '' && $out['en'] !== '') $out['ar'] = $out['en'];
-        if ($out['en'] === '' && $out['ar'] !== '') $out['en'] = $out['ar'];
-
-        return $out;
-    }
-
-    /** توطين أي اسم (JSON أو Array أو نص) */
-    private function localize($raw, string $lang): string
-    {
-        if (is_array($raw)) {
-            return (string) ($raw[$lang] ?? ($raw['ar'] ?? (reset($raw) ?: '')));
-        }
-        if (is_string($raw)) {
-            $trim = trim($raw);
-            if ($trim !== '' && ($trim[0] === '{' || $trim[0] === '[')) {
-                $arr = json_decode($trim, true);
-                if (is_array($arr)) {
-                    return (string) ($arr[$lang] ?? ($arr['ar'] ?? ''));
-                }
-            }
-            return $trim;
-        }
-        return (string) $raw;
-    }
-
-    private function fetchBranchLabel($branchId): ?string
-    {
-        if (!$branchId) return null;
-
-        // جِب الاسم فقط لتقليل الاستعلام
-        $row = Branch::query()->select('name')->where('id', $branchId)->first();
-        if (!$row) return null;
-
-        $label = $this->localize($row->name, $this->lang);
-        return $label !== '' ? $label : null;
-    }
-
-    private function fetchCategoryLabels(array $ids): array
-    {
-        if (empty($ids)) return [];
-        $namePath = '$."'.$this->lang.'"';
-
-        return DB::table('categories')
-            ->whereIn('id', $ids)
-            ->select(['id', DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name, '{$namePath}')) AS label")])
-            ->orderBy('id')
-            ->get()
-            ->map(fn($r) => ['id'=>$r->id,'label'=>$r->label ?: '—'])
-            ->values()
-            ->all();
-    }
-
-    private function fetchWarehouseProducts(array $categoryIds, $productIdsRaw): array
-    {
-        $productIds = $this->toArray($productIdsRaw);
-        $selectAll  = collect($productIds)->contains('__ALL__');
-
-        if (!$selectAll && empty($productIds)) return [];
-        if ($selectAll && empty($categoryIds)) return [];
-
-        $namePath = '$."'.$this->lang.'"';
-
-        $q = DB::table('products as p')
-            ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
-            ->select([
-                'p.id','p.sku','p.barcode','p.image_path','p.category_id',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$namePath}')) AS pname"),
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(p.description, '{$namePath}')) AS pdesc"),
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$namePath}')) AS cat_label"),
-            ])
-            ->orderByDesc('p.id');
-
-        if ($selectAll) {
-            $q->whereIn('p.category_id', $categoryIds);
-        } else {
-            $q->whereIn('p.id', $productIds);
-        }
-
-        return $q->get()
-            ->map(fn($r) => [
-                'id'          => $r->id,
-                'sku'         => $r->sku,
-                'barcode'     => $r->barcode,
-                'image_url'   => $this->productThumbUrl($r->image_path),
-                'name'        => $r->pname ?: '—',
-                'description' => $r->pdesc ?: '',
-                'category'    => $r->cat_label ?: '—',
-            ])->values()->all();
-    }
-
-    private function productThumbUrl(?string $path): ?string
-    {
-        if (!$path) return null;
-        return asset('attachments/'.ltrim($path,'/'));
     }
 }

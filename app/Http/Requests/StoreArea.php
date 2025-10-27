@@ -26,9 +26,9 @@ class StoreArea extends FormRequest
         return [
             'name_ar' => 'required',
             'name_en' => 'required',
-            'id_city' => 'required',
-            'id_governoratees' => 'required',
-            'id_country' => 'required',
+            'city_id' => 'required',
+            'governorate_ides' => 'required',
+            'country_id' => 'required',
         ];
     }
     public function messages()

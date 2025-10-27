@@ -23,8 +23,8 @@ class city extends Model
     /** الحقول القابلة للملء */
     protected $fillable = [
         'name',               // JSON: {"ar": "...", "en": "..."}
-        'id_country',
-        'id_governoratees',
+        'country_id',
+        'governorate_ides',
         'status',
         'user_add',
         'user_update',
@@ -46,13 +46,13 @@ class city extends Model
 
     public function country(): BelongsTo
     {
-        return $this->belongsTo(country::class, 'id_country');
+        return $this->belongsTo(country::class, 'country_id');
     }
 
     /** ملاحظة: اسم العلاقة كما تستعمله في الشفرة لديك governoratees */
     public function governoratees(): BelongsTo
     {
-        return $this->belongsTo(governorate::class, 'id_governoratees');
+        return $this->belongsTo(governorate::class, 'governorate_ides');
     }
 
     /* ======================= سكوبات مفيدة ======================= */
