@@ -2643,82 +2643,80 @@ return [
     'swal_deleted_title' => 'Deleted!',
     'swal_deleted_text' => '✅ Deleted successfully.',
     'currencies_manage' => 'Manage Currencies',
-    'saved_successfully' => ' ✅ saved successfully ' ,
-
+    'saved_successfully' => ' ✅ saved successfully ',
 
     // --- Payments / Currency / Treasury ---
-    'payment_method'   => 'Payment Method',
-    'pm_cash'          => 'Cash',
-    'pm_card'          => 'Card (Visa/Master)',
-    'pm_instapay'      => 'InstaPay',
-    'pm_wallet'        => 'e-Wallet',
+    'payment_method' => 'Payment Method',
+    'pm_cash' => 'Cash',
+    'pm_card' => 'Card (Visa/Master)',
+    'pm_instapay' => 'InstaPay',
+    'pm_wallet' => 'e-Wallet',
 
-    'currency'         => 'Currency',
-    'treasury'         => 'Treasury',
-    'branch'           => 'Branch',
+    'currency' => 'Currency',
+    'treasury' => 'Treasury',
+    'branch' => 'Branch',
 
     // --- Coupon ---
-    'coupon_code'      => 'Coupon Code',
-    'apply'            => 'Apply',
-    'coupon_applied'   => 'Coupon applied successfully',
-    'coupon_error'     => 'Failed to apply coupon',
-    'coupon_discount'  => 'Coupon Discount',
+    'coupon_code' => 'Coupon Code',
+    'apply' => 'Apply',
+    'coupon_applied' => 'Coupon applied successfully',
+    'coupon_error' => 'Failed to apply coupon',
+    'coupon_discount' => 'Coupon Discount',
 
     // --- Payment amounts ---
-    'amount_paid'      => 'Amount Paid',
-        'categories' => 'categories',
-        'products_all_selected_categories'=>'  selected all products in categories',
+    'amount_paid' => 'Amount Paid',
+    'categories' => 'categories',
+    'products_all_selected_categories' => '  selected all products in categories',
 
-    'change_due'       => 'Change Due',
+    'change_due' => 'Change Due',
 
-    
     // ... your current keys
 
-    'active'   => 'Active',
+    'active' => 'Active',
     'inactive' => 'Inactive',
-    'main'     => 'Main',
-    'sub'      => 'Sub',
+    'main' => 'Main',
+    'sub' => 'Sub',
 
     'wh' => [
         'title_details' => 'Warehouse Details',
-        'no_branch'     => 'No branch',
+        'no_branch' => 'No branch',
 
         'sections' => 'section(s)',
         'products' => 'product(s)',
 
-        'btn_back'  => 'Back',
-        'btn_edit'  => 'Edit',
+        'btn_back' => 'Back',
+        'btn_edit' => 'Edit',
         'btn_print' => 'Print',
-        'last_update'=> 'Last updated',
+        'last_update' => 'Last updated',
 
-        'block_info'  => 'Warehouse Information',
-        'name_ar'     => 'Name (AR)',
-        'name_en'     => 'Name (EN)',
-        'code'        => 'Code',
-        'branch'      => 'Branch',
-        'address'     => 'Address',
+        'block_info' => 'Warehouse Information',
+        'name_ar' => 'Name (AR)',
+        'name_en' => 'Name (EN)',
+        'code' => 'Code',
+        'branch' => 'Branch',
+        'address' => 'Address',
 
-        'block_managers'  => 'Managers',
-        'no_managers'     => 'No managers assigned',
-    'wh.msg_deleted'=>'Deleted Done ',
+        'block_managers' => 'Managers',
+        'no_managers' => 'No managers assigned',
+        'wh.msg_deleted' => 'Deleted Done ',
 
-        'block_categories'=> 'Categories',
-        'no_categories'   => 'No categories linked to this warehouse',
+        'block_categories' => 'Categories',
+        'no_categories' => 'No categories linked to this warehouse',
 
-        'block_products'  => 'Products in Warehouse',
-        'no_products'     => 'No products to display. Please configure categories/products for this warehouse.',
+        'block_products' => 'Products in Warehouse',
+        'no_products' => 'No products to display. Please configure categories/products for this warehouse.',
     ],
-        'wh.total'=>'Total ',
- // ...
-    'address'         => 'Address',
-    'select'          => 'Select',
-    'report'          => 'Inventory Reports',
-    'adjust'          => 'Stock Adjustment',
-    'receive'         => 'Stock Receipt',
-    'issue'           => 'Stock Issue',
-    'primary_keeper'  => 'Primary Storekeeper',
-    'assign'          => 'Assign',
-        'all_categories'=>'All categories',
-
+    'wh.total' => 'Total ',
+    // ...
+    'address' => 'Address',
+    'select' => 'Select',
+    'report' => 'Inventory Reports',
+    'adjust' => 'Stock Adjustment',
+    'receive' => 'Stock Receipt',
+    'issue' => 'Stock Issue',
+    'primary_keeper' => 'Primary Storekeeper',
+    'assign' => 'Assign',
+    'all_categories' => 'All categories',
+    'hint_optional_if_columns_exist' => 'Hint: This section is optional and will only run if the specified columns are present in the database table.',
 
 ];
