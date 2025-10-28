@@ -9,12 +9,12 @@ use App\Http\Controllers\financemovementscontroller;
 use App\Http\Controllers\financereceiptcontroller;
 use App\Http\Controllers\general\branchcontroller;
 use App\Http\Controllers\inventory\alertscontroller;
+use App\Http\Controllers\Inventory\balancescontroller;
 use App\Http\Controllers\inventory\countscontroller;
 use App\Http\Controllers\inventory\dscontroller;
 use App\Http\Controllers\inventory\inventorycontroller;
 use App\Http\Controllers\inventory\purchasescontroller;
 use App\Http\Controllers\inventory\settingscontroller;
-use App\Http\Controllers\Inventory\stockbalancecontroller;
 use App\Http\Controllers\inventory\transactionscontroller;
 use App\Http\Controllers\inventory\warehousescontroller;
 use App\Http\Controllers\offers\couponscontroller;
@@ -130,7 +130,7 @@ Route::group(
             Route::get('warehouses/{id}/edit', [warehousescontroller::class, 'edit'])->name('inventory.warehouses.edit');     // {id}
             Route::post('warehouses/{id}/update', [warehousescontroller::class, 'update'])->name('inventory.warehouses.update');
             Route::post('warehouses/{id}/delete', [warehousescontroller::class, 'destroy'])->name('inventory.warehouses.destroy');
-            Route::get('warehouses/{warehouse}', [warehousescontroller::class,'show'])->name('inventory.warehouses.show');
+            Route::get('warehouses/{warehouse}', [warehousescontroller::class, 'show'])->name('inventory.warehouses.show');
             // 📋 Counts
             Route::get('counts', [countscontroller::class, 'index'])->name('inventory.counts.index');
             Route::post('counts/filter', [countscontroller::class, 'filter'])->name('inventory.counts.filter');
@@ -164,13 +164,12 @@ Route::group(
         });
         Route::get('inv/ds', [dscontroller::class, 'index'])->name('inv.ds');
 
-        Route::prefix('inventory')->group(function () {
-            // صفحة رصيد المخزن — اسم راوت صغير
-            Route::get('balance', [stockbalancecontroller::class, 'index'])->name('inv.balance');
+        Route::prefix('inventory')->name('inventory.')->group(function () {
+    Route::get('balances',        [balancescontroller::class, 'index'])->name('balances.index');
+    Route::get('balances/export', [balancescontroller::class, 'export'])->name('balances.export');
+    Route::get('balances/print',  [balancescontroller::class, 'print'])->name('balances.print');
+});
 
-            // إعادة بناء جدول الرصيد من الحركات (اختياري)
-            Route::post('balance/rebuild', [stockbalancecontroller::class, 'rebuild'])->name('inv.balance.rebuild');
-        });
         Route::prefix('inventory')->group(function () {
             Route::get('purchases', [purchasescontroller::class, 'index'])->name('purchases.index');
             Route::get('purchases/create', [purchasescontroller::class, 'create'])->name('purchases.create');
@@ -192,6 +191,8 @@ Route::group(
             // تعديل حركة موجودة
             Route::get('transactions/{id}/edit', [transactionscontroller::class, 'edit'])
                 ->name('trx.edit');
+
+                
         });
         // مجموعة مسارات الـ POS
         Route::prefix('pos')

@@ -15,9 +15,10 @@ class transactionscontroller extends Controller
     {
         return view('inventory.transactions.create');
     }
-
-    public function edit($id)
+   /** GET /inventory/transactions/{id}/edit */
+    public function edit(int $id)
     {
+        // يعرض Blade فيه @livewire('inventory.transactions.edit', ['id'=>$id])
         return view('inventory.transactions.edit', compact('id'));
     }
 

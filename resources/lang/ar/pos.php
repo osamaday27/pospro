@@ -2749,4 +2749,19 @@ return [
     'assign'          => 'إسناد للمخزن',
     'all_categories'=>'كل الأقسام',
     'hint_optional_if_columns_exist'=>'تلميح: يُنفذ هذا الجزء فقط إذا كانت الأعمدة موجودة في الجدول (اختياري)',
-];
+    'deleted_successfully' => '✅ تم الحذف بنجاح.',
+  'choose_warehouse_first' => 'اختر المخزن أولاً',
+    'no_units_for_product'   => 'لا توجد وحدات مسجّلة لهذا المنتج',
+    // ...
+        'form_errors_title' => 'أخطاء في النموذج',
+
+// ...
+    'swal_delete_title' => 'تحذير',
+    'swal_delete_text'  => '⚠️ هل أنت متأكد أنك تريد حذف هذا السجل؟ لا يمكن التراجع عن هذه العملية!',
+    'swal_confirm'      => 'نعم، احذفها',
+    'swal_cancel'       => 'إلغاء',
+
+    'swal_deleted'      => 'تم الحذف!',
+    'swal_deleted_text' => '✅ تم الحذف بنجاح.',
+    // ...
+  ];

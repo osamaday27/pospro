@@ -2718,5 +2718,19 @@ return [
     'assign' => 'Assign',
     'all_categories' => 'All categories',
     'hint_optional_if_columns_exist' => 'Hint: This section is optional and will only run if the specified columns are present in the database table.',
+    'deleted_successfully' => '✅ deleted successfully',
+        'form_errors_title' => 'Form errors',
+
+    'choose_warehouse_first' => 'Choose a warehouse first',
+    'no_units_for_product'   => 'No units registered for this product',
+       // ...
+    'swal_delete_title' => 'Warning',
+    'swal_delete_text'  => '⚠️ Are you sure you want to delete this record? This action cannot be undone!',
+    'swal_confirm'      => 'Yes, delete it',
+    'swal_cancel'       => 'Cancel',
+
+    'swal_deleted'      => 'Deleted!',
+    'swal_deleted_text' => '✅ Deleted successfully.',
+    // ...
 
 ];

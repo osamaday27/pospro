@@ -3,9 +3,23 @@
 @section('title') {{ __('pos.inventory_transactions_title') }} @stop
 
 @section('content')
-<div class="page-wrap">
-   
+    <div class="wtpi"></div>
 
-    @livewire('inventory.transactions.index')
+
+    <div class="container-fluid px-3">
+            @livewire('inventory.transactions.index')
+
+    </div>
 </div>
 @endsection
+
+
+<style>
+  /* White background layer behind everything */
+  .wtpi{
+    position: fixed;      /* يغطي الشاشة كلها */
+    inset: 0;             /* top/right/bottom/left: 0 */
+    background: #fff;     /* أبيض صافي */
+    z-index: -1;          /* خلف كل المحتوى */
+  }
+</style>
