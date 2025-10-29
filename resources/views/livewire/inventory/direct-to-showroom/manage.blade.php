@@ -25,10 +25,26 @@
     @endif
 
     <style>
-        .stylish-card{border:1px solid rgba(0,0,0,.06)}
-        .header-brand{background:linear-gradient(135deg,#1a5490 0%,#2a6fb9 100%);color:#fff;border-radius:16px;padding:1rem 1.25rem}
-        .table thead th{background:#f8f9fc;white-space:nowrap}
-        .table td,.table th{vertical-align:middle}
+        .stylish-card {
+            border: 1px solid rgba(0, 0, 0, .06)
+        }
+
+        .header-brand {
+            background: linear-gradient(135deg, #1a5490 0%, #2a6fb9 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 1rem 1.25rem
+        }
+
+        .table thead th {
+            background: #f8f9fc;
+            white-space: nowrap
+        }
+
+        .table td,
+        .table th {
+            vertical-align: middle
+        }
     </style>
 
     <div class="header-brand mb-3">
@@ -44,23 +60,25 @@
                 <div class="col-lg-3">
                     <label class="form-label mb-1"><i class="mdi mdi-calendar"></i> تاريخ الحركة</label>
                     <input type="date" class="form-control" wire:model="movement_date">
-                    @error('movement_date') <small class="text-danger">{{ $message }}</small> @enderror
+                    @error('movement_date')
+                        <small class="text-danger">{{ $message }}</small>
+                    @enderror
                 </div>
 
                 {{-- المخزن --}}
-                <div class="col-lg-4">
+                <div class="col-lg-4" wire:ignore>
                     <label class="form-label mb-1"><i class="mdi mdi-warehouse"></i> المخزن</label>
-                    <select class="form-select" wire:model="warehouse_id">
+                    <select class="form-select select2-warehouse" id="warehouseSelect">
                         <option value="">— اختر المخزن —</option>
                         @foreach ($warehouses as $w)
                             <option value="{{ $w->id }}">
-                                {{ is_string($w->name) ? $w->name : ($w->name['ar'] ?? ($w->name['en'] ?? $w->name)) }}
+                                {{ is_string($w->name) ? $w->name : $w->name['ar'] ?? ($w->name['en'] ?? $w->name) }}
                             </option>
                         @endforeach
                     </select>
-                    @error('warehouse_id') <small class="text-danger">{{ $message }}</small> @enderror
-                    <div class="form-text">سيتم فلترة المنتجات بناءً على هذا المخزن.</div>
                 </div>
+
+
 
                 {{-- المورّد (اختياري) --}}
                 <div class="col-lg-5">
@@ -69,7 +87,7 @@
                         <option value="">— بدون مورّد —</option>
                         @foreach ($suppliers as $s)
                             <option value="{{ $s->id }}">
-                                {{ is_string($s->name) ? $s->name : ($s->name['ar'] ?? ($s->name['en'] ?? $s->name)) }}
+                                {{ is_string($s->name) ? $s->name : $s->name['ar'] ?? ($s->name['en'] ?? $s->name) }}
                             </option>
                         @endforeach
                     </select>
@@ -95,7 +113,7 @@
                         </div>
 
                         <button type="button" class="btn btn-outline-primary rounded-pill px-3 shadow-sm"
-                                wire:click="addRow">
+                            wire:click="addRow">
                             <i class="mdi mdi-plus"></i> إضافة صنف
                         </button>
                     </div>
@@ -120,69 +138,56 @@
                                 <tr>
                                     <td class="text-center">
                                         <button type="button" class="btn btn-light btn-sm"
-                                                wire:click="removeRow({{ $i }})" title="حذف السطر">
+                                            wire:click="removeRow({{ $i }})" title="حذف السطر">
                                             <i class="mdi mdi-trash-can-outline text-danger"></i>
                                         </button>
                                     </td>
+                                    <td wire:ignore>
+                                        <select class="form-select select2-product" data-index="{{ $i }}"
+                                            {{ !$warehouse_id ? 'disabled' : '' }}>
+                                            <option value="">
+                                                {{ $warehouse_id ? 'اختر المنتج' : 'اختر المخزن أولًا' }}</option>
+                                            @foreach ($products as $p)
+                                                @php
+                                                    $pid = is_array($p) ? $p['id'] ?? null : $p->id ?? null;
+                                                    if (is_array($p)) {
+                                                        $nameArray = $p['name'] ?? [];
+                                                        if (is_array($nameArray)) {
+                                                            $pname =
+                                                                $nameArray['ar'] ??
+                                                                ($nameArray['en'] ??
+                                                                    (array_values($nameArray)[0] ?? ''));
+                                                        } else {
+                                                            $pname = (string) $nameArray;
+                                                        }
+                                                    } else {
+                                                        $pname = $p->name ?? '';
+                                                    }
+                                                @endphp
 
-                          {{-- المنتج --}}
-<td>
-    <select class="form-select"
-            wire:model="rows.{{ $i }}.product_id"
-            wire:change="refreshUnits({{ $i }})"
-            {{ !$warehouse_id ? 'disabled' : '' }}>
-        <option value="">
-            {{ $warehouse_id ? 'اختر المنتج' : 'اختر المخزن أولًا' }}
-        </option>
+                                                <option value="{{ $pid }}">{{ $pname }}</option>
+                                            @endforeach
 
-        @php
-            $locale = app()->getLocale() ?: 'ar';
-            // دالة صغيرة لترجمة القيمة (مصفوفة/JSON/نص)
-            $tr = function ($val) use ($locale) {
-                if (is_array($val)) {
-                    return (string)($val[$locale] ?? (reset($val) ?: ''));
-                }
-                if (is_string($val)) {
-                    $j = json_decode($val, true);
-                    if (json_last_error() === JSON_ERROR_NONE && is_array($j)) {
-                        return (string)($j[$locale] ?? (reset($j) ?: ''));
-                    }
-                    return $val; // نص عادي
-                }
-                return (string)($val ?? '');
-            };
-        @endphp
+                                        </select>
+                                    </td>
 
-        @foreach ($products as $p)
-            @php
-                $pid   = is_array($p) ? ($p['id'] ?? null) : ($p->id ?? null);
-                $pname = $tr(is_array($p) ? ($p['name'] ?? '') : ($p->name ?? ''));
-                $psku  = $tr(is_array($p) ? ($p['sku']  ?? '') : ($p->sku  ?? ''));
-            @endphp
 
-            @if($pid)
-                <option value="{{ $pid }}">
-                    {{ $pname }} @if(!empty($psku)) [{{ $psku }}] @endif
-                </option>
-            @endif
-        @endforeach
-    </select>
-    @error("rows.$i.product_id") <small class="text-danger">{{ $message }}</small> @enderror
-</td>
 
 
                                     {{-- الوحدة --}}
                                     <td>
                                         <select class="form-select" wire:model="rows.{{ $i }}.unit_id"
-                                                {{ empty($rows[$i]['product_id']) ? 'disabled' : '' }}>
+                                            {{ empty($rows[$i]['product_id']) ? 'disabled' : '' }}>
                                             <option value="">
                                                 {{ !empty($rows[$i]['product_id']) ? 'اختر الوحدة' : 'اختر المنتج أولًا' }}
                                             </option>
-                                            @foreach (($unitsOptions[$i] ?? []) as $u)
+                                            @foreach ($unitsOptions[$i] ?? [] as $u)
                                                 <option value="{{ $u['id'] }}">{{ $u['name'] }}</option>
                                             @endforeach
                                         </select>
-                                        @error("rows.$i.unit_id") <small class="text-danger">{{ $message }}</small> @enderror
+                                        @error("rows.$i.unit_id")
+                                            <small class="text-danger">{{ $message }}</small>
+                                        @enderror
                                         <div class="form-text">لا تظهر هنا إلا الوحدات المعرفة لهذا المنتج.</div>
                                     </td>
 
@@ -196,13 +201,20 @@
                                     {{-- الكمية --}}
                                     <td>
                                         <input type="number" step="0.0001" class="form-control text-center"
-                                               wire:model.lazy="rows.{{ $i }}.qty" placeholder="0.0000">
-                                        @error("rows.$i.qty") <small class="text-danger">{{ $message }}</small> @enderror
+                                            wire:model.lazy="rows.{{ $i }}.qty" placeholder="0.0000">
+                                        @error("rows.$i.qty")
+                                            <small class="text-danger">{{ $message }}</small>
+                                        @enderror
                                     </td>
 
-                                    <td><input type="date" class="form-control" wire:model="rows.{{ $i }}.expiry_date"></td>
-                                    <td><input type="text" class="form-control" wire:model.lazy="rows.{{ $i }}.batch_no" placeholder="BATCH-001"></td>
-                                    <td><input type="text" class="form-control" wire:model.lazy="rows.{{ $i }}.reason" placeholder="سبب (اختياري)"></td>
+                                    <td><input type="date" class="form-control"
+                                            wire:model="rows.{{ $i }}.expiry_date"></td>
+                                    <td><input type="text" class="form-control"
+                                            wire:model.lazy="rows.{{ $i }}.batch_no"
+                                            placeholder="BATCH-001"></td>
+                                    <td><input type="text" class="form-control"
+                                            wire:model.lazy="rows.{{ $i }}.reason"
+                                            placeholder="سبب (اختياري)"></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -214,7 +226,7 @@
                         <i class="mdi mdi-content-save-outline"></i> حفظ
                     </button>
                     <button type="button" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm"
-                            wire:click="resetForm">
+                        wire:click="resetForm">
                         <i class="mdi mdi-refresh"></i> إعادة ضبط
                     </button>
                 </div>
@@ -223,3 +235,47 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('livewire:load', function() {
+
+    // 🏠 تهيئة Select2 للمخازن
+    function initWarehouseSelect() {
+        $('.select2-warehouse').select2({
+            placeholder: "اختر المخزن",
+            width: '100%'
+        }).off('change').on('change', function() {
+            const val = $(this).val();
+            // ✅ استدعاء الدالة الصحيحة في Livewire
+            @this.call('warehouseChanged', val);
+        });
+    }
+
+    // 📦 تهيئة Select2 للمنتجات
+    function initProductSelects() {
+        $('.select2-product').select2({
+            placeholder: "ابحث عن المنتج...",
+            width: '100%'
+        }).off('change').on('change', function() {
+            const index = $(this).data('index');
+            const val = $(this).val();
+            @this.set(`rows.${index}.product_id`, val);
+            @this.call('refreshUnits', index);
+        });
+    }
+
+    // ▶️ أول تحميل
+    initWarehouseSelect();
+    initProductSelects();
+
+    // ♻️ إعادة التهيئة بعد أي تحديث في DOM Livewire
+    Livewire.hook('message.processed', () => {
+        initWarehouseSelect();
+        initProductSelects();
+    });
+
+    // 📢 عند تحديث المنتجات من السيرفر
+    window.addEventListener('products-updated', () => {
+        initProductSelects();
+    });
+});
+</script>

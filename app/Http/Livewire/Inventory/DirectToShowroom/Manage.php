@@ -141,22 +141,26 @@ class Manage extends Component
     {
         $this->mount();
     }
+public function warehouseChanged($val): void
+{
+    $this->warehouse_id = (int)$val;
+    $this->loadProductsForWarehouse($this->warehouse_id);
 
-    /* ============= تحميل المنتجات المرتبطة بالمخزن فقط ============= */
-    public function updatedWarehouseId($val): void
-    {
-        $this->loadProductsForWarehouse((int)$val);
-
-        // صفّر المنتجات المختارة غير المتاحة بالمخزن الحالي
-        $validIds = array_column($this->products,'id');
-        foreach ($this->rows as $i => $r) {
-            if (!empty($r['product_id']) && !in_array((int)$r['product_id'], $validIds, true)) {
-                $this->rows[$i]['product_id'] = null;
-                $this->rows[$i]['unit_id']    = null;
-                $this->rows[$i]['uom']        = null;
-            }
+    // تصفية الصفوف من منتجات غير مرتبطة
+    $validIds = array_column($this->products, 'id');
+    foreach ($this->rows as $i => $r) {
+        if (!empty($r['product_id']) && !in_array((int)$r['product_id'], $validIds, true)) {
+            $this->rows[$i]['product_id'] = null;
+            $this->rows[$i]['unit_id']    = null;
+            $this->rows[$i]['uom']        = null;
         }
     }
+
+    // 🔔 أرسل إشعار للواجهة لتعيد تهيئة Select2
+    $this->dispatchBrowserEvent('products-updated');
+}
+
+
 
     private function loadProductsForWarehouse(int $warehouseId): void
     {
