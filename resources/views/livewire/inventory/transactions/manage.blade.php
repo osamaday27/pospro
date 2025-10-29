@@ -1,5 +1,4 @@
 <div class="container-fluid">
-
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -15,31 +14,61 @@
     @endif
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
-            <i class="mdi mdi-alert-circle-outline me-2"></i><strong>{{ __('pos.form_errors_title') }}</strong>
-            <ul class="mb-0 mt-2">@foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach</ul>
+            <i class="mdi mdi-alert-circle-outline me-2"></i>
+            <strong>{{ __('pos.form_errors_title') }}</strong>
+            <ul class="mb-0 mt-2">
+                @foreach ($errors->all() as $e) <li>{{ $e }}</li> @endforeach
+            </ul>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
+
+    @php
+        $locale = app()->getLocale() ?: 'ar';
+        // حلاّل بسيط لأي قيمة ممكن تكون JSON متعدد اللغات
+        $resolveName = function($val) use ($locale) {
+            if (is_string($val) && strlen($val) && $val[0]==='{') {
+                $arr = json_decode($val, true) ?: [];
+                return $arr[$locale] ?? $arr['ar'] ?? $arr['en'] ?? $val;
+            }
+            if (is_array($val)) {
+                return $val[$locale] ?? $val['ar'] ?? $val['en'] ?? reset($val);
+            }
+            return $val;
+        };
+    @endphp
 
     <style>
         .stylish-card{border:1px solid rgba(0,0,0,.06)}
         .table thead th{background:#f8f9fc; white-space:nowrap}
         .table td,.table th{vertical-align:middle}
-        .preview-chip{display:flex;align-items:center;gap:.5rem;background:#f8fafc;border:1px dashed rgba(0,0,0,.08);border-radius:12px;padding:.35rem .6rem;margin-top:.4rem;font-size:.85rem;color:#4b5563}
+        .preview-chip{
+            display:flex;align-items:center;gap:.5rem;background:#f8fafc;
+            border:1px dashed rgba(0,0,0,.08);border-radius:12px;
+            padding:.35rem .6rem;margin-top:.4rem;font-size:.85rem;color:#4b5563
+        }
         .preview-chip i{opacity:.7}
         .hero{
             background: linear-gradient(135deg,#1a5490 0%,#2f6fb3 50%,#4a89cc 100%);
-            color:#fff;border-radius:18px;padding:18px 18px;margin-bottom:14px
+            color:#fff;border-radius:18px;padding:18px;margin-bottom:14px
         }
+        .kpi-card{
+            background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:16px;
+            box-shadow:0 8px 24px rgba(0,0,0,.05); padding:14px
+        }
+        .kpi-label{color:#6b7280;font-size:.8rem}
+        .kpi-value{font-weight:800;font-size:1.25rem}
     </style>
 
     {{-- Hero Header --}}
     <div class="hero d-flex align-items-center justify-content-between">
         <div>
-            <div class="fw-bold fs-5"><i class="mdi mdi-swap-horizontal-bold me-1"></i> {{ __('pos.trx_form_title') }}</div>
-            <div class="small text-white-50">{{ __('pos.trx_index_subtitle') }}</div>
+            <div class="fw-bold fs-5">
+                <i class="mdi mdi-swap-horizontal-bold me-1"></i> {{ __('pos.trx_form_title') }}
+            </div>
+            <div class="small text-white-75">{{ __('pos.trx_index_subtitle') }}</div>
         </div>
-        
+       
     </div>
 
     <div class="card shadow-sm rounded-4 stylish-card mb-4">
@@ -73,7 +102,9 @@
                             wire:model="warehouse_from_id"
                             @disabled(! in_array($type, ['out','transfer']))>
                         <option value="">{{ __('pos.choose') }}</option>
-                        @foreach($warehouses as $w) <option value="{{ $w->id }}">{{ $w->name }}</option> @endforeach
+                        @foreach($warehouses as $w)
+                            <option value="{{ $w->id }}">{{ $resolveName($w->name) }}</option>
+                        @endforeach
                     </select>
                     @error('warehouse_from_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
@@ -85,7 +116,9 @@
                             wire:model="warehouse_to_id"
                             @disabled(! in_array($type, ['in','transfer','direct_add']))>
                         <option value="">{{ __('pos.choose') }}</option>
-                        @foreach($warehouses as $w) <option value="{{ $w->id }}">{{ $w->name }}</option> @endforeach
+                        @foreach($warehouses as $w)
+                            <option value="{{ $w->id }}">{{ $resolveName($w->name) }}</option>
+                        @endforeach
                     </select>
                     @error('warehouse_to_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
@@ -125,7 +158,10 @@
                                     @php
                                         $pid = (int)($row['product_id'] ?? 0);
                                         $unitsForThis = $pid ? ($unitsByProduct[$pid] ?? []) : [];
-                                        $warehouseReady = in_array($type, ['out','transfer']) ? (int)$warehouse_from_id : (int)$warehouse_to_id;
+                                        // المخزن الفعّال (منطق يطابق الكومبوننت)
+                                        $warehouseReady = in_array($type, ['out','transfer'])
+                                            ? (int)$warehouse_from_id
+                                            : (int)$warehouse_to_id;
                                     @endphp
                                     <tr wire:key="line-{{ $i }}">
                                         <td class="text-center">
@@ -134,30 +170,52 @@
                                             </button>
                                         </td>
 
-                                        {{-- المنتج (يظهر فقط بعد اختيار المخزن) --}}
-                                        <td>
-                                            <select class="form-select"
-                                                    wire:model="rows.{{ $i }}.product_id"
-                                                    wire:change="refreshOnhand({{ $i }})"
-                                                    @disabled(! $warehouseReady)>
-                                                <option value="">
-                                                    {{ $warehouseReady ? __('pos.choose_product') : __('pos.choose_warehouse_first') }}
-                                                </option>
-                                                @foreach($products as $p)
-                                                    <option value="{{ $p->id }}">
-                                                        {{ $p->name }} @if(!empty($p->sku)) [{{ $p->sku }}] @endif
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error("rows.$i.product_id") <small class="text-danger">{{ $message }}</small> @enderror
-                                            <div class="form-text">
-                                                @if(!$warehouseReady)
-                                                    {{ __('pos.choose_warehouse_first') }}
-                                                @else
-                                                    {{ __('pos.hint_product') }}
-                                                @endif
-                                            </div>
-                                        </td>
+                                  @php
+    $locale = app()->getLocale() ?: 'ar';
+    $resolveName = function($val) use ($locale) {
+        if (is_string($val) && strlen($val) && $val[0]==='{') {
+            $arr = json_decode($val, true) ?: [];
+            return $arr[$locale] ?? $arr['ar'] ?? $arr['en'] ?? $val;
+        }
+        if (is_array($val)) return $val[$locale] ?? $val['ar'] ?? $val['en'] ?? reset($val);
+        return $val;
+    };
+    // المخزن الفعّال (لازم تختار From لو النوع out/transfer، وتختار To لو in/direct_add/transfer)
+    $warehouseReady = in_array($type, ['out','transfer']) ? (int)$warehouse_from_id : (int)$warehouse_to_id;
+@endphp
+
+{{-- المنتج --}}
+<td>
+    <select class="form-select"
+            wire:model="rows.{{ $i }}.product_id"
+            wire:change="refreshOnhand({{ $i }})"
+            {{ !$warehouseReady ? 'disabled' : '' }}>
+        <option value="">
+            {{ $warehouseReady ? __('pos.choose_product') : __('pos.choose_warehouse_first') }}
+        </option>
+        @foreach($products as $p)
+            @php
+                $pname = $resolveName($p->name ?? ($p['name'] ?? ''));
+                $psku  = isset($p->sku) ? $resolveName($p->sku) : (isset($p['sku']) ? $resolveName($p['sku']) : null);
+                $pid   = is_object($p) ? $p->id : ($p['id'] ?? null);
+            @endphp
+            <option value="{{ $pid }}">{{ $pname }} @if($psku)[{{ $psku }}]@endif</option>
+        @endforeach
+    </select>
+    @error("rows.$i.product_id") <small class="text-danger">{{ $message }}</small> @enderror
+    <div class="form-text">
+        @if(!$warehouseReady)
+            {{ __('pos.choose_warehouse_first') }}
+        @else
+            {{ __('pos.hint_product') }}
+        @endif
+    </div>
+
+    {{-- ملاحظة تشخيصية صغيرة: العدد الحالي --}}
+    <div class="small text-muted mt-1">
+        {{ __('pos.products_count') ?? 'عدد المنتجات المتاحة' }}: {{ $products?->count() ?? 0 }}
+    </div>
+</td>
 
                                         {{-- الوحدة (المقيدة بوحدات المنتج فقط) --}}
                                         <td>
@@ -225,27 +283,60 @@
         </div>
     </div>
 
-    {{-- SweetAlert2 حذف صف --}}
+    {{-- SweetAlert2 + KPI --}}
     @once
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
-            function confirmDelete(id) {
+            // حذف صف
+            function confirmDelete(index) {
                 Swal.fire({
-                    title: '{{ __("pos.swal_delete_title") }}',
-                    text: '{{ __("pos.swal_delete_text") }}',
+                    title: '{{ __('pos.swal_delete_title', [], $locale) ?: 'تحذير' }}',
+                    text: '{{ __('pos.swal_delete_text', [], $locale) ?: '⚠️ هل تريد حذف هذا السطر؟ لا يمكن التراجع!' }}',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#198754',
                     cancelButtonColor: '#0d6efd',
-                    confirmButtonText: '{{ __("pos.swal_confirm") }}',
-                    cancelButtonText: '{{ __("pos.swal_cancel") }}'
+                    confirmButtonText: '{{ __('pos.swal_confirm', [], $locale) ?: 'نعم، احذف' }}',
+                    cancelButtonText: '{{ __('pos.swal_cancel', [], $locale) ?: 'إلغاء' }}'
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        Livewire.emit('deleteConfirmed', id);
-                        Swal.fire('{{ __("pos.swal_deleted") }}', '{{ __("pos.swal_deleted_text") }}', 'success');
+                        Livewire.emit('deleteConfirmed', index);
+                        Swal.fire(
+                            '{{ __('pos.swal_deleted', [], $locale) ?: 'تم الحذف!' }}',
+                            '{{ __('pos.swal_deleted_text', [], $locale) ?: '✅ تم حذف السطر بنجاح.' }}',
+                            'success'
+                        );
                     }
-                })
+                });
             }
+
+            // KPI updater
+            (function () {
+              function updateKpis(totals) {
+                const fmt = (n, d=0) => (Number(n||0)).toLocaleString(undefined,{minimumFractionDigits:d, maximumFractionDigits:d});
+                const rows = document.getElementById('kpi-rows');
+                const qty  = document.getElementById('kpi-qty');
+                const bu   = document.getElementById('kpi-bu');
+                if (rows) rows.textContent = fmt(totals.rows);
+                if (qty)  qty.textContent  = fmt(totals.qty, 4);
+                if (bu)   bu.textContent   = fmt(totals.qty_bu, 4);
+              }
+
+              // ابدأ بالقيم الحالية (لو المكوّن أرسل $totals)
+              updateKpis(@json($totals ?? ['rows'=>0,'qty'=>0,'qty_bu'=>0]));
+
+              function attach() {
+                if (window.Livewire && typeof Livewire.on === 'function') {
+                  Livewire.on('balances-kpis', updateKpis); // مكوّن يبث هذا الحدث مع القيم
+                  return true;
+                }
+                return false;
+              }
+              if (!attach()) {
+                document.addEventListener('livewire:load', attach);
+                document.addEventListener('livewire:init', attach);
+              }
+            })();
         </script>
     @endonce
 </div>
