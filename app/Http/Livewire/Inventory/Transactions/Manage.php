@@ -3,35 +3,41 @@
 namespace App\Http\Livewire\Inventory\Transactions;
 
 use Livewire\Component;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Arr;
 use Carbon\Carbon;
 
 // Models
-use App\models\inventory\warehouse       as Warehouse;
-use App\models\inventory\stock_transaction      as StockTransaction;
+use App\models\inventory\warehouse as Warehouse;
+use App\models\inventory\stock_transaction as StockTransaction;
 use App\models\inventory\stock_transaction_line as StockTransactionLine;
 
 class Manage extends Component
 {
-    public $trx_date;
-    public $type = 'out'; // in | out | transfer | direct_add
+    /* -------------------- رأس الحركة -------------------- */
+    public string $trx_date;
+    public string $type = 'out'; // in | out | transfer | direct_add
     public $warehouse_from_id = null;
     public $warehouse_to_id   = null;
-    public $notes = null;
+    public $notes             = null;
 
-    /** @var array<int, array> rows: product_id, unit_id?, uom, qty, expiry_date, batch_no, reason, onhand */
-    public $rows = [];
+    /* -------------------- تفاصيل السطور -------------------- */
+    /** @var array<int,array> */
+    public array $rows = []; // product_id, unit_id, uom, qty, expiry_date, batch_no, reason, onhand
 
-    /** map[product_id] = list of ['id','name','code?'] للـ unit */
+    /** map[product_id] = array of units [{id,name,code?}] */
     public array $unitsByProduct = [];
+
+    /* منتجات المخزن الفعّال (برصيد فقط) */
+    public $products = [];
 
     protected $listeners = ['deleteConfirmed' => 'removeRow'];
 
-    /* ===================== i18n helpers ===================== */
+    /* -------------------- Helpers -------------------- */
     private function locale(): string { return app()->getLocale() ?: 'ar'; }
+
     private function t($value): string
     {
         $loc = $this->locale();
@@ -50,6 +56,7 @@ class Manage extends Component
     {
         $this->trx_date = now()->toDateString();
         $this->rows = [ $this->blankRow() ];
+        $this->reloadProductsForWarehouse();
         $this->rebuildUnitsMap();
     }
 
@@ -67,13 +74,14 @@ class Manage extends Component
         ];
     }
 
-    /* ===================== Reactivity ===================== */
+    /* -------------------- Reactivity -------------------- */
     public function updatedType()            { $this->afterWarehouseChange(); }
     public function updatedWarehouseFromId() { $this->afterWarehouseChange(); }
     public function updatedWarehouseToId()   { $this->afterWarehouseChange(); }
 
     private function afterWarehouseChange(): void
     {
+        $this->reloadProductsForWarehouse();
         $this->sanitizeRowsProductsToWarehouse();
         $this->rebuildUnitsMap();
         $this->refreshAllOnhand();
@@ -85,30 +93,17 @@ class Manage extends Component
             $i = (int)$m[1];
 
             if ($m[2] === 'product_id') {
-                $wid = $this->effectiveWarehouse();
-                if (!$wid) {
-                    $this->rows[$i]['product_id'] = '';
-                    $this->addError('warehouse_required','اختر المخزن أولًا.');
-                    return;
-                }
-
-                $validProducts = $this->getProductsWithOnhand($wid)->pluck('id')->all();
-                if (!in_array((int)$value, $validProducts, true)) {
-                    $this->rows[$i] = $this->blankRow();
-                } else {
-                    $this->rebuildUnitsMap();
-                    $pid   = (int)$value;
-                    $list  = $pid ? ($this->unitsByProduct[$pid] ?? []) : [];
-                    $first = $list[0] ?? null;
-                    $this->rows[$i]['unit_id'] = $first ? (int)$first['id'] : '';
-                    $this->rows[$i]['uom']     = $first ? ($first['code'] ?? $first['name'] ?? '') : '';
-                }
+                // عند تغيير المنتج: اضبط أول وحدة متاحة له
+                $pid = (int)$value;
+                $this->rebuildUnitsMap([$pid]);
+                $first = $pid ? ($this->unitsByProduct[$pid][0] ?? null) : null;
+                $this->rows[$i]['unit_id'] = $first ? (int)$first['id'] : '';
+                $this->rows[$i]['uom']     = $first ? ($first['code'] ?? $first['name'] ?? '') : '';
             }
 
             if ($m[2] === 'unit_id') {
-                $pid  = (int)($this->rows[$i]['product_id'] ?? 0);
-                $list = $pid ? ($this->unitsByProduct[$pid] ?? []) : [];
-                $u    = collect($list)->firstWhere('id', (int)$value);
+                $pid = (int)($this->rows[$i]['product_id'] ?? 0);
+                $u   = collect($this->unitsByProduct[$pid] ?? [])->firstWhere('id',(int)$value);
                 $this->rows[$i]['uom'] = $u ? ($u['code'] ?? $u['name'] ?? '') : '';
             }
 
@@ -116,7 +111,7 @@ class Manage extends Component
         }
     }
 
-    /* ===================== Validation ===================== */
+    /* -------------------- Validation -------------------- */
     public function rules(): array
     {
         $allowed   = ['in','out','transfer','direct_add'];
@@ -125,18 +120,16 @@ class Manage extends Component
         return [
             'trx_date' => ['required','date'],
             'type'     => ['required', Rule::in($allowed)],
-
             'warehouse_from_id' => [
                 'nullable',
                 Rule::requiredIf(fn() => in_array($this->type,['out','transfer'])),
                 'integer','exists:warehouses,id'
             ],
-            'warehouse_to_id'   => [
+            'warehouse_to_id' => [
                 'nullable',
-                Rule::requiredIf(fn() => in_array($this->type,['in','transfer','direct_add'])) ,
+                Rule::requiredIf(fn() => in_array($this->type,['in','transfer','direct_add'])),
                 'integer','exists:warehouses,id'
             ],
-
             'rows'                => ['required','array','min:1'],
             'rows.*.product_id'   => ['required','integer','min:1','exists:products,id'],
             'rows.*.unit_id'      => $hasUnitId ? ['nullable','integer','min:1','exists:unit,id'] : ['nullable'],
@@ -148,49 +141,9 @@ class Manage extends Component
         ];
     }
 
-    public function messages(): array
-    {
-        return [
-            'trx_date.required'          => 'يرجى تحديد تاريخ الحركة',
-            'type.required'              => 'اختر نوع الحركة',
-            'warehouse_from_id.required' => 'اختر مخزن المصدر',
-            'warehouse_to_id.required'   => 'اختر مخزن الوجهة',
-            'rows.required'              => 'أضف على الأقل صفًا واحدًا',
-            'rows.*.product_id.required' => 'اختر الصنف',
-            'rows.*.qty.required'        => 'أدخل الكمية',
-            'rows.*.qty.not_in'          => 'لا يجوز أن تكون الكمية صفرًا',
-        ];
-    }
+    /* -------------------- مصادر البيانات -------------------- */
 
-    /* ===================== Rows ops ===================== */
-    public function addRow(): void
-    {
-        $this->rows[] = $this->blankRow();
-        $this->sanitizeRowsProductsToWarehouse();
-        $this->rebuildUnitsMap();
-    }
-
-    public function removeRow($i): void
-    {
-        unset($this->rows[$i]);
-        $this->rows = array_values($this->rows);
-        $this->rebuildUnitsMap();
-    }
-
-    /* ===================== Onhand ===================== */
-    public function refreshOnhand(int $i): void
-    {
-        $wid = $this->effectiveWarehouse();
-        $pid = (int)($this->rows[$i]['product_id'] ?? 0);
-        $uom = (string)($this->rows[$i]['uom'] ?? '');
-        $this->rows[$i]['onhand'] = $this->getOnhand($wid, $pid, $uom);
-    }
-
-    public function refreshAllOnhand(): void
-    {
-        foreach (array_keys($this->rows) as $i) $this->refreshOnhand($i);
-    }
-
+    /** المخزن الفعّال بحسب نوع الحركة */
     private function effectiveWarehouse(): ?int
     {
         return match ($this->type) {
@@ -200,40 +153,49 @@ class Manage extends Component
         };
     }
 
-    private function getOnhand(?int $warehouseId, int $productId, string $uom=''): float
-    {
-        if (!$warehouseId || !$productId) return 0.0;
-        if (!DB::getSchemaBuilder()->hasTable('stock_balances')) return 0.0;
-
-        $q = DB::table('stock_balances')
-            ->where('warehouse_id', $warehouseId)
-            ->where('product_id',  $productId);
-
-        if ($uom !== '') $q->where('uom', $uom);
-
-        // الرصيد الفعلي: COALESCE بين onhand و quantity_in_basic_unit
-        $row = $q->selectRaw('COALESCE(onhand, quantity_in_basic_unit, 0) AS onhand')->first();
-
-        return (float)($row->onhand ?? 0.0);
-    }
-
-    /* ===================== Products with balance (>0) ===================== */
-    private function getProductsWithOnhand(int $warehouseId)
+    /**
+     * المنتجات ذات رصيد > 0 في المخزن المحدد + مرتبطة بالمخزن كـ Active
+     * مع احترام قيود الأقسام إن وُجدت. (DISTINCT لتجنّب تكرار البند عبر باتشات/وحدات متعددة)
+     */
+    private function queryProductsWithOnhand(int $warehouseId)
     {
         $schema = DB::getSchemaBuilder();
-        $cols = ['p.id','p.name'];
-        if ($schema->hasColumn('products','sku'))     $cols[] = 'p.sku';
-        if ($schema->hasColumn('products','barcode')) $cols[] = 'p.barcode';
 
-        $rows = DB::table('stock_balances as sb')
+        // قيود الأقسام (اختياري)
+        $allowedCategories = DB::table('warehouse_category')
+            ->where('warehouse_id', $warehouseId)
+            ->where('status','active')
+            ->pluck('category_id')
+            ->all();
+
+        $hasCategoryConstraint = count($allowedCategories) > 0;
+
+        $q = DB::table('stock_balances as sb')
             ->join('products as p','p.id','=','sb.product_id')
-            ->where('sb.warehouse_id', $warehouseId)
-            ->whereRaw('COALESCE(sb.onhand, sb.quantity_in_basic_unit, 0) > 0')
-            ->when($schema->hasColumn('products','status'), fn($q)=>$q->where('p.status','active'))
-            ->groupBy('p.id','p.name', ...(array)array_diff($cols,['p.id','p.name']))
-            ->orderBy('p.name')
-            ->get($cols);
+            ->join('warehouse_product as wp', function($j) use ($warehouseId){
+                $j->on('wp.product_id','=','sb.product_id')
+                  ->where('wp.warehouse_id','=',$warehouseId)
+                  ->where('wp.status','=','active');
+            })
+            ->where('sb.warehouse_id',$warehouseId)
+            ->where('sb.onhand','>',0);
 
+        if ($schema->hasColumn('products','status')) {
+            $q->where('p.status','active');
+        }
+
+        if ($hasCategoryConstraint && $schema->hasColumn('products','category_id')) {
+            $q->whereIn('p.category_id', $allowedCategories);
+        }
+
+        // نختار أعمدة المنتج فقط مع DISTINCT
+        $cols = ['p.id','p.name'];
+        if ($schema->hasColumn('products','sku'))     { $cols[] = 'p.sku'; }
+        if ($schema->hasColumn('products','barcode')) { $cols[] = 'p.barcode'; }
+
+        $rows = $q->distinct()->orderBy('p.name')->get($cols);
+
+        // ترجمات (name / sku / barcode) لو JSON
         return $rows->map(function($p){
             $p->name = $this->t($p->name);
             if (isset($p->sku))     $p->sku     = $this->t($p->sku);
@@ -242,24 +204,20 @@ class Manage extends Component
         });
     }
 
-    private function productsForCurrentWarehouse()
+    private function reloadProductsForWarehouse(): void
     {
         $wid = $this->effectiveWarehouse();
-        if (!$wid) return collect();
-        return $this->getProductsWithOnhand($wid);
+        $this->products = $wid ? $this->queryProductsWithOnhand($wid) : collect();
     }
 
     private function sanitizeRowsProductsToWarehouse(): void
     {
         $wid = $this->effectiveWarehouse();
         if (!$wid) {
-            foreach ($this->rows as $i => $r) {
-                $this->rows[$i] = $this->blankRow();
-            }
+            foreach ($this->rows as $i => $r) $this->rows[$i] = $this->blankRow();
             return;
         }
-
-        $valid = $this->getProductsWithOnhand($wid)->pluck('id')->all();
+        $valid = collect($this->products)->pluck('id')->all();
         foreach ($this->rows as $i => $r) {
             if (!empty($r['product_id']) && !in_array((int)$r['product_id'], $valid, true)) {
                 $this->rows[$i] = $this->blankRow();
@@ -267,58 +225,49 @@ class Manage extends Component
         }
     }
 
-    /* ===================== Units (from products.units_matrix / unit_id) ===================== */
-    private function rebuildUnitsMap(): void
+    /* -------------------- وحدات المنتج -------------------- */
+    private function rebuildUnitsMap(?array $onlyProductIds = null): void
     {
-        $pids = [];
-        foreach ($this->rows as $r) if (!empty($r['product_id'])) $pids[] = (int)$r['product_id'];
-        $pids = array_values(array_unique($pids));
-        $this->unitsByProduct = $this->getUnitsForProducts($pids);
-    }
-
-    private function getUnitsForProducts(array $productIds): array
-    {
-        $productIds = array_values(array_filter(array_unique(array_map('intval', $productIds))));
-        $map = [];
-        if (empty($productIds)) return $map;
+        $productIds = $onlyProductIds ?? array_values(array_unique(array_map(
+            'intval',
+            array_filter(array_column($this->rows,'product_id') ?: [])
+        )));
+        if (empty($productIds)) { $this->unitsByProduct = $this->unitsByProduct; return; }
 
         $schema = DB::getSchemaBuilder();
         $pcols  = ['id'];
         if ($schema->hasColumn('products','units_matrix')) $pcols[] = 'units_matrix';
         if ($schema->hasColumn('products','unit_id'))      $pcols[] = 'unit_id';
 
-        $products = DB::table('products')->whereIn('id', $productIds)->get($pcols);
-
+        $products = DB::table('products')->whereIn('id',$productIds)->get($pcols);
         $allUnitIds = [];
         $byProduct  = [];
+
         foreach ($products as $p) {
             $list = [];
-
             if (isset($p->units_matrix) && $p->units_matrix) {
                 $raw = json_decode($p->units_matrix, true);
                 if (is_array($raw)) {
-                    foreach ($raw as $entry) {
-                        if (is_array($entry)) {
-                            $uid = $entry['unit_id'] ?? $entry['id'] ?? null;
+                    foreach ($raw as $e) {
+                        if (is_array($e)) {
+                            $uid = $e['unit_id'] ?? $e['id'] ?? null;
                             if ($uid) $list[] = (int)$uid;
-                        } elseif (is_numeric($entry)) {
-                            $list[] = (int)$entry;
+                        } elseif (is_numeric($e)) {
+                            $list[] = (int)$e;
                         }
                     }
                 }
             }
-
             if (empty($list) && isset($p->unit_id) && $p->unit_id) {
                 $list[] = (int)$p->unit_id;
             }
-
             $list = array_values(array_unique($list));
             $byProduct[(int)$p->id] = $list;
             $allUnitIds = array_merge($allUnitIds, $list);
         }
 
         $allUnitIds = array_values(array_unique($allUnitIds));
-        if (empty($allUnitIds)) { foreach ($productIds as $pid) $map[$pid] = []; return $map; }
+        if (empty($allUnitIds)) return;
 
         $ucols = ['id','name'];
         if ($schema->hasColumn('unit','code')) $ucols[] = 'code';
@@ -336,23 +285,21 @@ class Manage extends Component
                     ];
                 }
             }
-            $map[$pid] = array_values($arr);
+            $this->unitsByProduct[$pid] = array_values($arr);
         }
-        return $map;
     }
 
     private function validateUnitsBelongToProducts(): void
     {
         if (!Schema::hasColumn('stock_transaction_lines','unit_id')) return;
 
-        $this->rebuildUnitsMap();
         foreach ($this->rows as $i => $r) {
             $pid = (int)($r['product_id'] ?? 0);
             $uid = (int)($r['unit_id'] ?? 0);
-            if ($uid === 0) continue;
+            if (!$pid || !$uid) continue;
             $allowed = collect($this->unitsByProduct[$pid] ?? [])->pluck('id')->all();
             if (!in_array($uid, $allowed, true)) {
-                $this->addError("rows.$i.unit_id", 'الوحدة المختارة غير مسجّلة لهذا المنتج.');
+                $this->addError("rows.$i.unit_id",'الوحدة المختارة غير مسجّلة لهذا المنتج.');
             }
         }
         if ($this->getErrorBag()->isNotEmpty()) {
@@ -360,7 +307,82 @@ class Manage extends Component
         }
     }
 
-    /* ===================== Balances & Save ===================== */
+    /* -------------------- الرصيد -------------------- */
+    public function refreshOnhand(int $i): void
+    {
+        $wid = $this->effectiveWarehouse();
+        $pid = (int)($this->rows[$i]['product_id'] ?? 0);
+        $uom = (string)($this->rows[$i]['uom'] ?? '');
+        $this->rows[$i]['onhand'] = $this->getOnhand($wid,$pid,$uom);
+    }
+
+    public function refreshAllOnhand(): void
+    {
+        foreach (array_keys($this->rows) as $i) $this->refreshOnhand($i);
+    }
+
+    private function getOnhand(?int $warehouseId, int $productId, string $uom=''): float
+    {
+        if (!$warehouseId || !$productId) return 0.0;
+        if (!DB::getSchemaBuilder()->hasTable('stock_balances')) return 0.0;
+        $q = DB::table('stock_balances')
+            ->where('warehouse_id',$warehouseId)
+            ->where('product_id',$productId);
+        if ($uom !== '') $q->where('uom',$uom);
+        $row = $q->select('onhand')->first();
+        return (float)($row->onhand ?? 0.0);
+    }
+
+    private function assertNotExceedingOnhand(): void
+    {
+        if (!in_array($this->type, ['out','transfer'])) return;
+        foreach ($this->rows as $i => $r) {
+            $qty = (float)($r['qty'] ?? 0);
+            $onh = (float)($r['onhand'] ?? 0);
+            if ($qty > $onh) $this->addError("rows.$i.qty",'الكمية المُدخلة تتجاوز الرصيد المتاح.');
+        }
+        if ($this->getErrorBag()->isNotEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages($this->getErrorBag()->toArray());
+        }
+    }
+
+    /* -------------------- Checks ربط المنتج بالمخزن/القسم -------------------- */
+    private function assertProductAllowedInWarehouse(): void
+    {
+        $wid = $this->effectiveWarehouse();
+        if (!$wid) return;
+
+        $allowedCats = DB::table('warehouse_category')
+            ->where('warehouse_id',$wid)->where('status','active')->pluck('category_id')->all();
+        $hasCatConstraint = count($allowedCats) > 0;
+
+        foreach ($this->rows as $i => $r) {
+            $pid = (int)($r['product_id'] ?? 0);
+            if (!$pid) continue;
+
+            $exists = DB::table('warehouse_product')
+                ->where('warehouse_id',$wid)
+                ->where('product_id',$pid)
+                ->where('status','active')
+                ->exists();
+            if (!$exists) {
+                $this->addError("rows.$i.product_id",'المنتج غير مُسجّل على هذا المخزن.');
+            }
+
+            if ($hasCatConstraint && Schema::hasColumn('products','category_id')) {
+                $pCat = (int) DB::table('products')->where('id',$pid)->value('category_id');
+                if ($pCat && !in_array($pCat,$allowedCats,true)) {
+                    $this->addError("rows.$i.product_id",'قسم المنتج غير مسموح لهذا المخزن.');
+                }
+            }
+        }
+
+        if ($this->getErrorBag()->isNotEmpty()) {
+            throw \Illuminate\Validation\ValidationException::withMessages($this->getErrorBag()->toArray());
+        }
+    }
+
+    /* -------------------- حفظ وترحيل -------------------- */
     private function nextTrxNumber(): string
     {
         $date = now()->format('Ymd');
@@ -368,7 +390,6 @@ class Manage extends Component
         $last = DB::table('stock_transactions')
             ->where('trx_no','like',$prefix.'%')
             ->orderByDesc('id')->value('trx_no');
-
         $seq = 1;
         if ($last && preg_match('/-(\d{4})$/',$last,$m)) $seq = (int)$m[1]+1;
         return $prefix.str_pad((string)$seq,4,'0',STR_PAD_LEFT);
@@ -376,12 +397,12 @@ class Manage extends Component
 
     private function bumpBalance(int $warehouseId, int $productId, string $uom, float $delta): void
     {
-        if (!$warehouseId || !$productId || !DB::getSchemaBuilder()->hasTable('stock_balances')) return;
+        if (!DB::getSchemaBuilder()->hasTable('stock_balances')) return;
 
-        $sql = "INSERT INTO stock_balances (warehouse_id, product_id, uom, onhand, created_at, updated_at)
+        $ins = "INSERT INTO stock_balances (warehouse_id, product_id, uom, onhand, created_at, updated_at)
                 VALUES (?, ?, ?, ?, NOW(), NOW())
                 ON DUPLICATE KEY UPDATE onhand = onhand + VALUES(onhand), updated_at = NOW()";
-        DB::statement($sql, [$warehouseId, $productId, $uom, $delta]);
+        DB::statement($ins, [$warehouseId, $productId, $uom, $delta]);
     }
 
     private function applyToBalance(string $type, $fromId, $toId, int $productId, string $uom, float $qty): void
@@ -396,42 +417,44 @@ class Manage extends Component
         }
     }
 
-    private function assertNotExceedingOnhand(): void
-    {
-        if (!in_array($this->type, ['out','transfer'])) return;
-        foreach ($this->rows as $i => $r) {
-            $qty = (float)($r['qty'] ?? 0);
-            $onh = (float)($r['onhand'] ?? 0);
-            if ($qty > $onh) $this->addError("rows.$i.qty", 'الكمية المُدخلة تتجاوز الرصيد المتاح.');
-        }
-        if ($this->getErrorBag()->isNotEmpty()) {
-            throw \Illuminate\Validation\ValidationException::withMessages($this->getErrorBag()->toArray());
-        }
-    }
-
     private function normalizeNotes($notes): ?array
     {
-        if (is_array($notes)) return ['ar'=> (string)Arr::get($notes,'ar',''), 'en'=> (string)Arr::get($notes,'en','')];
+        if (is_array($notes)) return ['ar'=>(string)Arr::get($notes,'ar',''), 'en'=>(string)Arr::get($notes,'en','')];
         if (is_string($notes)) {
-            $d = json_decode($notes, true);
+            $d = json_decode($notes,true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($d)) return $this->normalizeNotes($d);
-            return ['ar'=> trim($notes), 'en'=> ''];
+            return ['ar'=>trim($notes), 'en'=>''];
         }
         return null;
+    }
+
+    public function addRow(): void
+    {
+        $this->rows[] = $this->blankRow();
+        $this->sanitizeRowsProductsToWarehouse();
+    }
+
+    public function removeRow($i): void
+    {
+        unset($this->rows[$i]);
+        $this->rows = array_values($this->rows);
     }
 
     public function save()
     {
         $this->validate();
-
         if ($this->type === 'transfer' && (int)$this->warehouse_from_id === (int)$this->warehouse_to_id) {
             $this->addError('warehouse_to_id','لا يمكن أن يكون المصدر هو نفسه الوجهة.');
             return;
         }
 
+        $this->reloadProductsForWarehouse();   // تأمين آخر حالة
+        $this->sanitizeRowsProductsToWarehouse();
+        $this->rebuildUnitsMap();
         $this->validateUnitsBelongToProducts();
         $this->refreshAllOnhand();
         $this->assertNotExceedingOnhand();
+        $this->assertProductAllowedInWarehouse();
 
         $hasUnitId = Schema::hasColumn('stock_transaction_lines', 'unit_id');
         $notes = $this->normalizeNotes($this->notes);
@@ -486,15 +509,18 @@ class Manage extends Component
         }
     }
 
-    /* ===================== Render ===================== */
+    /* -------------------- Render -------------------- */
     public function render()
     {
         $warehouses = Warehouse::orderBy('name')->get(['id','name']);
-        $products   = $this->productsForCurrentWarehouse(); // منتجات ذات رصيد فقط في المخزن الفعّال
+
+        $products = $this->products instanceof \Illuminate\Support\Collection
+                  ? $this->products
+                  : collect($this->products);
 
         return view('livewire.inventory.transactions.manage', [
             'warehouses'     => $warehouses,
-            'products'       => $products,
+            'products'       => $products,           // منتجات برصيد فقط داخل المخزن الفعّال
             'unitsByProduct' => $this->unitsByProduct,
         ]);
     }
