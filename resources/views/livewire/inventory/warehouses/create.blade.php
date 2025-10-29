@@ -1,6 +1,5 @@
 {{-- resources/views/livewire/inventory/warehouses/create.blade.php --}}
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"/>
 
 <style>
     :root{

@@ -82,45 +82,52 @@
                     @error('warehouse_type') <div class="text-danger small">{{ $message }}</div> @enderror
                 </div>
 
-                {{-- العنوان: دولة ← محافظة ← مدينة ← منطقة --}}
-                <div class="col-md-8">
-                    <label class="form-label fw-bold"><i class="mdi mdi-map-marker-outline"></i> {{ __('pos.address') ?? 'العنوان' }}</label>
-                    <div class="row g-2">
-                        <div class="col-md-3">
-                            <select class="form-select" wire:model="country_id">
-                                <option value="">{{ __('pos.country') }}</option>
-                                @foreach(($countries ?? []) as $c)
-                                    <option value="{{ data_get($c,'id') }}">{{ data_get($c,'name') }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-select" wire:model="governorate_id" @disabled(!$country_id)>
-                                <option value="">{{ __('pos.governorate') }}</option>
-                                @foreach(($governorates ?? []) as $g)
-                                    <option value="{{ data_get($g,'id') }}">{{ data_get($g,'name') }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-select" wire:model="city_id" @disabled(!$governorate_id)>
-                                <option value="">{{ __('pos.city') }}</option>
-                                @foreach(($cities ?? []) as $ci)
-                                    <option value="{{ data_get($ci,'id') }}">{{ data_get($ci,'name') }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <select class="form-select" wire:model="area_id" @disabled(!$city_id)>
-                                <option value="">{{ __('pos.area') }}</option>
-                                @foreach(($areas ?? []) as $ar)
-                                    <option value="{{ data_get($ar,'id') }}">{{ data_get($ar,'name') }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div class="help mt-2">{{ __('pos.address_help') ?? 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.' }}</div>
-                </div>
+              {{-- العنوان: دولة ← محافظة ← مدينة ← منطقة --}}
+<div class="col-md-8">
+    <label class="form-label fw-bold">
+        <i class="mdi mdi-map-marker-outline"></i> {{ __('pos.address') ?? 'العنوان' }}
+    </label>
+    <div class="row g-2">
+        <div class="col-md-3">
+            <select class="form-select" wire:model="country_id">
+                <option value="">{{ __('pos.country') }}</option>
+                @foreach(($countries ?? []) as $c)
+                    <option value="{{ data_get($c, 'id') }}">{{ data_get($c, 'label') }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select class="form-select" wire:model="governorate_id" @disabled(!$country_id)>
+                <option value="">{{ __('pos.governorate') }}</option>
+                @foreach(($governorates ?? []) as $g)
+                    <option value="{{ data_get($g, 'id') }}">{{ data_get($g, 'label') }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select class="form-select" wire:model="city_id" @disabled(!$governorate_id)>
+                <option value="">{{ __('pos.city') }}</option>
+                @foreach(($cities ?? []) as $ci)
+                    <option value="{{ data_get($ci, 'id') }}">{{ data_get($ci, 'label') }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <select class="form-select" wire:model="area_id" @disabled(!$city_id)>
+                <option value="">{{ __('pos.area') }}</option>
+                @foreach(($areas ?? []) as $ar)
+                    <option value="{{ data_get($ar, 'id') }}">{{ data_get($ar, 'label') }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="help mt-2">
+        {{ __('pos.address_help') ?? 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.' }}
+    </div>
+</div>
 
                 {{-- الأقسام --}}
                 <div class="col-md-4">

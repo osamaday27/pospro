@@ -14,81 +14,110 @@ class warehouse extends Model
 {
     use HasFactory, HasTranslations, SoftDeletes;
 
+    /** 🔹 اسم الجدول */
     protected $table = 'warehouses';
 
+    /** 🔹 المفتاح الأساسي */
     protected $primaryKey = 'id';
 
-    public $incrementing = true;
-
+    /** 🔹 نوع المفتاح */
     protected $keyType = 'int';
 
+    /** 🔹 تمكين auto increment */
+    public $incrementing = true;
+
+    /** 🔹 الحقول القابلة للتعبئة */
     protected $fillable = [
         'name',
         'code',
         'branch_id',
         'status',
         'warehouse_type',
-        'manager_ids',
         'address',
-        'category_id',   // للتوافق الخلفي (قسم واحد)
-        'category_ids',  // ✅ الجديد (أكثر من قسم أو "__ALL__")
-        'product_ids',
+        'country_id',
+        'governorate_id',
+        'city_id',
+        'area_id',
     ];
 
-    protected array $translatable = ['name'];
+    /** 🔹 الحقول القابلة للترجمة */
+    public array $translatable = ['name'];
 
+    /** 🔹 التحويل التلقائي للأنواع */
     protected $casts = [
         'name' => 'array',
-        'manager_ids' => 'array',
-        'category_ids' => 'array',
-        'product_ids' => 'array',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
+    /* -----------------------------------------------------------------
+     | العلاقات الأساسية
+     -----------------------------------------------------------------*/
+
+    // 🏢 الفرع التابع له المخزن
     public function branch(): BelongsTo
     {
         return $this->belongsTo(\App\models\general\branch::class, 'branch_id');
     }
 
-    public function scopeActive($q)
+    // 🌍 الدولة
+    public function country(): BelongsTo
     {
-        return $q->where('status', 'active');
+        return $this->belongsTo(\App\models\customer\country::class, 'country_id');
     }
 
-    public function scopeForBranch($q, ?int $branchId)
+    // 🏙️ المحافظة
+    public function governorate(): BelongsTo
     {
-        return $branchId ? $q->where('branch_id', $branchId) : $q;
+        return $this->belongsTo(\App\models\customer\governorate::class, 'governorate_id');
     }
 
-    public function setCodeAttribute($value): void
+    // 🏘️ المدينة
+    public function city(): BelongsTo
     {
-        $this->attributes['code'] = strtoupper(trim((string) $value));
+        return $this->belongsTo(\App\models\customer\city::class, 'city_id');
     }
 
+    // 📍 المنطقة
+    public function area(): BelongsTo
+    {
+        return $this->belongsTo(\App\models\customer\area::class, 'area_id');
+    }
+
+    /* -----------------------------------------------------------------
+     | علاقات الربط (Pivot Tables)
+     -----------------------------------------------------------------*/
+
+    // 📦 المنتجات المرتبطة بالمخزن
     public function products(): BelongsToMany
     {
         return $this->belongsToMany(
-            \App\models\product\product::class, // عدّل للمسار الصحيح عندك
+            \App\models\product\product::class,
             'warehouse_product',
             'warehouse_id',
             'product_id'
         )->withPivot('status')->withTimestamps();
     }
 
+    // 🧩 الفئات المرتبطة بالمخزن
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(
-            \App\models\product\category::class, // عدّل للمسار الصحيح عندك
+            \App\models\product\category::class,
             'warehouse_category',
             'warehouse_id',
             'category_id'
         )->withPivot('status')->withTimestamps();
     }
 
+    // 👥 المديرين (الصفوف من الجدول الفرعي)
     public function managerRows(): HasMany
     {
-        return $this->hasMany(\App\Models\inventory\WarehouseManager::class, 'warehouse_id');
+        return $this->hasMany(\App\models\inventory\warehouse_manager::class, 'warehouse_id');
     }
 
+    // 👥 المديرين (علاقة BelongsToMany للمستخدمين)
     public function managers(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -96,7 +125,74 @@ class warehouse extends Model
             'warehouse_managers',
             'warehouse_id',
             'user_id'
-        )->withPivot('is_primary', 'can_issue', 'can_receive', 'can_adjust', 'can_report', 'status', 'notes')
-            ->withTimestamps();
+        )->withPivot(
+            'is_primary',
+            'can_issue',
+            'can_receive',
+            'can_adjust',
+            'can_report',
+            'status',
+            'notes'
+        )->withTimestamps();
+    }
+
+    /* -----------------------------------------------------------------
+     | سكوبات (Scopes)
+     -----------------------------------------------------------------*/
+
+    /** 🔹 المخازن النشطة فقط */
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    /** 🔹 المخازن الخاصة بفرع معين */
+    public function scopeForBranch($query, ?int $branchId)
+    {
+        return $branchId ? $query->where('branch_id', $branchId) : $query;
+    }
+
+    /** 🔹 المخازن الرئيسية فقط */
+    public function scopeMain($query)
+    {
+        return $query->where('warehouse_type', 'main');
+    }
+
+    /** 🔹 المخازن الفرعية فقط */
+    public function scopeSub($query)
+    {
+        return $query->where('warehouse_type', 'sub');
+    }
+
+    /* -----------------------------------------------------------------
+     | Accessors & Mutators
+     -----------------------------------------------------------------*/
+
+    /** 🔹 حفظ الكود بأحرف كبيرة */
+    public function setCodeAttribute($value): void
+    {
+        $this->attributes['code'] = strtoupper(trim((string) $value));
+    }
+
+    /** 🔹 اسم المخزن حسب اللغة الحالية */
+    public function getTranslatedNameAttribute(): string
+    {
+        return $this->getTranslation('name', app()->getLocale() ?? 'ar');
+    }
+
+    /** 🔹 نص نوع المخزن */
+    public function getTypeLabelAttribute(): string
+    {
+        return $this->warehouse_type === 'main'
+            ? __('pos.main_warehouse') ?? 'رئيسي'
+            : __('pos.sub_warehouse') ?? 'فرعي';
+    }
+
+    /** 🔹 نص حالة المخزن */
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->status === 'active'
+            ? __('pos.active') ?? 'نشط'
+            : __('pos.inactive') ?? 'غير نشط';
     }
 }
