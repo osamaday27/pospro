@@ -6,292 +6,102 @@ use App\models\inventory\batch;
 use App\models\inventory\reorder_level;
 use App\models\inventory\serial;
 use App\models\inventory\stock_transaction_line;
-use App\models\unit\unit;
+use App\models\supplier\supplier;
+use App\models\unit\unit as UnitModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-// علاقات خارجية
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-// مخازن (بحسب كودك الحالي)
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\DB;
-use Spatie\Translatable\HasTranslations;
 
 class product extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'products';
-
     protected $guarded = [];
 
-    /** الحقول القابلة للترجمة */
-    public $translatable = ['name', 'description'];
-
-    /** التحويلات (Casts) */
     protected $casts = [
-        'name' => 'array',
-        'description' => 'array',
-        'units_matrix' => 'array',   // هيكل: minor/middle/major => unit_id/cost/price/factor
-        'expiry_enabled' => 'boolean',
-        'expiry_value' => 'integer',
-        'expiry_weekdays' => 'array',
-        'category_id' => 'integer',
-        'supplier_id' => 'integer', // فعّل لو عندك العمود
-
+        'department_id'   => 'integer',
+        'supplier_id'     => 'integer',
+        'default_unit_id' => 'integer',
+        'purchase_unit_id'=> 'integer',
+        'sale_unit_id'    => 'integer',
+        'has_expiry'      => 'boolean',
+        'user_id'         => 'integer',
     ];
 
     /* ========= العلاقات الأساسية ========= */
 
+    // القسم (categories) عبر department_id
     public function category(): BelongsTo
     {
-        return $this->belongsTo(category::class);
+        return $this->belongsTo(category::class, 'department_id');
     }
 
-    /**
-     * الوحدة الافتراضية للمنتج (لو عندك عمود unit_id على الجدول).
-     * إن ما كنت تستخدمه، سيظل الكود آمن.
-     */
-    public function unit()
+// ...
+
+public function department(): BelongsTo
+{
+    // alias لعلاقة القسم، نفس الـ FK department_id
+    return $this->belongsTo(category::class, 'department_id');
+}
+    // المورّد
+    public function supplier(): BelongsTo
     {
-        return $this->belongsTo(\App\models\unit\unit::class, 'unit_id');
+        return $this->belongsTo(supplier::class, 'supplier_id');
     }
 
-    public function getUnitsMapAttribute(): array
+    // وحدات الربط الثلاث على المنتج نفسه
+    public function defaultUnit(): BelongsTo
     {
-        $arr = [];
-        // ناخد الـ raw سواء من attributes أو من خاصية Eloquent
-        $raw = $this->attributes['units_matrix'] ?? $this->units_matrix ?? null;
-
-        if (is_array($raw)) {
-            $arr = $raw;
-        } elseif (is_string($raw)) {
-            $raw = trim($raw);
-            if ($raw !== '') {
-                $decoded = json_decode($raw, true);
-                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-                    $arr = $decoded;
-                }
-            }
-        } elseif (is_object($raw)) {
-            $arr = (array) $raw;
-        }
-
-        // تأكد من إنه Array
-        return is_array($arr) ? $arr : [];
+        return $this->belongsTo(UnitModel::class, 'default_unit_id');
     }
 
-    /**
-     * 🧩 أداة مساعدة اختيارية:
-     * ترجّع options/map/default لاستخدامها مباشرةً في الـ UI
-     */
-    public function saleUnitOptions(): array
+    public function purchaseUnit(): BelongsTo
     {
-        $options = [];
-        $map = [];
-        $default = null;
-
-        $matrix = $this->units_map; // يستخدم الـ accessor الآمن بالأعلى
-
-        foreach (['minor', 'middle', 'major'] as $key) {
-            if (! isset($matrix[$key])) {
-                continue;
-            }
-            $label = $matrix[$key]['label'] ?? ucfirst($key);
-            $price = (float) ($matrix[$key]['price'] ?? 0);
-            $options[$key] = $label;
-            $map[$key] = ['price' => $price, 'uom' => $label];
-        }
-
-        if (! empty($this->sale_unit_key) && isset($options[$this->sale_unit_key])) {
-            $default = $this->sale_unit_key;
-        } else {
-            $default = array_key_first($options);
-        }
-
-        // fallback لو مفيش أي وحدات
-        if (empty($options)) {
-            $uomName = $this->unit?->name;
-            if (is_array($uomName)) {
-                $uomName = $uomName[app()->getLocale()] ?? ($uomName['ar'] ?? (reset($uomName) ?: 'وحدة'));
-            }
-            $uomName = $uomName ?: 'وحدة';
-            $options = ['base' => $uomName];
-            $map = ['base' => ['price' => 0.0, 'uom' => $uomName]];
-            $default = 'base';
-        }
-
-        return [
-            'options' => $options,
-            'map' => $map,
-            'defaultUnitKey' => $default,
-        ];
+        return $this->belongsTo(UnitModel::class, 'purchase_unit_id');
     }
 
-    public function transactions()
+    public function saleUnit(): BelongsTo
+    {
+        return $this->belongsTo(UnitModel::class, 'sale_unit_id');
+    }
+
+    // صفوف جدول product_units (small/medium/large)
+    public function productUnits(): HasMany
+    {
+        return $this->hasMany(ProductUnit::class, 'product_id');
+    }
+
+    // حركات المخزون
+    public function transactions(): HasMany
     {
         return $this->hasMany(stock_transaction_line::class, 'product_id');
     }
 
-    public function batches()
+    // الباتشات
+    public function batches(): HasMany
     {
-        return $this->hasMany(batch::class);
+        return $this->hasMany(batch::class, 'product_id');
     }
 
-    public function serials()
+    // السيريالات
+    public function serials(): HasMany
     {
-        return $this->hasMany(serial::class);
+        return $this->hasMany(serial::class, 'product_id');
     }
 
-    public function reorderLevel()
+    // حد إعادة الطلب
+    public function reorderLevel(): HasOne
     {
-        return $this->hasOne(reorder_level::class);
+        return $this->hasOne(reorder_level::class, 'product_id');
     }
 
-    /* ========= أدوات الوحدات من units_matrix ========= */
-
-    /** يعيد كائن وحدة البيع */
-    public function getSaleUnitAttribute(): ?unit
+    /* ========= سكوبات مساعدة (اختياري) ========= */
+    public function scopeActive($q)
     {
-        $key = $this->sale_unit_key; // minor|middle|major
-        $unitId = data_get($this->units_matrix, "{$key}.unit_id");
-
-        return $unitId ? unit::find($unitId) : null;
-    }
-
-    /** يعيد كائن وحدة الشراء */
-    public function getPurchaseUnitAttribute(): ?unit
-    {
-        $key = $this->purchase_unit_key; // minor|middle|major
-        $unitId = data_get($this->units_matrix, "{$key}.unit_id");
-
-        return $unitId ? unit::find($unitId) : null;
-    }
-
-    /** معرف الوحدة الصغرى/الوسطى/الكبرى للمساعدة السريعة */
-    public function getMinorUnitIdAttribute(): ?int
-    {
-        return data_get($this->units_matrix, 'minor.unit_id');
-    }
-
-    public function getMiddleUnitIdAttribute(): ?int
-    {
-        return data_get($this->units_matrix, 'middle.unit_id');
-    }
-
-    public function getMajorUnitIdAttribute(): ?int
-    {
-        return data_get($this->units_matrix, 'major.unit_id');
-    }
-
-    /* ========= Scopes للتصفية ========= */
-
-    /** بحث في sku/barcode/الاسمين */
-    public function scopeSearch($q, ?string $term)
-    {
-        if (! $term) {
-            return $q;
-        }
-
-        $like = '%'.$term.'%';
-
-        return $q->where(function ($qq) use ($like) {
-            $qq->where('sku', 'like', $like)
-                ->orWhere('barcode', 'like', $like)
-                ->orWhere('name->ar', 'like', $like)
-                ->orWhere('name->en', 'like', $like);
-        });
-    }
-
-    /** حالة نشط/غير نشط */
-    public function scopeStatus($q, ?string $status)
-    {
-        if (! $status) {
-            return $q;
-        }
-
-        return $q->where('status', $status);
-    }
-
-    /** ضمن قسم محدد */
-    public function scopeInCategory($q, $categoryId)
-    {
-        if (! $categoryId) {
-            return $q;
-        }
-
-        return $q->where('category_id', $categoryId);
-    }
-
-    /* ========= رصيد لحظي مجمّع (بالصغرى) =========
-       مطابق لمنطقتك السابقة، مع تحسينات طفيفة بالـ DB::raw
-    */
-    public function scopeWithCurrentQty($q)
-    {
-        return $q
-            ->withSum(['transactions as qty_in_minor' => function ($qq) {
-                $qq->whereHas('transaction', function ($t) {
-                    $t->whereIn('type', ['in', 'transfer', 'adjustment']);
-                })
-                    ->select(DB::raw("
-                        COALESCE(SUM(
-                            CASE
-                                WHEN stock_transactions.type IN ('in','transfer') THEN qty_minor
-                                WHEN stock_transactions.type = 'adjustment' AND qty_minor > 0 THEN qty_minor
-                                ELSE 0
-                            END
-                        ), 0)
-                    "));
-            }], 'qty_minor')
-            ->withSum(['transactions as qty_out_minor' => function ($qq) {
-                $qq->whereHas('transaction', function ($t) {
-                    $t->whereIn('type', ['out', 'transfer', 'adjustment']);
-                })
-                    ->select(DB::raw("
-                        COALESCE(SUM(
-                            CASE
-                                WHEN stock_transactions.type IN ('out','transfer') THEN qty_minor
-                                WHEN stock_transactions.type = 'adjustment' AND qty_minor < 0 THEN ABS(qty_minor)
-                                ELSE 0
-                            END
-                        ), 0)
-                    "));
-            }], 'qty_minor');
-    }
-
-    /** إرجاع صافي الرصيد اللحظي بالوحدة الصغرى */
-    public function getCurrentQtyMinorAttribute(): float
-    {
-        $in = $this->qty_in_minor ?? 0;
-        $out = $this->qty_out_minor ?? 0;
-
-        return (float) $in - (float) $out;
-    }
-
-    /* ========= ضمان بنية units_matrix عند الحفظ ========= */
-    public function setUnitsMatrixAttribute($value): void
-    {
-        $default = [
-            'minor' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-            'middle' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-            'major' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-        ];
-
-        $value = is_array($value) ? $value : [];
-        foreach (['minor', 'middle', 'major'] as $k) {
-            $value[$k] = array_merge($default[$k], $value[$k] ?? []);
-        }
-
-        $this->attributes['units_matrix'] = json_encode($value, JSON_UNESCAPED_UNICODE);
-    }
-
-    public function warehouses(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            \App\models\inventory\warehouse::class,
-            'warehouse_product',
-            'product_id',
-            'warehouse_id'
-        )->withPivot('status')->withTimestamps();
+        return $q->where('status', 'active');
     }
 }

@@ -27,7 +27,9 @@ return new class extends Migration {
             $table->enum('status', ['active', 'inactive'])->default('active');
             $table->foreignId('user_id')->nullable()->comment('منشئ السجل');
             $table->timestamps();
+            $table->softDeletes();
         });
+
     }
 
     public function down(): void

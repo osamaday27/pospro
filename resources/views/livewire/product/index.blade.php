@@ -14,8 +14,7 @@
             <h3 class="mb-1 fw-bold">
                 <i class="mdi mdi-package-variant-closed me-2"></i> {{ __('pos.products_title') ?? 'إدارة المنتجات' }}
             </h3>
-            <div class="text-muted small">{{ __('pos.products_management_sub') ?? 'بحث، تصفية، تعديل، وحذف المنتجات' }}
-            </div>
+            <div class="text-muted small">{{ __('pos.products_management_sub') ?? 'بحث، تصفية، تعديل، وحذف المنتجات' }}</div>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('categories.index') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
@@ -36,9 +35,8 @@
                         <i class="mdi mdi-magnify"></i> {{ __('pos.search') ?? 'بحث' }}
                     </label>
                     <input type="text" class="form-control" wire:model.debounce.400ms="search"
-                        placeholder="{{ __('pos.ph_search_sku_barcode_name') ?? 'ابحث بـ SKU/باركود/اسم' }}">
-                    <small
-                        class="text-muted">{{ __('pos.hint_search_products') ?? 'اكتب جزء من الكود أو الاسم' }}</small>
+                           placeholder="{{ __('pos.ph_search_sku_barcode_name') ?? 'ابحث بـ الكود/الباركود/الاسم' }}">
+                    <small class="text-muted">{{ __('pos.hint_search_products') ?? 'اكتب جزء من الكود أو الاسم' }}</small>
                 </div>
 
                 <div class="col-lg-3">
@@ -48,8 +46,7 @@
                     <select class="form-select" wire:model="category_id">
                         <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
                         @foreach ($categories as $c)
-                            <option value="{{ $c->id }}">{{ $c->getTranslation('name', app()->getLocale()) }}
-                            </option>
+                            <option value="{{ $c->id }}">{{ method_exists($c,'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : ($c->name ?? $c->name_ar ?? $c->name_en) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -61,8 +58,7 @@
                     <select class="form-select" wire:model="unit_id">
                         <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
                         @foreach ($units as $u)
-                            <option value="{{ $u->id }}">{{ $u->getTranslation('name', app()->getLocale()) }}
-                            </option>
+                            <option value="{{ $u->id }}">{{ method_exists($u,'getTranslation') ? $u->getTranslation('name', app()->getLocale()) : ($u->name ?? $u->name_ar ?? $u->name_en) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -80,7 +76,7 @@
 
                 <div class="col-lg-2 text-end">
                     <button class="btn btn-light rounded-pill px-3 shadow-sm"
-                        wire:click="$set('search','');$set('status','');$set('category_id','');$set('unit_id','')">
+                            wire:click="$set('search','');$set('status','');$set('category_id','');$set('unit_id','')">
                         <i class="mdi mdi-filter-remove-outline"></i> {{ __('pos.clear_filters') ?? 'مسح الفلاتر' }}
                     </button>
                 </div>
@@ -115,14 +111,14 @@
         <div class="d-flex gap-2">
             @if (!empty($selected))
                 <button class="btn btn-outline-secondary rounded-pill px-3"
-                    wire:click="$set('selected', []); $set('select_all_current_page', false)">
+                        wire:click="$set('selected', []); $set('select_all_current_page', false)">
                     <i class="mdi mdi-close"></i> {{ __('pos.clear_selection') ?? 'إلغاء التحديد' }}
                 </button>
             @endif
 
-            {{-- زر الطباعة (يعتمد على goPrintSelected في الكومبوننت) --}}
+            {{-- زر الطباعة --}}
             <button class="btn btn-primary rounded-pill px-3" wire:click="goPrintSelected"
-                {{ empty($selected) ? 'disabled' : '' }}>
+                    {{ empty($selected) ? 'disabled' : '' }}>
                 <i class="mdi mdi-printer"></i> {{ __('pos.print_selected') ?? 'طباعة الباركود' }}
             </button>
         </div>
@@ -138,13 +134,13 @@
                         <th class="w-1">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="selectAll"
-                                    wire:click="toggleSelectAllCurrentPage" @checked($select_all_current_page)>
+                                       wire:click="toggleSelectAllCurrentPage" @checked($select_all_current_page)>
                             </div>
                         </th>
 
                         <th class="sticky-col">#</th>
                         <th>{{ __('pos.image') ?? 'الصورة' }}</th>
-                        <th>{{ __('pos.sku') ?? 'كود' }}</th>
+                        <th>{{ __('pos.code') ?? 'الكود' }}</th>
                         <th>{{ __('pos.barcode') ?? 'الباركود' }}</th>
                         <th>{{ __('pos.name') ?? 'الاسم' }}</th>
                         <th>{{ __('pos.category') ?? 'القسم' }}</th>
@@ -153,17 +149,23 @@
                     </tr>
                 </thead>
                 <tbody>
+                    @php $locale = app()->getLocale(); @endphp
                     @forelse($rows as $row)
+                        @php
+                            $prodName = $locale === 'ar'
+                                ? ($row->name_ar ?: ($row->name_en ?? ''))
+                                : ($row->name_en ?: ($row->name_ar ?? ''));
+                            $img = $row->image_path ? asset(ltrim($row->image_path,'/')) : null;
+                        @endphp
                         <tr>
                             {{-- checkbox + qty --}}
                             <td>
                                 <div class="d-flex align-items-center gap-2">
-                                    <input type="checkbox" class="form-check-input" value="{{ $row->id }}"
-                                        wire:model="selected">
+                                    <input type="checkbox" class="form-check-input" value="{{ $row->id }}" wire:model="selected">
                                     @if (in_array($row->id, $selected))
                                         <input type="number" min="1" class="form-control form-control-sm"
-                                            style="width:80px" wire:model.lazy="qty.{{ $row->id }}"
-                                            placeholder="1" title="{{ __('pos.print_qty') ?? 'كمية الطباعة' }}">
+                                               style="width:80px" wire:model.lazy="qty.{{ $row->id }}"
+                                               placeholder="1" title="{{ __('pos.print_qty') ?? 'كمية الطباعة' }}">
                                     @endif
                                 </div>
                             </td>
@@ -172,33 +174,30 @@
 
                             {{-- الصورة --}}
                             <td>
-                                @php
-                                    $img = $row->image_path ? asset('attachments/' . ltrim($row->image_path, '/')) : null;
-                                @endphp
                                 @if ($img)
-                                    <img src="{{ $img }}" alt="" class="rounded-3 border"
-                                        width="42" height="42" style="object-fit:cover">
+                                    <img src="{{ $img }}" alt="" class="rounded-3 border" width="42" height="42" style="object-fit:cover">
                                 @else
                                     <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center"
-                                        style="width:42px;height:42px;">
+                                         style="width:42px;height:42px;">
                                         <i class="mdi mdi-image-off-outline text-muted"></i>
                                     </div>
                                 @endif
                             </td>
 
-                            <td class="font-monospace fw-600">{{ $row->sku }}</td>
+                            <td class="font-monospace fw-600">{{ $row->code }}</td>
 
                             {{-- Barcode --}}
                             <td>
                                 @if ($row->barcode)
                                     <div class="barcode-card text-center">
+                                        {{-- اختيارياً لو مركّب DNS1D --}}
                                         @if (class_exists('\DNS1D'))
                                             {!! DNS1D::getBarcodeHTML($row->barcode, 'C128', 1.6, 38) !!}
                                         @endif
                                         <div class="small text-muted mt-1">{{ $row->barcode }}</div>
                                         <button class="btn btn-outline-primary btn-xs rounded-pill mt-1"
-                                            onclick="viewBarcode('{{ $row->barcode }}','{{ addslashes($row->getTranslation('name', app()->getLocale())) }}')"
-                                            data-bs-toggle="tooltip" title="{{ __('pos.view') ?? 'عرض' }}">
+                                                onclick="viewBarcode('{{ $row->barcode }}','{{ addslashes($prodName) }}')"
+                                                data-bs-toggle="tooltip" title="{{ __('pos.view') ?? 'عرض' }}">
                                             <i class="mdi mdi-eye"></i>
                                         </button>
                                     </div>
@@ -208,20 +207,18 @@
                             </td>
 
                             {{-- الاسم --}}
-                            <td class="text-truncate" style="max-width: 260px;"
-                                title="{{ $row->getTranslation('name', app()->getLocale()) }}">
-                                {{ $row->getTranslation('name', app()->getLocale()) }}
+                            <td class="text-truncate" style="max-width: 260px;" title="{{ $prodName }}">
+                                {{ $prodName }}
                             </td>
 
                             {{-- القسم --}}
                             <td class="text-truncate" style="max-width: 220px;">
-                                {{ optional($row->category)->getTranslation('name', app()->getLocale()) ?: '—' }}
+                                {{ optional($row->department)->getTranslation('name', $locale) ?? optional($row->department)->name ?? optional($row->department)->name_ar ?? optional($row->department)->name_en ?? '—' }}
                             </td>
 
                             {{-- الحالة --}}
                             <td>
-                                <span
-                                    class="badge rounded-pill px-3 {{ $row->status == 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
+                                <span class="badge rounded-pill px-3 {{ $row->status == 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
                                     {{ $row->status == 'active' ? __('pos.status_active') ?? 'نشط' : __('pos.status_inactive') ?? 'غير نشط' }}
                                 </span>
                             </td>
@@ -230,18 +227,18 @@
                             <td class="text-end">
                                 <div class="btn-group">
                                     <button class="btn btn-outline-secondary btn-sm rounded-pill m-1"
-                                        wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
-                                        title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
+                                            wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
+                                            title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
                                         <i class="mdi mdi-toggle-switch"></i>
                                     </button>
                                     <a href="{{ route('product.edit', $row->id) }}"
-                                        class="btn btn-primary btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                        title="{{ __('pos.btn_edit') ?? 'تعديل' }}">
+                                       class="btn btn-primary btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
+                                       title="{{ __('pos.btn_edit') ?? 'تعديل' }}">
                                         <i class="mdi mdi-pencil"></i>
                                     </a>
                                     <button onclick="confirmDelete({{ $row->id }})"
-                                        class="btn btn-danger btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                        title="{{ __('pos.btn_delete') ?? 'حذف' }}">
+                                            class="btn btn-danger btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
+                                            title="{{ __('pos.btn_delete') ?? 'حذف' }}">
                                         <i class="mdi mdi-delete-outline"></i>
                                     </button>
                                 </div>
@@ -277,10 +274,8 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 shadow-sm">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="mdi mdi-barcode me-2"></i> {{ __('pos.barcode') ?? 'الباركود' }}
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                    aria-label="{{ __('pos.close') ?? 'إغلاق' }}"></button>
+                <h5 class="modal-title"><i class="mdi mdi-barcode me-2"></i> {{ __('pos.barcode') ?? 'الباركود' }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('pos.close') ?? 'إغلاق' }}"></button>
             </div>
             <div class="modal-body text-center">
                 <div id="barcodeLabel" class="fw-600 mb-2"></div>
@@ -313,8 +308,7 @@
         }).then((r) => {
             if (r.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
-                Swal.fire('{{ __('pos.deleted') ?? 'تم الحذف' }}',
-                    '{{ __('pos.deleted_success') ?? 'تم الحذف بنجاح' }}', 'success');
+                Swal.fire('{{ __('pos.deleted') ?? 'تم الحذف' }}','{{ __('pos.deleted_success') ?? 'تم الحذف بنجاح' }}', 'success');
             }
         })
     }
@@ -325,15 +319,8 @@
         const svg = document.getElementById('barcodeSvg');
         while (svg.firstChild) svg.removeChild(svg.firstChild);
         try {
-            JsBarcode(svg, code, {
-                format: "CODE128",
-                height: 80,
-                fontSize: 14,
-                displayValue: false
-            });
-        } catch (e) {
-            console.error(e);
-        }
+            JsBarcode(svg, code, { format: "CODE128", height: 80, fontSize: 14, displayValue: false });
+        } catch (e) { console.error(e); }
         const modalEl = document.getElementById('barcodeModal');
         if (window.bootstrap && bootstrap.Modal) {
             bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -350,43 +337,13 @@
 </script>
 
 <style>
-    .pretty-table thead th {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        background: var(--bs-light, #f8f9fa);
-    }
-
-    .sticky-col {
-        position: sticky;
-        left: 0;
-        background: #fff;
-    }
-
-    .table-hover tbody tr:hover {
-        background: rgba(13, 110, 253, .03);
-    }
-
-    .fw-600 {
-        font-weight: 600;
-    }
-
-    .w-1 {
-        width: 1%;
-        white-space: nowrap;
-    }
-
-    .barcode-card {
-        border: 1px dashed rgba(0, 0, 0, .15);
-        background: #fff;
-        border-radius: .75rem;
-        padding: .35rem .5rem;
-        min-width: 140px;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
-    }
-
-    .btn-xs {
-        padding: .15rem .5rem;
-        font-size: .75rem;
-    }
+    .pretty-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bs-light, #f8f9fa); }
+    .sticky-col { position: sticky; left: 0; background: #fff; }
+    .table-hover tbody tr:hover { background: rgba(13, 110, 253, .03); }
+    .fw-600 { font-weight: 600; }
+    .w-1 { width: 1%; white-space: nowrap; }
+    .barcode-card { border: 1px dashed rgba(0, 0, 0, .15); background: #fff; border-radius: .75rem; padding: .35rem .5rem; min-width: 140px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
+    .btn-xs { padding: .15rem .5rem; font-size: .75rem; }
+    .bg-success-subtle{ background:#d1e7dd !important; color:#0f5132 !important }
+    .bg-secondary-subtle{ background:#e2e3e5 !important; color:#41464b !important }
 </style>

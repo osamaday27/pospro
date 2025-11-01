@@ -6,9 +6,9 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\models\product\product;
 use App\models\product\category;
-use App\models\unit\unit; 
+use App\models\unit\unit;
 
-class index extends Component
+class Index extends Component
 {
     use WithPagination;
 
@@ -24,7 +24,7 @@ class index extends Component
     // اختيار متعدد للطباعة
     public $selected = [];                    // ids
     public $qty = [];                         // [product_id => qty]
-    public $select_all_current_page = false;  // ✅ حل المشكلة
+    public $select_all_current_page = false;  // تحديد كل عناصر الصفحة الحالية
 
     protected $queryString = ['page','search','status','category_id','unit_id'];
 
@@ -55,22 +55,32 @@ class index extends Component
     protected function baseQuery()
     {
         return product::query()
+            ->with(['department']) // علاقة belongsTo Category باستخدام department_id
             ->when($this->search, function($q){
                 $s = "%{$this->search}%";
                 $q->where(function($qq) use ($s){
-                    $qq->where('sku','like',$s)
+                    $qq->where('code','like',$s)
                        ->orWhere('barcode','like',$s)
-                       ->orWhere('name->ar','like',$s)
-                       ->orWhere('name->en','like',$s);
+                       ->orWhere('name_ar','like',$s)
+                       ->orWhere('name_en','like',$s);
                 });
             })
-            ->when($this->status !== '', fn($q)=>$q->where('status',$this->status))
-            ->when($this->category_id, fn($q)=>$q->where('category_id',$this->category_id))
-            ->when($this->unit_id, fn($q)=>$q->where('unit_id',$this->unit_id))
+            ->when($this->status !== '', fn($q) => $q->where('status',$this->status))
+            // الفلتر بالتصنيف على department_id
+            ->when($this->category_id, fn($q) => $q->where('department_id',$this->category_id))
+            // فلتر الوحدة: أي من وحدات المنتج الثلاثة
+            ->when($this->unit_id, function($q){
+                $uid = (int)$this->unit_id;
+                $q->where(function($sub) use ($uid){
+                    $sub->where('default_unit_id',  $uid)
+                        ->orWhere('purchase_unit_id', $uid)
+                        ->orWhere('sale_unit_id',     $uid);
+                });
+            })
             ->orderByDesc('id');
     }
 
-    /** ✅ تحديد/إلغاء تحديد كل عناصر الصفحة الحالية */
+    /** تحديد/إلغاء تحديد كل عناصر الصفحة الحالية */
     public function toggleSelectAllCurrentPage()
     {
         $this->select_all_current_page = !$this->select_all_current_page;
@@ -84,7 +94,7 @@ class index extends Component
         }
     }
 
-    /** ✅ تحويل للطباعة عبر الراوت (كنترولر+بليد) */
+    /** تحويل للطباعة عبر الراوت (كنترولر+بليد) */
     public function goPrintSelected()
     {
         $ids = array_map('intval', array_filter($this->selected));
@@ -93,17 +103,22 @@ class index extends Component
             return;
         }
 
+        $locale = app()->getLocale() ?: 'ar';
+
         $products = product::whereIn('id', $ids)
-            ->get(['id','sku','barcode','name','image_path'])
-            ->map(function($p){
+            ->get(['id','code','barcode','name_ar','name_en','image_path'])
+            ->map(function($p) use ($locale){
                 $q = (int)($this->qty[$p->id] ?? 1);
                 if ($q < 1) $q = 1;
+                $label = $locale === 'ar'
+                    ? ($p->name_ar ?: ($p->name_en ?? ''))
+                    : ($p->name_en ?: ($p->name_ar ?? ''));
                 return [
                     'id'      => (int)$p->id,
-                    'sku'     => (string)$p->sku,
+                    'sku'     => (string)$p->code, // للإستمرار مع نفس مفتاح الواجهة
                     'barcode' => (string)($p->barcode ?? ''),
-                    'label'   => (string)$p->getTranslation('name', app()->getLocale()),
-                    'image'   => $p->image_path ? asset('attachments/'.ltrim($p->image_path,'/')) : null,
+                    'label'   => (string)$label,
+                    'image'   => $p->image_path ? asset(ltrim($p->image_path,'/')) : null,
                     'qty'     => $q,
                 ];
             })
@@ -133,8 +148,9 @@ class index extends Component
 
         return view('livewire.product.index', [
             'rows'       => $rows,
-            'categories' => category::orderBy('name->'.app()->getLocale())->get(['id','name']),
-            'units'      => unit::orderBy('name->'.app()->getLocale())->get(['id','name']),
+            // التصنيفات غالباً Translatable، لذا نستخدم getTranslation عند العرض في الفيو
+            'categories' => category::orderBy('name->'.(app()->getLocale() ?: 'ar'))->get(['id','name']),
+            'units'      => unit::orderBy('name->'.(app()->getLocale() ?: 'ar'))->get(['id','name']),
         ]);
     }
 }

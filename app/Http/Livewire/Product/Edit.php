@@ -4,8 +4,11 @@ namespace App\Http\Livewire\product;
 
 use App\models\product\category;
 use App\models\product\product;
+use App\models\product\ProductUnit;
 use App\models\supplier\supplier;
-use App\models\unit\unit;
+use App\models\unit\Unit;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -13,16 +16,21 @@ class Edit extends Component
 {
     use WithFileUploads;
 
-    public $row_id;
+    /** السجل الحالي */
+    public product $record;
 
-    // الأساسية
-    public $sku;
+    // الحقول الأساسية (مطابقة لجدول products)
+    public $code;
 
     public $barcode;
 
-    public $name = ['ar' => '', 'en' => ''];
+    public $name_ar = '';
 
-    public $description = ['ar' => '', 'en' => ''];
+    public $name_en = '';
+
+    public $description_ar = '';
+
+    public $description_en = '';
 
     public $category_id;
 
@@ -30,256 +38,292 @@ class Edit extends Component
 
     public $status = 'active';
 
-    // الإضافية
-    public $tax_rate = 0;
-
-    public $opening_stock = 0;
-
-    public $track_batch = false;
-
-    public $track_serial = false;
-
-    public $reorder_level = null;
+    public $has_expiry = false;
 
     // الصورة
-    public $image;
+    public $image;       // TemporaryUploadedFile
 
-    public $image_path;
+    public $image_path;  // من DB (للمعاينة)
 
-    // قوائم
+    // القوائم
     public $units = [];
 
     public $categories = [];
 
     public $suppliers = [];
 
-    // الوحدات
+    /**
+     * مصفوفة الوحدات بحسب جدول product_units
+     * level: small | medium | large
+     */
     public $units_matrix = [
-        'minor' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-        'middle' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-        'major' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
+        'small' => ['unit_id' => null, 'cost_price' => null, 'sale_price' => null, 'conversion_factor' => 1, 'is_default' => 0],
+        'medium' => ['unit_id' => null, 'cost_price' => null, 'sale_price' => null, 'conversion_factor' => 1, 'is_default' => 0],
+        'large' => ['unit_id' => null, 'cost_price' => null, 'sale_price' => null, 'conversion_factor' => 1, 'is_default' => 0],
     ];
 
-    public $sale_unit_key = 'minor';
+    // مستويات البيع والشراء
+    public $sale_unit_level = 'small';
 
-    public $purchase_unit_key = 'minor';
+    public $purchase_unit_level = 'small';
 
-    // الصلاحية
-    public $expiry_enabled = false;
-
-    public $expiry_unit = 'day';
-
-    public $expiry_value;
-
-    public $expiry_weekdays = [];
-
-    protected $rules = [
-        // sku: نحقن unique لاحقًا
-        'barcode' => 'nullable|string|max:100',
-        'name.ar' => 'required|string|max:255',
-        'name.en' => 'required|string|max:255',
-        'description.ar' => 'nullable|string|max:5000',
-        'description.en' => 'nullable|string|max:5000',
-        'category_id' => 'nullable|exists:categories,id',
-        'supplier_id' => 'nullable|exists:suppliers,id',
-        'status' => 'required|in:active,inactive',
-
-        'tax_rate' => 'nullable|numeric|min:0|max:100',
-        'opening_stock' => 'nullable|integer|min:0',
-        'track_batch' => 'boolean',
-        'track_serial' => 'boolean',
-        'reorder_level' => 'nullable|integer|min:0',
-
-        'units_matrix.minor.unit_id' => 'nullable|integer|exists:unit,id',
-        'units_matrix.middle.unit_id' => 'nullable|integer|exists:unit,id',
-        'units_matrix.major.unit_id' => 'nullable|integer|exists:unit,id',
-        'units_matrix.*.cost' => 'nullable|numeric|min:0',
-        'units_matrix.*.price' => 'nullable|numeric|min:0',
-        'units_matrix.*.factor' => 'nullable|numeric|min:1',
-
-        'sale_unit_key' => 'required|in:minor,middle,major',
-        'purchase_unit_key' => 'required|in:minor,middle,major',
-
-        'image' => 'nullable|image|max:2048|mimes:jpg,jpeg,png,webp',
-
-        'expiry_enabled' => 'boolean',
-        'expiry_unit' => 'nullable|in:day,month,year',
-        'expiry_value' => 'nullable|integer|min:1',
-        'expiry_weekdays' => 'array',
-    ];
-
-    protected $messages = [
-        'name.ar.required' => 'الاسم بالعربية مطلوب.',
-        'name.en.required' => 'الاسم بالإنجليزية مطلوب.',
-        'units_matrix.*.unit_id.exists' => 'الوحدة المختارة غير موجودة.',
-        'units_matrix.*.factor.min' => 'معامل التحويل يجب ألا يقل عن 1.',
-    ];
-
+    /** لتحميل القوائم */
     protected function loadLookups(): void
     {
-        $this->units = unit::orderBy('name->'.app()->getLocale())->get(['id', 'name']);
-        $this->categories = category::orderBy('name->'.app()->getLocale())->get(['id', 'name']);
-        $this->suppliers = supplier::orderBy('name->'.app()->getLocale())->get(['id', 'name']);
+        $locale = app()->getLocale() ?: 'ar';
+        $this->units = Unit::orderBy("name->$locale")->get(['id', 'name']);
+        $this->categories = category::orderBy("name->$locale")->get(['id', 'name']);
+        $this->suppliers = supplier::orderBy("name->$locale")->get(['id', 'name']);
     }
 
-    protected function asArray($val): array
+    /**
+     * ملاحظة مهمة:
+     * في Livewire 2 يفضَّل استقبال الـ id ثم جلب السجل يدويًا
+     * حتى لا تحصل مشاكل في الhydration.
+     */
+    // app/Http/Livewire/product/Edit.php
+
+    public function mount(): void
     {
-        if (is_array($val)) {
-            return $val;
+        // جرّب جلب المعرّف من باراميتر الراوت بأي اسم محتمل
+        $id = request()->route('product')
+            ?? request()->route('id')
+            ?? request()->route('product_id');
+
+        // لو رجع Model من الراوت (بعض التهيئات ترجع كائن)
+        if (is_object($id) && $id instanceof \App\models\product\product) {
+            $id = $id->id;
         }
-        if (is_string($val) && strlen($val)) {
-            $dec = json_decode($val, true);
 
-            return is_array($dec) ? $dec : [];
+        if (! is_numeric($id)) {
+            abort(404, 'Product id is missing');
         }
 
-        return [];
-    }
+        $this->record = product::findOrFail($id);
 
-    protected function hydrateUnitsMatrix($raw): void
-    {
-        $base = [
-            'minor' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-            'middle' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-            'major' => ['unit_id' => null, 'cost' => null, 'price' => null, 'factor' => 1],
-        ];
-
-        $src = $this->asArray($raw);
-        foreach (['minor', 'middle', 'major'] as $lvl) {
-            $row = (array) ($src[$lvl] ?? []);
-            $base[$lvl]['unit_id'] = isset($row['unit_id']) && $row['unit_id'] !== '' ? (string) $row['unit_id'] : null;
-            $base[$lvl]['cost'] = isset($row['cost']) && $row['cost'] !== '' ? (float) $row['cost'] : null;
-            $base[$lvl]['price'] = isset($row['price']) && $row['price'] !== '' ? (float) $row['price'] : null;
-            $base[$lvl]['factor'] = isset($row['factor']) && $row['factor'] ? (float) $row['factor'] : 1.0;
-        }
-        $this->units_matrix = $base;
-
-        foreach (['sale_unit_key', 'purchase_unit_key'] as $prop) {
-            $k = $this->{$prop};
-            if (! in_array($k, ['minor', 'middle', 'major'], true)) {
-                $this->{$prop} = 'minor';
-            }
-            if (empty($this->units_matrix[$this->{$prop}]['unit_id'])) {
-                foreach (['minor', 'middle', 'major'] as $try) {
-                    if (! empty($this->units_matrix[$try]['unit_id'])) {
-                        $this->{$prop} = $try;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    public function mount($id)
-    {
         $this->loadLookups();
 
-        $p = product::findOrFail($id);
-        $this->row_id = $p->id;
-
-        // الأساسية
-        $this->sku = $p->sku;
+        // تعبئة الحقول
+        $p = $this->record;
+        $this->code = $p->code;
         $this->barcode = $p->barcode;
-        $this->name = [
-            'ar' => (string) $p->getTranslation('name', 'ar'),
-            'en' => (string) $p->getTranslation('name', 'en'),
-        ];
-        $this->description = [
-            'ar' => (string) $p->getTranslation('description', 'ar'),
-            'en' => (string) $p->getTranslation('description', 'en'),
-        ];
-        $this->category_id = $p->category_id;
+        $this->name_ar = (string) ($p->name_ar ?? '');
+        $this->name_en = (string) ($p->name_en ?? '');
+        $this->description_ar = (string) ($p->description_ar ?? '');
+        $this->description_en = (string) ($p->description_en ?? '');
+        $this->category_id = $p->department_id;
         $this->supplier_id = $p->supplier_id;
-        $this->status = in_array($p->status, ['active', 'inactive'], true) ? $p->status : 'active';
+        $this->status = $p->status ?: 'active';
+        $this->has_expiry = (bool) $p->has_expiry;
         $this->image_path = $p->image_path;
 
-        // الإضافية
-        $this->tax_rate = $p->tax_rate ?? 0;
-        $this->opening_stock = $p->opening_stock ?? 0;
-        $this->track_batch = (bool) ($p->track_batch ?? 0);
-        $this->track_serial = (bool) ($p->track_serial ?? 0);
-        $this->reorder_level = $p->reorder_level ?? null;
-
-        // الوحدات
-        $this->sale_unit_key = $p->sale_unit_key ?: 'minor';
-        $this->purchase_unit_key = $p->purchase_unit_key ?: 'minor';
-        $this->hydrateUnitsMatrix($p->units_matrix);
-
-        // الصلاحية
-        $this->expiry_enabled = (bool) ($p->expiry_enabled ?? false);
-        $this->expiry_unit = $this->expiry_enabled ? ($p->expiry_unit ?: 'day') : 'day';
-        $this->expiry_value = $this->expiry_enabled ? ($p->expiry_value ?: null) : null;
-        $this->expiry_weekdays = ($this->expiry_enabled && is_array($p->expiry_weekdays)) ? array_values($p->expiry_weekdays) : [];
-    }
-
-    public function removeImage()
-    {
-        $this->image = null;
-    }
-
-    public function save()
-    {
-        // unique للـ sku مع تجاهل السجل الحالي
-        $table = (new product)->getTable();
-        $this->rules['sku'] = 'required|string|max:100|unique:'.$table.',sku,'.$this->row_id;
-        $this->validate();
-
-        foreach ([$this->sale_unit_key, $this->purchase_unit_key] as $k) {
-            if (empty($this->units_matrix[$k]['unit_id'])) {
-                $this->addError('sale_purchase_mismatch', 'وحدة البيع/الشراء يجب أن تكون من الوحدات المحددة بالأعلى.');
-
-                return;
+        // تحميل product_units
+        $units = \App\models\product\ProductUnit::where('product_id', $p->id)->get();
+        foreach ($units as $u) {
+            $lvl = $u->level; // small|medium|large
+            if (isset($this->units_matrix[$lvl])) {
+                $this->units_matrix[$lvl] = [
+                    'unit_id' => (int) $u->unit_id,
+                    'cost_price' => (float) $u->cost_price,
+                    'sale_price' => (float) $u->sale_price,
+                    'conversion_factor' => (float) $u->conversion_factor,
+                    'is_default' => (int) $u->is_default,
+                ];
             }
         }
 
-        $p = product::findOrFail($this->row_id);
+        // تحديد مستويات البيع/الشراء الحالية
+        $this->sale_unit_level = $this->detectLevelByUnitId($p->sale_unit_id, $units) ?? 'small';
+        $this->purchase_unit_level = $this->detectLevelByUnitId($p->purchase_unit_id, $units) ?? 'small';
+    }
 
-        if ($this->image) {
-            $this->image_path = $this->image->store('products', 'public');
-            $p->image_path = '/'.$this->image_path;
+    /** قواعد التحقق (ديناميكية علشان الـ unique مع تجاهل الـ id الحالي) */
+    protected function rules()
+    {
+        return [
+            'code' => [
+                'required', 'string', 'max:50',
+                Rule::unique('products', 'code')->ignore($this->record->id),
+            ],
+            'barcode' => 'nullable|string|max:50',
+            'name_ar' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
+            'description_ar' => 'nullable|string',
+            'description_en' => 'nullable|string',
+            'category_id' => 'nullable|exists:categories,id',
+            'supplier_id' => 'nullable|exists:suppliers,id',
+            'status' => 'required|in:active,inactive',
+            'has_expiry' => 'boolean',
+            'image' => 'nullable|image|max:2048|mimes:jpg,jpeg,png,webp',
+
+            'units_matrix.small.unit_id' => 'nullable|integer|exists:unit,id',
+            'units_matrix.medium.unit_id' => 'nullable|integer|exists:unit,id',
+            'units_matrix.large.unit_id' => 'nullable|integer|exists:unit,id',
+            'units_matrix.*.cost_price' => 'nullable|numeric|min:0',
+            'units_matrix.*.sale_price' => 'nullable|numeric|min:0',
+            'units_matrix.*.conversion_factor' => 'nullable|numeric|min:1',
+            'units_matrix.*.is_default' => 'boolean',
+
+            'sale_unit_level' => 'required|in:small,medium,large',
+            'purchase_unit_level' => 'required|in:small,medium,large',
+        ];
+    }
+
+    protected $messages = [
+        'code.required' => 'كود الصنف مطلوب.',
+        'code.unique' => 'كود الصنف مستخدم من قبل.',
+        'name_ar.required' => 'الاسم بالعربية مطلوب.',
+        'units_matrix.*.unit_id.exists' => 'الوحدة المختارة غير موجودة.',
+        'units_matrix.*.conversion_factor.min' => 'معامل التحويل يجب ألا يقل عن 1.',
+    ];
+
+    /** معاونة: تحديد المستوى من unit_id داخل مجموعة ProductUnit */
+    protected function detectLevelByUnitId($unitId, $units)
+    {
+        if (! $unitId) {
+            return null;
+        }
+        foreach ($units as $row) {
+            if ((int) $row->unit_id === (int) $unitId) {
+                return $row->level;
+            }
         }
 
-        $p->sku = $this->sku;
-        $p->barcode = $this->barcode;
-        $p->category_id = $this->category_id ?: null;
-        $p->supplier_id = $this->supplier_id ?: null;
-        $p->status = $this->status;
+        return null;
+    }
 
-        $p->tax_rate = $this->tax_rate ?? 0;
-        $p->opening_stock = $this->opening_stock ?? 0;
-        $p->track_batch = $this->track_batch ? 1 : 0;
-        $p->track_serial = $this->track_serial ? 1 : 0;
-        $p->reorder_level = $this->reorder_level ?? null;
+    /** ضمان اختيار وحدات لمستويات البيع/الشراء */
+    protected function ensureSalePurchaseLevels(): void
+    {
+        foreach ([$this->sale_unit_level, $this->purchase_unit_level] as $lvl) {
+            if (empty($this->units_matrix[$lvl]['unit_id'])) {
+                $this->addError('sale_purchase_mismatch', 'وحدة البيع/الشراء يجب أن تكون من الوحدات المحددة بالأعلى.');
+            }
+        }
+    }
 
-        // ترجمات
-        $p->setTranslation('name', 'ar', $this->name['ar']);
-        $p->setTranslation('name', 'en', $this->name['en']);
-        $p->setTranslation('description', 'ar', $this->description['ar'] ?? '');
-        $p->setTranslation('description', 'en', $this->description['en'] ?? '');
-
-        // تهيئة وحدات قبل الحفظ
-        foreach (['minor', 'middle', 'major'] as $lvl) {
-            $row = $this->units_matrix[$lvl] ?? [];
+    /** تطبيع الأنواع قبل الحفظ */
+    protected function normalizeMatrixForSave(): void
+    {
+        foreach (['small', 'medium', 'large'] as $lvl) {
+            $row = (array) ($this->units_matrix[$lvl] ?? []);
             $this->units_matrix[$lvl] = [
                 'unit_id' => isset($row['unit_id']) && $row['unit_id'] !== '' ? (int) $row['unit_id'] : null,
-                'cost' => isset($row['cost']) && $row['cost'] !== '' ? (float) $row['cost'] : null,
-                'price' => isset($row['price']) && $row['price'] !== '' ? (float) $row['price'] : null,
-                'factor' => isset($row['factor']) && $row['factor'] ? (float) $row['factor'] : 1.0,
+                'cost_price' => isset($row['cost_price']) && $row['cost_price'] !== '' ? (float) $row['cost_price'] : null,
+                'sale_price' => isset($row['sale_price']) && $row['sale_price'] !== '' ? (float) $row['sale_price'] : null,
+                'conversion_factor' => isset($row['conversion_factor']) && $row['conversion_factor'] ? (float) $row['conversion_factor'] : 1.0,
+                'is_default' => ! empty($row['is_default']) ? 1 : 0,
             ];
         }
-        $p->units_matrix = $this->units_matrix;
-        $p->sale_unit_key = $this->sale_unit_key;
-        $p->purchase_unit_key = $this->purchase_unit_key;
 
-        // الصلاحية
-        $p->expiry_enabled = $this->expiry_enabled ? 1 : 0;
-        $p->expiry_unit = $this->expiry_enabled ? $this->expiry_unit : null;
-        $p->expiry_value = $this->expiry_enabled ? ($this->expiry_value ?: null) : null;
-        $p->expiry_weekdays = ($this->expiry_enabled && $this->expiry_unit === 'day') ? array_values($this->expiry_weekdays) : null;
+        // تأكد أن هناك افتراضي واحد على الأقل
+        if (
+            ($this->units_matrix['small']['is_default'] +
+             $this->units_matrix['medium']['is_default'] +
+             $this->units_matrix['large']['is_default']) === 0
+        ) {
+            $this->units_matrix['small']['is_default'] = 1;
+        }
+    }
 
-        $p->save();
+    /** حفظ التعديلات */
+    public function save()
+    {
+        $this->validate();
+        $this->ensureSalePurchaseLevels();
+        if ($this->getErrorBag()->has('sale_purchase_mismatch')) {
+            return;
+        }
 
-        session()->flash('success', __('pos.saved_success') ?? 'تم التحديث بنجاح');
+        $newImagePath = null;
+        if ($this->image) {
+            $newImagePath = $this->image->store('products', 'public'); // storage/app/public/products
+        }
+
+        $this->normalizeMatrixForSave();
+
+        DB::transaction(function () use ($newImagePath) {
+            $p = $this->record;
+
+            // تحديث الحقول الأساسية
+            $p->code = $this->code;
+            $p->barcode = $this->barcode ?: null;
+            $p->name_ar = $this->name_ar;
+            $p->name_en = $this->name_en ?: null;
+            $p->description_ar = $this->description_ar ?: null;
+            $p->description_en = $this->description_en ?: null;
+            $p->department_id = $this->category_id ?: null;
+            $p->supplier_id = $this->supplier_id ?: null;
+            $p->status = $this->status;
+            $p->has_expiry = $this->has_expiry ? 1 : 0;
+
+            if ($newImagePath) {
+                $p->image_path = '/'.$newImagePath; // متوافق مع الواجهة الحالية
+            }
+
+            $p->save();
+
+            // Upsert لصفوف product_units بحسب المستوى
+            $createdLevels = [];
+            foreach (['small', 'medium', 'large'] as $lvl) {
+                $row = $this->units_matrix[$lvl];
+
+                $existing = ProductUnit::where([
+                    'product_id' => $p->id,
+                    'level' => $lvl,
+                ])->first();
+
+                if (empty($row['unit_id'])) {
+                    if ($existing) {
+                        $existing->delete();
+                    }
+
+                    continue;
+                }
+
+                $payload = [
+                    'unit_id' => $row['unit_id'],
+                    'cost_price' => $row['cost_price'] ?? 0,
+                    'sale_price' => $row['sale_price'] ?? 0,
+                    'conversion_factor' => $row['conversion_factor'] ?? 1,
+                    'is_default' => (int) $row['is_default'],
+                ];
+
+                if ($existing) {
+                    $existing->update($payload);
+                } else {
+                    ProductUnit::create($payload + [
+                        'product_id' => $p->id,
+                        'level' => $lvl,
+                    ]);
+                }
+
+                $createdLevels[$lvl] = $row['unit_id'];
+            }
+
+            // تحديث default/sale/purchase على المنتج
+            $defaultUnitId = null;
+            foreach (['small', 'medium', 'large'] as $lvl) {
+                if (! empty($this->units_matrix[$lvl]['is_default']) && ! empty($createdLevels[$lvl])) {
+                    $defaultUnitId = $createdLevels[$lvl];
+                    break;
+                }
+            }
+            if (! $defaultUnitId) {
+                $defaultUnitId = $createdLevels['small']
+                    ?? $createdLevels['medium']
+                    ?? $createdLevels['large']
+                    ?? null;
+            }
+
+            $p->default_unit_id = $defaultUnitId;
+            $p->sale_unit_id = $createdLevels[$this->sale_unit_level] ?? $defaultUnitId;
+            $p->purchase_unit_id = $createdLevels[$this->purchase_unit_level] ?? $defaultUnitId;
+
+            $p->save();
+        });
+
+        session()->flash('success', __('pos.saved_success') ?? 'تم التعديل بنجاح');
 
         return redirect()->route('product.index');
     }
@@ -290,6 +334,7 @@ class Edit extends Component
             'categories' => $this->categories,
             'units' => $this->units,
             'suppliers' => $this->suppliers,
+            'product' => $this->record,
         ]);
     }
 }

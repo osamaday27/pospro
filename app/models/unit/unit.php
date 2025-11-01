@@ -7,39 +7,48 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
-class unit extends Model
+class Unit extends Model
 {
     use HasFactory, SoftDeletes, HasTranslations;
 
     protected $table = 'unit';
-    protected $fillable = ['name','description','level','status'];
 
-    public $translatable = ['name','description'];
+    protected $fillable = [
+        'name',
+        'description',
+        'status', // enum: active | inactive
+    ];
+
+    /** حقول متعددة اللغات (تخزين JSON) */
+    public $translatable = ['name', 'description'];
 
     protected $casts = [
         'name'        => 'array',
         'description' => 'array',
+        'status'      => 'string',
+        'created_at'  => 'datetime',
+        'updated_at'  => 'datetime',
+        'deleted_at'  => 'datetime',
     ];
 
-    // Scopes للفلاتر
-    public function scopeSearch($q, $term = null)
+    public const STATUS_ACTIVE   = 'active';
+    public const STATUS_INACTIVE = 'inactive';
+
+    /** علاقات */
+    public function productUnits()
     {
-        if (!$term) return $q;
-        return $q->where(function($qq) use ($term) {
-            $qq->where('name->ar', 'like', "%{$term}%")
-               ->orWhere('name->en', 'like', "%{$term}%");
-        });
+        return $this->hasMany(\App\models\product\ProductUnit::class, 'unit_id');
     }
 
-    public function scopeLevel($q, $level = null)
+    /** سكوبات */
+    public function scopeActive($q)
     {
-        if ($level) $q->where('level', $level);
-        return $q;
+        return $q->where('status', self::STATUS_ACTIVE);
     }
 
-    public function scopeStatus($q, $status = null)
+    /** مساعدات */
+    public function isActive(): bool
     {
-        if ($status) $q->where('status', $status);
-        return $q;
+        return $this->status === self::STATUS_ACTIVE;
     }
 }

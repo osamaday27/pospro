@@ -941,16 +941,18 @@ return [
     'status_posted' => 'Posted',
     'status_cancelled' => 'Cancelled',
     'status_draft' => 'Draft',
-'no_batches'  => 'No batches available',
-'no_patches'  => 'No batches available', // fallback for the typo
+    'no_batches' => 'No batches available',
+    'no_patches' => 'No batches available', // fallback for the typo
 
     // Reports
     'inventory_reports' => 'Inventory Reports',
     'export_excel' => 'Export Excel',
     'product_image' => 'Product Image',
     'hint_image' => 'Upload a clear product photo (JPG/PNG, up to 2MB). Drag & drop or choose a file.',
-    'choose_batch'=>' choose batch',
-
+    'choose_batch' => ' choose batch',
+    'small' => 'small',
+    'medium' => 'medium',
+    'large' => 'large',
     'hint_track_batch' => 'Enable if the item is managed by batch/expiry (Batch/Expiry).',
     'hint_track_serial' => 'Enable if each unit has a unique serial number to track.',
     'hint_desc_ar' => 'Enter the Arabic description to show in POS and reports.',
@@ -2722,17 +2724,17 @@ return [
     'all_categories' => 'All categories',
     'hint_optional_if_columns_exist' => 'Hint: This section is optional and will only run if the specified columns are present in the database table.',
     'deleted_successfully' => '✅ deleted successfully',
-        'form_errors_title' => 'Form errors',
+    'form_errors_title' => 'Form errors',
 
     'choose_warehouse_first' => 'Choose a warehouse first',
-    'no_units_for_product'   => 'No units registered for this product',
-       // ...
+    'no_units_for_product' => 'No units registered for this product',
+    // ...
     'swal_delete_title' => 'Warning',
-    'swal_delete_text'  => '⚠️ Are you sure you want to delete this record? This action cannot be undone!',
-    'swal_confirm'      => 'Yes, delete it',
-    'swal_cancel'       => 'Cancel',
+    'swal_delete_text' => '⚠️ Are you sure you want to delete this record? This action cannot be undone!',
+    'swal_confirm' => 'Yes, delete it',
+    'swal_cancel' => 'Cancel',
 
-    'swal_deleted'      => 'Deleted!',
+    'swal_deleted' => 'Deleted!',
     'swal_deleted_text' => '✅ Deleted successfully.',
     // ...
 
