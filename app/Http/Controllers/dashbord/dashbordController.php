@@ -7,6 +7,7 @@ use App\Http\Requests\Storedashbord;
 use App\models\dashbord;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+ use App\Services\Inventory\StoreBalanceService;
 use App\Services\Inventory\UnitConversionService;
 class dashbordController extends Controller
 {
@@ -17,12 +18,36 @@ class dashbordController extends Controller
      */
     public function index()
     {
-        $convert = new UnitConversionService();
+  
 
-        // المنتج رقم 10، الكمية = 1 طن، الوحدة = unit_id الخاص بالطن
-        $qtyInSmallest = $convert->toSmallestUnit(301, 1,44);
-        dd($qtyInSmallest); // هيطبع الكمية بالوحدة الصغرى (مثلاً: كيلو جرام)
-        return view('dashbord.index');
+$converter = new UnitConversionService();
+$store = new StoreBalanceService($converter);
+
+//✅ إضافة
+$store->addStock([
+    'product_id' => 1,
+    'store_id' => 2,
+    'unit_id' => 55, // الكبيرة
+    'quantity' => 1,
+    'unit_cost' => 500,
+    'batch_no' => 'B2020',
+    'expiry_date' => '2026-12-31',
+    'notes' => 'توريد مباشر من المورد',
+]);
+/*
+// ✅ سحب
+$store->withdrawStock([
+    'product_id' => 1,
+    'store_id' => 2,
+    'unit_id' => 55, // الوسطى
+    'quantity' => 2,
+    'notes' => 'صرف لقسم العمليات',
+]);*/
+
+// ✅ قراءة الرصيد
+$current = $store->getCurrentBalance(1, 2);
+dd($current);
+
     }
 
     /**
