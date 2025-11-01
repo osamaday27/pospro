@@ -28,8 +28,8 @@ class stock_transaction_line extends Model
         'serial_id',    // لو عندك جدول serials  (اختياري)
     ];
 
-    protected $casts = [
-        'qty'         => 'decimal:4',
+      protected $casts = [
+        'qty'         => 'float',
         'expiry_date' => 'date',
     ];
 

@@ -941,6 +941,8 @@ return [
     'status_posted' => 'Posted',
     'status_cancelled' => 'Cancelled',
     'status_draft' => 'Draft',
+'no_batches'  => 'No batches available',
+'no_patches'  => 'No batches available', // fallback for the typo
 
     // Reports
     'inventory_reports' => 'Inventory Reports',

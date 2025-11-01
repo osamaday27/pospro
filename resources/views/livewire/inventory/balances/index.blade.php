@@ -4,6 +4,7 @@
         <div class="card stylish-card shadow-sm">
             <div class="card-header bg-light fw-bold">فلاتر</div>
             <div class="card-body">
+
                 <div class="mb-2">
                     <label class="form-label small">المخزن</label>
                     <select class="form-select form-select-sm" wire:model="warehouse_id">
@@ -19,7 +20,9 @@
                     <select class="form-select form-select-sm" wire:model="product_id">
                         <option value="">الكل</option>
                         @foreach($products as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }}{{ $p->sku ? ' ['.$p->sku.']' : '' }}</option>
+                            <option value="{{ $p->id }}">
+                                {{ $p->name }}{{ $p->sku ? ' ['.$p->sku.']' : '' }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -50,24 +53,38 @@
 
                 <div class="mb-2">
                     <label class="form-label small">بحث عام</label>
-                    <input type="text" class="form-control form-control-sm" wire:model.debounce.500ms="search" placeholder="اسم/كود/مخزن/وحدة/باتش">
+                    <input type="text" class="form-control form-control-sm"
+                           wire:model.debounce.500ms="search"
+                           placeholder="اسم/كود/مخزن/وحدة/باتش">
                 </div>
 
                 <div class="d-grid gap-2 mt-3">
-                    <button type="button" class="btn btn-success rounded-pill px-4 shadow-sm" wire:click="clearFilters">
+                    <button type="button" class="btn btn-success rounded-pill px-4 shadow-sm"
+                            wire:click="clearFilters">
                         <i class="mdi mdi-filter-remove-outline me-1"></i> مسح الفلاتر
                     </button>
-                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm" wire:click="$refresh">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm"
+                            wire:click="$refresh">
                         <i class="mdi mdi-refresh me-1"></i> تحديث
                     </button>
                 </div>
 
-                {{-- KPIs مصغّرة للفلاتر --}}
+                {{-- KPIs مصغّرة حسب الفلاتر --}}
                 <div class="mt-3 small text-muted">
-                    <div class="d-flex justify-content-between"><span>الصفوف</span><span class="fw-bold">{{ number_format($totals['rows']) }}</span></div>
-                    <div class="d-flex justify-content-between"><span>إجمالي</span><span class="fw-bold">{{ number_format($totals['qty'],4) }}</span></div>
-                    <div class="d-flex justify-content-between"><span>أساسية</span><span class="fw-bold">{{ number_format($totals['qty_bu'],4) }}</span></div>
+                    <div class="d-flex justify-content-between">
+                        <span>الصفوف</span>
+                        <span class="fw-bold">{{ number_format($totals['rows']) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>إجمالي</span>
+                        <span class="fw-bold">{{ number_format($totals['qty']) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>بالوحدة الأساسية</span>
+                        <span class="fw-bold">{{ number_format($totals['qty_bu']) }}</span>
+                    </div>
                 </div>
+
             </div>
         </div>
     </div>
@@ -76,9 +93,10 @@
     <div class="col-md-9">
         <div class="card stylish-card shadow-sm">
             <div class="card-body">
+
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <div class="toolbar">
-                        <button class="btn btn-outline-primary btn-sm" wire:click="$refresh">
+                        <button type="button" class="btn btn-outline-primary btn-sm" wire:click="$refresh">
                             <i class="mdi mdi-reload"></i> Reload
                         </button>
                     </div>
@@ -103,26 +121,40 @@
                             @forelse($balances as $i => $b)
                                 <tr>
                                     <td>{{ $balances->firstItem() + $i }}</td>
+
                                     <td>{{ $b->warehouse?->name }}</td>
+
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <span>{{ $b->product?->name }}</span>
-                                            @if($b->product?->sku)
+                                            @if(!empty($b->product?->sku))
                                                 <span class="badge-soft small">{{ $b->product->sku }}</span>
                                             @endif
                                         </div>
                                     </td>
-                                    {{-- 👇 لو الوحدة غير موجودة أو unit_id = NULL سيعرض شرطة --}}
+
                                     <td>{{ $b->unit?->name ?? '—' }}</td>
 
-                                    <td class="text-center">{{ number_format((float)$b->quantity, 4) }}</td>
-                                    <td class="text-center">{{ number_format((float)$b->quantity_in_basic_unit, 4) }}</td>
+                                    {{-- الكميات أعداد صحيحة --}}
+                                    <td class="text-center">{{ number_format((int) $b->quantity) }}</td>
+                                    <td class="text-center">{{ number_format((int) $b->quantity_in_basic_unit) }}</td>
+
                                     <td>{{ $b->batch_no ?: '—' }}</td>
-                                    <td>{{ optional($b->expire_date)->format('Y-m-d') ?: '—' }}</td>
+
+                                    <td>
+                                        @php
+                                            $exp = $b->expire_date
+                                                ? \Illuminate\Support\Carbon::parse($b->expire_date)->format('Y-m-d')
+                                                : '—';
+                                        @endphp
+                                        {{ $exp }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="text-center text-muted">لا توجد بيانات مطابقة للفلاتر الحالية</td>
+                                    <td colspan="8" class="text-center text-muted">
+                                        لا توجد بيانات مطابقة للفلاتر الحالية
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -132,6 +164,7 @@
                 <div class="mt-2">
                     {{ $balances->links() }}
                 </div>
+
             </div>
         </div>
     </div>

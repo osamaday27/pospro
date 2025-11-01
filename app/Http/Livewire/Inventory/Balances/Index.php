@@ -5,6 +5,8 @@ namespace App\Http\Livewire\Inventory\Balances;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Arr;
+
+// Models (حسب مساراتك المعتمدة)
 use App\models\inventory\stock_balance as StockBalance;
 use App\models\inventory\warehouse     as Warehouse;
 use App\models\product\product         as Product;
@@ -14,7 +16,7 @@ class Index extends Component
 {
     use WithPagination;
 
-    /** Bootstrap pagination */
+    /** استخدم Bootstrap في الـ pagination */
     protected $paginationTheme = 'bootstrap';
 
     /* ----------------- فلاتر الواجهة ----------------- */
@@ -31,13 +33,13 @@ class Index extends Component
     public $products   = [];
     public $units      = [];
 
-    /* ----------------- الاستماع لأزرار الهيرو ----------------- */
+    /* ----------------- الاستماع لأزرار الطباعة/التصدير ----------------- */
     protected $listeners = [
         'balancesPrint' => 'print',
-        // 'balancesExport' => 'export', // فعّل لو هتستخدم التصدير
+        // 'balancesExport' => 'export', // فعّلها لو عامل إكسبورت
     ];
 
-    /* ----------------- حفظ حالة الفلاتر في URL ----------------- */
+    /* ----------------- حفظ حالة الفلاتر في الـ URL ----------------- */
     protected $queryString = [
         'warehouse_id' => ['except' => ''],
         'product_id'   => ['except' => ''],
@@ -51,15 +53,15 @@ class Index extends Component
     /* ----------------- تحميل القوائم ----------------- */
     public function mount(): void
     {
-        $this->warehouses = Warehouse::orderBy('name')->get(['id','name']);
-        $this->products   = Product  ::orderBy('name')->get(['id','name','sku']);
-        $this->units      = Unit     ::orderBy('name')->get(['id','name']);
+        $this->warehouses = Warehouse::orderBy('name')->get(['id', 'name']);
+        $this->products   = Product  ::orderBy('name')->get(['id', 'name', 'sku']);
+        $this->units      = Unit     ::orderBy('name')->get(['id', 'name']);
     }
 
     /* ----------------- إعادة الصفحة للأولى عند تغيير أي فلتر ----------------- */
     public function updating($field): void
     {
-        if (in_array($field, ['warehouse_id','product_id','unit_id','batch_no','has_expiry','search'], true)) {
+        if (in_array($field, ['warehouse_id', 'product_id', 'unit_id', 'batch_no', 'has_expiry', 'search'], true)) {
             $this->resetPage();
         }
     }
@@ -83,10 +85,10 @@ class Index extends Component
             ->when($this->has_expiry === 'no',  fn($q) => $q->whereNull('expire_date'))
             ->when($s, function ($q) use ($s) {
                 $q->where(function ($x) use ($s) {
-                    $x->whereHas('product',    fn($p) => $p->where('name','like',$s)->orWhere('sku','like',$s))
-                      ->orWhereHas('warehouse', fn($w) => $w->where('name','like',$s))
-                      ->orWhereHas('unit',      fn($u) => $u->where('name','like',$s))
-                      ->orWhere('batch_no','like',$s);
+                    $x->whereHas('product',    fn($p) => $p->where('name', 'like', $s)->orWhere('sku', 'like', $s))
+                      ->orWhereHas('warehouse', fn($w) => $w->where('name', 'like', $s))
+                      ->orWhereHas('unit',      fn($u) => $u->where('name', 'like', $s))
+                      ->orWhere('batch_no', 'like', $s);
                 });
             })
             ->orderBy('warehouse_id')
@@ -138,14 +140,13 @@ class Index extends Component
         $query    = $this->baseQuery();
         $balances = $query->paginate(10);
 
-
         $totals = [
-            'rows'   => $balances->total(),
-            'qty'    => (clone $query)->sum('quantity'),
-            'qty_bu' => (clone $query)->sum('quantity_in_basic_unit'),
+            'rows'   => (int) $balances->total(),
+            'qty'    => (int) (clone $query)->sum('quantity'),
+            'qty_bu' => (int) (clone $query)->sum('quantity_in_basic_unit'),
         ];
 
-        // إرسال القيم للهيرو لتحديث كروت الـ KPI
+        // إرسال القيم للواجهة لتحديث KPIs
         $this->emit('balances-kpis', $totals);
 
         return view('livewire.inventory.balances.index', compact('balances', 'totals'));

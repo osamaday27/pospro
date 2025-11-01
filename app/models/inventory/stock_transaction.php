@@ -33,11 +33,6 @@ class stock_transaction extends Model
         return $this->belongsTo(warehouse::class, 'warehouse_from_id');
     }
 
-    public function toWarehouse()
-    {
-        return $this->belongsTo(warehouse::class, 'warehouse_to_id');
-    }
-
     /** ✅ Aliases مطلوبة من الكومبوننت: */
     public function warehouseFrom()
     {
@@ -64,5 +59,28 @@ class stock_transaction extends Model
     public function getTypeNameAttribute(): string
     {
         return __('pos.stock_trx_type.'.$this->type);
+    }
+
+    public function toWarehouse()
+    {
+        return $this->belongsTo(warehouse::class, 'warehouse_to_id');
+    }
+
+    /* ================= سكوبات مفيدة ================ */
+
+    public function scopeType($q, $type)
+    {
+        return $q->where('type', $type);
+    }
+
+    public function scopeStatus($q, $status)
+    {
+        return $q->where('status', $status);
+    }
+
+    /* اختياري: مجاميع سريعة */
+    public function getTotalQtyAttribute(): float
+    {
+        return (float) $this->lines()->sum('qty');
     }
 }
