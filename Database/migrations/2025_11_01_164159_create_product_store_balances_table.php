@@ -12,20 +12,20 @@ return new class extends Migration
             $table->id();
 
             // 🏪 الأساسيات
-            $table->foreignId('store_id')->constrained('stores')->cascadeOnDelete();
+            $table->foreignId('store_id')->constrained('warehouses')->cascadeOnDelete();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
 
             // ⚖️ الوحدة الأساسية (الصغرى)
-            $table->foreignId('base_unit_id')->constrained('units')->cascadeOnDelete()
-                  ->comment('الوحدة الأساسية التي يُخزن بها الرصيد فعلياً');
+            $table->unsignedBigInteger('base_unit_id');
+            $table->foreign('base_unit_id')->references('id')->on('unit')->onDelete('cascade'); // ✅
 
             // 🧾 الوحدة التي أدخل بها المستخدم الكمية (قد تكون وسطى أو كبرى)
-            $table->foreignId('input_unit_id')->nullable()->constrained('units')->nullOnDelete()
-                  ->comment('الوحدة التي استخدمها المستخدم عند إدخال الكمية');
+            $table->foreignId('input_unit_id')->nullable()->constrained('unit')->nullOnDelete()
+                ->comment('الوحدة التي استخدمها المستخدم عند إدخال الكمية');
 
             // 👤 المستخدم المسؤول عن الإدخال
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete()
-                  ->comment('المستخدم الذي أدخل أو عدّل الرصيد');
+                ->comment('المستخدم الذي أدخل أو عدّل الرصيد');
 
             // 🔢 بيانات الكميات
             $table->decimal('quantity', 15, 4)->default(0)->comment('الرصيد الفعلي بالوحدة الأساسية');

@@ -2,102 +2,121 @@
 
 namespace App\models\inventory;
 
+use App\models\product\product;
+use App\models\inventory\warehouse;
+use App\models\unit\Unit;
+use App\User; // عدِّل للمسار الصحيح لو مختلف عندك
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class stock_balance extends Model
 {
-    /** اسم الجدول */
-    protected $table = 'stock_balances';
+    use HasFactory, SoftDeletes;
 
-    /** الحقول المسموح تعبئتها */
-    protected $fillable = [
-        'warehouse_id',
-        'product_id',
-        'unit_id',                  // nullable
-        'uom',                      // نصّ الوحدة (مثلاً KG / PCS) — افتراضيًا "UNIT"
-        'onhand',                   // إن وُجد عندك عمود onhand (اختياري)
-        'quantity',                 // الرصيد بالوحدة الحالية
-        'quantity_in_basic_unit',   // الرصيد بوحدة الأساس (unit * factor)
-        'batch_no',                 // رقم التشغيلـة/الدفعة (nullable)
-        'expire_date',              // تاريخ الصلاحية (nullable)
-    ];
+    /** يطابق اسم الجدول في الميجريشن */
+    protected $table = 'product_store_balances';
 
-    /** التحويلات */
+    /** نمط الحماية المفضل بمشروعك */
+    protected $guarded = [];
+
+    /** تحويلات الحقول */
     protected $casts = [
-        'onhand'                 => 'float',
-        'quantity'               => 'float',
-        'quantity_in_basic_unit' => 'float',
-        'expire_date'            => 'date',
+        'quantity'          => 'decimal:4',
+        'quantity_input'    => 'decimal:4',
+        'reserved_quantity' => 'decimal:4',
+        'average_cost'      => 'decimal:4',
+        'expiry_date'       => 'date',
+        'last_movement_at'  => 'datetime',
     ];
 
-    /* ================= علاقات ================ */
+    /* ================= العلاقات ================= */
 
-    public function warehouse()
+    // المخزن (warehouses) عبر store_id
+    public function store()
     {
-        return $this->belongsTo(warehouse::class, 'warehouse_id');
+        return $this->belongsTo(warehouse::class, 'store_id');
     }
 
+    // المنتج
     public function product()
     {
-        return $this->belongsTo(\App\models\product\product::class, 'product_id');
+        return $this->belongsTo(product::class, 'product_id');
     }
 
-    public function unit()
+    // الوحدة الأساسية (التي نخزّن بها الرصيد الفعلي)
+    public function baseUnit()
     {
-        return $this->belongsTo(\App\models\unit\unit::class, 'unit_id');
+        return $this->belongsTo(Unit::class, 'base_unit_id');
     }
 
-    /* ================= سكوبات مفيدة ================ */
-
-    /** فلترة سريعة بمفاتيح الرصيد */
-    public function scopeKey($q, int $warehouseId, int $productId, ?string $uom = null, ?string $batchNo = null, ?string $expireDate = null, ?int $unitId = null)
+    // الوحدة التي أدخل بها المستخدم الكمية (قد تكون null)
+    public function inputUnit()
     {
-        return $q->where('warehouse_id', $warehouseId)
-                 ->where('product_id',   $productId)
-                 ->when($unitId,    fn($x) => $x->where('unit_id', $unitId))
-                 ->when($uom,       fn($x) => $x->where('uom', $uom))
-                 ->when($batchNo,   fn($x) => $x->where('batch_no', $batchNo))
-                 ->when($expireDate,fn($x) => $x->whereDate('expire_date', $expireDate));
+        return $this->belongsTo(Unit::class, 'input_unit_id');
     }
 
-    public function scopePositive($q)
+    // المستخدم الذي عدّل/أنشأ الرصيد (قد يكون null)
+    public function user()
     {
-        return $q->where(function ($x) {
-            $x->where('quantity', '>', 0)
-              ->orWhere('quantity_in_basic_unit', '>', 0)
-              ->orWhere('onhand', '>', 0);
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /* ================= سكوبات مساعدة ================= */
+
+    public function scopeActive($q)
+    {
+        return $q->where('status', 'active');
+    }
+
+    public function scopeForStore($q, int $storeId)
+    {
+        return $q->where('store_id', $storeId);
+    }
+
+    public function scopeForProduct($q, int $productId)
+    {
+        return $q->where('product_id', $productId);
+    }
+
+    public function scopeForBatch($q, ?string $batchNo)
+    {
+        return $batchNo === null ? $q->whereNull('batch_no') : $q->where('batch_no', $batchNo);
+    }
+
+    public function scopeNotExpired($q)
+    {
+        return $q->where(function ($qq) {
+            $qq->whereNull('expiry_date')->orWhere('expiry_date', '>=', now()->toDateString());
         });
     }
 
-    public function scopeSearch($q, ?string $term)
+    /* ================= دوال مساعدة اختيارية ================= */
+
+    /** كمية متاحة للبيع = الرصيد الفعلي - المحجوز */
+    public function getAvailableQuantityAttribute(): string
     {
-        if (!$term) return $q;
-        $like = "%{$term}%";
-        return $q->where(function ($x) use ($like) {
-            $x->where('batch_no','like',$like)
-              ->orWhereHas('product',   fn($p) => $p->where('name','like',$like)->orWhere('sku','like',$like))
-              ->orWhereHas('warehouse', fn($w) => $w->where('name','like',$like))
-              ->orWhereHas('unit',      fn($u) => $u->where('name','like',$like));
-        });
+        $q = ($this->quantity ?? 0) - ($this->reserved_quantity ?? 0);
+        // نحافظ على 4 منازل عشرية بسلسلة متناسقة
+        return number_format((float) $q, 4, '.', '');
     }
 
-    /* ================= خصائص مساعدة ================ */
-
-    /** إرجاع أفضل قيمة للعرض (تعتمد على الموجود عندك) */
-    public function getDisplayQtyAttribute(): float
+    /** زيادة الرصيد (بالوحدة الأساسية) مع تحديث آخر حركة */
+    public function addQuantity(float $qty, ?float $avgCost = null): void
     {
-        return (float)($this->quantity ?? $this->onhand ?? 0);
+        $this->quantity = ($this->quantity ?? 0) + $qty;
+        if ($avgCost !== null) {
+            $this->average_cost = $avgCost;
+        }
+        $this->last_movement_at = now();
+        $this->save();
     }
-    // داخل الموديل StockBalance
-public function getQuantityInBasicUnitCalcAttribute(): int
-{
-    /** @var \App\Services\Inventory\UnitConversion $conv */
-    $conv = app(\App\Services\Inventory\UnitConversion::class);
-    return $conv->toSmallestForProduct(
-        (int)$this->product_id,
-        (int)($this->unit_id ?: 0),
-        (float)($this->quantity ?? 0)
-    );
-}
 
+    /** خصم من الرصيد (بالوحدة الأساسية) مع تحديث آخر حركة */
+    public function subtractQuantity(float $qty): void
+    {
+        $this->quantity = ($this->quantity ?? 0) - $qty;
+        $this->last_movement_at = now();
+        $this->save();
+    }
 }

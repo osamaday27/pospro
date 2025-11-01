@@ -2,85 +2,119 @@
 
 namespace App\models\inventory;
 
+use App\models\product\product;
+use App\models\inventory\warehouse;
+use App\models\unit\Unit;
 use App\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Spatie\Translatable\HasTranslations; // عندك الملف ضمن app/models/User.php
 
 class stock_transaction extends Model
 {
-    use HasFactory, HasTranslations, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
-    protected $table = 'stock_transactions';
+    /** اسم الجدول المتوافق مع الميجريشن */
+    protected $table = 'store_movements';
 
-    public $translatable = ['notes', 'type_label'];
+    /** عندك أسلوب guarded=[] بالمشروع */
+    protected $guarded = [];
 
-    protected $appends = ['type_name'];
-
-    protected $fillable = [
-        'trx_no', 'trx_date', 'type', 'warehouse_from_id', 'warehouse_to_id',
-        'user_id', 'ref_type', 'ref_id', 'notes', 'status',
-    ];
-
+    /** تحويلات الحقول */
     protected $casts = [
-        'trx_date' => 'date',
+        'quantity'        => 'decimal:4',
+        'unit_cost'       => 'decimal:4',
+        'total_cost'      => 'decimal:4',
+        'balance_before'  => 'decimal:4',
+        'balance_after'   => 'decimal:4',
+        'expiry_date'     => 'date',
+        'movement_at'     => 'datetime',
     ];
 
-    /** الأسماء الأصلية اللي كنتَ كاتبها */
-    public function fromWarehouse()
+    /** ثوابت لأنواع الحركة */
+    public const TYPE_DIRECT_ADDITION  = 'direct_addition';
+    public const TYPE_NORMAL_ADDITION  = 'normal_addition';
+    public const TYPE_WITHDRAWAL       = 'withdrawal';
+    public const TYPE_TRANSFER         = 'transfer';
+    public const TYPE_RETURN           = 'return';
+    public const TYPE_ADJUSTMENT_PLUS  = 'adjustment_plus';
+    public const TYPE_ADJUSTMENT_MINUS = 'adjustment_minus';
+    public const TYPE_WRITEOFF         = 'writeoff';
+    public const TYPE_INVENTORY        = 'inventory';
+
+    /** ثوابت الحالة */
+    public const STATUS_PENDING  = 'pending';
+    public const STATUS_APPROVED = 'approved';
+    public const STATUS_REVERSED = 'reversed';
+
+    /* ================= العلاقات ================= */
+
+    public function product()
     {
-        return $this->belongsTo(warehouse::class, 'warehouse_from_id');
+        return $this->belongsTo(product::class, 'product_id');
     }
 
-    /** ✅ Aliases مطلوبة من الكومبوننت: */
-    public function warehouseFrom()
+    // لو موديل/جدول المخازن مختلف عندك، عدّل النوع فقط
+    public function store()
     {
-        return $this->belongsTo(warehouse::class, 'warehouse_from_id');
+        return $this->belongsTo(warehouse::class, 'store_id');
     }
 
-    public function warehouseTo()
+    public function unit()
     {
-        return $this->belongsTo(warehouse::class, 'warehouse_to_id');
+        return $this->belongsTo(Unit::class, 'unit_id');
     }
 
-    /** المستخدم الذي أنشأ الحركة */
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /** السطور */
-    public function lines()
+    /* ================= سكوبات مفيدة ================= */
+
+    public function scopeApproved($q)
     {
-        return $this->hasMany(stock_transaction_line::class, 'stock_transaction_id');
+        return $q->where('status', self::STATUS_APPROVED);
     }
 
-    public function getTypeNameAttribute(): string
+    public function scopeBetween($q, $from, $to)
     {
-        return __('pos.stock_trx_type.'.$this->type);
+        return $q->whereBetween('movement_at', [$from, $to]);
     }
 
-    public function toWarehouse()
+    public function scopeForReference($q, ?string $type, ?int $id)
     {
-        return $this->belongsTo(warehouse::class, 'warehouse_to_id');
+        if (!is_null($type)) {
+            $q->where('reference_type', $type);
+        }
+        if (!is_null($id)) {
+            $q->where('reference_id', $id);
+        }
+        return $q;
     }
 
-    /* ================= سكوبات مفيدة ================ */
+    /* ================= ميثودز مساعدة ================= */
 
-    public function scopeType($q, $type)
+    /** هل تُعد الحركة إضافة للرصيد؟ */
+    public function isAddition(): bool
     {
-        return $q->where('type', $type);
+        return in_array($this->movement_type, [
+            self::TYPE_DIRECT_ADDITION,
+            self::TYPE_NORMAL_ADDITION,
+            self::TYPE_RETURN,
+            self::TYPE_ADJUSTMENT_PLUS,
+            self::TYPE_INVENTORY, // حسب منطقك أثناء الجرد
+        ], true);
     }
 
-    public function scopeStatus($q, $status)
+    /** هل تُعد الحركة خصمًا من الرصيد؟ */
+    public function isDeduction(): bool
     {
-        return $q->where('status', $status);
-    }
-
-    /* اختياري: مجاميع سريعة */
-    public function getTotalQtyAttribute(): float
-    {
-        return (float) $this->lines()->sum('qty');
+        return in_array($this->movement_type, [
+            self::TYPE_WITHDRAWAL,
+            self::TYPE_TRANSFER,       // من المخزن المصدِّر
+            self::TYPE_ADJUSTMENT_MINUS,
+            self::TYPE_WRITEOFF,
+        ], true);
     }
 }
