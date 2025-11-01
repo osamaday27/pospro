@@ -949,6 +949,7 @@ return [
     'export_excel' => 'Export Excel',
     'product_image' => 'Product Image',
     'hint_image' => 'Upload a clear product photo (JPG/PNG, up to 2MB). Drag & drop or choose a file.',
+    'choose_batch'=>' choose batch',
 
     'hint_track_batch' => 'Enable if the item is managed by batch/expiry (Batch/Expiry).',
     'hint_track_serial' => 'Enable if each unit has a unique serial number to track.',

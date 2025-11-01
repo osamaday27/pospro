@@ -3,109 +3,161 @@
 namespace App\Services\Inventory;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 class UnitConversion
 {
-    /** @var string '' | 'unit' | 'units' */
-    protected string $unitTable = '';
+    /** Cache: productId => normalized units_matrix rows: [ ['unit_id'=>..,'factor'=>..], ... ] */
+    protected array $cacheUnitsMatrix = [];
 
-    /** Cache لعوامل التحويل بالـ unit_id */
-    protected array $cacheFactorByUnitId = [];
+    /** Cache factor: key "p:{productId}:u:{unitId}" => factor(int) */
+    protected array $cacheFactor = [];
 
-    public function __construct()
+    /**
+     * Public alias (توافق مع كود سابق): يحول إلى "الأصغر" بناءً على (product, unit).
+     */
+    public function toSmallestByProduct(?int $productId, ?int $unitId, int|float $qty): int
     {
-        // دعم كلا الاسمين (unit / units)
-        if (Schema::hasTable('unit'))  $this->unitTable = 'unit';
-        if (Schema::hasTable('units')) $this->unitTable = 'units';
-    }
-
-    /** إرجاع اسم جدول الوحدات المستخدم فعليًا (لو غير موجود يرجّع '') */
-    public function table(): string
-    {
-        return $this->unitTable;
+        return $this->toSmallestForProduct($productId, $unitId, $qty);
     }
 
     /**
-     * إحضار معامل التحويل إلى أصغر وحدة لعُرّف الوحدة (factor_to_smallest).
-     * مثال: طن = 1000 (كيلو أصغر وحدة) => يعيد 1000
-     * إن لم يوجد جدول أو العمود/المعرّف => يعيد 1
+     * (اختياري/توافقي) Prefetch – لا يحتاج عادةً لأننا نقرأ من كاش داخلي.
+     * هنا نوفّر دالتين للتوافق مع أي استدعاءات قديمة.
      */
-    public function factorToSmallest(?int $unitId): int
-    {
-        if (!$unitId || $this->unitTable === '') return 1;
+    public function ensureFactors(array $unitIds): void { /* no-op */ }
 
-        if (isset($this->cacheFactorByUnitId[$unitId])) {
-            return $this->cacheFactorByUnitId[$unitId];
+    public function ensureFactorsForProduct(int $productId, array $unitIds): void
+    {
+        // حمل وحدات المنتج للكاش مرة واحدة
+        $this->loadUnitsMatrix($productId);
+    }
+
+    /**
+     * العامل الخاص بالتحويل إلى أصغر وحدة لوحدة معيّنة داخل منتج معيّن.
+     * يرجّع 1 لو لم يُعثر على تعريف.
+     */
+    public function factorForProductUnit(?int $productId, ?int $unitId): int
+    {
+        $productId = (int) ($productId ?? 0);
+        $unitId    = (int) ($unitId ?? 0);
+        if ($productId <= 0 || $unitId <= 0) return 1;
+
+        $key = "p:{$productId}:u:{$unitId}";
+        if (isset($this->cacheFactor[$key])) return $this->cacheFactor[$key];
+
+        foreach ($this->loadUnitsMatrix($productId) as $row) {
+            if ((int)$row['unit_id'] === $unitId) {
+                $factor = max(1, (int)$row['factor']);
+                return $this->cacheFactor[$key] = $factor;
+            }
         }
 
-        $factor = (int) DB::table($this->unitTable)
-            ->where('id', $unitId)
-            ->value('factor_to_smallest');
-
-        if ($factor <= 0) $factor = 1;
-
-        return $this->cacheFactorByUnitId[$unitId] = $factor;
+        return $this->cacheFactor[$key] = 1;
     }
 
     /**
-     * تحويل كمية من وحدة ما إلى أصغر وحدة (قيمة صحيحة).
-     * مثال: 8 طن × 1000 = 8000 (كيلو)
+     * qty → الأصغر حسب (product, unit).
      */
-    public function toSmallest(?int $unitId, int|float $qty): int
+    public function toSmallestForProduct(?int $productId, ?int $unitId, int|float $qty): int
     {
-        $factor = $this->factorToSmallest($unitId);
-        return (int) round(((float) $qty) * $factor, 0);
+        $factor = $this->factorForProductUnit($productId, $unitId);
+        return (int) round(((float)$qty) * $factor, 0);
     }
 
     /**
-     * تحويل كمية بالأصغر إلى وحدة معيّنة.
-     * مثال: 8000 (كيلو) ÷ 1000 (طن) = 8
+     * من الأصغر → لأي وحدة للمنتج نفسه.
      */
-    public function fromSmallest(?int $unitId, int|float $qtyInSmallest): float
+    public function fromSmallestForProduct(?int $productId, ?int $unitId, int|float $qtyInSmallest): float
     {
-        $factor = max(1, $this->factorToSmallest($unitId));
-        return ((float) $qtyInSmallest) / $factor;
+        $factor = max(1, $this->factorForProductUnit($productId, $unitId));
+        return ((float)$qtyInSmallest) / $factor;
     }
 
     /**
-     * تحويل بين أي وحدتين عبر الأصغر:
-     * qty (من fromUnit) ←(toSmallest)→ بالأصغر ←(fromSmallest)→ إلى toUnit
+     * تحويل بين وحدتين لنفس المنتج عبر الأصغر.
      */
-    public function convert(?int $fromUnitId, ?int $toUnitId, int|float $qty): float
+    public function convertForProduct(?int $productId, ?int $fromUnitId, ?int $toUnitId, int|float $qty): float
     {
         if (!$fromUnitId || !$toUnitId || $fromUnitId === $toUnitId) {
-            // لا تحويل فعلي
             return (float) $qty;
         }
+        $asSmallest = $this->toSmallestForProduct($productId, $fromUnitId, $qty);
+        return $this->fromSmallestForProduct($productId, $toUnitId, $asSmallest);
+    }
 
-        $asSmallest = $this->toSmallest($fromUnitId, $qty);
-        return $this->fromSmallest($toUnitId, $asSmallest);
+    /* ===================== Internals ===================== */
+
+    /**
+     * حمِّل وطبِّع/سطّح units_matrix من جدول المنتجات إلى شكل موحد:
+     * [ ['unit_id'=>int, 'factor'=>int], ... ]
+     */
+    protected function loadUnitsMatrix(int $productId): array
+    {
+        if (isset($this->cacheUnitsMatrix[$productId])) {
+            return $this->cacheUnitsMatrix[$productId];
+        }
+
+        $raw = DB::table('products')->where('id', $productId)->value('units_matrix');
+        if (!$raw) {
+            return $this->cacheUnitsMatrix[$productId] = [];
+        }
+
+        $decoded = is_array($raw) ? $raw : (json_decode($raw, true) ?: []);
+
+        $flat = [];
+        $collectNode = function ($node) use (&$flat, &$collectNode) {
+            if (!is_array($node)) return;
+
+            // إذا كان العنصر نفسه يحمل unit_id
+            if (isset($node['unit_id'])) {
+                $uId    = (int)($node['unit_id'] ?? 0);
+                $factor = $this->extractFactor($node);
+                if ($uId > 0) $flat[] = ['unit_id' => $uId, 'factor' => $factor];
+                // احتمال وجود nested داخل نفس العقدة
+                foreach ($node as $v) if (is_array($v)) $collectNode($v);
+                return;
+            }
+
+            // خلاف ذلك.. امشِ على الأطفال
+            foreach ($node as $k => $v) {
+                if (is_array($v)) $collectNode($v);
+            }
+        };
+
+        // إصلاح أولوية && و ||: لا بد من الأقواس
+        $looksLikeNamedLevels =
+            is_array($decoded)
+            && $this->isAssoc($decoded)
+            && (isset($decoded['minor']) || isset($decoded['middle']) || isset($decoded['major']));
+
+        if ($looksLikeNamedLevels || is_array($decoded)) {
+            $collectNode($decoded);
+        }
+
+        return $this->cacheUnitsMatrix[$productId] = $flat;
     }
 
     /**
-     * Prefetch: جلب عوامل التحويل لعدة وحدات وتخزينها في الكاش الداخلي
-     * لتقليل الاستعلامات المتكررة داخل حلقات كبيرة.
+     * محاولات متعددة لالتقاط الحقل الذي يمثل معامل التحويل للأصغر.
      */
-    public function ensureFactors(array $unitIds): void
+    protected function extractFactor(array $node): int
     {
-        if ($this->unitTable === '') return;
-
-        $need = array_values(array_diff(
-            array_unique(array_map('intval', array_filter($unitIds))),
-            array_keys($this->cacheFactorByUnitId)
-        ));
-
-        if (empty($need)) return;
-
-        $rows = DB::table($this->unitTable)
-            ->whereIn('id', $need)
-            ->get(['id', 'factor_to_smallest']);
-
-        foreach ($rows as $r) {
-            $id = (int) $r->id;
-            $f  = (int) ($r->factor_to_smallest ?? 1);
-            $this->cacheFactorByUnitId[$id] = $f > 0 ? $f : 1;
+        $candidates = [
+            'factor_to_smallest', 'factor_to_basic',
+            'to_basic', 'multiplier', 'factor', 'value',
+        ];
+        foreach ($candidates as $k) {
+            if (isset($node[$k]) && is_numeric($node[$k])) {
+                $v = (int) $node[$k];
+                return $v > 0 ? $v : 1;
+            }
         }
+        return 1;
+    }
+
+    /** هل المصفوفة ترابطية؟ */
+    protected function isAssoc(array $arr): bool
+    {
+        return array_keys($arr) !== range(0, count($arr) - 1);
     }
 }

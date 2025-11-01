@@ -5,41 +5,35 @@ namespace App\Http\Livewire\Inventory\Balances;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Arr;
-
-// Models (حسب مساراتك المعتمدة)
 use App\models\inventory\stock_balance as StockBalance;
 use App\models\inventory\warehouse     as Warehouse;
 use App\models\product\product         as Product;
 use App\models\unit\unit               as Unit;
+use App\Services\Inventory\UnitConversion;
 
 class Index extends Component
 {
     use WithPagination;
 
-    /** استخدم Bootstrap في الـ pagination */
     protected $paginationTheme = 'bootstrap';
 
-    /* ----------------- فلاتر الواجهة ----------------- */
+    // فلاتر
     public string $warehouse_id = '';
     public string $product_id   = '';
     public string $unit_id      = '';
     public string $batch_no     = '';
-    /** '', 'yes', 'no' */
     public string $has_expiry   = '';
     public string $search       = '';
 
-    /* ----------------- القوائم المنسدلة ----------------- */
+    // قوائم
     public $warehouses = [];
     public $products   = [];
     public $units      = [];
 
-    /* ----------------- الاستماع لأزرار الطباعة/التصدير ----------------- */
     protected $listeners = [
         'balancesPrint' => 'print',
-        // 'balancesExport' => 'export', // فعّلها لو عامل إكسبورت
     ];
 
-    /* ----------------- حفظ حالة الفلاتر في الـ URL ----------------- */
     protected $queryString = [
         'warehouse_id' => ['except' => ''],
         'product_id'   => ['except' => ''],
@@ -50,23 +44,21 @@ class Index extends Component
         'page'         => ['except' => 1],
     ];
 
-    /* ----------------- تحميل القوائم ----------------- */
     public function mount(): void
     {
-        $this->warehouses = Warehouse::orderBy('name')->get(['id', 'name']);
-        $this->products   = Product  ::orderBy('name')->get(['id', 'name', 'sku']);
-        $this->units      = Unit     ::orderBy('name')->get(['id', 'name']);
+        $this->warehouses = Warehouse::orderBy('name')->get(['id','name']);
+        // مهم: نجيب units_matrix مع المنتج مرة واحدة
+        $this->products   = Product  ::orderBy('name')->get(['id','name','sku','units_matrix']);
+        $this->units      = Unit     ::orderBy('name')->get(['id','name']);
     }
 
-    /* ----------------- إعادة الصفحة للأولى عند تغيير أي فلتر ----------------- */
     public function updating($field): void
     {
-        if (in_array($field, ['warehouse_id', 'product_id', 'unit_id', 'batch_no', 'has_expiry', 'search'], true)) {
+        if (in_array($field, ['warehouse_id','product_id','unit_id','batch_no','has_expiry','search'], true)) {
             $this->resetPage();
         }
     }
 
-    /* ----------------- الاستعلام الأساسي ----------------- */
     private function baseQuery()
     {
         $s = $this->search !== '' ? '%'.$this->search.'%' : null;
@@ -74,21 +66,22 @@ class Index extends Component
         return StockBalance::query()
             ->with([
                 'warehouse:id,name',
-                'product:id,name,sku',
+                // نحتاج units_matrix داخل المنتج للحساب
+                'product:id,name,sku,units_matrix',
                 'unit:id,name',
             ])
             ->when($this->warehouse_id !== '',  fn($q) => $q->where('warehouse_id', $this->warehouse_id))
             ->when($this->product_id   !== '',  fn($q) => $q->where('product_id',   $this->product_id))
             ->when($this->unit_id      !== '',  fn($q) => $q->where('unit_id',      $this->unit_id))
-            ->when($this->batch_no     !== '',  fn($q) => $q->where('batch_no', 'like', '%'.$this->batch_no.'%'))
+            ->when($this->batch_no     !== '',  fn($q) => $q->where('batch_no','like','%'.$this->batch_no.'%'))
             ->when($this->has_expiry === 'yes', fn($q) => $q->whereNotNull('expire_date'))
             ->when($this->has_expiry === 'no',  fn($q) => $q->whereNull('expire_date'))
             ->when($s, function ($q) use ($s) {
                 $q->where(function ($x) use ($s) {
-                    $x->whereHas('product',    fn($p) => $p->where('name', 'like', $s)->orWhere('sku', 'like', $s))
-                      ->orWhereHas('warehouse', fn($w) => $w->where('name', 'like', $s))
-                      ->orWhereHas('unit',      fn($u) => $u->where('name', 'like', $s))
-                      ->orWhere('batch_no', 'like', $s);
+                    $x->whereHas('product',    fn($p) => $p->where('name','like',$s)->orWhere('sku','like',$s))
+                      ->orWhereHas('warehouse', fn($w) => $w->where('name','like',$s))
+                      ->orWhereHas('unit',      fn($u) => $u->where('name','like',$s))
+                      ->orWhere('batch_no','like',$s);
                 });
             })
             ->orderBy('warehouse_id')
@@ -97,10 +90,8 @@ class Index extends Component
             ->orderBy('expire_date');
     }
 
-    /* ----------------- تحويل الفلاتر لمصفوفة للروت ----------------- */
     private function filtersArray(): array
     {
-        // إزالة القيم الفارغة فقط
         return Arr::where([
             'warehouse_id' => $this->warehouse_id,
             'product_id'   => $this->product_id,
@@ -111,7 +102,6 @@ class Index extends Component
         ], static fn($v) => $v !== '' && $v !== null);
     }
 
-    /* ----------------- مسح الفلاتر ----------------- */
     public function clearFilters(): void
     {
         $this->warehouse_id = '';
@@ -123,7 +113,6 @@ class Index extends Component
         $this->resetPage();
     }
 
-    /* ----------------- تصدير/طباعة ----------------- */
     public function export()
     {
         return redirect()->route('inventory.balances.export', $this->filtersArray());
@@ -134,19 +123,35 @@ class Index extends Component
         return redirect()->route('inventory.balances.print', $this->filtersArray());
     }
 
-    /* ----------------- الرندر + KPIs ----------------- */
     public function render()
     {
         $query    = $this->baseQuery();
         $balances = $query->paginate(10);
 
+        // نحسب الإجماليات (بالوحدة الأساسية) ديناميكياً من units_matrix
+        $conv = app(UnitConversion::class);
+
+        // إجمالي الكمية العادية من قاعدة البيانات مباشرة
+        $totalQty = (float) (clone $query)->sum('quantity');
+
+        // نجلب كل الصفوف المفلترة (بدون ترقيم) لنجمع “بالأساسية” صح
+        $allRowsForTotals = (clone $query)->get(['product_id','unit_id','quantity']);
+
+        $totalBasic = 0;
+        foreach ($allRowsForTotals as $r) {
+            $totalBasic += $conv->toSmallestByProduct(
+                (int)$r->product_id,
+                $r->unit_id ? (int)$r->unit_id : null,
+                (float)$r->quantity
+            );
+        }
+
         $totals = [
-            'rows'   => (int) $balances->total(),
-            'qty'    => (int) (clone $query)->sum('quantity'),
-            'qty_bu' => (int) (clone $query)->sum('quantity_in_basic_unit'),
+            'rows'   => $balances->total(),
+            'qty'    => $totalQty,
+            'qty_bu' => (float) $totalBasic,
         ];
 
-        // إرسال القيم للواجهة لتحديث KPIs
         $this->emit('balances-kpis', $totals);
 
         return view('livewire.inventory.balances.index', compact('balances', 'totals'));

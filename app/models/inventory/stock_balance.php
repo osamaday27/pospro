@@ -88,4 +88,16 @@ class stock_balance extends Model
     {
         return (float)($this->quantity ?? $this->onhand ?? 0);
     }
+    // داخل الموديل StockBalance
+public function getQuantityInBasicUnitCalcAttribute(): int
+{
+    /** @var \App\Services\Inventory\UnitConversion $conv */
+    $conv = app(\App\Services\Inventory\UnitConversion::class);
+    return $conv->toSmallestForProduct(
+        (int)$this->product_id,
+        (int)($this->unit_id ?: 0),
+        (float)($this->quantity ?? 0)
+    );
+}
+
 }

@@ -973,6 +973,7 @@ return [
 
     'export_excel' => 'تصدير Excel',
     'product_image' => 'صورة المنتج',
+    'choose_batch'=>'اختر الباتش',
     'hint_image' => 'ارفع صورة واضحة للمنتج (JPG/PNG، حد أقصى 2MB). يمكنك السحب والإفلات أو اختيار ملف.',
     'hint_track_batch' => 'فعّلها إذا كان الصنف بإدارة الدُفعات/انتهاء الصلاحية (Batch/Expiry).',
     'hint_track_serial' => 'فعّلها إذا لكل قطعة رقم تسلسلي فريد (Serial) يجب تتبّعه.',
