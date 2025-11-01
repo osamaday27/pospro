@@ -943,6 +943,7 @@ return [
     'status_draft' => 'Draft',
     'no_batches' => 'No batches available',
     'no_patches' => 'No batches available', // fallback for the typo
+'hint_expiry_date' => "Select this product's expiry date.",
 
     // Reports
     'inventory_reports' => 'Inventory Reports',

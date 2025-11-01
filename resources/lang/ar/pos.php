@@ -973,6 +973,8 @@ return [
     'small' => 'صغري',
     'medium' => 'وسطى',
     'large' => 'كبرى',
+    'hint_expiry_date' => 'حدد تاريخ انتهاء صلاحية هذا المنتج.',
+
     'export_excel' => 'تصدير Excel',
     'product_image' => 'صورة المنتج',
     'choose_batch' => 'اختر الباتش',

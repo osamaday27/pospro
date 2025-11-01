@@ -27,6 +27,7 @@ class Create extends Component
     public $supplier_id;
     public $status = 'active';
     public $has_expiry = false;
+    public $expiry_date; // 👈 جديد
 
     // الصورة
     public $image;       // TemporaryUploadedFile
@@ -63,7 +64,11 @@ class Create extends Component
             'category_id'    => 'nullable|exists:categories,id',
             'supplier_id'    => 'nullable|exists:suppliers,id',
             'status'         => 'required|in:active,inactive',
+
             'has_expiry'     => 'boolean',
+            // إن أردت إلزامه فقط عند التفعيل: استبدل nullable بـ required_if:has_expiry,1
+            'expiry_date'    => 'nullable|date|after_or_equal:today',
+
             'image'          => 'nullable|image|max:2048|mimes:jpg,jpeg,png,webp',
 
             'units_matrix.small.unit_id'   => 'nullable|integer|exists:unit,id',
@@ -80,9 +85,10 @@ class Create extends Component
     }
 
     protected $messages = [
-        'code.required' => 'كود الصنف مطلوب.',
-        'code.unique'   => 'كود الصنف مستخدم من قبل.',
-        'name_ar.required' => 'الاسم بالعربية مطلوب.',
+        'code.required'   => 'كود الصنف مطلوب.',
+        'code.unique'     => 'كود الصنف مستخدم من قبل.',
+        'name_ar.required'=> 'الاسم بالعربية مطلوب.',
+        'expiry_date.after_or_equal' => 'تاريخ الانتهاء يجب أن يكون اليوم أو بعده.',
         'units_matrix.*.unit_id.exists' => 'الوحدة المختارة غير موجودة.',
         'units_matrix.*.conversion_factor.min' => 'معامل التحويل يجب ألا يقل عن 1.',
     ];
@@ -100,6 +106,7 @@ class Create extends Component
         $this->loadLookups();
         $this->status = 'active';
         $this->has_expiry = false;
+        $this->expiry_date = null; // 👈
         $this->sale_unit_level = 'small';
         $this->purchase_unit_level = 'small';
     }
@@ -108,6 +115,14 @@ class Create extends Component
     {
         $this->image = null;
         $this->image_path = null;
+    }
+
+    // عند إلغاء الصلاحية امسح التاريخ
+    public function updatedHasExpiry($value): void
+    {
+        if (!$value) {
+            $this->expiry_date = null;
+        }
     }
 
     /** ضمان أن مستويات البيع/الشراء تم اختيار وحدات لها */
@@ -176,9 +191,10 @@ class Create extends Component
 
             $p->status          = $this->status;
             $p->has_expiry      = $this->has_expiry ? 1 : 0;
+            $p->expiry_date     = $this->has_expiry ? ($this->expiry_date ?: null) : null; // 👈 حفظ التاريخ
 
             if ($newImagePath) {
-                $p->image_path = '/'.$newImagePath; // يتوافق مع index/edit لديك
+                $p->image_path = '/'.$newImagePath; // يتوافق مع index/edit
             }
 
             $p->save();
@@ -189,11 +205,10 @@ class Create extends Component
                 $row = $this->units_matrix[$lvl];
 
                 if (empty($row['unit_id'])) {
-                    // مفيش وحدة للمستوى ده → نتخطاه
                     continue;
                 }
 
-                $pu = ProductUnit::create([
+                ProductUnit::create([
                     'product_id'        => $p->id,
                     'unit_id'           => $row['unit_id'],
                     'level'             => $lvl, // small|medium|large
