@@ -15,7 +15,6 @@ use App\Http\Controllers\inventory\dscontroller;
 use App\Http\Controllers\inventory\inventorycontroller;
 use App\Http\Controllers\inventory\purchasescontroller;
 use App\Http\Controllers\inventory\settingscontroller;
-use App\Http\Controllers\inventory\transactionscontroller;
 use App\Http\Controllers\inventory\warehousescontroller;
 use App\Http\Controllers\offers\couponscontroller;
 use App\Http\Controllers\offers\offerscontroller;
@@ -165,10 +164,10 @@ Route::group(
         Route::get('inv/ds', [dscontroller::class, 'index'])->name('inv.ds');
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
-    Route::get('balances',        [balancescontroller::class, 'index'])->name('balances.index');
-    Route::get('balances/export', [balancescontroller::class, 'export'])->name('balances.export');
-    Route::get('balances/print',  [balancescontroller::class, 'print'])->name('balances.print');
-});
+            Route::get('balances', [balancescontroller::class, 'index'])->name('balances.index');
+            Route::get('balances/export', [balancescontroller::class, 'export'])->name('balances.export');
+            Route::get('balances/print', [balancescontroller::class, 'print'])->name('balances.print');
+        });
 
         Route::prefix('inventory')->group(function () {
             Route::get('purchases', [purchasescontroller::class, 'index'])->name('purchases.index');
@@ -178,22 +177,11 @@ Route::group(
             Route::get('purchases/{id}/print', [purchasescontroller::class, 'print'])->name('purchases.print');   // طباعة A4
         });
 
-        Route::prefix('inventory')->name('inv.')->group(function () {
+        // routes/web.php
+        Route::get('/inventory/transactions', function () {
+            return view('inventory.transactions.index');
+        })->name('inventory.transactions.index');
 
-            // ===== Stock Transactions =====
-            Route::get('transactions', [transactionscontroller::class, 'index'])
-                ->name('trx.index');
-
-            // إنشاء/ترحيل حركة: يعرض Blade فيه @livewire('inventory.transactions.manage')
-            Route::get('transactions/create', [transactionscontroller::class, 'create'])
-                ->name('trx.create');
-
-            // تعديل حركة موجودة
-            Route::get('transactions/{id}/edit', [transactionscontroller::class, 'edit'])
-                ->name('trx.edit');
-
-                
-        });
         // مجموعة مسارات الـ POS
         Route::prefix('pos')
             ->name('pos.')

@@ -2765,4 +2765,31 @@ return [
     'swal_deleted' => 'تم الحذف!',
     'swal_deleted_text' => '✅ تم الحذف بنجاح.',
     // ...
+
+      // === العناوين العامة لهذه الصفحة ===
+    'stock_movements_title' => 'حركات المخزون',
+    'open'                  => 'فتح',
+
+    // === أنواع حركات المخزون (عناوين الكروت) ===
+    'stock_movement_types' => [
+        'direct_addition'  => 'إضافة مباشرة',
+        'normal_addition'  => 'إضافة عادية',
+        'withdrawal'       => 'صرف',
+        'transfer'         => 'تحويل',
+        'return'           => 'مرتجع',
+        'adjustment_plus'  => 'تسوية زيادة',
+        'adjustment_minus' => 'تسوية عجز',
+        'writeoff'         => 'إتلاف',
+    ],
+    'stock_movement_desc' => [
+        'direct_addition'  => 'إضافة فورية للمخزون بدون مستند شراء',
+        'normal_addition'  => 'إضافة عبر الإجراءات المعتادة',
+        'withdrawal'       => 'إخراج أصناف من المخزن',
+        'transfer'         => 'نقل بين المخازن',
+        'return'           => 'إرجاع أصناف إلى المخزن',
+        'adjustment_plus'  => 'تصحيح بالزيادة لرصيد المخزون',
+        'adjustment_minus' => 'تصحيح بالنقص لرصيد المخزون',
+        'writeoff'         => 'إخراج بسبب تلف أو انتهاء صلاحية',
+    ],
+    
 ];

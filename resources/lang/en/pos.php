@@ -943,7 +943,7 @@ return [
     'status_draft' => 'Draft',
     'no_batches' => 'No batches available',
     'no_patches' => 'No batches available', // fallback for the typo
-'hint_expiry_date' => "Select this product's expiry date.",
+    'hint_expiry_date' => "Select this product's expiry date.",
 
     // Reports
     'inventory_reports' => 'Inventory Reports',
@@ -2738,5 +2738,30 @@ return [
     'swal_deleted' => 'Deleted!',
     'swal_deleted_text' => '✅ Deleted successfully.',
     // ...
+
+    'stock_movements_title' => 'Stock Movements',
+    'open' => 'Open',
+
+    'stock_movement_types' => [
+        'direct_addition' => 'Direct Addition',
+        'normal_addition' => 'Normal Addition',
+        'withdrawal' => 'Withdrawal',
+        'transfer' => 'Transfer',
+        'return' => 'Return',
+        'adjustment_plus' => 'Adjustment (Surplus)',
+        'adjustment_minus' => 'Adjustment (Shortage)',
+        'writeoff' => 'Write-off',
+    ],
+
+    'stock_movement_desc' => [
+        'direct_addition' => 'Instantly add stock without a purchase document',
+        'normal_addition' => 'Add via the usual procedures',
+        'withdrawal' => 'Issue items from warehouse',
+        'transfer' => 'Move items between warehouses',
+        'return' => 'Return items back to stock',
+        'adjustment_plus' => 'Increase stock to correct balances',
+        'adjustment_minus' => 'Decrease stock to correct balances',
+        'writeoff' => 'Remove damaged/expired items',
+    ],
 
 ];

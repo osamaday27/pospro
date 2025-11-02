@@ -13,7 +13,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-        
+
     {{-- Header --}}
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
@@ -24,7 +24,6 @@
         </div>
     </div>
 
-    {{-- تحضير الكروت (يضيف "رصيد المخزن" + "إضافة مباشرة" + "حركات المخزون" إن لم تكن موجودة) --}}
     @php
         $stockBalanceCard = [
             'key'   => 'stock_balance',
@@ -32,30 +31,15 @@
             'route' => 'inv.balance',
         ];
 
-        $directStoreCard = [
-            'key'   => 'direct_store',
-            'icon'  => 'mdi-database-plus-outline',
-            'route' => 'inv.ds',
-        ];
-
-        $stockTransactionsCard = [
-            'key'   => 'stock_transactions',        // سيظهر كنص: inventory.module_stock_transactions
-            'icon'  => 'mdi-swap-horizontal-bold',
-            'route' => 'inv.trx.index',             // صفحة قائمة الحركات
-        ];
+       
 
         if (!isset($modules) || !is_array($modules)) {
             $modules = [];
         }
 
-        $hasBalance = collect($modules)->contains(fn($m) => ($m['key'] ?? null) === 'stock_balance');
-        $hasDirect  = collect($modules)->contains(fn($m) => ($m['key'] ?? null) === 'direct_store');
-        $hasTrx     = collect($modules)->contains(fn($m) => ($m['key'] ?? null) === 'stock_transactions');
-
-        // ترتيب الظهور: إضافة مباشرة ← حركات المخزون ← رصيد المخزن
-        if (!$hasBalance) array_push($modules, $stockBalanceCard);
-        if (!$hasTrx)     array_unshift($modules, $stockTransactionsCard);
-        if (!$hasDirect)  array_unshift($modules, $directStoreCard);
+        // ضمّن بطاقات افتراضية إذا غير موجودة
+        $keys = collect($modules)->pluck('key')->all();
+        if (!in_array('stock_balance', $keys, true)) $modules[] = $stockBalanceCard;
     @endphp
 
     {{-- Modules Grid --}}
@@ -71,7 +55,7 @@
                     <div class="col-12 col-md-6 col-xl-3">
                         <a href="{{ $href }}"
                            class="hub-card {{ $exists ? '' : 'is-disabled' }}"
-                           @unless($exists) aria-disabled="true" title="{{ __('inventory.route_missing') }}" @endunless>
+                           @unless($exists) aria-disabled="true" tabindex="-1" title="{{ __('inventory.route_missing') }}" @endunless>
                             <div class="hub-card__icon">
                                 <i class="mdi {{ $m['icon'] ?? 'mdi-view-grid-outline' }}"></i>
                             </div>
@@ -89,46 +73,64 @@
     </div>
 </div>
 
-{{-- Styles — نفس الشكل بالصورة --}}
+{{-- Styles — مطابق للصورة --}}
 <style>
-/* حاوية عامة */
+/* الحاوية */
 .inventory-manage { padding: .25rem; }
 
-/* كارت الشبكة */
+/* الكارت */
 .hub-card{
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     text-align:center; gap:10px;
-    width:100%; min-height:180px; padding:22px;
-    background:#fff; border-radius:22px;
-    border:1px solid rgba(13,110,253,.06);
-    box-shadow:0 6px 18px rgba(13,110,253,.06);
+    width:100%; min-height:180px; padding:28px 24px;
+    background:#fff; border-radius:28px;
+    border:1px solid #eef2f7;
     text-decoration:none;
-    transition:.18s ease-in-out;
+    transition:transform .15s ease, box-shadow .15s ease, border-color .15s;
+    box-shadow:
+        0 6px 18px rgba(16,24,40,.05),
+        0 1px 1px rgba(16,24,40,.02);
 }
 .hub-card:hover{
-    transform:translateY(-3px);
-    box-shadow:0 12px 28px rgba(13,110,253,.12);
+    transform:translateY(-2px);
+    box-shadow:
+        0 10px 28px rgba(16,24,40,.07),
+        0 2px 4px rgba(16,24,40,.03);
+    border-color:#e7eefc;
 }
 
-/* كبسولة الأيقونة */
+/* فقاعة الأيقونة */
 .hub-card__icon{
-    width:68px; height:68px; border-radius:16px;
-    display:flex; align-items:center; justify-content:center;
-    background:#f5f8ff;
-    border:1px solid rgba(13,110,253,.10);
-    box-shadow:0 3px 10px rgba(13,110,253,.08) inset;
+    width:64px; height:64px; border-radius:18px;
+    display:grid; place-items:center; margin:0 auto 12px;
+    background:linear-gradient(180deg,#f0f6ff 0%, #f7faff 100%);
+    border:1px solid #e3ecff;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        0 6px 18px rgba(13,110,253,.08);
 }
-.hub-card__icon i{ font-size:30px; color:#0d6efd; }
+.hub-card__icon i{ font-size:28px; color:#0d6efd; }
 
 /* العنوان والشرح */
 .hub-card__title{
-    font-weight:700; font-size:1.05rem;
-    color:#0d6efd; line-height:1.2;
+    font-weight:800; font-size:1.06rem;
+    color:#0d6efd; letter-spacing:.2px; line-height:1.2;
 }
 .hub-card__subtitle{
-    font-size:.9rem; color:#6b7280;
+    margin-top:6px;
+    color:#98a2b3; font-size:.92rem;
 }
 
-/* تعطيل عند عدم وجود راوت */
-.hub-card.is-disabled{ opacity:.55; pointer-events:none; }
+/* الحالة المعطلة */
+.hub-card.is-disabled{
+    opacity:.60; pointer-events:none;
+    filter:grayscale(.1);
+}
+
+/* تحسين الوصول عبر لوحة المفاتيح */
+.hub-card:focus-visible{
+    outline:3px solid rgba(13,110,253,.35);
+    outline-offset:3px;
+    border-color:#bcd2ff;
+}
 </style>
