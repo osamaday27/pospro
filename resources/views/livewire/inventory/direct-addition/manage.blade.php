@@ -234,45 +234,48 @@
                                     <td>
                                         <input type="date" class="form-control"
                                             wire:model="rows.{{ $i }}.expiry_date"
-                                            {{ $knownBatch ? 'disabled' : '' }}
-                                            aria-label="{{ __('pos.direct_add.col_expiry') }}">
+                                            {{ $knownBatch ? 'disabled' : '' }}>
                                         @if ($knownBatch)
                                             <div class="form-text">{{ __('pos.direct_add.expiry_locked_from_batch') }}
                                             </div>
                                         @endif
-                                    </td>
 
+                                    </td>
 
                                     {{-- الباتش --}}
                                     @php
-                                        $selectedBatch = $rows[$i]['batch_no'] ?? null;
-                                        $knownBatch = collect($batchOptions[$i] ?? [])->firstWhere(
-                                            'value',
-                                            $selectedBatch,
-                                        );
+                                        $selectedKey = $rows[$i]['batch_select'] ?? null; // __NEW__ أو قيمة باتش موجود
+                                        $knownBatch =
+                                            $selectedKey && $selectedKey !== '__NEW__'
+                                                ? collect($batchOptions[$i] ?? [])->firstWhere('value', $selectedKey)
+                                                : null;
                                     @endphp
                                     <td>
                                         <div class="position-relative">
                                             <select class="form-select"
-                                                wire:model="rows.{{ $i }}.batch_no"
+                                                wire:model="rows.{{ $i }}.batch_select"
                                                 {{ empty($rows[$i]['product_id']) || empty($rows[$i]['unit_id']) ? 'disabled' : '' }}
                                                 aria-label="{{ __('pos.direct_add.col_batch') }}">
-                                                <option value="">{{ __('pos.direct_add.new_batch') }}</option>
+                                                <option value="__NEW__">{{ __('pos.direct_add.new_batch') }}</option>
                                                 @foreach ($batchOptions[$i] ?? [] as $b)
                                                     <option value="{{ $b['value'] }}">{{ $b['label'] }}</option>
                                                 @endforeach
                                             </select>
 
-                                            @if (!empty($rows[$i]['batch_no']) && $knownBatch)
+                                            @if (!empty($rows[$i]['batch_select']) && $rows[$i]['batch_select'] !== '__NEW__')
                                                 <button type="button"
                                                     class="btn btn-sm btn-outline-secondary batch-clear"
-                                                    wire:click="$set('rows.{{ $i }}.batch_no','')"
+                                                    wire:click="$set('rows.{{ $i }}.batch_select','__NEW__')"
                                                     title="{{ __('pos.direct_add.clear_selection') }}"
                                                     aria-label="{{ __('pos.direct_add.clear_selection') }}">×</button>
                                             @endif
                                         </div>
 
-                                        @if ($rows[$i]['batch_no'] === '' && !empty($rows[$i]['product_id']) && !empty($rows[$i]['unit_id']))
+                                        {{-- لو اختار "باتش جديد" افتح حقل الإدخال --}}
+                                        @if (
+                                            ($rows[$i]['batch_select'] ?? null) === '__NEW__' &&
+                                                !empty($rows[$i]['product_id']) &&
+                                                !empty($rows[$i]['unit_id']))
                                             <input type="text" class="form-control mt-2"
                                                 wire:model.lazy="rows.{{ $i }}.batch_no" maxlength="190"
                                                 placeholder="{{ __('pos.direct_add.enter_new_batch_placeholder') }}"
@@ -282,8 +285,6 @@
 
                                         <div class="form-text">{{ __('pos.direct_add.batch_hint') }}</div>
                                     </td>
-
-
 
                                     {{-- السبب --}}
                                     <td>
