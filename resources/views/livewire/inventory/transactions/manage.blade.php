@@ -157,7 +157,7 @@
                                                 @foreach ($products as $p)
                                                     <option value="{{ $p->id }}">
                                                         {{ $resolveName($p->name) }}
-                                                        @if (!empty($p->sku)) [{{ $resolveName($p->sku) }}] @endif
+                                                        @if (!empty($p->code)) [{{ $resolveName($p->code) }}] @endif
                                                     </option>
                                                 @endforeach
                                             </select>

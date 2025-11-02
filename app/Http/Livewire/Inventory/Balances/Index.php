@@ -48,7 +48,7 @@ class Index extends Component
     {
         $this->warehouses = Warehouse::orderBy('name')->get(['id','name']);
         // مهم: نجيب units_matrix مع المنتج مرة واحدة
-        $this->products   = Product  ::orderBy('name')->get(['id','name','sku','units_matrix']);
+        $this->products   = Product  ::orderBy('name')->get(['id','name','code','units_matrix']);
         $this->units      = Unit     ::orderBy('name')->get(['id','name']);
     }
 
@@ -67,7 +67,7 @@ class Index extends Component
             ->with([
                 'warehouse:id,name',
                 // نحتاج units_matrix داخل المنتج للحساب
-                'product:id,name,sku,units_matrix',
+                'product:id,name,code,units_matrix',
                 'unit:id,name',
             ])
             ->when($this->warehouse_id !== '',  fn($q) => $q->where('warehouse_id', $this->warehouse_id))
@@ -78,7 +78,7 @@ class Index extends Component
             ->when($this->has_expiry === 'no',  fn($q) => $q->whereNull('expire_date'))
             ->when($s, function ($q) use ($s) {
                 $q->where(function ($x) use ($s) {
-                    $x->whereHas('product',    fn($p) => $p->where('name','like',$s)->orWhere('sku','like',$s))
+                    $x->whereHas('product',    fn($p) => $p->where('name','like',$s)->orWhere('code','like',$s))
                       ->orWhereHas('warehouse', fn($w) => $w->where('name','like',$s))
                       ->orWhereHas('unit',      fn($u) => $u->where('name','like',$s))
                       ->orWhere('batch_no','like',$s);

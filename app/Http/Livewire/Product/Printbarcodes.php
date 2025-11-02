@@ -17,7 +17,7 @@ class Printbarcodes extends Component
     public $row_id;
 
     // أساسية
-    public $sku, $barcode;
+    public $code, $barcode;
     public $name = ['ar'=>'','en'=>''];
     public $description = ['ar'=>'','en'=>''];
     public $category_id, $supplier_id;
@@ -43,7 +43,7 @@ class Printbarcodes extends Component
     public $expiry_weekdays = [];
 
     protected $rules = [
-        'sku'                 => 'required|string|max:100|unique:products,sku,{{row_id}}',
+        'code'                 => 'required|string|max:100|unique:products,code,{{row_id}}',
         'barcode'             => 'nullable|string|max:100',
         'name.ar'             => 'required|string|max:255',
         'name.en'             => 'required|string|max:255',
@@ -71,8 +71,8 @@ class Printbarcodes extends Component
     ];
 
     protected $messages = [
-        'sku.required'        => 'كود الصنف مطلوب.',
-        'sku.unique'          => 'كود الصنف مستخدم من قبل.',
+        'code.required'        => 'كود الصنف مطلوب.',
+        'code.unique'          => 'كود الصنف مستخدم من قبل.',
         'name.ar.required'    => 'الاسم بالعربية مطلوب.',
         'name.en.required'    => 'الاسم بالإنجليزية مطلوب.',
         'image.image'         => 'الملف يجب أن يكون صورة.',
@@ -86,7 +86,7 @@ class Printbarcodes extends Component
         $this->row_id = $p->id;
 
         // أساسية
-        $this->sku = $p->sku;
+        $this->code = $p->code;
         $this->barcode = $p->barcode;
         $this->name = [
             'ar' => (string)$p->getTranslation('name', 'ar'),
@@ -124,7 +124,7 @@ class Printbarcodes extends Component
     public function save()
     {
         // تعديل قاعدة الـ unique ديناميكياً ليتجاهل السجل الحالي
-        $this->rules['sku'] = 'required|string|max:100|unique:products,sku,'.$this->row_id;
+        $this->rules['code'] = 'required|string|max:100|unique:products,code,'.$this->row_id;
         $this->validate();
 
         $p = product::findOrFail($this->row_id);
@@ -136,7 +136,7 @@ class Printbarcodes extends Component
         }
 
         // أساسية
-        $p->sku = $this->sku;
+        $p->code = $this->code;
         $p->barcode = $this->barcode;
         $p->setTranslation('name','ar',$this->name['ar']);
         $p->setTranslation('name','en',$this->name['en']);

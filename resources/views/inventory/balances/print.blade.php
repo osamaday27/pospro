@@ -97,7 +97,7 @@ function toggleOrientation(cb){
         <th style="width:60px">#</th>
         <th>المخزن</th>
         <th>الصنف</th>
-        <th style="width:120px">SKU</th>
+        <th style="width:120px">code</th>
         <th style="width:140px">الوحدة</th>
         <th class="num" style="width:140px">الكمية</th>
         <th class="num" style="width:170px">بالوحدة الأساسية</th>
@@ -117,11 +117,11 @@ function toggleOrientation(cb){
           <td class="right">{{ $b->warehouse->name ?? '—' }}</td>
           <td class="right">
             {{ $b->product->name ?? '—' }}
-            @if(!empty($b->product->sku))
-              <span class="badge">{{ $b->product->sku }}</span>
+            @if(!empty($b->product->code))
+              <span class="badge">{{ $b->product->code }}</span>
             @endif
           </td>
-          <td class="right">{{ $b->product->sku ?? '—' }}</td>
+          <td class="right">{{ $b->product->code ?? '—' }}</td>
           <td class="right">{{ $b->unit->name ?? '—' }}</td>
           <td class="num">{{ number_format((float)($b->quantity ?? 0), 4) }}</td>
           <td class="num">{{ number_format((float)($b->quantity_in_basic_unit ?? 0), 4) }}</td>

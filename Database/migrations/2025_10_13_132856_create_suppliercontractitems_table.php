@@ -12,7 +12,7 @@ return new class extends Migration {
             $t->foreignId('supplier_contract_id')->constrained('supplier_contracts')->cascadeOnDelete();
 
             // ربط المنتج: لو عندك جدول products اربط FK؛ هنا نخزن مؤقتًا
-            $t->string('product_sku')->nullable();
+            $t->string('product_code')->nullable();
             $t->json('product_name')->nullable(); // ar/en
             $t->decimal('price',12,4);
             $t->unsignedInteger('min_qty')->nullable();
@@ -21,7 +21,7 @@ return new class extends Migration {
             $t->timestamps();
             $t->softDeletes();
 
-            $t->index(['supplier_contract_id','product_sku']);
+            $t->index(['supplier_contract_id','product_code']);
         });
     }
     public function down(): void { Schema::dropIfExists('supplier_contract_products'); }

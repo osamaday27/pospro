@@ -3,7 +3,6 @@
 namespace App\models\inventory;
 
 use App\models\product\product;
-use App\models\inventory\warehouse;
 use App\models\unit\Unit;
 use App\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,32 +21,46 @@ class storemovement extends Model
 
     /** تحويلات الحقول */
     protected $casts = [
-        'quantity'        => 'decimal:4',
-        'unit_cost'       => 'decimal:4',
-        'total_cost'      => 'decimal:4',
-        'balance_before'  => 'decimal:4',
-        'balance_after'   => 'decimal:4',
-        'expiry_date'     => 'date',
-        'movement_at'     => 'datetime',
+        'quantity' => 'decimal:4',
+        'unit_cost' => 'decimal:4',
+        'total_cost' => 'decimal:4',
+        'balance_before' => 'decimal:4',
+        'balance_after' => 'decimal:4',
+        'expiry_date' => 'date',
+        'movement_at' => 'datetime',
     ];
 
     /** ثوابت لأنواع الحركة */
-    public const TYPE_DIRECT_ADDITION  = 'direct_addition';
-    public const TYPE_NORMAL_ADDITION  = 'normal_addition';
-    public const TYPE_WITHDRAWAL       = 'withdrawal';
-    public const TYPE_TRANSFER         = 'transfer';
-    public const TYPE_RETURN           = 'return';
-    public const TYPE_ADJUSTMENT_PLUS  = 'adjustment_plus';
+    public const TYPE_DIRECT_ADDITION = 'direct_addition';
+
+    public const TYPE_NORMAL_ADDITION = 'normal_addition';
+
+    public const TYPE_WITHDRAWAL = 'withdrawal';
+
+    public const TYPE_TRANSFER = 'transfer';
+
+    public const TYPE_RETURN = 'return';
+
+    public const TYPE_ADJUSTMENT_PLUS = 'adjustment_plus';
+
     public const TYPE_ADJUSTMENT_MINUS = 'adjustment_minus';
-    public const TYPE_WRITEOFF         = 'writeoff';
-    public const TYPE_INVENTORY        = 'inventory';
+
+    public const TYPE_WRITEOFF = 'writeoff';
+
+    public const TYPE_INVENTORY = 'inventory';
 
     /** ثوابت الحالة */
-    public const STATUS_PENDING  = 'pending';
+    public const STATUS_PENDING = 'pending';
+
     public const STATUS_APPROVED = 'approved';
+
     public const STATUS_REVERSED = 'reversed';
 
     /* ================= العلاقات ================= */
+    public function supplier()
+    {
+        return $this->belongsTo(\App\models\supplier\supplier::class, 'supplier_id');
+    }
 
     public function product()
     {
@@ -84,12 +97,13 @@ class storemovement extends Model
 
     public function scopeForReference($q, ?string $type, ?int $id)
     {
-        if (!is_null($type)) {
+        if (! is_null($type)) {
             $q->where('reference_type', $type);
         }
-        if (!is_null($id)) {
+        if (! is_null($id)) {
             $q->where('reference_id', $id);
         }
+
         return $q;
     }
 

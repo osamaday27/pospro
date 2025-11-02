@@ -487,20 +487,20 @@ return [
     'search' => 'Search', 'all' => 'All', 'choose' => 'Choose', 'actions' => 'Actions', 'no_data' => 'No data.',
     'status' => 'Status', 'status_active' => 'Active', 'status_inactive' => 'Inactive',
 
-    'sku' => 'SKU', 'barcode' => 'Barcode', 'name' => 'Name',
+    'code' => 'code', 'barcode' => 'Barcode', 'name' => 'Name',
     'name_ar' => 'Name (AR)', 'name_en' => 'Name (EN)',
     'description_ar' => 'Description (AR)', 'description_en' => 'Description (EN)',
     'unit' => 'Unit', 'category' => 'Category', 'tax_rate' => 'Tax Rate %', 'opening_stock' => 'Opening Stock',
 
-    'ph_search_sku_barcode_name' => 'Search by SKU/Barcode/Name…',
-    'ph_sku' => 'Enter internal SKU',
+    'ph_search_code_barcode_name' => 'Search by code/Barcode/Name…',
+    'ph_code' => 'Enter internal code',
     'ph_barcode' => 'Enter barcode (optional)',
     'ph_name_ar' => 'Enter Arabic name',
     'ph_name_en' => 'Enter English name',
     'ph_desc_ar' => 'Arabic short description',
     'ph_desc_en' => 'English short description',
     'hint_search_products' => 'Use keywords for quick access.',
-    'hint_sku' => 'Unique SKU to avoid duplicates.',
+    'hint_code' => 'Unique code to avoid duplicates.',
     'hint_barcode' => 'Barcode must be unique.',
     'hint_name_ar' => 'Shown in Arabic UIs.',
     'hint_name_en' => 'Shown in English UIs.',
@@ -715,20 +715,20 @@ return [
     'item_name' => 'Item Name',
     'item_name_ar' => 'Item Name (AR)',
     'item_name_en' => 'Item Name (EN)',
-    'sku' => 'SKU',
+    'code' => 'code',
     'uom' => 'UoM',
     'track_batch' => 'Track Batches',
     'track_serial' => 'Track Serials',
 
-    'ph_search_sku_name' => 'Search by name or SKU',
+    'ph_search_code_name' => 'Search by name or code',
     'ph_item_name_ar' => 'مثال: بنادول',
     'ph_item_name_en' => 'e.g., Panadol',
-    'ph_sku' => 'e.g., PND-001',
+    'ph_code' => 'e.g., PND-001',
     'ph_uom' => 'e.g., box',
 
     'hint_item_name' => 'Provide a clear name for the item',
     'hint_uom' => 'Enter the unit of measure',
-    'hint_sku' => 'Provide a unique SKU code',
+    'hint_code' => 'Provide a unique code code',
     'hint_filter_status' => 'Filter by status',
 
     'inventory_deleted_success' => 'Item deleted successfully',
@@ -737,8 +737,8 @@ return [
     // Validations (products)
     'val_item_name_ar_required' => 'Arabic name is required',
     'val_item_name_en_required' => 'English name is required',
-    'val_item_sku_required' => 'SKU is required',
-    'val_item_sku_unique' => 'SKU has already been taken',
+    'val_item_code_required' => 'code is required',
+    'val_item_code_unique' => 'code has already been taken',
     'val_item_uom_required' => 'Unit of measure is required',
 
     // ===== Warehouses =====
@@ -896,7 +896,7 @@ return [
 
     // Fields
     'item_name' => 'Item Name',
-    'sku' => 'SKU',
+    'code' => 'code',
     'uom' => 'Unit',
     'track_batch' => 'Track Batch',
     'track_serial' => 'Track Serial',
@@ -912,8 +912,8 @@ return [
 
     // Search / Filters
     'search' => 'Search',
-    'ph_search_sku_name' => 'Search by name or SKU...',
-    'hint_search_products' => 'You can search by Arabic/English name or SKU.',
+    'ph_search_code_name' => 'Search by name or code...',
+    'hint_search_products' => 'You can search by Arabic/English name or code.',
 
     // Filters for Reports
     'filter_warehouse' => 'Warehouse',
@@ -1081,8 +1081,8 @@ return [
     'remove' => 'Remove',
 
     // Basic fields (4-in-a-row)
-    'sku' => 'SKU',
-    'hint_sku' => 'Manual SKU used in reports/integrations',
+    'code' => 'code',
+    'hint_code' => 'Manual code used in reports/integrations',
     'barcode' => 'Barcode',
     'hint_barcode' => 'Optional — CODE128 compatible',
     'name_ar' => 'Name (Arabic)',
@@ -1142,8 +1142,8 @@ return [
     'saved_success' => 'Saved successfully',
 
     // (Optional) common validation messages for create
-    'val_sku_required' => 'SKU is required.',
-    'val_sku_unique' => 'This SKU is already taken.',
+    'val_code_required' => 'code is required.',
+    'val_code_unique' => 'This code is already taken.',
     'val_name_ar_required' => 'Arabic name is required.',
     'val_name_en_required' => 'English name is required.',
     'val_factor_min' => 'Conversion factor must be at least 1.',
@@ -1180,9 +1180,9 @@ return [
     'preview_no_image' => 'No image',
 
     // === Basics (4 fields) ===
-    'sku' => 'SKU',
-    'ph_sku' => 'e.g., PRD-0001',
-    'hint_sku' => 'Unique internal identifier; appears in reports',
+    'code' => 'code',
+    'ph_code' => 'e.g., PRD-0001',
+    'hint_code' => 'Unique internal identifier; appears in reports',
 
     'barcode' => 'Barcode',
     'ph_barcode' => 'e.g., 6221234567890',
@@ -2482,7 +2482,7 @@ return [
     // Toolbar / Search
     'barcode_search_ph' => 'Search by barcode (Enter to add to cart)',
     'hint_barcode_enter' => 'Type barcode then press Enter to add directly to cart',
-    'product_search_ph' => 'Search product name / SKU',
+    'product_search_ph' => 'Search product name / code',
     'search_customer_ph' => 'Search by customer',
     'search_warehouse_ph' => 'Search by warehouse',
     'search_category_ph' => 'Search by category',
@@ -2762,6 +2762,120 @@ return [
         'adjustment_plus' => 'Increase stock to correct balances',
         'adjustment_minus' => 'Decrease stock to correct balances',
         'writeoff' => 'Remove damaged/expired items',
+    ],
+
+    'common' => [
+        'save' => 'Save',
+        'reset' => 'Reset',
+        'close' => 'Close',
+        'form_errors_title' => 'Please review the inputs:',
+    ],
+
+    'direct_add' => [
+        'title' => 'Direct Stock Addition',
+        'subtitle' => 'Search then select from dropdowns (warehouse / product).',
+
+        'movement_date' => 'Movement Date',
+        'warehouse' => 'Warehouse',
+        'supplier' => 'Supplier',
+        'no_supplier' => '— No Supplier —',
+        'manual_ref' => 'Manual Reference',
+        'manual_ref_placeholder' => 'REF-001',
+        'notes' => 'Notes',
+        'notes_placeholder' => 'Additional notes',
+
+        'search_warehouse_placeholder' => 'Search by warehouse name/code...',
+        'select_warehouse' => '— Select Warehouse —',
+        'select_warehouse_first' => 'Select warehouse first',
+
+        'lines_title' => 'Line Items',
+        'add_line' => 'Add Item',
+        'remove_line' => 'Remove row',
+
+        'col_product' => 'Product (search then select)',
+        'col_unit' => 'Unit',
+        'col_onhand' => 'On hand',
+        'col_qty' => 'Quantity',
+        'col_expiry' => 'Expiry Date',
+        'col_batch' => 'Batch No.',
+        'col_reason' => 'Reason / Note',
+
+        'search_product_placeholder' => 'Search by product name/code...',
+        'select_product' => '— Select Product —',
+        'select_product_first' => 'Select product first',
+        'select_unit' => 'Select unit',
+        'qty_placeholder' => '0.0000',
+
+        'units_hint' => 'Only units defined for this product appear here.',
+        'expiry_locked_from_batch' => 'Auto-filled from the selected batch.',
+        'new_batch' => '— New Batch —',
+        'batch_hint' => 'Choose an existing batch or leave empty to create a new one.',
+        'clear_selection' => 'Clear selection',
+        'reason_placeholder' => 'Reason (optional)',
+    ],
+    // ... your previous keys
+
+    'direct_add' => [
+
+        // ... previous direct_add keys
+
+        'enter_new_batch_placeholder' => 'Enter a new batch number',
+        'new_batch_hint' => 'You can type a new batch number and the expiry date will remain editable.',
+    ],
+
+    'common' => [
+        'save' => 'Save',
+        'reset' => 'Reset',
+        'close' => 'Close',
+        'form_errors_title' => 'Please review the inputs:',
+    ],
+
+    // ... direct_add already exists
+
+    'direct_withdraw' => [
+        'title' => 'Stock Withdrawal',
+        'subtitle' => 'Search then choose from dropdowns (warehouse / product / batch).',
+
+        'movement_date' => 'Movement Date',
+        'warehouse' => 'Warehouse',
+        'supplier' => 'Supplier',
+        'no_supplier' => '— No Supplier —',
+        'manual_ref' => 'Manual Reference',
+        'manual_ref_placeholder' => 'REF-001',
+        'notes' => 'Notes',
+        'notes_placeholder' => 'Additional notes',
+
+        'search_warehouse_placeholder' => 'Search by warehouse name/code...',
+        'select_warehouse' => '— Select Warehouse —',
+        'select_warehouse_first' => 'Select warehouse first',
+
+        'lines_title' => 'Line Items',
+        'add_line' => 'Add Item',
+        'remove_line' => 'Remove row',
+
+        'col_product' => 'Product (search then select)',
+        'col_unit' => 'Unit',
+        'col_onhand' => 'On hand',
+        'col_qty' => 'Quantity',
+        'col_expiry' => 'Expiry Date',
+        'col_batch' => 'Batch No.',
+        'col_reason' => 'Reason / Note',
+
+        'search_product_placeholder' => 'Search by product name/code...',
+        'select_product' => '— Select Product —',
+        'select_product_first' => 'Select product first',
+        'select_unit' => 'Select unit',
+        'qty_placeholder' => '0.0000',
+
+        'units_hint' => 'Only units defined for this product appear here.',
+        'expiry_locked_from_batch' => 'Auto-filled from the selected batch.',
+        'select_batch' => '— Select Batch —',
+        'batch_hint' => 'You can’t create a new batch when withdrawing; choose an existing one.',
+        'clear_selection' => 'Clear selection',
+        'reason_placeholder' => 'Reason (optional)',
+
+        'err_exceeds_onhand' => 'Cannot withdraw more than available on-hand.',
+        'saved' => 'Withdrawal completed successfully.',
     ],
 
 ];

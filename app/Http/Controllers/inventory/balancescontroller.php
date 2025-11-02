@@ -26,7 +26,7 @@ class balancescontroller extends Controller
             ->when($r->get('has_expiry')==='no',  fn($x)=>$x->whereNull('expire_date'))
             ->when($s, function($x) use ($s){
                 $x->where(function($w) use ($s){
-                    $w->whereHas('product', fn($p)=>$p->where('name','like',$s)->orWhere('sku','like',$s))
+                    $w->whereHas('product', fn($p)=>$p->where('name','like',$s)->orWhere('code','like',$s))
                       ->orWhereHas('warehouse', fn($wh)=>$wh->where('name','like',$s))
                       ->orWhereHas('unit', fn($u)=>$u->where('name','like',$s))
                       ->orWhere('batch_no','like',$s);
@@ -41,7 +41,7 @@ class balancescontroller extends Controller
 
     public function print(Request $r)
     {
-        $q = StockBalance::with(['warehouse:id,name','product:id,name,sku','unit:id,name'])
+        $q = StockBalance::with(['warehouse:id,name','product:id,name,code','unit:id,name'])
               ->orderBy('warehouse_id')->orderBy('product_id')->orderBy('unit_id')->orderBy('expire_date');
 
         $this->applyFilters($q, $r);

@@ -993,7 +993,7 @@
       "no":80,
       "code":"U+1F480",
       "emoji":"💀",
-      "description":"SKULL",
+      "description":"codeLL",
       "flagged":false,
       "keywords":[
         "body",
@@ -1001,14 +1001,14 @@
         "face",
         "fairy tale",
         "monster",
-        "skull"
+        "codell"
       ]
     },
     {
       "no":81,
       "code":"U+2620",
       "emoji":"☠",
-      "description":"SKULL AND CROSSBONES",
+      "description":"codeLL AND CROSSBONES",
       "flagged":false,
       "keywords":[
         "body",
@@ -1016,7 +1016,7 @@
         "death",
         "face",
         "monster",
-        "skull"
+        "codell"
       ]
     },
     {

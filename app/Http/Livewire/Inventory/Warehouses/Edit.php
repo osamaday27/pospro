@@ -159,7 +159,7 @@ class Edit extends Component
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
             ->select([
                 'p.id',
-                'p.sku',
+                'p.code',
                 DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$namePath}')), p.name) AS label"),
                 DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$namePath}')), c.name) AS category_label"),
             ]);
@@ -170,7 +170,7 @@ class Edit extends Component
 
         return $q->orderBy('p.id')->get()->map(fn($r) => [
             'id' => $r->id,
-            'sku' => $r->sku,
+            'code' => $r->code,
             'label' => $r->label,
             'category_label' => $r->category_label,
         ])->toArray();

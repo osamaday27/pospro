@@ -112,13 +112,13 @@ class Manage extends Component
 
         // المنتجات (بدون حقل code لأنّه غير موجود عندك)
         $this->products = Product::orderBy('name')
-            ->get(['id','name','category_id','sku','barcode'])
+            ->get(['id','name','category_id','code','barcode'])
             ->map(function ($p) {
                 return [
                     'id'          => $p->id,
                     'name'        => $this->t($p->name),
                     'category_id' => $p->category_id,
-                    'sku'         => $p->sku,
+                    'code'         => $p->code,
                     'barcode'     => $p->barcode,
                 ];
             })->toArray();
@@ -146,7 +146,7 @@ class Manage extends Component
         $this->rows = [];
         foreach ($p->lines as $line) {
             $prod = $line->product;
-            $code = $prod?->sku ?? $prod?->barcode ?? '';
+            $code = $prod?->code ?? $prod?->barcode ?? '';
             $this->rows[] = [
                 'category_id' => $prod?->category_id,
                 'product_id'  => $line->product_id,
@@ -210,7 +210,7 @@ class Manage extends Component
         }
 
         $p = collect($this->products)->firstWhere('id', $pid);
-        $code = $p['sku'] ?? ($p['barcode'] ?? '');
+        $code = $p['code'] ?? ($p['barcode'] ?? '');
         $this->rows[$i]['code']   = $code ?: null;
         $this->rows[$i]['onhand'] = $this->getOnHand($this->warehouse_id, $pid);
     }

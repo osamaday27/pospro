@@ -190,12 +190,12 @@
                             <div class="table-responsive mt-2">
                                 <table class="table table-sm">
                                     <thead>
-                                        <tr><th>SKU</th><th>المنتج</th><th>السعر</th><th>min</th><th>max</th></tr>
+                                        <tr><th>code</th><th>المنتج</th><th>السعر</th><th>min</th><th>max</th></tr>
                                     </thead>
                                     <tbody>
                                         @foreach($c->products as $it)
                                             <tr>
-                                                <td>{{ $it->product_sku ?? '-' }}</td>
+                                                <td>{{ $it->product_code ?? '-' }}</td>
                                                 <td>{{ $it->getTranslation('product_name', $loc) ?? '-' }}</td>
                                                 <td>{{ isset($it->price) ? number_format($it->price, 4) : '-' }}</td>
                                                 <td>{{ $it->min_qty ?? '-' }}</td>

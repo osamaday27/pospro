@@ -67,7 +67,7 @@ class Show extends Component
             ->all();
 
         // 📦 المنتجات
-        $columns = ['p.id', 'p.sku', 'p.name as product_name', 'c.name as category_name'];
+        $columns = ['p.id', 'p.code', 'p.name as product_name', 'c.name as category_name'];
 
         // تحقق من الأعمدة الاختيارية قبل إضافتها
         if (Schema::hasColumn('products', 'image_path')) $columns[] = 'p.image_path';
@@ -83,7 +83,7 @@ class Show extends Component
             ->map(function ($r) {
                 return (object)[
                     'id'             => $r->id,
-                    'sku'            => $r->sku,
+                    'code'            => $r->code,
                     'label'          => $this->label($r->product_name),
                     'category_label' => $this->label($r->category_name),
                     'image_path'     => property_exists($r, 'image_path') ? $r->image_path : null,

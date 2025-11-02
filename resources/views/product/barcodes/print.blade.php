@@ -21,7 +21,7 @@
             background: #fff;
         }
         .name { font-size: 12px; font-weight: 600; margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sku { font-size: 11px; color:#6c757d; margin-top: 2px; }
+        .code { font-size: 11px; color:#6c757d; margin-top: 2px; }
         .bc { width: 100%; height: 60px; }
         .btn { padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; }
         .btn-primary { background:#0d6efd; border-color:#0d6efd; color:#fff; }
@@ -63,7 +63,7 @@
             wrap.innerHTML =
                 '<div class="name" title="'+(p.label||'')+'">'+(p.label||'')+'</div>'+
                 '<svg class="bc"></svg>'+
-                '<div class="sku">'+(p.sku||'')+' &middot; '+(p.barcode||'')+'</div>';
+                '<div class="code">'+(p.code||'')+' &middot; '+(p.barcode||'')+'</div>';
             try {
                 JsBarcode(wrap.querySelector('.bc'), p.barcode, { format:'CODE128', height: 48, margin: 0, displayValue: false });
             } catch(e){}

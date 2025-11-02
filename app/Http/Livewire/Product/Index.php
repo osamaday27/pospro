@@ -115,7 +115,7 @@ class Index extends Component
                     : ($p->name_en ?: ($p->name_ar ?? ''));
                 return [
                     'id'      => (int)$p->id,
-                    'sku'     => (string)$p->code, // للإستمرار مع نفس مفتاح الواجهة
+                    'code'     => (string)$p->code, // للإستمرار مع نفس مفتاح الواجهة
                     'barcode' => (string)($p->barcode ?? ''),
                     'label'   => (string)$label,
                     'image'   => $p->image_path ? asset(ltrim($p->image_path,'/')) : null,

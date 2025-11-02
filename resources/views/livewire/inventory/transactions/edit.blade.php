@@ -167,7 +167,7 @@
                                                 {{ (int)$warehouse_from_id || (int)$warehouse_to_id ? __('pos.choose_product') : __('pos.choose_warehouse_first') }}
                                             </option>
                                             @foreach($products as $p)
-                                                <option value="{{ $p->id }}">{{ $p->name }}{{ isset($p->sku) && $p->sku ? " [$p->sku]" : '' }}</option>
+                                                <option value="{{ $p->id }}">{{ $p->name }}{{ isset($p->code) && $p->code ? " [$p->code]" : '' }}</option>
                                             @endforeach
                                         </select>
                                         @error("rows.$i.product_id") <small class="text-danger">{{ $message }}</small> @enderror

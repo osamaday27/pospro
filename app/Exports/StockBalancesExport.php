@@ -31,7 +31,7 @@ class StockBalancesExport implements FromQuery, WithHeadings, WithMapping, Respo
             ->when(($this->f['has_expiry']??'')==='no',  fn($x)=>$x->whereNull('expire_date'))
             ->when($s, function($x) use ($s){
                 $x->where(function($w) use ($s){
-                    $w->whereHas('product', fn($p)=>$p->where('name','like',$s)->orWhere('sku','like',$s))
+                    $w->whereHas('product', fn($p)=>$p->where('name','like',$s)->orWhere('code','like',$s))
                       ->orWhereHas('warehouse', fn($wh)=>$wh->where('name','like',$s))
                       ->orWhereHas('unit', fn($u)=>$u->where('name','like',$s))
                       ->orWhere('batch_no','like',$s);
@@ -41,7 +41,7 @@ class StockBalancesExport implements FromQuery, WithHeadings, WithMapping, Respo
 
     public function headings(): array
     {
-        return ['المخزن','الصنف','SKU','الوحدة','الكمية','بالوحدة الأساسية','باتش','الصلاحية'];
+        return ['المخزن','الصنف','code','الوحدة','الكمية','بالوحدة الأساسية','باتش','الصلاحية'];
     }
 
     public function map($b): array
@@ -49,7 +49,7 @@ class StockBalancesExport implements FromQuery, WithHeadings, WithMapping, Respo
         return [
             $b->warehouse->name ?? '',
             $b->product->name ?? '',
-            $b->product->sku ?? '',
+            $b->product->code ?? '',
             $b->unit->name ?? '',
             (float)$b->quantity,
             (float)$b->quantity_in_basic_unit,

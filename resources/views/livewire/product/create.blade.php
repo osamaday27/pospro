@@ -134,12 +134,12 @@
 
                         {{-- code --}}
                         <div class="col">
-                            <label class="form-label">{{ __('pos.sku') ?? 'كود الصنف' }}</label>
+                            <label class="form-label">{{ __('pos.code') ?? 'كود الصنف' }}</label>
                             <input type="text" class="form-control @error('code') is-invalid @enderror"
                                 wire:model.debounce.400ms="code"
-                                placeholder="{{ __('pos.ph_sku') ?? 'مثال: PRD-0001' }}">
+                                placeholder="{{ __('pos.ph_code') ?? 'مثال: PRD-0001' }}">
                             <small
-                                class="text-muted d-block mb-1">{{ __('pos.hint_sku') ?? 'يُستخدم كمعرّف داخلي فريد' }}</small>
+                                class="text-muted d-block mb-1">{{ __('pos.hint_code') ?? 'يُستخدم كمعرّف داخلي فريد' }}</small>
                             @error('code')
                                 <div class="text-danger small mb-1">{{ $message }}</div>
                             @enderror

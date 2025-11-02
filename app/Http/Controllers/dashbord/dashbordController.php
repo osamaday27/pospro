@@ -34,7 +34,11 @@ $store->addStock([
     'expiry_date' => '2026-12-31',
     'notes' => 'توريد مباشر من المورد',
 ]);
-/*
+
+
+
+
+
 // ✅ سحب
 $store->withdrawStock([
     'product_id' => 1,
@@ -42,7 +46,13 @@ $store->withdrawStock([
     'unit_id' => 55, // الوسطى
     'quantity' => 2,
     'notes' => 'صرف لقسم العمليات',
-]);*/
+]);
+
+
+
+
+
+
 
 // ✅ قراءة الرصيد
 $current = $store->getCurrentBalance(1, 2);

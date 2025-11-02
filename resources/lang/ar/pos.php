@@ -495,7 +495,7 @@ return [
     'status_inactive' => 'غير نشط',
 
     // Fields
-    'sku' => 'SKU',
+    'code' => 'code',
     'barcode' => 'الباركود',
     'name' => 'الاسم',
     'name_ar' => 'الاسم (عربي)',
@@ -508,15 +508,15 @@ return [
     'opening_stock' => 'الرصيد الافتتاحي',
 
     // Placeholders/Hints
-    'ph_search_sku_barcode_name' => 'ابحث بالـ SKU/باركود/الاسم…',
-    'ph_sku' => 'أدخل كود المنتج الداخلي',
+    'ph_search_code_barcode_name' => 'ابحث بالـ code/باركود/الاسم…',
+    'ph_code' => 'أدخل كود المنتج الداخلي',
     'ph_barcode' => 'أدخل الباركود (إن وجد)',
     'ph_name_ar' => 'أدخل الاسم بالعربية',
     'ph_name_en' => 'أدخل الاسم بالإنجليزية',
     'ph_desc_ar' => 'وصف مختصر بالعربية',
     'ph_desc_en' => 'Brief English description',
     'hint_search_products' => 'استخدم الكلمات المفتاحية للوصول السريع.',
-    'hint_sku' => 'SKU فريد لمنع التكرار.',
+    'hint_code' => 'code فريد لمنع التكرار.',
     'hint_barcode' => 'لا يمكن تكرار الباركود.',
     'hint_name_ar' => 'سيظهر في الواجهات العربية.',
     'hint_name_en' => 'سيظهر في الواجهات الإنجليزية.',
@@ -739,20 +739,20 @@ return [
     'item_name' => 'اسم الصنف',
     'item_name_ar' => 'اسم الصنف (عربي)',
     'item_name_en' => 'اسم الصنف (إنجليزي)',
-    'sku' => 'الكود (SKU)',
+    'code' => 'الكود (code)',
     'uom' => 'الوحدة',
     'track_batch' => 'تتبع الدُفعات',
     'track_serial' => 'تتبع السيريال',
 
-    'ph_search_sku_name' => 'ابحث بالاسم أو الكود',
+    'ph_search_code_name' => 'ابحث بالاسم أو الكود',
     'ph_item_name_ar' => 'مثال: بنادول',
     'ph_item_name_en' => 'e.g., Panadol',
-    'ph_sku' => 'مثال: PND-001',
+    'ph_code' => 'مثال: PND-001',
     'ph_uom' => 'مثال: علبة',
 
     'hint_item_name' => 'اكتب اسمًا واضحًا للصنف',
     'hint_uom' => 'أدخل وحدة القياس المناسبة',
-    'hint_sku' => 'أدخل كودًا فريدًا للصنف',
+    'hint_code' => 'أدخل كودًا فريدًا للصنف',
     'hint_filter_status' => 'فلترة حسب الحالة',
 
     'inventory_deleted_success' => 'تم حذف الصنف بنجاح',
@@ -761,8 +761,8 @@ return [
     // Validations (products)
     'val_item_name_ar_required' => 'الاسم بالعربية مطلوب',
     'val_item_name_en_required' => 'الاسم بالإنجليزية مطلوب',
-    'val_item_sku_required' => 'كود الصنف (SKU) مطلوب',
-    'val_item_sku_unique' => 'كود الصنف مستخدم من قبل',
+    'val_item_code_required' => 'كود الصنف (code) مطلوب',
+    'val_item_code_unique' => 'كود الصنف مستخدم من قبل',
     'val_item_uom_required' => 'وحدة القياس مطلوبة',
 
     // ===== Warehouses =====
@@ -920,7 +920,7 @@ return [
 
     // الحقول
     'item_name' => 'اسم الصنف',
-    'sku' => 'كود الصنف (SKU)',
+    'code' => 'كود الصنف (code)',
     'uom' => 'وحدة القياس',
     'track_batch' => 'تتبع الدُفعات',
     'track_serial' => 'تتبع الأرقام التسلسلية',
@@ -936,7 +936,7 @@ return [
 
     // البحث والفلاتر
     'search' => 'بحث',
-    'ph_search_sku_name' => 'ابحث بالاسم أو الكود...',
+    'ph_search_code_name' => 'ابحث بالاسم أو الكود...',
     'hint_search_products' => 'يمكنك البحث بالاسم العربي أو الإنجليزي أو كود الصنف.',
 
     // الفلاتر الخاصة بالحركات
@@ -1121,8 +1121,8 @@ return [
     'remove' => 'إزالة',
 
     // الحقول الأساسية (صف 4 أعمدة)
-    'sku' => 'كود الصنف',
-    'hint_sku' => 'يُستخدم يدويًا في التقارير والربط مع أنظمة أخرى',
+    'code' => 'كود الصنف',
+    'hint_code' => 'يُستخدم يدويًا في التقارير والربط مع أنظمة أخرى',
     'barcode' => 'الباركود',
     'hint_barcode' => 'اختياري — يدعم CODE128',
     'name_ar' => 'الاسم (عربي)',
@@ -1182,8 +1182,8 @@ return [
     'saved_success' => 'تم الحفظ بنجاح',
 
     // (اختياري) رسائل تحقق شائعة للإنشاء
-    'val_sku_required' => 'كود الصنف مطلوب.',
-    'val_sku_unique' => 'كود الصنف مستخدم من قبل.',
+    'val_code_required' => 'كود الصنف مطلوب.',
+    'val_code_unique' => 'كود الصنف مستخدم من قبل.',
     'val_name_ar_required' => 'الاسم بالعربية مطلوب.',
     'val_name_en_required' => 'الاسم بالإنجليزية مطلوب.',
     'val_factor_min' => 'معامل التحويل يجب أن يكون 1 على الأقل.',
@@ -1231,9 +1231,9 @@ return [
     'preview_no_image' => 'لا توجد صورة',
 
     // === Basics (4 fields) ===
-    'sku' => 'كود الصنف',
-    'ph_sku' => 'مثال: PRD-0001',
-    'hint_sku' => 'يُستخدم كمعرّف داخلي فريد للصنف ويُظهر في التقارير',
+    'code' => 'كود الصنف',
+    'ph_code' => 'مثال: PRD-0001',
+    'hint_code' => 'يُستخدم كمعرّف داخلي فريد للصنف ويُظهر في التقارير',
 
     'barcode' => 'الباركود',
     'ph_barcode' => 'مثال: 6221234567890',
@@ -2512,7 +2512,7 @@ return [
     // Toolbar / Search
     'barcode_search_ph' => 'البحث بالباركود (Enter للإضافة للسلة)',
     'hint_barcode_enter' => 'اكتب الباركود ثم Enter ليضاف المنتج مباشرة للسلة',
-    'product_search_ph' => 'بحث اسم المنتج / SKU',
+    'product_search_ph' => 'بحث اسم المنتج / code',
     'search_customer_ph' => 'بحث بالعميل',
     'search_warehouse_ph' => 'بحث بالمخزن',
     'search_category_ph' => 'بحث بالقسم',
@@ -2766,30 +2766,142 @@ return [
     'swal_deleted_text' => '✅ تم الحذف بنجاح.',
     // ...
 
-      // === العناوين العامة لهذه الصفحة ===
+    // === العناوين العامة لهذه الصفحة ===
     'stock_movements_title' => 'حركات المخزون',
-    'open'                  => 'فتح',
+    'open' => 'فتح',
 
     // === أنواع حركات المخزون (عناوين الكروت) ===
     'stock_movement_types' => [
-        'direct_addition'  => 'إضافة مباشرة',
-        'normal_addition'  => 'إضافة عادية',
-        'withdrawal'       => 'صرف',
-        'transfer'         => 'تحويل',
-        'return'           => 'مرتجع',
-        'adjustment_plus'  => 'تسوية زيادة',
+        'direct_addition' => 'إضافة مباشرة',
+        'normal_addition' => 'إضافة عادية',
+        'withdrawal' => 'صرف',
+        'transfer' => 'تحويل',
+        'return' => 'مرتجع',
+        'adjustment_plus' => 'تسوية زيادة',
         'adjustment_minus' => 'تسوية عجز',
-        'writeoff'         => 'إتلاف',
+        'writeoff' => 'إتلاف',
     ],
     'stock_movement_desc' => [
-        'direct_addition'  => 'إضافة فورية للمخزون بدون مستند شراء',
-        'normal_addition'  => 'إضافة عبر الإجراءات المعتادة',
-        'withdrawal'       => 'إخراج أصناف من المخزن',
-        'transfer'         => 'نقل بين المخازن',
-        'return'           => 'إرجاع أصناف إلى المخزن',
-        'adjustment_plus'  => 'تصحيح بالزيادة لرصيد المخزون',
+        'direct_addition' => 'إضافة فورية للمخزون بدون مستند شراء',
+        'normal_addition' => 'إضافة عبر الإجراءات المعتادة',
+        'withdrawal' => 'إخراج أصناف من المخزن',
+        'transfer' => 'نقل بين المخازن',
+        'return' => 'إرجاع أصناف إلى المخزن',
+        'adjustment_plus' => 'تصحيح بالزيادة لرصيد المخزون',
         'adjustment_minus' => 'تصحيح بالنقص لرصيد المخزون',
-        'writeoff'         => 'إخراج بسبب تلف أو انتهاء صلاحية',
+        'writeoff' => 'إخراج بسبب تلف أو انتهاء صلاحية',
     ],
-    
+    'common' => [
+        'save' => 'حفظ',
+        'reset' => 'إعادة ضبط',
+        'close' => 'إغلاق',
+        'form_errors_title' => 'تحقق من الإدخالات:',
+    ],
+
+    'direct_add' => [
+        'title' => 'إضافة مباشرة للمخزن',
+        'subtitle' => 'ابحث ثم اختر من القائمة المنسدلة (المخزن/المنتج).',
+
+        'movement_date' => 'تاريخ الحركة',
+        'warehouse' => 'المخزن',
+        'supplier' => 'المورّد',
+        'no_supplier' => '— بدون مورّد —',
+        'manual_ref' => 'مرجع يدوي',
+        'manual_ref_placeholder' => 'REF-001',
+        'notes' => 'ملاحظات',
+        'notes_placeholder' => 'ملاحظات إضافية',
+
+        'search_warehouse_placeholder' => 'ابحث باسم/كود المخزن...',
+        'select_warehouse' => '— اختر المخزن —',
+        'select_warehouse_first' => 'اختر المخزن أولًا',
+
+        'lines_title' => 'تفاصيل الأصناف',
+        'add_line' => 'إضافة صنف',
+        'remove_line' => 'حذف السطر',
+        // ... مفاتيحك السابقة
+
+        'direct_add' => [
+
+            // ... مفاتيح direct_add السابقة
+
+            'enter_new_batch_placeholder' => 'اكتب رقم الباتش الجديد',
+            'new_batch_hint' => 'يمكنك كتابة رقم باتش جديد وسيظل تاريخ الصلاحية قابلًا للتعديل.',
+        ],
+        'col_product' => 'المنتج (ابحث ثم اختر)',
+        'col_unit' => 'الوحدة',
+        'col_onhand' => 'الرصيد',
+        'col_qty' => 'الكمية',
+        'col_expiry' => 'تاريخ الصلاحية',
+        'col_batch' => 'رقم الباتش',
+        'col_reason' => 'سبب/ملاحظة',
+
+        'search_product_placeholder' => 'ابحث باسم/كود المنتج...',
+        'select_product' => '— اختر المنتج —',
+        'select_product_first' => 'اختر المنتج أولًا',
+        'select_unit' => 'اختر الوحدة',
+        'qty_placeholder' => '0.0000',
+
+        'units_hint' => 'لا تظهر هنا إلا الوحدات المعرفة لهذا المنتج.',
+        'expiry_locked_from_batch' => 'تم ضبطها تلقائياً من الباتش.',
+        'new_batch' => '— باتش جديد —',
+        'batch_hint' => 'اختر باتش موجود أو اتركه فارغًا لإضافة باتش جديد.',
+        'clear_selection' => 'مسح الاختيار',
+        'reason_placeholder' => 'سبب (اختياري)',
+    ],
+
+    'common' => [
+        'save' => 'حفظ',
+        'reset' => 'إعادة ضبط',
+        'close' => 'إغلاق',
+        'form_errors_title' => 'تحقق من الإدخالات:',
+    ],
+
+    // ... direct_add موجودة عندك مسبقًا
+
+    'direct_withdraw' => [
+        'title' => 'صرف من المخزن',
+        'subtitle' => 'ابحث ثم اختر من القوائم (المخزن/المنتج/الباتش).',
+
+        'movement_date' => 'تاريخ الحركة',
+        'warehouse' => 'المخزن',
+        'supplier' => 'المورّد',
+        'no_supplier' => '— بدون مورّد —',
+        'manual_ref' => 'مرجع يدوي',
+        'manual_ref_placeholder' => 'REF-001',
+        'notes' => 'ملاحظات',
+        'notes_placeholder' => 'ملاحظات إضافية',
+
+        'search_warehouse_placeholder' => 'ابحث باسم/كود المخزن...',
+        'select_warehouse' => '— اختر المخزن —',
+        'select_warehouse_first' => 'اختر المخزن أولًا',
+
+        'lines_title' => 'تفاصيل الأصناف',
+        'add_line' => 'إضافة صنف',
+        'remove_line' => 'حذف السطر',
+
+        'col_product' => 'المنتج (ابحث ثم اختر)',
+        'col_unit' => 'الوحدة',
+        'col_onhand' => 'الرصيد',
+        'col_qty' => 'الكمية',
+        'col_expiry' => 'تاريخ الصلاحية',
+        'col_batch' => 'رقم الباتش',
+        'col_reason' => 'سبب/ملاحظة',
+
+        'search_product_placeholder' => 'ابحث باسم/كود المنتج...',
+        'select_product' => '— اختر المنتج —',
+        'select_product_first' => 'اختر المنتج أولًا',
+        'select_unit' => 'اختر الوحدة',
+        'qty_placeholder' => '0.0000',
+
+        'units_hint' => 'لا تظهر هنا إلا الوحدات المعرفة لهذا المنتج.',
+        'expiry_locked_from_batch' => 'تم ضبطها تلقائياً من الباتش.',
+        'select_batch' => '— اختر الباتش —',
+        'batch_hint' => 'لا يمكن إنشاء باتش جديد في الصرف؛ اختر باتشًا موجودًا.',
+        'clear_selection' => 'مسح الاختيار',
+        'reason_placeholder' => 'سبب (اختياري)',
+
+        'err_exceeds_onhand' => 'لا يمكن صرف كمية أكبر من الرصيد المتاح.',
+        'saved' => 'تم تنفيذ الصرف بنجاح.',
+    ],
+
 ];

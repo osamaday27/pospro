@@ -11,8 +11,8 @@ use App\Http\Controllers\general\branchcontroller;
 use App\Http\Controllers\inventory\alertscontroller;
 use App\Http\Controllers\Inventory\balancescontroller;
 use App\Http\Controllers\inventory\countscontroller;
-use App\Http\Controllers\inventory\dscontroller;
 use App\Http\Controllers\inventory\inventorycontroller;
+use App\Http\Controllers\inventory\movmentscontroller;
 use App\Http\Controllers\inventory\purchasescontroller;
 use App\Http\Controllers\inventory\settingscontroller;
 use App\Http\Controllers\inventory\warehousescontroller;
@@ -161,7 +161,40 @@ Route::group(
             Route::get('/create', [couponscontroller::class, 'create'])->name('create');
             Route::get('/{coupon}/edit', [couponscontroller::class, 'edit'])->name('edit');
         });
-        Route::get('inv/ds', [dscontroller::class, 'index'])->name('inv.ds');
+
+        Route::prefix('inventory/transaction')->name('inventory.transaction.')->group(function () {
+            // إضافة مباشرة
+            Route::get('directaddition', [movmentscontroller::class, 'directaddition'])
+                ->name('directaddition.manage');
+
+            // إضافة عادية
+            Route::get('normaladdition', [movmentscontroller::class, 'normaladdition'])
+                ->name('normaladdition.manage');
+
+            // صرف
+            Route::get('withdrawal', [movmentscontroller::class, 'withdrawal'])
+                ->name('withdrawal.manage');
+
+            // تحويل
+            Route::get('transfer', [movmentscontroller::class, 'transfer'])
+                ->name('transfer.manage');
+
+            // مرتجع (الدالة returns)
+            Route::get('return', [movmentscontroller::class, 'returns'])
+                ->name('return.manage');
+
+            // تسوية زيادة
+            Route::get('adjustmentplus', [movmentscontroller::class, 'adjustmentplus'])
+                ->name('adjustmentplus.manage');
+
+            // تسوية عجز
+            Route::get('adjustmentminus', [movmentscontroller::class, 'adjustmentminus'])
+                ->name('adjustmentminus.manage');
+
+            // إتلاف
+            Route::get('writeoff', [movmentscontroller::class, 'writeoff'])
+                ->name('writeoff.manage');
+        });
 
         Route::prefix('inventory')->name('inventory.')->group(function () {
             Route::get('balances', [balancescontroller::class, 'index'])->name('balances.index');

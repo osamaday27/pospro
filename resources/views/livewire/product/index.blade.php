@@ -35,7 +35,7 @@
                         <i class="mdi mdi-magnify"></i> {{ __('pos.search') ?? 'بحث' }}
                     </label>
                     <input type="text" class="form-control" wire:model.debounce.400ms="search"
-                           placeholder="{{ __('pos.ph_search_sku_barcode_name') ?? 'ابحث بـ الكود/الباركود/الاسم' }}">
+                           placeholder="{{ __('pos.ph_search_code_barcode_name') ?? 'ابحث بـ الكود/الباركود/الاسم' }}">
                     <small class="text-muted">{{ __('pos.hint_search_products') ?? 'اكتب جزء من الكود أو الاسم' }}</small>
                 </div>
 

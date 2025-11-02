@@ -249,7 +249,7 @@
                     <div class="p-body">
                         <div class="p-title">{{ $title ?: '—' }}</div>
                         <div class="p-meta">
-                            @if(!empty($p->sku)) <span class="pill">{{ $p->sku }}</span> @endif
+                            @if(!empty($p->code)) <span class="pill">{{ $p->code }}</span> @endif
                             @if(!empty($p->unit_key)) <span class="pill">{{ $p->unit_key }}</span> @endif
                         </div>
                     </div>

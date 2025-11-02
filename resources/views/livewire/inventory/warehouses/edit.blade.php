@@ -176,7 +176,7 @@
                                        @disabled(!$hasCategories || $allProductsSelected)>
                                 <label class="form-check-label" for="prod_{{ $pid }}">
                                     {{ data_get($p,'label') }}
-                                    @if(data_get($p,'sku')) — {{ data_get($p,'sku') }} @endif
+                                    @if(data_get($p,'code')) — {{ data_get($p,'code') }} @endif
                                     @if(data_get($p,'category_label')) <span class="text-muted small">({{ data_get($p,'category_label') }})</span> @endif
                                 </label>
                             </div>

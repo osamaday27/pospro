@@ -149,7 +149,7 @@
                             $txt = trim((string)$filterProductText);
                             $rawName=$p->name;
                             $pname=is_array($rawName)?($rawName[app()->getLocale()] ?? ($rawName['ar'] ?? (reset($rawName)??''))):(string)$rawName;
-                            $hay = mb_strtolower($pname.' '.($p->sku??'').' '.($p->barcode??''));
+                            $hay = mb_strtolower($pname.' '.($p->code??'').' '.($p->barcode??''));
                             $match=!$txt || str_contains($hay, mb_strtolower($txt));
 
                             $matrix = $p->units_map ?? ((is_string($p->units_matrix) && (str_starts_with(trim($p->units_matrix),'{')||str_starts_with(trim($p->units_matrix),'['))) ? (json_decode($p->units_matrix,true) ?: []) : []);

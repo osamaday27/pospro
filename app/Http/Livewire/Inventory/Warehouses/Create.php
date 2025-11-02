@@ -179,7 +179,7 @@ class Create extends Component
         $q = DB::table('products as p')
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
             ->select([
-                'p.id', 'p.sku', 'p.category_id',
+                'p.id', 'p.code', 'p.category_id',
                 DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$path}')), p.name) AS label"),
                 DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$path}')), c.name) AS category_label"),
             ]);
@@ -190,7 +190,7 @@ class Create extends Component
         return $q->orderBy('p.id')->get()->map(fn($r) => (object)[
             'id' => $r->id,
             'label' => $r->label,
-            'sku' => $r->sku,
+            'code' => $r->code,
             'category_label' => $r->category_label,
         ]);
     }

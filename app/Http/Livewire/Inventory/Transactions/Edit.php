@@ -276,7 +276,7 @@ class Edit extends Component
     {
         $schema = DB::getSchemaBuilder();
         $cols   = ['p.id','p.name'];
-        if ($schema->hasColumn('products','sku'))     $cols[] = 'p.sku';
+        if ($schema->hasColumn('products','code'))     $cols[] = 'p.code';
         if ($schema->hasColumn('products','barcode')) $cols[] = 'p.barcode';
 
         if ($schema->hasTable('stock_balances')) {
@@ -291,7 +291,7 @@ class Edit extends Component
 
             return $rows->map(function($p){
                 $p->name = $this->t($p->name);
-                if (isset($p->sku))     $p->sku     = $this->t($p->sku);
+                if (isset($p->code))     $p->code     = $this->t($p->code);
                 if (isset($p->barcode)) $p->barcode = $this->t($p->barcode);
                 return $p;
             });

@@ -619,7 +619,7 @@ class Manage extends Component
                 $qty = (float) ($r['qty'] ?? 0);
                 $price = (float) ($r['unit_price'] ?? 0);
                 $uomText = $r['preview']['uom'] ?? ($r['uom_text'] ?? null);
-                $code = $product?->sku ?: ($product?->barcode ?: null);
+                $code = $product?->code ?: ($product?->barcode ?: null);
 
                 PosLine::create([
                     'pos_id' => $pos->id,

@@ -33,7 +33,7 @@
             wrap.innerHTML =
                 '<div class="name" title="'+(p.label||'')+'">'+(p.label||'')+'</div>'+
                 '<svg class="bc"></svg>'+
-                '<div class="sku">'+(p.sku||'')+' &middot; '+(p.barcode||'')+'</div>';
+                '<div class="code">'+(p.code||'')+' &middot; '+(p.barcode||'')+'</div>';
 
             try {
                 JsBarcode(wrap.querySelector('.bc'), p.barcode, {
@@ -75,6 +75,6 @@
         font-size: 12px; font-weight: 600;
         margin: 2px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .sku { font-size: 11px; color:#6c757d; margin-top: 2px; }
+    .code { font-size: 11px; color:#6c757d; margin-top: 2px; }
     .bc { width: 100%; height: 60px; }
 </style>

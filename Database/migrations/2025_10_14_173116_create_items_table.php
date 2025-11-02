@@ -8,7 +8,7 @@ return new class extends Migration {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             $table->json('name')->nullable();     // ['ar'=>'','en'=>'']
-            $table->string('sku')->unique();
+            $table->string('code')->unique();
             $table->string('uom', 50)->default('unit');
             $table->boolean('track_batch')->default(true);
             $table->boolean('track_serial')->default(false);

@@ -18,6 +18,7 @@
         border-radius:28px;
         padding:28px 24px;
         height:100%;
+        position:relative;
         transition:transform .15s ease, box-shadow .15s ease;
         box-shadow:
             0 6px 18px rgba(16,24,40,.05),
@@ -29,6 +30,7 @@
             0 10px 28px rgba(16,24,40,.07),
             0 2px 4px rgba(16,24,40,.03);
     }
+    .stretched-link{ position:absolute; inset:0; }
 
     .icon-bubble{
         width:64px; height:64px;
@@ -61,14 +63,46 @@
 
 @php
 $cards = [
-    ['key'=>'direct_addition',  'icon'=>'mdi-database-plus'],
-    ['key'=>'normal_addition',  'icon'=>'mdi-plus-box-outline'],
-    ['key'=>'withdrawal',       'icon'=>'mdi-tray-arrow-up'],
-    ['key'=>'transfer',         'icon'=>'mdi-swap-horizontal'],
-    ['key'=>'return',           'icon'=>'mdi-backup-restore'],
-    ['key'=>'adjustment_plus',  'icon'=>'mdi-database-plus-outline'],
-    ['key'=>'adjustment_minus', 'icon'=>'mdi-database-minus'],
-    ['key'=>'writeoff',         'icon'=>'mdi-delete-forever'],
+    [
+        'key'   => 'direct_addition',
+        'icon'  => 'mdi-database-plus',
+        'route' => route('inventory.transaction.directaddition.manage'),
+    ],
+    [
+        'key'   => 'normal_addition',
+        'icon'  => 'mdi-plus-box-outline',
+        'route' => route('inventory.transaction.normaladdition.manage'),
+    ],
+    [
+        'key'   => 'withdrawal',
+        'icon'  => 'mdi-tray-arrow-up',
+        'route' => route('inventory.transaction.withdrawal.manage'),
+    ],
+    [
+        'key'   => 'transfer',
+        'icon'  => 'mdi-swap-horizontal',
+        'route' => route('inventory.transaction.transfer.manage'),
+    ],
+    [
+        'key'   => 'return',
+        'icon'  => 'mdi-backup-restore',
+        'route' => route('inventory.transaction.return.manage'),
+    ],
+    [
+        'key'   => 'adjustment_plus',
+        'icon'  => 'mdi-database-plus-outline',
+        'route' => route('inventory.transaction.adjustmentplus.manage'),
+    ],
+    [
+        'key'   => 'adjustment_minus',
+        'icon'  => 'mdi-database-minus',
+        'route' => route('inventory.transaction.adjustmentminus.manage'),
+    ],
+    [
+        'key'   => 'writeoff',
+        'icon'  => 'mdi-delete-forever',
+        'route' => route('inventory.transaction.writeoff.manage'),
+    ],
 ];
 @endphp
 
@@ -81,7 +115,7 @@ $cards = [
             </div>
             <div class="tile-title">{{ __('pos.stock_movement_types.'.$c['key']) }}</div>
             <div class="tile-sub">{{ __('pos.stock_movement_desc.'.$c['key']) }}</div>
-            {{-- للعرض فقط بدون روابط. لاحقًا يمكنك جعل الكارت قابل للنقر بإضافة stretched-link --}}
+            <a class="stretched-link" href="{{ $c['route'] }}" aria-label="{{ __('pos.stock_movement_types.'.$c['key']) }}"></a>
         </div>
     </div>
 @endforeach

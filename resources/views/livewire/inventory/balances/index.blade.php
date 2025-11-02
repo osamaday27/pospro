@@ -19,7 +19,7 @@
                     <select class="form-select form-select-sm" wire:model="product_id">
                         <option value="">الكل</option>
                         @foreach($products as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }}{{ $p->sku ? ' ['.$p->sku.']' : '' }}</option>
+                            <option value="{{ $p->id }}">{{ $p->name }}{{ $p->code ? ' ['.$p->code.']' : '' }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -122,8 +122,8 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             <span>{{ $b->product?->name }}</span>
-                                            @if($b->product?->sku)
-                                                <span class="badge-soft small">{{ $b->product->sku }}</span>
+                                            @if($b->product?->code)
+                                                <span class="badge-soft small">{{ $b->product->code }}</span>
                                             @endif
                                         </div>
                                     </td>

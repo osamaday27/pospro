@@ -14,7 +14,7 @@ class suppliercontractitem extends Model
     protected $table = 'supplier_contract_products';
 
     protected $fillable = [
-        'supplier_contract_id','product_sku','product_name',
+        'supplier_contract_id','product_code','product_name',
         'price','min_qty','max_qty'
     ];
 
