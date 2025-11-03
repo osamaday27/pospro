@@ -16,29 +16,36 @@
 
     <style>
         :root{--bg:#f7fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 6px 16px rgba(0,0,0,.08);--sky:#0ea5e9;--sky-600:#0284c7;--sky-300:#7dd3fc;--accent:#8b5cf6}
-        *{box-sizing:border-box} body{background:var(--bg);color:var(--text)}
+        body{background:var(--bg);color:var(--text)}
         .hero{position:relative;border-radius:16px;overflow:hidden;margin:10px 0 14px;border:1px solid var(--border);background:radial-gradient(800px 400px at 100% -20%,rgba(255,255,255,.35) 0%,transparent 70%),linear-gradient(135deg,var(--sky) 0%,var(--sky-600) 100%);color:#fff;box-shadow:var(--shadow-md)}
         .hero-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
         .hero-title{display:flex;align-items:center;gap:12px}
         .hero-title i{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
-        .hero h1{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:.2px}
+        .hero h1{margin:0;font-size:1.15rem;font-weight:800}
         .hero-sub{opacity:.95;font-size:.85rem;margin-top:2px}
         .hero-actions{display:flex;gap:8px;align-items:center}
-        .hero .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:.45rem .8rem;border-radius:10px;font-size:.85rem;font-weight:600;backdrop-filter:blur(6px)}
+        .hero .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:.45rem .8rem;border-radius:10px;font-size:.85rem;font-weight:600}
         .hero .btn-ghost:hover{background:rgba(255,255,255,.22)}
         .hero .stat{display:flex;gap:10px;align-items:center;padding:.35rem .6rem;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:.8rem}
+
         .toolbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:12px}
         .toolbar .form-control,.toolbar .form-select{height:36px;padding:.35rem .7rem;font-size:.9rem;border:1px solid var(--border);border-radius:10px}
-        .toolbar .form-control:focus,.toolbar .form-select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.15);outline:none}
+        .toolbar .form-control:focus,.toolbar .form-select:focus{border-color:var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.15)}
         .toolbar .input-group-text{font-size:.85rem;background:#f8fafc;border:1px solid var(--border);color:var(--muted)}
         .small-note{font-size:.75rem;color:var(--muted);margin-top:4px}
+
         .pos-grid{display:grid;grid-template-columns:1fr 420px;gap:14px}
         @media(max-width:992px){.pos-grid{grid-template-columns:1fr}}
+
         .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
         .panel-body{padding:14px}
+
         .chips{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;margin-bottom:4px}
         .chip{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:.35rem .8rem;font-size:.8rem;white-space:nowrap;cursor:pointer;transition:.18s}
-        .chip:hover{background:#f8fafc;border-color:var(--sky-300)} .chip.active{background:var(--sky);color:#fff;border-color:var(--sky)}
+        .chip:hover{background:#f8fafc;border-color:var(--sky-300)}
+        .chip.active{background:var(--sky);color:#fff;border-color:var(--sky)}
+        .dim{opacity:.45;pointer-events:none}
+
         .products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;max-height:55vh;overflow:auto;padding:4px}
         .product-card{border:1px solid var(--border);border-radius:12px;background:var(--card);padding:12px;cursor:pointer;transition:.18s;display:flex;flex-direction:column;position:relative;overflow:hidden}
         .product-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--sky-300)}
@@ -47,6 +54,7 @@
         .product-name{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:4px;line-height:1.25}
         .product-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:auto}
         .product-price{font-weight:800;color:var(--sky-600)}
+
         .cart-items{max-height:52vh;overflow:auto;padding-right:4px}
         .cart-item{display:flex;gap:10px;border-bottom:1px dashed var(--border);padding:10px 0;transition:.18s}
         .cart-item:hover{background:#f8fafc;margin:0 -8px;padding:10px 8px;border-radius:10px}
@@ -55,6 +63,7 @@
         .price-badge{border:1px solid var(--border);border-radius:999px;padding:.18rem .6rem;font-size:.8rem;background:var(--card);color:var(--sky-600);font-weight:700}
         .qty-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);display:flex;align-items:center;justify-content:center}
         .qty-btn:hover{background:var(--sky);color:#fff;border-color:var(--sky)}
+
         .summary{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
         .summary-row{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border)}
         .summary-total{font-weight:900;font-size:1.08rem;color:var(--sky-600);border-bottom:none;padding-top:8px;margin-top:8px;border-top:1px solid var(--border)}
@@ -68,7 +77,7 @@
     <div class="hero">
         <div class="hero-inner">
             <div class="hero-title">
-<i class="mdi mdi-clipboard-list-outline"></i>        <!-- نسخة أنيقة وأقرب للـ fa -->
+                <i class="mdi mdi-clipboard-list-outline"></i>
                 <div>
                     <h1>{{ __('pos.sales_management') }}</h1>
                     <div class="hero-sub">{{ __('pos.modern_fast_interface') }}</div>
@@ -77,8 +86,12 @@
             <div class="hero-actions">
                 <div class="stat"><i class="fa-regular fa-calendar"></i><span class="small">{{ __('pos.today') }}: {{ $pos_date }}</span></div>
                 <a class="btn-ghost" href="{{ route('pos.index') }}"><i class="fa-solid fa-list"></i> {{ __('pos.sales_list') }}</a>
-                <button class="btn-ghost" type="button" data-bs-toggle="modal" data-bs-target="#orderPreviewModal" {{ empty($rows)||!$warehouse_id ? 'disabled' : '' }}><i class="fa-regular fa-eye"></i> {{ __('pos.preview_order') }}</button>
-                <button class="btn-ghost" type="button" onclick="printOrder()" {{ empty($rows)||!$warehouse_id ? 'disabled' : '' }}><i class="fa-solid fa-print"></i> {{ __('pos.print') }}</button>
+                <button class="btn-ghost" type="button" data-bs-toggle="modal" data-bs-target="#orderPreviewModal" {{ empty($rows)||!$warehouse_id ? 'disabled' : '' }}>
+                    <i class="fa-regular fa-eye"></i> {{ __('pos.preview_order') }}
+                </button>
+                <button class="btn-ghost" type="button" onclick="printOrder()" {{ empty($rows)||!$warehouse_id ? 'disabled' : '' }}>
+                    <i class="fa-solid fa-print"></i> {{ __('pos.print') }}
+                </button>
             </div>
         </div>
     </div>
@@ -86,45 +99,52 @@
     {{-- TOP FILTERS --}}
     <div class="toolbar">
         <div class="row g-2 align-items-center">
+            {{-- باركود (معطل قبل اختيار المخزن) --}}
             <div class="col-md-3">
-                <div class="input-group">
+                <div class="input-group {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <span class="input-group-text"><i class="fa-solid fa-barcode"></i></span>
-                    <input type="text" class="form-control" placeholder="{{ __('pos.barcode_search_ph') }}" wire:model.defer="barcode" wire:keydown.enter.prevent="addByBarcode">
+                    <input type="text" class="form-control" placeholder="{{ __('pos.barcode_search_ph') }}"
+                           wire:model.defer="barcode" wire:keydown.enter.prevent="addByBarcode" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                 </div>
                 <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
             </div>
+
+            {{-- بحث نصي (معطل قبل المخزن) --}}
             <div class="col-md-3">
-                <div class="input-group">
+                <div class="input-group {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-                    <input type="text" class="form-control" placeholder="{{ __('pos.product_search_ph') }}" wire:model.debounce.350ms="filterProductText">
+                    <input type="text" class="form-control" placeholder="{{ __('pos.product_search_ph') }}"
+                           wire:model.debounce.350ms="filterProductText" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                 </div>
             </div>
-            <div class="col-md-2">
-                <input class="form-control" list="dl-customers" placeholder="{{ __('pos.search_customer_ph') }}" wire:model.lazy="customerSearch" wire:change="selectCustomerBySearch">
-                <datalist id="dl-customers">
-                    @foreach($customers as $c)
-                        @php $raw=$c->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
-                        <option value="{{ $name }}"></option>
-                    @endforeach
-                </datalist>
-            </div>
-            <div class="col-md-2">
-                <input class="form-control" list="dl-warehouses" placeholder="{{ __('pos.search_warehouse_ph') }}" wire:model.lazy="warehouseSearch" wire:change="selectWarehouseBySearch">
-                <datalist id="dl-warehouses">
+
+            {{-- اختيار المخزن (إجباري أولاً) --}}
+            <div class="col-md-3">
+                <select class="form-select" wire:model="warehouse_id">
+                    <option value="">{{ __('pos.choose_warehouse_first') }}</option>
                     @foreach($warehouses as $w)
                         @php $raw=$w->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
-                        <option value="{{ $name }}"></option>
+                        <option value="{{ $w->id }}">{{ $name }}</option>
                     @endforeach
-                </datalist>
+                </select>
+                @error('warehouse_id') <div class="small text-danger mt-1">{{ $message }}</div> @enderror
             </div>
-            <div class="col-md-2">
-                <input class="form-control" list="dl-cats" placeholder="{{ __('pos.search_category_ph') }}" wire:model.lazy="categorySearch" wire:change="selectCategoryBySearch">
-                <datalist id="dl-cats">
-                    @foreach($categories as $cat)
-                        @php $raw=$cat->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
-                        <option value="{{ $name }}"></option>
-                    @endforeach
-                </datalist>
+
+            {{-- اختيار عميل (اختياري) + عميل جديد سريع --}}
+            <div class="col-md-3 {{ empty($warehouse_id) ? 'dim' : '' }}">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
+                    <select class="form-select" wire:model="customer_id" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                        <option value="">{{ __('pos.customer_optional') }}</option>
+                        @foreach($customers as $c)
+                            @php $raw=$c->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
+                            <option value="{{ $c->id }}">{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <input type="text" class="form-control mt-2" placeholder="{{ __('pos.new_customer_now') }}"
+                       wire:model.defer="new_customer_name" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                <div class="small-note">{{ __('pos.new_customer_hint') }}</div>
             </div>
         </div>
     </div>
@@ -133,7 +153,11 @@
         {{-- LEFT: Products --}}
         <section class="panel">
             <div class="panel-body">
-                <div class="chips">
+                @if(empty($warehouse_id))
+                    <div class="alert alert-info small mb-2"><i class="fa-regular fa-circle-info me-1"></i>{{ __('pos.choose_warehouse_first') }}</div>
+                @endif
+
+                <div class="chips {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}" wire:click="selectCategory(null)">{{ __('pos.all') }}</div>
                     @foreach($categories as $cat)
                         @php $raw=$cat->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
@@ -141,22 +165,18 @@
                     @endforeach
                 </div>
 
-                <div class="products-grid">
-                    @php $grid = ($catalogProducts ?? $products); @endphp
+                <div class="products-grid {{ empty($warehouse_id) ? 'dim' : '' }}">
+                    @php $grid = collect($catalogProducts ?? $products); @endphp
                     @forelse($grid as $p)
                         @php
-                            $passCat = empty($activeCategoryId) || (int)$p->category_id === (int)$activeCategoryId;
+                            $passCat = empty($activeCategoryId) || (int)($p->department_id ?? 0) === (int)$activeCategoryId;
                             $txt = trim((string)$filterProductText);
                             $rawName=$p->name;
                             $pname=is_array($rawName)?($rawName[app()->getLocale()] ?? ($rawName['ar'] ?? (reset($rawName)??''))):(string)$rawName;
                             $hay = mb_strtolower($pname.' '.($p->code??'').' '.($p->barcode??''));
                             $match=!$txt || str_contains($hay, mb_strtolower($txt));
 
-                            $matrix = $p->units_map ?? ((is_string($p->units_matrix) && (str_starts_with(trim($p->units_matrix),'{')||str_starts_with(trim($p->units_matrix),'['))) ? (json_decode($p->units_matrix,true) ?: []) : []);
-                            $defKey = $p->sale_unit_key ?: (array_key_first($matrix) ?? null);
-                            $minP   = $defKey && isset($matrix[$defKey]['price']) ? (float)$matrix[$defKey]['price'] : (float)($p->min_price ?? 0);
-
-                            $img = $p->thumb_url ?? ($p->image_path ? asset('attachments/'.ltrim($p->image_path,'/')) : asset('assets/images/file.png'));
+                            $img = $p->image_path ? asset('attachments/'.ltrim($p->image_path,'/')) : asset('assets/images/file.png');
                         @endphp
                         @if($passCat && $match)
                             <div class="product-card" wire:click="addProductToCart({{ $p->id }})" title="{{ __('pos.add_to_cart') }}">
@@ -169,7 +189,6 @@
                                 </div>
                                 <div class="product-name">{{ $pname }}</div>
                                 <div class="product-meta">
-                                    <span class="product-price">{{ number_format($minP,2) }}</span>
                                     <span class="text-muted">{{ __('pos.available') }}</span>
                                 </div>
                             </div>
@@ -186,25 +205,6 @@
             <div class="panel-body">
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <select class="form-select form-select-sm" wire:model="warehouse_id">
-                            <option value="">{{ __('pos.warehouse') }}</option>
-                            @foreach($warehouses as $w)
-                                @php $raw=$w->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
-                                <option value="{{ $w->id }}">{{ $name }}</option>
-                            @endforeach
-                        </select>
-                        @error('warehouse_id') <div class="small text-danger mt-1">{{ $message }}</div> @enderror
-                    </div>
-                    <div class="col-6">
-                        <select class="form-select form-select-sm" wire:model="customer_id">
-                            <option value="">{{ __('pos.customer_optional') }}</option>
-                            @foreach($customers as $c)
-                                @php $raw=$c->name; $name=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):(string)$raw; @endphp
-                                <option value="{{ $c->id }}">{{ $name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-6">
                         <input type="date" class="form-control form-control-sm" wire:model="pos_date">
                         @error('pos_date') <div class="small text-danger mt-1">{{ $message }}</div> @enderror
                     </div>
@@ -218,7 +218,7 @@
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.payment_method') }}</label>
-                            <select class="form-select form-select-sm" wire:model="payment_method">
+                            <select class="form-select form-select-sm" wire:model="payment_method" {{ empty($warehouse_id)?'disabled':'' }}>
                                 <option value="cash">{{ __('pos.pm_cash') }}</option>
                                 <option value="card">{{ __('pos.pm_card') }} (Visa)</option>
                                 <option value="instapay">{{ __('pos.pm_instapay') }}</option>
@@ -227,7 +227,7 @@
                         </div>
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.currency') }}</label>
-                            <select class="form-select form-select-sm" wire:model="currency_id">
+                            <select class="form-select form-select-sm" wire:model="currency_id" {{ empty($warehouse_id)?'disabled':'' }}>
                                 @foreach($currencies as $cur)
                                     <option value="{{ $cur->id }}">{{ $cur->name }} ({{ $cur->symbol }})</option>
                                 @endforeach
@@ -235,7 +235,7 @@
                         </div>
                         <div class="col-12">
                             <label class="small mb-1">{{ __('pos.treasury') }}</label>
-                            <select class="form-select form-select-sm" wire:model="finance_settings_id">
+                            <select class="form-select form-select-sm" wire:model="finance_settings_id" {{ empty($warehouse_id)?'disabled':'' }}>
                                 @foreach($finSettings as $fs)
                                     <option value="{{ $fs->id }}">{{ $fs->name }} — {{ __('pos.branch') }} #{{ $fs->branch_id }}</option>
                                 @endforeach
@@ -245,17 +245,17 @@
                 </div>
 
                 {{-- Coupon --}}
-                <div class="p-2 border rounded-3 mb-3">
+                <div class="p-2 border rounded-3 mb-3 {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <div class="row g-2 align-items-end">
                         <div class="col-8">
                             <label class="small mb-1">{{ __('pos.coupon_code') }}</label>
-                            <input type="text" class="form-control form-control-sm" wire:model.defer="coupon_code" placeholder="ABC123">
+                            <input type="text" class="form-control form-control-sm" wire:model.defer="coupon_code" placeholder="ABC123" {{ empty($warehouse_id)?'disabled':'' }}>
                         </div>
                         <div class="col-4">
-                            <button type="button" class="btn btn-outline w-100" wire:click="applyCoupon">{{ __('pos.apply') }}</button>
+                            <button type="button" class="btn btn-outline w-100" wire:click="applyCoupon" {{ empty($warehouse_id)?'disabled':'' }}>{{ __('pos.apply') }}</button>
                         </div>
                         @if($coupon_applied)
-                            <div class="col-12 small text-success"><i class="fa-solid fa-badge-check"></i> {{ __('pos.coupon_applied') }} — {{ $coupon_note }}</div>
+                            <div class="col-12 small text-success">{{ __('pos.coupon_applied') }} — {{ $coupon_note }}</div>
                         @endif
                         @if($coupon_error)
                             <div class="col-12 small text-danger">{{ $coupon_error }}</div>
@@ -279,13 +279,9 @@
                                 <div class="cart-name">{{ $r['preview']['name'] ?? '—' }}</div>
                                 <div class="d-flex align-items-center gap-2 mt-1">
                                     <select class="form-select form-select-sm" style="width:auto" wire:model="rows.{{ $i }}.unit_id" wire:change="rowUnitChanged({{ $i }})">
-                                        @if(!empty($r['unit_options']))
-                                            @foreach($r['unit_options'] as $uid=>$uname)
-                                                <option value="{{ $uid }}">{{ $uname }}</option>
-                                            @endforeach
-                                        @else
-                                            <option value="">{{ __('pos.unit') }}</option>
-                                        @endif
+                                        @foreach(($r['unit_options'] ?? []) as $uid=>$uname)
+                                            <option value="{{ $uid }}">{{ $uname }}</option>
+                                        @endforeach
                                     </select>
                                     <span class="price-badge">{{ number_format((float)($r['unit_price'] ?? 0),2) }}</span>
                                 </div>
@@ -334,7 +330,7 @@
                     </div>
 
                     <div class="d-grid mt-2">
-                        <button class="btn btn-primary" type="submit" wire:loading.attr="disabled">
+                        <button class="btn btn-primary" type="submit" wire:loading.attr="disabled" {{ empty($warehouse_id)?'disabled':'' }}>
                             <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
                             <i class="fa-regular fa-floppy-disk me-1"></i>{{ $pos_id ? __('pos.update_btn') : __('pos.save_finish') }}
                         </button>
@@ -366,7 +362,7 @@
                             </div>
                             <div class="text-muted">{{ __('pos.customer') }}:
                                 @php $c=$customers->firstWhere('id',$customer_id); $raw=$c->name ?? null; $cname=is_array($raw)?($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw)??''))):$raw; @endphp
-                                {{ $cname ?? '—' }}
+                                {{ $cname ?? ($new_customer_name ?: '—') }}
                             </div>
                         </div>
                         <div class="text-end">
@@ -418,6 +414,11 @@
     </div>
 
     <script>
+        window.addEventListener('pos-saved', () => {
+            const modal = new bootstrap.Modal(document.getElementById('orderPreviewModal'));
+            modal.show();
+        });
+
         function printOrder(){
             let printContents = document.getElementById('printArea').innerHTML;
             let originalContents = document.body.innerHTML;

@@ -6,8 +6,10 @@ use App\models\inventory\batch;
 use App\models\inventory\reorder_level;
 use App\models\inventory\serial;
 use App\models\inventory\stock_transaction_line;
+use App\models\product\category;
+use App\models\product\productunit as ProductUnit;
 use App\models\supplier\supplier;
-use App\models\unit\unit as UnitModel;
+use App\models\unit\unit as Unit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,83 +25,91 @@ class product extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'department_id'   => 'integer',
-        'supplier_id'     => 'integer',
-        'default_unit_id' => 'integer',
-        'purchase_unit_id'=> 'integer',
-        'sale_unit_id'    => 'integer',
-        'has_expiry'      => 'boolean',
-        'user_id'         => 'integer',
+        'department_id'    => 'integer',
+        'supplier_id'      => 'integer',
+        'default_unit_id'  => 'integer',
+        'purchase_unit_id' => 'integer',
+        'sale_unit_id'     => 'integer',
+        'has_expiry'       => 'boolean',
+        'user_id'          => 'integer',
+        // لو بتخزن الاسم كـ JSON متعدد اللغات:
+        // 'name' => 'array',
     ];
 
-    /* ========= العلاقات الأساسية ========= */
+    /* ===== العلاقات ===== */
 
-    // القسم (categories) عبر department_id
+    /** القسم (Category) عبر department_id */
     public function category(): BelongsTo
     {
         return $this->belongsTo(category::class, 'department_id');
     }
 
-// ...
+    /** اسم بديل لنفس علاقة القسم */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(category::class, 'department_id');
+    }
 
-public function department(): BelongsTo
-{
-    // alias لعلاقة القسم، نفس الـ FK department_id
-    return $this->belongsTo(category::class, 'department_id');
-}
-    // المورّد
+    /** المورِّد */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(supplier::class, 'supplier_id');
     }
 
-    // وحدات الربط الثلاث على المنتج نفسه
+    /** الوحدة الأساسية (لازمها عشان with('unit') يشتغل) */
+    public function unit(): BelongsTo
+    {
+        // نعتمدها على عمود default_unit_id
+        return $this->belongsTo(Unit::class, 'default_unit_id');
+    }
+
+    /** علاقات الوحدات الثلاثة لو محتاجها منفصلة */
     public function defaultUnit(): BelongsTo
     {
-        return $this->belongsTo(UnitModel::class, 'default_unit_id');
+        return $this->belongsTo(Unit::class, 'default_unit_id');
     }
 
     public function purchaseUnit(): BelongsTo
     {
-        return $this->belongsTo(UnitModel::class, 'purchase_unit_id');
+        return $this->belongsTo(Unit::class, 'purchase_unit_id');
     }
 
     public function saleUnit(): BelongsTo
     {
-        return $this->belongsTo(UnitModel::class, 'sale_unit_id');
+        return $this->belongsTo(Unit::class, 'sale_unit_id');
     }
 
-    // صفوف جدول product_units (small/medium/large)
+    /** صفوف product_units (small/medium/large) */
     public function productUnits(): HasMany
     {
         return $this->hasMany(ProductUnit::class, 'product_id');
     }
 
-    // حركات المخزون
+    /** حركات المخزون */
     public function transactions(): HasMany
     {
         return $this->hasMany(stock_transaction_line::class, 'product_id');
     }
 
-    // الباتشات
+    /** الباتشات */
     public function batches(): HasMany
     {
         return $this->hasMany(batch::class, 'product_id');
     }
 
-    // السيريالات
+    /** السيريالات */
     public function serials(): HasMany
     {
         return $this->hasMany(serial::class, 'product_id');
     }
 
-    // حد إعادة الطلب
+    /** حد إعادة الطلب */
     public function reorderLevel(): HasOne
     {
         return $this->hasOne(reorder_level::class, 'product_id');
     }
 
-    /* ========= سكوبات مساعدة (اختياري) ========= */
+    /* ===== سكوب اختياري ===== */
     public function scopeActive($q)
     {
         return $q->where('status', 'active');
