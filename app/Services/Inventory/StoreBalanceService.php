@@ -39,7 +39,7 @@ class StoreBalanceService
         return DB::transaction(function () use ($data, $type) {
 
             $productId = $data['product_id'];
-            $supplierId = $data['supplier_id'];
+            $supplierId = $data['supplier_id'] ?? null;
             $storeId = $data['store_id'];
             $unitId = $data['unit_id'] ?? null;
             $qtyInput = (float) ($data['quantity'] ?? 0);
@@ -186,14 +186,17 @@ class StoreBalanceService
     }
 
     /**
-     * 🔹 جلب رصيد المنتج الحالي في مخزن معين
+     * 🔹 جلب رصيد المنتج الحالي في مخزن معيّن (مع باتش محدد)
      */
-    public function getCurrentBalance(int $productId, int $storeId): float
+    public function getCurrentBalance(int $productId, int $storeId, $batchNo = null): float
     {
         $balance = ProductStoreBalance::where('product_id', $productId)
             ->where('store_id', $storeId)
+            ->where('batch_no', $batchNo)   // ✅ تصفية بالباتش
             ->sum('quantity');
 
         return (float) $balance;
     }
 }
+
+

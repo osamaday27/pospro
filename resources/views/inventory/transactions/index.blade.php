@@ -71,7 +71,7 @@ $cards = [
     [
         'key'   => 'normal_addition',
         'icon'  => 'mdi-plus-box-outline',
-        'route' => route('inventory.transaction.normaladdition.manage'),
+        'route' => route('purchases.index'),
     ],
     [
         'key'   => 'withdrawal',

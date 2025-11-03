@@ -167,10 +167,6 @@ Route::group(
             Route::get('directaddition', [movmentscontroller::class, 'directaddition'])
                 ->name('directaddition.manage');
 
-            // إضافة عادية
-            Route::get('normaladdition', [movmentscontroller::class, 'normaladdition'])
-                ->name('normaladdition.manage');
-
             // صرف
             Route::get('withdrawal', [movmentscontroller::class, 'withdrawal'])
                 ->name('withdrawal.manage');

@@ -24,29 +24,31 @@ $converter = new UnitConversionService();
 $store = new StoreBalanceService($converter);
 
 //✅ إضافة
-$store->addStock([
-    'product_id' => 1,
-    'store_id' => 2,
-    'unit_id' => 55, // الكبيرة
-    'quantity' => 1,
-    'unit_cost' => 500,
-    'batch_no' => 'B2020',
-    'expiry_date' => '2026-12-31',
-    'notes' => 'توريد مباشر من المورد',
-]);
 
+// $store->addStock([
+//     'product_id' => 1,
+//     'store_id' => 8,
+//     'unit_id' => 44, // الكبيرة
+//     'quantity' => 1,
+//     'unit_cost' => 500,
+//     'batch_no' => 'B2020',
+//     'expiry_date' => '2026-12-31',
+//     'notes' => 'توريد مباشر من المورد',
+// ]);
 
 
 
 
 // ✅ سحب
-$store->withdrawStock([
-    'product_id' => 1,
-    'store_id' => 2,
-    'unit_id' => 55, // الوسطى
-    'quantity' => 2,
-    'notes' => 'صرف لقسم العمليات',
-]);
+
+
+// $store->withdrawStock([
+//     'product_id' => 1,
+//     'store_id' => 8,
+//     'unit_id' => 48, // الوسطى
+//     'quantity' => 1,
+//     'notes' => 'صرف لقسم العمليات',
+// ]);
 
 
 
@@ -55,10 +57,17 @@ $store->withdrawStock([
 
 
 // ✅ قراءة الرصيد
-$current = $store->getCurrentBalance(1, 2);
+$current = $store->getCurrentBalance(2,2);
+
+
 dd($current);
 
     }
+
+
+
+
+
 
     /**
      * Show the form for creating a new resource.

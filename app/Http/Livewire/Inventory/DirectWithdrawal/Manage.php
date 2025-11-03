@@ -472,27 +472,19 @@ class Manage extends Component
         $this->rows[$i]['onhand'] = 0.0;
         if (!$wid || !$pid || !$uid) return;
 
+        // 1) معامل التحويل للوحدة المختارة
         $factor = (float) DB::table('product_units')
             ->where('product_id', $pid)
             ->where('unit_id',    $uid)
             ->value('conversion_factor');
         if ($factor <= 0) $factor = 1.0;
 
-        $q = ProductStoreBalance::query()
-            ->where('store_id',   $wid)
-            ->where('product_id', $pid)
-            ->where('status','active');
-
+        // 2) استدعاء دالة الخدمة لجلب الرصيد في أصغر وحدة (base/smallest)
         $batch = $this->rows[$i]['batch_no'] ?? null;
-        if ($batch !== null && $batch !== '') $q->where('batch_no', $batch);
+        $qtyBase = (float) $this->store->getCurrentBalance($pid, $wid, $batch);
 
-        $agg = $q->selectRaw('COALESCE(SUM(quantity),0) as qty_base, COALESCE(SUM(reserved_quantity),0) as qty_res')->first();
-
-        $qtyBase      = (float)($agg->qty_base ?? 0);
-        $qtyReserved  = (float)($agg->qty_res ?? 0);
-        $qtyAvailBase = max($qtyBase - $qtyReserved, 0);
-
-        $this->rows[$i]['onhand'] = round($qtyAvailBase / $factor, 4);
+        // 3) تحويل الرصيد للوحدة المختارة
+        $this->rows[$i]['onhand'] = round($qtyBase / $factor, 4);
     }
 
     /* ===================== Reset & Save ===================== */
@@ -532,7 +524,6 @@ class Manage extends Component
 
         DB::transaction(function () {
             foreach ($this->rows as $r) {
-                // يفضل يكون عندك withdrawStock()، لو غير متوفرة استخدم addStock بكمية سالبة
                 if (method_exists($this->store, 'withdrawStock')) {
                     $this->store->withdrawStock([
                         'product_id'  => (int)$r['product_id'],
@@ -548,7 +539,6 @@ class Manage extends Component
                         'movement_type' => 'withdrawal',
                     ]);
                 } else {
-                    // بديل آمن: خصم بكمية سالبة
                     $this->store->addStock([
                         'product_id'  => (int)$r['product_id'],
                         'store_id'    => (int)$this->warehouse_id,

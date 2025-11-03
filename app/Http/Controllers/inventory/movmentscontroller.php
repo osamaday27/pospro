@@ -13,12 +13,6 @@ class movmentscontroller extends Controller
         return view('inventory.directaddition.manage');
     }
 
-    /** إضافة عادية */
-    public function normaladdition()
-    {
-        return view('inventory.normaladdition.manage');
-    }
-
     /** صرف */
     public function withdrawal()
     {
