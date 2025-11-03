@@ -23,7 +23,7 @@
 
     <div class="card border-0 shadow-lg rounded-4 stylish-card mb-4">
         <div class="card-header bg-light fw-bold">
-            <i class="mdi mdi-warehouse me-2"></i> {{ __('pos.create_warehouse') }}
+            <i class="mdi mdi-warehouse me-2"></i> {{ __('pos.btn_new_warehouse') }}
         </div>
 
         <div class="card-body p-4">
@@ -125,7 +125,7 @@
         </div>
     </div>
     <div class="help mt-2">
-        {{ __('pos.address_help') ?? 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.' }}
+        {{ __('pos.address') ?? 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.' }}
     </div>
 </div>
 

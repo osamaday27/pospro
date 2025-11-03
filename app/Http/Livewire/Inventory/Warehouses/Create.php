@@ -51,9 +51,7 @@ class Create extends Component
 
     protected string $lang = 'ar';
 
-    /*--------------------------------------------------------------
-     | قواعد التحقق
-     --------------------------------------------------------------*/
+    /* قواعد التحقق */
     protected function rules()
     {
         return [
@@ -73,9 +71,7 @@ class Create extends Component
         ];
     }
 
-    /*--------------------------------------------------------------
-     | Mount: تحميل البيانات الأولية
-     --------------------------------------------------------------*/
+    /* Mount */
     public function mount()
     {
         $this->lang = app()->getLocale() ?? 'ar';
@@ -99,9 +95,7 @@ class Create extends Component
         }
     }
 
-    /*--------------------------------------------------------------
-     | mapTransName: ترجمة اسم الجدول
-     --------------------------------------------------------------*/
+    /* ترجمة اسم الجدول العام (يترك كما هو) */
     private function mapTransName(string $table, string $alias = 'label')
     {
         if (!Schema::hasTable($table)) return collect();
@@ -117,9 +111,7 @@ class Create extends Component
             ->map(fn($r) => (object)['id' => $r->id, 'label' => $r->{$alias} ?: '—']);
     }
 
-    /*--------------------------------------------------------------
-     | سلسلة العنوان (Country → Gov → City → Area)
-     --------------------------------------------------------------*/
+    /* سلسلة العنوان */
     public function updatedCountryId()
     {
         $this->governorate_id = $this->city_id = $this->area_id = null;
@@ -151,9 +143,7 @@ class Create extends Component
             : collect();
     }
 
-    /*--------------------------------------------------------------
-     | تحديث التصنيفات والمنتجات
-     --------------------------------------------------------------*/
+    /* تحديث التصنيفات والمنتجات */
     public function updatedCategoryIds()
     {
         $ids = collect($this->category_ids ?? []);
@@ -171,33 +161,83 @@ class Create extends Component
         }
     }
 
+    /**
+     * إحضار المنتجات مع اسم المنتج حسب اللغة المختارة:
+     * - يفضّل name_ar / name_en من جدول products.
+     * - ثم يحاول JSON name كـ fallback.
+     * - التصنيف: يحاول name_ar / name_en من categories، ثم JSON name.
+     * كما يتعامل مع غياب عمود products.category_id بالاعتماد على pivots.
+     */
     private function mapProducts(?array $categoryIds = null)
     {
         if (!Schema::hasTable('products')) return collect();
 
-        $path = '$."'.$this->lang.'"';
-        $q = DB::table('products as p')
-            ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
-            ->select([
-                'p.id', 'p.code', 'p.category_id',
-                DB::raw("IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$path}')), p.name) AS label"),
-                DB::raw("IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$path}')), c.name) AS category_label"),
-            ]);
+        $q = DB::table('products as p');
 
-        if ($categoryIds && count($categoryIds))
-            $q->whereIn('p.category_id', $categoryIds);
+        // اكتشاف العلاقة (عمود مباشر أو pivots)
+        if (Schema::hasColumn('products', 'category_id')) {
+            $q->leftJoin('categories as c', 'c.id', '=', 'p.category_id');
+            if ($categoryIds && count($categoryIds)) {
+                $q->whereIn('p.category_id', $categoryIds);
+            }
+        } elseif (Schema::hasTable('product_category')) {
+            $q->leftJoin('product_category as pc', 'pc.product_id', '=', 'p.id')
+              ->leftJoin('categories as c', 'c.id', '=', 'pc.category_id');
+            if ($categoryIds && count($categoryIds)) {
+                $q->whereIn('pc.category_id', $categoryIds);
+            }
+        } elseif (Schema::hasTable('category_product')) {
+            $q->leftJoin('category_product as cp', 'cp.product_id', '=', 'p.id')
+              ->leftJoin('categories as c', 'c.id', '=', 'cp.category_id');
+            if ($categoryIds && count($categoryIds)) {
+                $q->whereIn('cp.category_id', $categoryIds);
+            }
+        } else {
+            // لا توجد علاقة واضحة — سيب التصنيف فارغ
+            $q->leftJoin('categories as c', DB::raw('0'), '=', DB::raw('1'));
+        }
 
-        return $q->orderBy('p.id')->get()->map(fn($r) => (object)[
-            'id' => $r->id,
-            'label' => $r->label,
-            'code' => $r->code,
-            'category_label' => $r->category_label,
-        ]);
+        // ====== أعمدة الاسم حسب اللغة المختارة ======
+        $locale = $this->lang === 'en' ? 'en' : 'ar';
+
+        // اسم المنتج
+        if (Schema::hasColumn('products', 'name_ar') && Schema::hasColumn('products', 'name_en')) {
+            $productLabelExpr = "CASE WHEN '{$locale}'='ar' THEN p.name_ar ELSE p.name_en END";
+        } else {
+            // fallback JSON أو النص الخام
+            $jsonPath = '$."'.$locale.'"';
+            $productLabelExpr = "IF(JSON_VALID(p.name), JSON_UNQUOTE(JSON_EXTRACT(p.name, '{$jsonPath}')), p.name)";
+        }
+
+        // اسم التصنيف
+        if (Schema::hasTable('categories')
+            && Schema::hasColumn('categories', 'name_ar')
+            && Schema::hasColumn('categories', 'name_en')) {
+            $categoryLabelExpr = "CASE WHEN '{$locale}'='ar' THEN c.name_ar ELSE c.name_en END";
+        } else {
+            $jsonPath = '$."'.$locale.'"';
+            $categoryLabelExpr = "IF(JSON_VALID(c.name), JSON_UNQUOTE(JSON_EXTRACT(c.name, '{$jsonPath}')), c.name)";
+        }
+
+        $q->select([
+            'p.id',
+            'p.code',
+            DB::raw("$productLabelExpr AS label"),
+            DB::raw("$categoryLabelExpr AS category_label"),
+        ])->orderBy('p.id');
+
+        return $q->get()
+            ->map(fn($r) => (object)[
+                'id'             => (int)$r->id,
+                'label'          => $r->label ?: '—',
+                'code'           => $r->code,
+                'category_label' => $r->category_label,
+            ])
+            ->unique('id')
+            ->values();
     }
 
-    /*--------------------------------------------------------------
-     | حفظ البيانات
-     --------------------------------------------------------------*/
+    /* حفظ */
     public function save()
     {
         $this->validate();
@@ -216,7 +256,7 @@ class Create extends Component
                 'area_id'        => $this->area_id,
             ]);
 
-            /* Pivot: categories */
+            // Pivot: categories
             if (Schema::hasTable('warehouse_category') && !empty($this->category_ids)) {
                 $rows = [];
                 $ts = now();
@@ -234,11 +274,10 @@ class Create extends Component
                         'updated_at'   => $ts,
                     ];
                 }
-
                 if ($rows) DB::table('warehouse_category')->insert($rows);
             }
 
-            /* Pivot: products */
+            // Pivot: products
             if (Schema::hasTable('warehouse_product') && !empty($this->product_ids)) {
                 $rows = [];
                 $ts = now();
@@ -256,11 +295,10 @@ class Create extends Component
                         'updated_at'   => $ts,
                     ];
                 }
-
                 if ($rows) DB::table('warehouse_product')->insert($rows);
             }
 
-            /* Pivot: managers */
+            // Pivot: managers
             if (Schema::hasTable('warehouse_managers')) {
                 $rows = [];
                 $ts = now();
@@ -281,7 +319,6 @@ class Create extends Component
                         'updated_at'   => $ts,
                     ];
                 }
-
                 if ($rows) DB::table('warehouse_managers')->insert($rows);
             }
 
@@ -297,9 +334,7 @@ class Create extends Component
         }
     }
 
-    /*--------------------------------------------------------------
-     | Render
-     --------------------------------------------------------------*/
+    /* Render */
     public function render()
     {
         return view('livewire.inventory.warehouses.create', [
