@@ -443,6 +443,8 @@
                     <input type="text" class="form-control" placeholder="{{ __('pos.product_search_ph') }}"
                         wire:model.debounce.350ms="filterProductText" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                 </div>
+                                <div class="small-note">{{ __('pos.hint_product_enter') }}</div>
+
             </div>
 
             {{-- المخزن + العميل --}}

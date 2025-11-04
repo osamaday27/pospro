@@ -214955,3 +214955,7 @@ Did you mean one of these?
 #87 D:\\work\\neopos\\server.php(21): require_once('D:\\\\work\\\\neopos\\\\...')
 #88 {main}
 "} 
+[2025-11-04 18:52:36] local.ERROR: syntax error, unexpected identifier "اكتب", expecting "]" {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): syntax error, unexpected identifier \"اكتب\", expecting \"]\" at D:\\work\\neopos\\resources\\lang\\en\\pos.php:2882)
+[stacktrace]
+#0 {main}
+"} 

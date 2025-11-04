@@ -782,6 +782,7 @@ return [
     'val_wh_name_en_required' => 'اسم المخزن بالإنجليزية مطلوب',
     'val_wh_code_required' => 'كود المخزن مطلوب',
     'val_wh_code_unique' => 'كود المخزن مستخدم من قبل',
+    'hint_product_enter' => 'اكتب أسم المنتج او الكود الخاص به   ',
 
     // ===== Transactions =====
     'inventory_transactions_title' => 'إدارة الحركات',
