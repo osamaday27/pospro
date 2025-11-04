@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
+use App\models\inventory\productstorebalance as ProductStoreBalance;
+
 
 class Pos extends Model
 {
@@ -59,6 +61,11 @@ class Pos extends Model
         return $this->hasMany(PosLine::class, 'pos_id');
     }
 
+    public function currency()
+    {
+        return $this->belongsTo(\App\models\currencies\currencies::class, 'currency_id');
+    }
+
     public function warehouse()
     {
         return $this->belongsTo(\App\models\inventory\warehouse::class, 'warehouse_id');
@@ -67,6 +74,11 @@ class Pos extends Model
     public function customer()
     {
         return $this->belongsTo(\App\models\customer\customer::class, 'customer_id');
+    }
+
+    public function financeSettings()
+    {
+        return $this->belongsTo(\App\models\finance\finance_settings::class, 'finance_settings_id');
     }
 
     public function user()
@@ -105,5 +117,24 @@ class Pos extends Model
         $this->attributes['status'] = in_array($val, self::allowedStatuses(), true)
             ? $val
             : self::STATUS_DRAFT;
+    }
+
+    public function storeBalances()
+    {
+        return $this->hasMany(
+            ProductStoreBalance::class,   // الموديل الهدف
+            'store_id',                   // FK في جدول الرصيد
+            'warehouse_id'                // المفتاح المحلي في pos
+        );
+    }
+
+    /**
+     * فلتر سريع لإرجاع رصيد منتج/باتش لهذه الفاتورة (أي لنفس المخزن).
+     */
+    public function balanceFor(int $productId, ?string $batchNo = null)
+    {
+        return $this->storeBalances()
+            ->where('product_id', $productId)
+            ->when($batchNo, fn ($q) => $q->where('batch_no', $batchNo));
     }
 }

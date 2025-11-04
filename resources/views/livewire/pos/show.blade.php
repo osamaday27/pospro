@@ -1,48 +1,37 @@
 {{-- resources/views/livewire/pos/show.blade.php --}}
 <div class="container-fluid px-3" x-data>
-    {{-- Icons / Font --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.rtl.min.css"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        :root{
-            --bg:#f7fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0;
-            --radius:12px; --radius-sm:8px; --shadow:0 1px 3px rgba(0,0,0,.08); --shadow-md:0 6px 16px rgba(0,0,0,.08);
-            --sky:#0ea5e9; --sky-600:#0284c7; --sky-300:#7dd3fc; --accent:#8b5cf6;
-        }
-        *{box-sizing:border-box;}
-        body{background:var(--bg); color:var(--text)}
-        .hero{position:relative; border-radius:16px; overflow:hidden; margin:10px 0 14px; border:1px solid var(--border);
-              background: radial-gradient(800px 400px at 100% -20%, rgba(255,255,255,.35) 0%, transparent 70%),
-                         linear-gradient(135deg, var(--sky) 0%, var(--sky-600) 100%); color:#fff; box-shadow:var(--shadow-md)}
-        .hero-inner{display:flex; align-items:center; justify-content:space-between; padding:16px 18px}
-        .hero-title{display:flex; align-items:center; gap:12px}
-        .hero-title i{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.25); width:40px; height:40px; border-radius:12px; display:inline-flex; align-items:center; justify-content:center}
-        .hero h1{margin:0; font-size:1.15rem; font-weight:800; letter-spacing:.2px}
-        .hero-sub{opacity:.95; font-size:.85rem; margin-top:2px}
-        .hero-actions{display:flex; gap:8px; align-items:center}
-        .hero .btn-ghost{background:rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25); padding:.45rem .8rem; border-radius:10px; font-size:.85rem; font-weight:600; backdrop-filter:blur(6px)}
-        .hero .btn-ghost:hover{background:rgba(255,255,255,.22)}
-        .hero .stat{display:flex; gap:10px; align-items:center; padding:.35rem .6rem; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); font-size:.8rem}
-
-        .panel{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow)}
+        :root{--bg:#f7fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--radius:12px;--shadow:0 1px 3px rgba(0,0,0,.08);--shadow-md:0 6px 16px rgba(0,0,0,.08);--sky:#0ea5e9;--sky-600:#0284c7}
+        body{background:var(--bg);color:var(--text)}
+        .hero{position:relative;border-radius:16px;overflow:hidden;margin:10px 0 14px;border:1px solid var(--border);background:
+            radial-gradient(800px 400px at 100% -20%,rgba(255,255,255,.35) 0%,transparent 70%),
+            linear-gradient(135deg,var(--sky) 0%,var(--sky-600) 100%);color:#fff;box-shadow:var(--shadow-md)}
+        .hero-inner{display:flex;align-items:center;justify-content:space-between;padding:16px 18px}
+        .hero-title{display:flex;align-items:center;gap:12px}
+        .hero-title i{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+        .hero h1{margin:0;font-size:1.15rem;font-weight:800}
+        .hero-sub{opacity:.95;font-size:.85rem;margin-top:2px}
+        .hero-actions{display:flex;gap:8px;align-items:center}
+        .btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:.45rem .8rem;border-radius:10px;font-size:.85rem;font-weight:600}
+        .btn-ghost:hover{background:rgba(255,255,255,.22)}
+        .panel{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
         .panel-body{padding:14px}
-        .btn-primary{background:var(--sky); color:#fff; border:none; border-radius:10px; padding:.5rem 1rem; font-weight:700}
-        .btn-primary:hover{background:var(--sky-600)}
-        .btn-outline{border:1px solid var(--border); background:#fff; color:var(--text); border-radius:10px; padding:.45rem .9rem; font-weight:600}
-        .btn-outline:hover{border-color:var(--sky-300)}
-        .table-sm td,.table-sm th{padding:.5rem .75rem}
-        .summary{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%); border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:12px}
-        .summary-row{display:flex; justify-content:space-between; font-size:.9rem; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed var(--border)}
+        .btn-outline{border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:.45rem .9rem;font-weight:600}
+        .btn-outline:hover{border-color:#7dd3fc}
+        .summary{background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+        .summary-row{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--border)}
         .summary-row:last-child{border-bottom:none}
-        .badge{vertical-align:middle}
+        .table-sm td,.table-sm th{padding:.5rem .75rem}
     </style>
 
-    {{-- HERO HEADER --}}
+    {{-- HERO --}}
     <div class="hero">
         <div class="hero-inner">
             <div class="hero-title">
-<i class="mdi mdi-clipboard-list-outline"></i>        <!-- نسخة أنيقة وأقرب للـ fa -->
+                <i class="mdi mdi-clipboard-list-outline"></i>
                 <div>
                     <h1>{{ __('pos.title_pos_show') }}</h1>
                     <div class="hero-sub">
@@ -57,8 +46,8 @@
                              ($sale->status === 'approved' ? 'primary' :
                              ($sale->status === 'draft' ? 'secondary' : 'danger'));
                 @endphp
-                <div class="stat">
-                    <i class="fa-regular fa-rectangle-list"></i>
+                <div class="btn-ghost">
+                    <i class="fa-regular fa-rectangle-list me-1"></i>
                     <span class="small">{{ __('pos.status') }}:
                         <span class="badge rounded-pill text-bg-{{ $badge }}">{{ __('pos.status_'.$sale->status) }}</span>
                     </span>
@@ -73,7 +62,6 @@
                 <button type="button" class="btn-ghost" onclick="printArea()">
                     <i class="fa-solid fa-print"></i> {{ __('pos.print') }}
                 </button>
-                {{-- حذف بـ SweetAlert2 --}}
                 <button type="button" class="btn-ghost" onclick="confirmDelete({{ $sale->id }})">
                     <i class="fa-regular fa-trash-can"></i> {{ __('pos.btn_delete') }}
                 </button>
@@ -81,7 +69,7 @@
         </div>
     </div>
 
-    {{-- بطاقة التفاصيل + جدول السطور --}}
+    {{-- بطاقة التفاصيل --}}
     <section class="panel" id="printArea">
         <div class="panel-body">
             <div class="row g-3 mb-3">
@@ -98,7 +86,6 @@
                             <strong>{{ $sale->delivery_date ?? '—' }}</strong>
                         </div>
 
-                        {{-- دفعات/عملة/خزينة/كوبون --}}
                         <hr class="my-2">
                         <div class="small text-muted">{{ __('pos.payment_method') }}:
                             <strong>{{ $paymentLabel }}</strong>
@@ -110,6 +97,7 @@
                             <strong>{{ $treasuryName ?? '—' }}</strong>
                             @if($treasuryBranch) <span class="text-muted">— {{ __('pos.branch') }} #{{ $treasuryBranch }}</span> @endif
                         </div>
+
                         @if($sale->coupon_code)
                             <div class="small text-muted">{{ __('pos.coupon_code') }}:
                                 <strong>{{ $sale->coupon_code }}</strong>
@@ -129,25 +117,23 @@
 
                 <div class="col-lg-6">
                     @php
-                        $wRaw = $sale->warehouse->name ?? null;
-                        $wName = is_array($wRaw) ? ($wRaw[app()->getLocale()] ?? ($wRaw['ar'] ?? (reset($wRaw)??''))) : $wRaw;
-
-                        $cRaw = $sale->customer->name ?? null;
-                        $cName = is_array($cRaw) ? ($cRaw[app()->getLocale()] ?? ($cRaw['ar'] ?? (reset($cRaw)??''))) : $cRaw;
+                        $wName = $this->warehouseLabel($sale->warehouse ?? null);
+                        $cName = $this->localize($sale->customer->name ?? '');
+                        if (trim($cName) === '') $cName = '—';
                     @endphp
                     <div class="p-3 border rounded-3">
                         <div class="fw-bold mb-2">{{ __('pos.parties_info') }}</div>
                         <div class="small text-muted">{{ __('pos.warehouse') }}:
-                            <strong>{{ $wName ?? '—' }}</strong>
+                            <strong>{{ $wName }}</strong>
                         </div>
                         <div class="small text-muted">{{ __('pos.customer') }}:
-                            <strong>{{ $cName ?? '—' }}</strong>
+                            <strong>{{ $cName }}</strong>
                         </div>
                         <div class="small text-muted">{{ __('pos.created_by') }}:
                             <strong>{{ $sale->user->name ?? '—' }}</strong>
                         </div>
 
-                        {{-- ملخّص مبالغ --}}
+                        {{-- Summary --}}
                         <div class="summary mt-2">
                             <div class="summary-row">
                                 <span>{{ __('pos.subtotal') }}</span>
@@ -175,12 +161,6 @@
                                 <span>{{ __('pos.grand_total') }}</span>
                                 <strong>{{ number_format((float)$sale->grand_total,2) }}</strong>
                             </div>
-                            @if((float)$sale->amount_paid !== 0.0)
-                                <div class="summary-row">
-                                    <span>{{ __('pos.amount_paid') }}</span>
-                                    <span>{{ number_format((float)$sale->amount_paid,2) }}</span>
-                                </div>
-                            @endif
                             @php $chg = (float)($sale->change_due ?? 0); @endphp
                             @if($chg !== 0.0)
                                 <div class="summary-row">
@@ -209,17 +189,27 @@
                     <tbody>
                         @forelse($sale->lines as $i => $line)
                             @php
-                                $pRaw   = $line->product->name ?? null;
-                                $pName  = is_array($pRaw) ? ($pRaw[app()->getLocale()] ?? ($pRaw['ar'] ?? (reset($pRaw)??''))) : $pRaw;
+                                $pName  = $this->productName($line->product ?? null);
                                 $uom    = $line->uom_text ?? ($line->unit->name ?? '—');
                                 if (is_array($uom)) { $uom = $uom[app()->getLocale()] ?? ($uom['ar'] ?? (reset($uom)??'—')); }
                                 $qty    = (float)($line->qty ?? 0);
                                 $price  = (float)($line->unit_price ?? 0);
                                 $total  = $qty * $price;
+                                $code   = $line->code ?? ($line->product->code ?? null);
+                                $bar    = $line->product->barcode ?? null;
                             @endphp
                             <tr>
                                 <td>{{ $i+1 }}</td>
-                                <td>{{ $pName ?? '—' }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ $pName }}</div>
+                                    @if($code || $bar)
+                                        <div class="text-muted small">
+                                            @if($code) {{ __('pos.code') }}: {{ $code }} @endif
+                                            @if($code && $bar) &nbsp;•&nbsp; @endif
+                                            @if($bar) {{ __('pos.barcode') }}: {{ $bar }} @endif
+                                        </div>
+                                    @endif
+                                </td>
                                 <td class="text-center">{{ $uom }}</td>
                                 <td class="text-center">{{ number_format($qty,2) }}</td>
                                 <td class="text-center">{{ number_format($price,2) }}</td>
@@ -241,8 +231,8 @@
     {{-- طباعة --}}
     <script>
         function printArea(){
-            let el = document.getElementById('printArea').innerHTML;
-            let old = document.body.innerHTML;
+            const el  = document.getElementById('printArea').innerHTML;
+            const old = document.body.innerHTML;
             document.body.innerHTML = el;
             window.print();
             document.body.innerHTML = old;

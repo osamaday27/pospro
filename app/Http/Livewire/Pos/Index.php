@@ -15,6 +15,9 @@ class Index extends Component
 {
     use WithPagination;
 
+    // 🔔 اسمع حدث الحذف القادم من SweetAlert
+    protected $listeners = ['deleteConfirmed' => 'delete'];
+
     // فلاتر
     public string $q = '';
     public ?string $date_from = null;
@@ -47,37 +50,48 @@ class Index extends Component
 
     public function mount(): void
     {
-        $this->warehouses = Warehouse::orderBy('id')->get();
-        $this->customers  = Customer::latest('id')->limit(500)->get();
+        $this->warehouses = Warehouse::orderBy('id')->get(['id','name']);
+        $this->customers  = Customer::latest('id')->limit(500)->get(['id','name']);
+
         if (!$this->date_from && !$this->date_to) {
             $this->date_from = Carbon::today()->startOfMonth()->toDateString();
             $this->date_to   = Carbon::today()->toDateString();
         }
     }
 
+    /** اسم مترجم من JSON أو نص عادي مع فول-باك */
     private function localize($raw): string
     {
-        if (is_array($raw)) return (string)($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw) ?: '')));
+        $locale = app()->getLocale() ?: 'ar';
+
+        if (is_array($raw)) {
+            return (string)($raw[$locale] ?? ($raw['ar'] ?? (reset($raw) ?: '')));
+        }
+
         if (is_string($raw)) {
             $t = trim($raw);
-            if (Str::startsWith($t,'{') || Str::startsWith($t,'[')) {
+            if ($t !== '' && (Str::startsWith($t,'{') || Str::startsWith($t,'['))) {
                 $arr = json_decode($t, true);
-                if (is_array($arr)) return (string)($arr[app()->getLocale()] ?? ($arr['ar'] ?? $raw));
+                if (is_array($arr)) {
+                    return (string)($arr[$locale] ?? ($arr['ar'] ?? (reset($arr) ?: '')));
+                }
             }
-            return $raw;
+            return $t;
         }
+
         return (string)$raw;
     }
 
-    public function updatingQ()            { $this->resetPage(); }
-    public function updatingDateFrom()     { $this->resetPage(); }
-    public function updatingDateTo()       { $this->resetPage(); }
-    public function updatingWarehouseId()  { $this->resetPage(); }
-    public function updatingCustomerId()   { $this->resetPage(); }
-    public function updatingStatus()       { $this->resetPage(); }
-    public function updatingPerPage()      { $this->resetPage(); }
-    public function updatingSortBy()       { $this->resetPage(); }
-    public function updatingSortDir()      { $this->resetPage(); }
+    // reset pagination عند تغيير أي فلتر
+    public function updatingQ()           { $this->resetPage(); }
+    public function updatingDateFrom()    { $this->resetPage(); }
+    public function updatingDateTo()      { $this->resetPage(); }
+    public function updatingWarehouseId() { $this->resetPage(); }
+    public function updatingCustomerId()  { $this->resetPage(); }
+    public function updatingStatus()      { $this->resetPage(); }
+    public function updatingPerPage()     { $this->resetPage(); }
+    public function updatingSortBy()      { $this->resetPage(); }
+    public function updatingSortDir()     { $this->resetPage(); }
 
     public function sort(string $col): void
     {
@@ -103,11 +117,17 @@ class Index extends Component
         $this->resetPage();
     }
 
+    // 🔥 الحذف (يسمع للـ deleteConfirmed)
     public function delete(int $id): void
     {
-        $pos = Pos::find($id);
+        $pos = Pos::with('lines')->find($id);
         if ($pos) {
+            // لو مش عامل cascade في DB
+            if (method_exists($pos, 'lines')) {
+                $pos->lines()->delete();
+            }
             $pos->delete();
+
             session()->flash('success', __('pos.deleted_ok'));
         }
         $this->resetPage();
@@ -142,6 +162,8 @@ class Index extends Component
             'rows'       => $rows,
             'warehouses' => $this->warehouses,
             'customers'  => $this->customers,
+            // نمرر الدالة كـ callable للاستخدام في الـ Blade
+            'loc'        => fn($v) => $this->localize($v),
         ]);
     }
 }

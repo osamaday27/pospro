@@ -31,12 +31,7 @@ class productstorebalance extends Model
     ];
 
     /* ================= العلاقات ================= */
-
-    // المخزن (warehouses) عبر store_id
-    public function store()
-    {
-        return $this->belongsTo(warehouse::class, 'store_id');
-    }
+ 
 
     // المنتج
     public function product()
@@ -77,6 +72,10 @@ class productstorebalance extends Model
     public function scopeForProduct($q, int $productId)
     {
         return $q->where('product_id', $productId);
+    }
+      public function posesForSameStore()
+    {
+        return $this->hasMany(\App\models\pos\pos::class, 'warehouse_id', 'store_id');
     }
 
     public function scopeForBatch($q, ?string $batchNo)
