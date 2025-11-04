@@ -771,6 +771,8 @@ return [
     'warehouse' => 'المخزن',
     'warehouse_code' => 'كود المخزن',
     'warehouse_branch' => 'الفرع',
+    'new_customer_now' => 'اسم عميل جديد وقت البيع',
+    'new_customer_hint' => 'إذا لم تُحدِّد عميلًا، اكتب اسمًا هنا وسننشئ عميلًا سريعًا ونربطه بالفاتورة تلقائيًا.',
 
     'warehouse_deleted_success' => 'تم حذف المخزن بنجاح',
     'warehouse_status_changed' => 'تم تغيير حالة المخزن بنجاح',

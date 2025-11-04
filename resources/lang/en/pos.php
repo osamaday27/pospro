@@ -2877,5 +2877,7 @@ return [
         'err_exceeds_onhand' => 'Cannot withdraw more than available on-hand.',
         'saved' => 'Withdrawal completed successfully.',
     ],
+     'new_customer_now'  => 'New customer name (on the fly)',
+    'new_customer_hint' => 'If no customer is selected, type a name here and a quick customer will be created and linked to the invoice automatically.',
 
 ];
