@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', __('pos.finset_title_index'))
+@section('title', __('pos.finset_subtitle'))
 @section('content')
 <div class="page-wrap">
   @if (session()->has('success'))

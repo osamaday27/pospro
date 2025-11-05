@@ -2,14 +2,14 @@
 
 namespace App\models\finance;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
 class finance_movement extends Model
 {
-    use HasFactory, SoftDeletes, HasTranslations;
+    use HasFactory, HasTranslations, SoftDeletes;
 
     protected $table = 'finance_movements';
 
@@ -32,12 +32,17 @@ class finance_movement extends Model
 
     protected $casts = [
         'movement_date' => 'date',
-        'amount'        => 'decimal:2',
+        'amount' => 'decimal:2',
     ];
 
     // علاقات
     public function cashbox()
     {
         return $this->belongsTo(finance_settings::class, 'finance_settings_id');
+    }
+
+    public function currency()
+    {
+        return $this->belongsTo(\App\models\currencies\currencies::class, 'currency_id');
     }
 }

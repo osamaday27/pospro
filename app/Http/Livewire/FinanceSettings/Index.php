@@ -1,5 +1,4 @@
 <?php
-// app/Http/Livewire/FinanceSettings/Index.php
 
 namespace App\Http\Livewire\FinanceSettings;
 
@@ -14,25 +13,27 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     // Filters
-    public $q = '';
-    public $type = 'all';        // all | main | sub
-    public $available = 'all';   // all | 1 | 0
-    public $trashed = 'active';  // active | with | only
-    public $perPage = 10;
+    public string $q = '';
+    public string $type = 'all';        // all | main | sub
+    public string $available = 'all';   // all | 1 | 0
+    public string $trashed = 'active';  // active | with | only
+    public int $perPage = 10;
 
     // Sorting
-    public $sortField = 'id';
-    public $sortDirection = 'desc';
+    public string $sortField = 'id';
+    public string $sortDirection = 'desc';
 
+    // 🔔 هنسمع الحدث deleteConfirmed ونشغّل ميثود delete
     protected $listeners = ['deleteConfirmed' => 'delete'];
 
-    public function updatingQ() { $this->resetPage(); }
-    public function updatedType() { $this->resetPage(); }
-    public function updatedAvailable() { $this->resetPage(); }
-    public function updatedTrashed() { $this->resetPage(); }
-    public function updatedPerPage() { $this->resetPage(); }
+    /** Livewire hooks لإعادة ضبط الصفحة مع تغيّر الفلاتر */
+    public function updatingQ()         { $this->resetPage(); }
+    public function updatedType()       { $this->resetPage(); }
+    public function updatedAvailable()  { $this->resetPage(); }
+    public function updatedTrashed()    { $this->resetPage(); }
+    public function updatedPerPage()    { $this->resetPage(); }
 
-    public function setSort($field)
+    public function setSort(string $field): void
     {
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
@@ -43,16 +44,17 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function toggleStatus($id)
+    public function toggleStatus(int $id): void
     {
         $row = Settings::withTrashed()->findOrFail($id);
-        $row->is_available = !$row->is_available;
+        $row->is_available = ! $row->is_available;
         $row->save();
 
         session()->flash('success', __('pos.msg_status_toggled'));
     }
 
-    public function delete($id)
+    /** هذا هو الميثود الذي سيُستدعى من الـlistener deleteConfirmed */
+    public function delete(int $id): void
     {
         $row = Settings::findOrFail($id);
         $row->delete(); // soft delete
@@ -60,42 +62,48 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function restore($id)
+    public function restore(int $id): void
     {
         $row = Settings::onlyTrashed()->findOrFail($id);
         $row->restore();
         session()->flash('success', __('pos.msg_updated_success'));
     }
 
-    public function clearFilters()
+    public function clearFilters(): void
     {
-        $this->q = '';
-        $this->type = 'all';
-        $this->available = 'all';
-        $this->trashed = 'active';
-        $this->perPage = 10;
-        $this->sortField = 'id';
-        $this->sortDirection = 'desc';
+        $this->q            = '';
+        $this->type         = 'all';
+        $this->available    = 'all';
+        $this->trashed      = 'active';
+        $this->perPage      = 10;
+        $this->sortField    = 'id';
+        $this->sortDirection= 'desc';
         $this->resetPage();
     }
 
+    /**
+     * خاصية rows المحسوبة: ترجع النتائج مُفلترة ومُرتبة ومُقسّمة صفحات،
+     * مع تحميل علاقة العملة currency() لاستخدامها في الجدول.
+     */
     public function getRowsProperty()
     {
-        $locale = app()->getLocale();
-
-        $query = Settings::query();
+        $query = Settings::query()
+            ->with(['currency']); // ✅ eager-load currency relation
 
         // trashed scope
-        if ($this->trashed === 'with') $query->withTrashed();
-        elseif ($this->trashed === 'only') $query->onlyTrashed();
+        if ($this->trashed === 'with') {
+            $query->withTrashed();
+        } elseif ($this->trashed === 'only') {
+            $query->onlyTrashed();
+        }
 
         // search on translated name (JSON: name->ar / name->en)
         if (trim($this->q) !== '') {
-            $q = '%' . trim($this->q) . '%';
-            $query->where(function ($qBuilder) use ($q) {
-                $qBuilder->where('name->ar', 'like', $q)
-                         ->orWhere('name->en', 'like', $q)
-                         ->orWhere('receipt_prefix', 'like', $q);
+            $like = '%'.trim($this->q).'%';
+            $query->where(function ($qBuilder) use ($like) {
+                $qBuilder->where('name->ar', 'like', $like)
+                         ->orWhere('name->en', 'like', $like)
+                         ->orWhere('receipt_prefix', 'like', $like);
             });
         }
 
@@ -111,6 +119,7 @@ class Index extends Component
             $query->where('is_available', false);
         }
 
+        // sorting
         $query->orderBy($this->sortField, $this->sortDirection);
 
         return $query->paginate($this->perPage);
@@ -119,7 +128,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.finance-settings.index', [
-            'rows' => $this->rows,
+            'rows'   => $this->rows,
             'locale' => app()->getLocale(),
         ]);
     }

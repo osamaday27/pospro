@@ -783,7 +783,8 @@ return [
     'val_wh_code_required' => 'كود المخزن مطلوب',
     'val_wh_code_unique' => 'كود المخزن مستخدم من قبل',
     'hint_product_enter' => 'اكتب أسم المنتج او الكود الخاص به   ',
-
+    'listing' => 'عرض الإعدادات',
+    'finset_subtitle' => 'إعدادات الخزينة والسياسات المالية',
     // ===== Transactions =====
     'inventory_transactions_title' => 'إدارة الحركات',
     'inventory_transactions_create' => 'إنشاء حركة مخزون',
@@ -797,7 +798,84 @@ return [
     'to' => 'إلى',
     'from_warehouse' => 'من مخزن',
     'to_warehouse' => 'إلى مخزن',
+    // ===== Hub (لوحة الوصول) =====
+    'cashboxes_hub_title'     => 'مركز إدارة الخزائن',
+    'cashboxes_hub_subtitle'  => 'اختصر طريقك لكل ما يخص الخزائن من مكان واحد',
+    'cashboxes_settings'      => 'إعدادات الخزائن',
+    'cashboxes_movements'     => 'حركات الخزائن',
+    'cashboxes_shifts'        => 'استلام/تسليم الخزينة',
+    'cashboxes_receipts'      => 'الإيصالات',
+    'cashboxes_balances'      => 'رصيد الخزائن',
+    'open'                    => 'فتح',
 
+    // ===== رصيد الخزائن (Manage) =====
+    'cashbox_balance_manage'  => 'إدارة رصيد الخزائن',
+    'details'                 => 'تفاصيل',
+    'opening_balance'         => 'الرصيد الافتتاحي',
+    'total_in'                => 'إجمالي القبض',
+    'total_out'               => 'إجمالي الصرف',
+    'closing_balance'         => 'الرصيد الختامي',
+    'by_currency'             => 'تفصيل حسب العملة',
+    'filtered_results'        => 'نتائج حسب الفلاتر',
+
+    // ===== فلاتر وأعمدة مشتركة =====
+    'search'                  => 'بحث',
+    'cashbox'                 => 'الخزينة',
+    'date_range'              => 'الفترة',
+    'amount_range'            => 'نطاق المبلغ',
+    'direction'               => 'النوع',
+    'mov_in'                  => 'قبض',
+    'mov_out'                 => 'صرف',
+    'status'                  => 'الحالة',
+    'draft'                   => 'مسودة',
+    'posted'                  => 'مُرحّلة',
+    'void'                    => 'ملغاة',
+    'currency'                => 'العملة',
+    'date'                    => 'التاريخ',
+    'doc_no'                  => 'رقم المستند',
+    'per_page'                => 'لكل صفحة',
+    'col_actions'             => 'إجراءات',
+    'no_data'                 => 'لا توجد بيانات',
+    'pagination_info'         => 'عرض :from إلى :to من أصل :total صف',
+    'trashed'                 => 'المحذوف',
+    'active_only'             => 'النشطة فقط',
+    'with_trashed'            => 'مع المحذوف',
+    'only_trashed'            => 'المحذوف فقط',
+    'choose'                  => 'اختر...',
+
+    // ===== عناوين صفحات الحركات (مرتبطة بالرصيد في الجدول) =====
+    'mov_title_index'         => 'حركات الخزائن',
+    'mov_title_manage'        => 'إدارة حركة خزينة',
+
+    // ===== أزرار عامة =====
+    'btn_new'                 => 'جديد',
+    'btn_back'                => 'رجوع',
+    'btn_save'                => 'حفظ',
+    'btn_add_row'             => 'إضافة صف',
+    'btn_remove_row'          => 'حذف صف',
+    'cashboxes_balances' => 'رصيد الخزائن',
+
+    // ===== رسائل وتنبيهات عامة =====
+    'alert_title'             => 'هل أنت متأكد؟',
+    'alert_text'              => 'لا يمكن التراجع عن هذه العملية.',
+    'alert_confirm'           => 'نعم، تأكيد',
+    'alert_cancel'            => 'إلغاء',
+    'alert_deleted_title'     => 'تم الحذف',
+    'alert_deleted_text'      => 'تم حذف السجل بنجاح',
+    'msg_status_toggled'      => 'تم تغيير الحالة بنجاح.',
+    'msg_deleted_success'     => 'تم حذف السجل بنجاح.',
+    'msg_updated_success'     => 'تم الحفظ بنجاح.',
+
+    // ===== طرق الدفع (قد تظهر ضمن تفاصيل الحركة في جدول الرصيد) =====
+    'method'                  => 'طريقة الدفع',
+    'method_cash'             => 'نقدي',
+    'method_bank'             => 'بنكي',
+    'method_pos'              => 'نقطة بيع',
+    'method_transfer'         => 'تحويل',
+
+    // ===== ملاحظات (للحقول النصية إن ظهرت) =====
+    'notes_ar'                => 'ملاحظات (عربي)',
+    'notes_en'                => 'Notes (EN)',
     'ph_search_trx_no' => 'ابحث برقم الحركة',
 
     'lines' => 'بنود الحركة',

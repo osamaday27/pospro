@@ -235,6 +235,9 @@ Route::group(
             });
 
         Route::get('/finance', [financecontroller::class, 'index'])->name('finance.index');
+        // صفحة إدارة رصيد الخزائن
+        Route::get('/finance/balances/manage', [financecontroller::class, 'balancesManage'])
+            ->name('finance.balances.manage');
 
         Route::resource('finance_settings', finance_settingscontroller::class)->names([
             'index' => 'finance_settings.index',

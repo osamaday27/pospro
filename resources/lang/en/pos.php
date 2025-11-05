@@ -2880,5 +2880,85 @@ return [
      'new_customer_now'  => 'New customer name (on the fly)',
     'new_customer_hint' => 'If no customer is selected, type a name here and a quick customer will be created and linked to the invoice automatically.',
     'hint_product_enter' => 'Enter the product name or code of product',
+ // ...
+    'listing' => 'Settings Listing',
+    'finset_subtitle' => 'Cashbox & Financial Policies Settings',
+    
+    // ===== Hub =====
+    'cashboxes_hub_title'     => 'Cashboxes Hub',
+    'cashboxes_hub_subtitle'  => 'Access everything related to cashboxes from one place',
+    'cashboxes_settings'      => 'Cashboxes Settings',
+    'cashboxes_movements'     => 'Cashbox Movements',
+    'cashboxes_shifts'        => 'Cashbox Handovers',
+    'cashboxes_receipts'      => 'Receipts',
+    'cashboxes_balances'      => 'Cashbox Balances',
+    'open'                    => 'Open',
+    'cashboxes_balances'      => 'Cashbox Balances',
+    // ===== Balances (Manage) =====
+    'cashbox_balance_manage'  => 'Cashbox Balances – Manage',
+    'details'                 => 'Details',
+    'opening_balance'         => 'Opening Balance',
+    'total_in'                => 'Total In',
+    'total_out'               => 'Total Out',
+    'closing_balance'         => 'Closing Balance',
+    'by_currency'             => 'By Currency',
+    'filtered_results'        => 'Filtered Results',
 
+    // ===== Shared Filters & Columns =====
+    'search'                  => 'Search',
+    'cashbox'                 => 'Cashbox',
+    'date_range'              => 'Date Range',
+    'amount_range'            => 'Amount Range',
+    'direction'               => 'Direction',
+    'mov_in'                  => 'In',
+    'mov_out'                 => 'Out',
+    'status'                  => 'Status',
+    'draft'                   => 'Draft',
+    'posted'                  => 'Posted',
+    'void'                    => 'Void',
+    'currency'                => 'Currency',
+    'date'                    => 'Date',
+    'doc_no'                  => 'Document No.',
+    'per_page'                => 'Per Page',
+    'col_actions'             => 'Actions',
+    'no_data'                 => 'No data',
+    'pagination_info'         => 'Showing :from to :to of :total rows',
+    'trashed'                 => 'Trashed',
+    'active_only'             => 'Active only',
+    'with_trashed'            => 'With trashed',
+    'only_trashed'            => 'Only trashed',
+    'choose'                  => 'Choose...',
+
+    // ===== Movements Titles (referenced from balances table) =====
+    'mov_title_index'         => 'Cashbox Movements',
+    'mov_title_manage'        => 'Manage Cashbox Movement',
+
+    // ===== Buttons =====
+    'btn_new'                 => 'New',
+    'btn_back'                => 'Back',
+    'btn_save'                => 'Save',
+    'btn_add_row'             => 'Add Row',
+    'btn_remove_row'          => 'Remove Row',
+
+    // ===== Alerts & Messages =====
+    'alert_title'             => 'Are you sure?',
+    'alert_text'              => 'This action cannot be undone.',
+    'alert_confirm'           => 'Yes, confirm',
+    'alert_cancel'            => 'Cancel',
+    'alert_deleted_title'     => 'Deleted',
+    'alert_deleted_text'      => 'Record deleted successfully',
+    'msg_status_toggled'      => 'Status toggled successfully.',
+    'msg_deleted_success'     => 'Record deleted successfully.',
+    'msg_updated_success'     => 'Saved successfully.',
+
+    // ===== Payment methods (may appear in balance table details) =====
+    'method'                  => 'Payment Method',
+    'method_cash'             => 'Cash',
+    'method_bank'             => 'Bank',
+    'method_pos'              => 'POS',
+    'method_transfer'         => 'Transfer',
+
+    // ===== Notes (if textareas exist) =====
+    'notes_ar'                => 'Notes (AR)',
+    'notes_en'                => 'Notes (EN)',
 ];

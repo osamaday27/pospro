@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', isset($id) ? __('pos.finset_title_edit') : __('pos.finset_title_create'))
+@section('title', isset($id) ? __('pos.finset_subtitle') : __('pos.finset_subtitle'))
 @section('content')
 <div class="page-wrap">
   @if (session()->has('success'))

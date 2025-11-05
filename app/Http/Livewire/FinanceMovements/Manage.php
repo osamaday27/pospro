@@ -6,6 +6,7 @@ use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use App\models\finance\finance_movement as Movement;
 use App\models\finance\finance_settings as Settings;
+use App\models\currencies\currencies as Currency;
 
 class Manage extends Component
 {
@@ -15,7 +16,7 @@ class Manage extends Component
     public $movement_date;
     public $direction = 'in'; // in | out
     public $amount;
-    public $currency_id;
+    public $currency_id;      // from currencies dropdown
     public $method = 'cash';  // cash/bank/pos/transfer
 
     public $doc_no;
@@ -29,7 +30,7 @@ class Manage extends Component
         'movement_date'       => 'required|date',
         'direction'           => 'required|in:in,out',
         'amount'              => 'required|numeric|min:0.01',
-        'currency_id'         => 'nullable|integer',
+        'currency_id'         => 'nullable|integer|exists:currencies,id',
         'method'              => 'required|in:cash,bank,pos,transfer',
         'doc_no'              => 'nullable|string|max:50',
         'reference'           => 'nullable|string|max:100',
@@ -44,11 +45,13 @@ class Manage extends Component
         'direction.required'           => 'نوع الحركة مطلوب.',
         'amount.required'              => 'المبلغ مطلوب.',
         'method.required'              => 'طريقة الدفع مطلوبة.',
+        'currency_id.exists'           => 'العملة غير موجودة.',
     ];
 
     public function mount($id = null)
     {
         $this->movement_date = now()->toDateString();
+
         if ($id) {
             $this->movement_id = $id;
             $row = Movement::findOrFail($id);
@@ -64,6 +67,44 @@ class Manage extends Component
             $this->status              = $row->status;
             $this->notes               = $row->getTranslations('notes') ?: $this->notes;
         }
+    }
+
+    private function buildCurrencyLabel($c): string
+    {
+        // يحاول يجيب الترجمة إن وُجدت (Spatie)، وإلا يستخدم الحقل name كسلسلة عادية
+        $locale = app()->getLocale();
+        $name = null;
+
+        if (method_exists($c, 'getTranslation')) {
+            try {
+                $name = $c->getTranslation('name', $locale);
+                if (!$name) {
+                    $name = $c->getTranslation('name', $locale === 'ar' ? 'en' : 'ar');
+                }
+            } catch (\Throwable $e) {
+                // تجاهل – قد لا يكون الحقل مترجم
+            }
+        }
+
+        if (!$name) {
+            // لو name مخزن JSON بدون Spatie، أو نص عادي
+            $raw = $c->name ?? null;
+            if (is_array($raw)) {
+                $name = $raw[$locale] ?? (reset($raw) ?: '');
+            } else {
+                $name = $raw ?: '';
+            }
+        }
+
+        $label = $c->code;
+        if (!empty($c->symbol)) {
+            $label .= " ({$c->symbol})";
+        }
+        if (!empty($name)) {
+            $label .= " — {$name}";
+        }
+
+        return $label;
     }
 
     public function save()
@@ -99,8 +140,19 @@ class Manage extends Component
 
     public function render()
     {
+        // لا نقيّد الأعمدة لتفادي أعمدة غير موجودة (name_ar/name_en)
+        $currencies = Currency::orderBy('code')->get()->map(function ($c) {
+            return [
+                'id'     => $c->id,
+                'code'   => $c->code,
+                'symbol' => $c->symbol,
+                'label'  => $this->buildCurrencyLabel($c), // ✅ جاهز للعرض
+            ];
+        });
+
         return view('livewire.finance-movements.manage', [
-            'cashboxes' => Settings::orderBy('id')->get(),
+            'cashboxes'  => Settings::orderBy('id')->get(['id','name']),
+            'currencies' => $currencies, // ->array of {id, code, symbol, label}
         ]);
     }
 }

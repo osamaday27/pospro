@@ -12,38 +12,51 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
+
+    /** سنستقبل حدث الحذف من الواجهة عبر SweetAlert */
     protected $listeners = ['deleteConfirmed' => 'delete'];
 
     // فلاتر
-    public $q = '';
-    public $cashbox_id = 'all';
-    public $direction = 'all'; // all | in | out
-    public $status = 'all';    // all | draft | posted | void
-    public $date_from = null;
-    public $date_to   = null;
+    public string $q = '';
+    public string $cashbox_id = 'all';
+    public string $direction  = 'all'; // all | in | out
+    public string $status     = 'all'; // all | draft | posted | void
+    public ?string $date_from = null;
+    public ?string $date_to   = null;
     public $min_amount = null;
     public $max_amount = null;
-    public $trashed = 'active'; // active | with | only
-    public $perPage = 10;
+    public string $trashed = 'active'; // active | with | only
+    public int $perPage = 10;
 
     // فرز
-    public $sortField = 'movement_date';
-    public $sortDirection = 'desc';
+    public string $sortField = 'movement_date';
+    public string $sortDirection = 'desc';
 
-    public function updatingQ(){ $this->resetPage(); }
-    public function updated($name){ if (in_array($name, ['cashbox_id','direction','status','trashed','perPage','date_from','date_to','min_amount','max_amount'])) $this->resetPage(); }
+    /** إعادة ضبط الصفحة عند تغيّر أي فلتر أو البحث */
+    public function updatingQ() { $this->resetPage(); }
+    public function updated($name)
+    {
+        if (in_array($name, [
+            'cashbox_id','direction','status','trashed','perPage',
+            'date_from','date_to','min_amount','max_amount'
+        ], true)) {
+            $this->resetPage();
+        }
+    }
 
-    public function setSort($field){
-        if($this->sortField === $field){
+    public function setSort(string $field): void
+    {
+        if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
-        }else{
+        } else {
             $this->sortField = $field;
             $this->sortDirection = 'asc';
         }
         $this->resetPage();
     }
 
-    public function clearFilters(){
+    public function clearFilters(): void
+    {
         $this->q = '';
         $this->cashbox_id = 'all';
         $this->direction = 'all';
@@ -57,47 +70,59 @@ class Index extends Component
         $this->resetPage();
     }
 
-    public function delete($id){
+    /** الحذف (Soft Delete) — يُستدعى عبر listener deleteConfirmed */
+    public function delete(int $id): void
+    {
         $row = Movement::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.msg_deleted_success'));
         $this->resetPage();
     }
 
-    public function restore($id){
+    public function restore(int $id): void
+    {
         $row = Movement::onlyTrashed()->findOrFail($id);
         $row->restore();
         session()->flash('success', __('pos.msg_updated_success'));
     }
 
-    public function togglePost($id){
+    public function togglePost(int $id): void
+    {
         $row = Movement::withTrashed()->findOrFail($id);
-        if($row->status === 'draft'){ $row->status = 'posted'; }
-        elseif($row->status === 'posted'){ $row->status = 'draft'; }
+        if ($row->status === 'draft') {
+            $row->status = 'posted';
+        } elseif ($row->status === 'posted') {
+            $row->status = 'draft';
+        }
         $row->save();
         session()->flash('success', __('pos.msg_status_toggled'));
     }
 
-    public function void($id){
+    public function void(int $id): void
+    {
         $row = Movement::withTrashed()->findOrFail($id);
         $row->status = 'void';
         $row->save();
         session()->flash('success', __('pos.msg_updated_success'));
     }
 
-    public function getRowsProperty(){
-        $locale = app()->getLocale();
+    /** النتائج مع تحميل العملة cashbox+currency */
+    public function getRowsProperty()
+    {
+        $q = Movement::query()
+            ->with(['cashbox', 'currency']); // ✅ تشغيل العملة هنا
 
-        $q = Movement::query()->with(['cashbox']);
+        // trashed scope
+        if ($this->trashed === 'with') {
+            $q->withTrashed();
+        } elseif ($this->trashed === 'only') {
+            $q->onlyTrashed();
+        }
 
-        // trashed
-        if($this->trashed === 'with') $q->withTrashed();
-        elseif($this->trashed === 'only') $q->onlyTrashed();
-
-        // search
-        if(trim($this->q) !== ''){
+        // البحث
+        if (trim($this->q) !== '') {
             $s = '%'.trim($this->q).'%';
-            $q->where(function($w) use ($s){
+            $q->where(function ($w) use ($s) {
                 $w->where('doc_no', 'like', $s)
                   ->orWhere('reference', 'like', $s)
                   ->orWhere('notes->ar', 'like', $s)
@@ -105,29 +130,38 @@ class Index extends Component
             });
         }
 
-        // cashbox filter
-        if($this->cashbox_id !== 'all'){
+        // فلتر الخزينة
+        if ($this->cashbox_id !== 'all') {
             $q->where('finance_settings_id', $this->cashbox_id);
         }
 
-        // direction
-        if(in_array($this->direction, ['in','out'])){
+        // الاتجاه
+        if (in_array($this->direction, ['in', 'out'], true)) {
             $q->where('direction', $this->direction);
         }
 
-        // status
-        if(in_array($this->status, ['draft','posted','void'])){
+        // الحالة
+        if (in_array($this->status, ['draft', 'posted', 'void'], true)) {
             $q->where('status', $this->status);
         }
 
-        // date range
-        if($this->date_from){ $q->whereDate('movement_date', '>=', $this->date_from); }
-        if($this->date_to){ $q->whereDate('movement_date', '<=', $this->date_to); }
+        // الفترة
+        if ($this->date_from) {
+            $q->whereDate('movement_date', '>=', $this->date_from);
+        }
+        if ($this->date_to) {
+            $q->whereDate('movement_date', '<=', $this->date_to);
+        }
 
-        // amount range
-        if($this->min_amount !== null && $this->min_amount !== ''){ $q->where('amount', '>=', $this->min_amount); }
-        if($this->max_amount !== null && $this->max_amount !== ''){ $q->where('amount', '<=', $this->max_amount); }
+        // نطاق المبلغ
+        if ($this->min_amount !== null && $this->min_amount !== '') {
+            $q->where('amount', '>=', $this->min_amount);
+        }
+        if ($this->max_amount !== null && $this->max_amount !== '') {
+            $q->where('amount', '<=', $this->max_amount);
+        }
 
+        // الفرز
         $q->orderBy($this->sortField, $this->sortDirection);
 
         return $q->paginate($this->perPage);
@@ -136,8 +170,8 @@ class Index extends Component
     public function render()
     {
         return view('livewire.finance-movements.index', [
-            'rows'     => $this->rows,
-            'cashboxes'=> Settings::orderBy('id')->get(),
+            'rows'      => $this->rows,                         // فيها currency جاهزة
+            'cashboxes' => Settings::orderBy('id')->get(),      // لاختيار الخزينة في الفلاتر
         ]);
     }
 }

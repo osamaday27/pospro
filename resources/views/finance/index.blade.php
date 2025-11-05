@@ -122,7 +122,7 @@
             </div>
 
             <div class="row g-3 mt-2">
-                {{-- 1) إعدادات الخزائن --}}
+                {{-- 0) إعدادات الخزائن --}}
                 <div class="col-xxl-3 col-lg-4 col-md-6">
                     <div class="tile h-100">
                         <div class="tile-icon mb-2"><i class="mdi mdi-cog-outline"></i></div>
@@ -133,7 +133,7 @@
                     </div>
                 </div>
 
-                {{-- 2) حركات الخزائن --}}
+                {{-- 1) حركات الخزائن --}}
                 <div class="col-xxl-3 col-lg-4 col-md-6">
                     <div class="tile h-100">
                         <div class="tile-icon mb-2"><i class="mdi mdi-swap-horizontal-bold"></i></div>
@@ -143,6 +143,20 @@
                         <div class="tile-open">{{ __('pos.open') }}</div>
                     </div>
                 </div>
+
+                {{-- 3) رصيد الخزائن --}}
+                <div class="col-xxl-3 col-lg-4 col-md-6">
+                    <div class="tile h-100">
+                        <div class="tile-icon mb-2">
+                            <i class="mdi mdi-safe-square-outline"></i>
+                        </div>
+                        <a href="{{ route('finance.balances.manage') }}" class="tile-title stretched-link">
+                            {{ __('pos.cashboxes_balances') }}
+                        </a>
+                        <div class="tile-open">{{ __('pos.open') }}</div>
+                    </div>
+                </div>
+
 
                 {{-- 3) استلام/تسليم الخزينة --}}
                 <div class="col-xxl-3 col-lg-4 col-md-6">

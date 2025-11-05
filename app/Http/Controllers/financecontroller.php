@@ -10,5 +10,11 @@ class financecontroller extends Controller
     {
         return view('finance.index'); 
     }
+        
+    public function balancesManage()
+    {
+        // يمكن تمرير بيانات إضافية لو لزم
+        return view('finance.balances.manage');
+    }
 
 }
