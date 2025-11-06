@@ -23,45 +23,29 @@ class finance_handover extends Model
      * - نُبقي finance_settings_id (قديم) للتوافق الخلفي لو كان موجود عندك في الجدول.
      */
     protected $fillable = [
-        // التوافق القديم
         'finance_settings_id',
-
-        // الجديدة (مستحسنة)
-        'source_finance_settings_id',
-        'target_finance_settings_id',
-
-        // التواريخ
+        'delivered_by',
+        'received_by',
         'handover_date',
         'received_at',
-
-        // المستندات والحالة
         'doc_no',
-        'status',
-        'notes',
-
-        // المبالغ
         'amount_expected',
         'amount_counted',
         'difference',
-
-        // المستخدمون
-        'delivered_by_user_id',
-        'received_by_user_id',
-
-        // تتبّع
+        'status',
+        'notes',
         'created_by',
         'updated_by',
     ];
 
     protected $casts = [
-        'handover_date'   => 'datetime',
-        'received_at'     => 'datetime',
+        'handover_date' => 'datetime',
+        'received_at' => 'datetime',
         'amount_expected' => 'decimal:2',
-        'amount_counted'  => 'decimal:2',
-        'difference'      => 'decimal:2',
-        'notes'           => 'array',
+        'amount_counted' => 'decimal:2',
+        'difference' => 'decimal:2',
+        'notes' => 'array',
     ];
-
     /* ------------------------- علاقات الخزائن ------------------------- */
 
     /** (قديم) لو ما زلت بتتعامل مع finance_settings_id فقط */
@@ -96,7 +80,6 @@ class finance_handover extends Model
     }
 
     /* ------------------------- منطق حفظ تلقائي ------------------------- */
-
     /**
      * نحافظ على أن المبالغ أرقام دقيقة،
      * ونحسب الفرق تلقائيًا عند الحفظ لو لم يُمرّر من الشاشة.
@@ -106,28 +89,31 @@ class finance_handover extends Model
         static::saving(function (self $model) {
             // تنظيف وضبط الأرقام
             $model->amount_expected = self::toDecimal($model->amount_expected);
-            $model->amount_counted  = self::toDecimal($model->amount_counted);
+            $model->amount_counted = self::toDecimal($model->amount_counted);
 
             // احسب الفرق تلقائيًا إن لم يُرسل
             if (is_null($model->difference)) {
                 $model->difference = round(
-                    (float)($model->amount_counted ?? 0) - (float)($model->amount_expected ?? 0), 2
+                    (float) ($model->amount_counted ?? 0) - (float) ($model->amount_expected ?? 0), 2
                 );
             }
 
             // توافق قديم: لو عندك فقط finance_settings_id ولم تُرسل from/to
-            if (!$model->source_finance_settings_id && $model->finance_settings_id && !$model->target_finance_settings_id) {
+            if (! $model->source_finance_settings_id && $model->finance_settings_id && ! $model->target_finance_settings_id) {
                 $model->target_finance_settings_id = $model->finance_settings_id;
             }
         });
     }
-
+    
     /** Helper لتحويل أي قيمة لعدد عشري بدقة خانتين */
     protected static function toDecimal($val): float
     {
-        if ($val === null || $val === '') return 0.00;
-        $clean = str_replace([',', ' '], ['', ''], (string)$val);
-        return is_numeric($clean) ? round((float)$clean, 2) : 0.00;
+        if ($val === null || $val === '') {
+            return 0.00;
+        }
+        $clean = str_replace([',', ' '], ['', ''], (string) $val);
+
+        return is_numeric($clean) ? round((float) $clean, 2) : 0.00;
     }
 
     /* ------------------------- Accessors مفيدة ------------------------- */
@@ -138,6 +124,6 @@ class finance_handover extends Model
      */
     public function getComputedDifferenceAttribute(): float
     {
-        return round((float)($this->amount_counted ?? 0) - (float)($this->amount_expected ?? 0), 2);
+        return round((float) ($this->amount_counted ?? 0) - (float) ($this->amount_expected ?? 0), 2);
     }
 }

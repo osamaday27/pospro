@@ -15,4 +15,8 @@ class financereceiptcontroller extends Controller
     {
         return view('finance/receipts_manage', compact('id'));
     }
+        public function ledger()
+    {
+        return view('finance.receipts.ledger');
+    }
 }

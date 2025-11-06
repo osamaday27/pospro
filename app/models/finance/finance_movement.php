@@ -45,4 +45,6 @@ class finance_movement extends Model
     {
         return $this->belongsTo(\App\models\currencies\currencies::class, 'currency_id');
     }
+        public function source()   { return $this->morphTo(); }
+
 }

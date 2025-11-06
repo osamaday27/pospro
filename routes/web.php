@@ -254,6 +254,8 @@ Route::group(
             Route::get('/movements/manage/{id?}', [financemovementscontroller::class, 'manage'])->name('finance.movements.manage');
 
         });
+          Route::get('/finance/receipts/ledger', [financereceiptcontroller::class, 'ledger'])
+        ->name('finance.receipts.ledger');
 
         Route::get('/finance/handovers', [financehandovercontroller::class, 'index'])->name('finance.handovers');
         Route::get('/finance/handovers/manage/{id?}', [financehandovercontroller::class, 'manage'])->name('finance.handovers.manage');
