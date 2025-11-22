@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\currenciescontroller;
 use App\Http\Controllers\customer\customercontroller;
+use App\Http\Controllers\lockerreceiptprintcontroller;
 use App\Http\Controllers\finance_settingscontroller;
 use App\Http\Controllers\financecontroller;
 use App\Http\Controllers\financehandovercontroller;
@@ -248,14 +249,16 @@ Route::group(
             'destroy' => 'finance_settings.destroy',
             'show' => 'finance_settings.show',
         ]);
+        Route::get('finance/receipts/print/{id}', [lockerreceiptprintcontroller::class, 'show'])
+            ->name('finance.receipts.print');
         // حركات الخزائن
         Route::prefix('finance')->group(function () {
             Route::get('/movements', [financemovementscontroller::class, 'index'])->name('finance.movements');
             Route::get('/movements/manage/{id?}', [financemovementscontroller::class, 'manage'])->name('finance.movements.manage');
 
         });
-          Route::get('/finance/receipts/ledger', [financereceiptcontroller::class, 'ledger'])
-        ->name('finance.receipts.ledger');
+        Route::get('/finance/receipts/ledger', [financereceiptcontroller::class, 'ledger'])
+            ->name('finance.receipts.ledger');
 
         Route::get('/finance/handovers', [financehandovercontroller::class, 'index'])->name('finance.handovers');
         Route::get('/finance/handovers/manage/{id?}', [financehandovercontroller::class, 'manage'])->name('finance.handovers.manage');

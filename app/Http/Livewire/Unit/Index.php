@@ -1,34 +1,65 @@
 <?php
 
-namespace App\Http\Livewire\Unit;
+namespace App\Http\Livewire\unit;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\models\unit\Unit; // نفس النيم سبيس بتاع الموديل عندك
+use App\models\unit\Unit;
 
-class Index extends Component
+class index extends Component
 {
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
 
-    // فلاتر بسيطة
-    public $status = ''; // active / inactive أو فاضي = الكل
+    // فلاتر
+    public $status = '';          // active | inactive | ''
+    public $level  = '';          // minor | middle | major | ''
+    public $perPage = 10;         // عدد الصفوف في الصفحة
 
-    // للـ SweetAlert
+    // حذف
+    public $deleteId = null;
+
     protected $listeners = [
         'deleteConfirmed' => 'delete',
     ];
 
-    // إعادة الصفحة للأولى عند تغيير الفلتر
-    public function updatingStatus()
+    /** لو غيّرنا الفلاتر نرجّع لأول صفحة */
+    public function updatedStatus()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedLevel()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedPerPage()
     {
         $this->resetPage();
     }
 
     public function resetFilters()
     {
-        $this->status = '';
+        $this->reset(['status', 'level']);
+        $this->resetPage();
+    }
+
+    public function confirmDelete($id)
+    {
+        $this->deleteId = $id;
+        // SweetAlert من الفيو هيطلع الـ popup وبعدين يـ emit('deleteConfirmed', $id)
+    }
+
+    public function delete($id)
+    {
+        $unit = Unit::findOrFail($id);
+        $unit->delete();
+
+        session()->flash('success', __('units.msg_deleted') ?? 'تم حذف الوحدة بنجاح');
+
+        $this->reset('deleteId');
         $this->resetPage();
     }
 
@@ -38,32 +69,29 @@ class Index extends Component
         $unit->status = $unit->status === Unit::STATUS_ACTIVE
             ? Unit::STATUS_INACTIVE
             : Unit::STATUS_ACTIVE;
-
         $unit->save();
 
-        session()->flash('success', __('units.msg_status_toggled'));
-    }
+        session()->flash('success', __('units.msg_status_toggled') ?? 'تم تغيير حالة الوحدة بنجاح');
 
-    public function delete($id)
-    {
-        $unit = Unit::findOrFail($id);
-        $unit->delete();
-
-        session()->flash('success', __('units.msg_deleted'));
+        $this->resetPage();
     }
 
     public function render()
     {
         $query = Unit::query();
 
-        if ($this->status !== '') {
+        if ($this->status !== '' && $this->status !== null) {
             $query->where('status', $this->status);
         }
 
-        $units = $query->orderByDesc('id')->paginate(10);
+        if ($this->level !== '' && $this->level !== null) {
+            $query->where('level', $this->level);
+        }
 
-        return view('livewire.unit.index', [
-            'units' => $units,
-        ]);
+        $units = $query
+            ->orderByDesc('id')
+            ->paginate($this->perPage);
+
+        return view('livewire.unit.index', compact('units'));
     }
 }

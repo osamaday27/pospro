@@ -15,7 +15,6 @@ class edit extends Component
     /** @var array{name:string, en:string} */
     public $description = ['ar' => '', 'en' => ''];
 
-    public $level  = 'minor';
     public $status = 'active';
 
     protected $rules = [
@@ -23,14 +22,12 @@ class edit extends Component
         'name.en'        => 'required|string|max:255',
         'description.ar' => 'nullable|string|max:1000',
         'description.en' => 'nullable|string|max:1000',
-        'level'          => 'required|in:minor,middle,major',
         'status'         => 'required|in:active,inactive',
     ];
 
     protected $messages = [
         'name.ar.required' => 'الاسم العربي حقل إلزامي.',
         'name.en.required' => 'الاسم الإنجليزي حقل إلزامي.',
-        'level.required'   => 'يجب اختيار مستوى الوحدة.',
         'status.required'  => 'يجب اختيار حالة الوحدة.',
     ];
 
@@ -48,7 +45,6 @@ class edit extends Component
         // مهم: دمج الافتراضيات قبل الإسناد
         $this->name        = $this->withLocaleDefaults($u->getTranslations('name'));
         $this->description = $this->withLocaleDefaults($u->getTranslations('description'));
-        $this->level       = $u->level;
         $this->status      = $u->status;
     }
 
@@ -63,7 +59,6 @@ class edit extends Component
         $u = unit::findOrFail($this->unit_id);
         $u->setTranslations('name',        ['ar' => (string)$this->name['ar'], 'en' => (string)$this->name['en']]);
         $u->setTranslations('description', ['ar' => (string)$this->description['ar'], 'en' => (string)$this->description['en']]);
-        $u->level  = $this->level;
         $u->status = $this->status;
         $u->save();
 

@@ -51,6 +51,8 @@
                             </option>
                         @endforeach
                     </select>
+                                        <small class="text-muted">{{'يقوم بتصفية المنتجات حسب القسم' }}</small>
+
                 </div>
 
                 <div class="col-lg-2">
@@ -65,6 +67,8 @@
                             </option>
                         @endforeach
                     </select>
+                                        <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الوحدة' }}</small>
+
                 </div>
 
                 <div class="col-lg-2">
@@ -76,6 +80,8 @@
                         <option value="active">{{ __('pos.status_active') ?? 'نشط' }}</option>
                         <option value="inactive">{{ __('pos.status_inactive') ?? 'غير نشط' }}</option>
                     </select>
+                                        <small class="text-muted">{{'يقوم بتصفية المنتجات حسب الحالة' }}</small>
+
                 </div>
 
                 <div class="col-lg-2 text-end">

@@ -2844,12 +2844,12 @@ return [
         'manual_ref_placeholder' => 'REF-001',
         'notes' => 'Notes',
         'notes_placeholder' => 'Additional notes',
-  'max_amount'   => 'Max amount',
-    'min_amount'   => 'Min amount',
-    'active_only'  => 'Active only',
-    'with_deleted' => 'With deleted',
-    'deleted_only' => 'Deleted only',
-    'trash'        => 'Trash',
+        'max_amount' => 'Max amount',
+        'min_amount' => 'Min amount',
+        'active_only' => 'Active only',
+        'with_deleted' => 'With deleted',
+        'deleted_only' => 'Deleted only',
+        'trash' => 'Trash',
         'search_warehouse_placeholder' => 'Search by warehouse name/code...',
         'select_warehouse' => '— Select Warehouse —',
         'select_warehouse_first' => 'Select warehouse first',
@@ -2862,7 +2862,7 @@ return [
         'auto_if_empty' => 'Auto-filled if left empty upon saving',
         'return_hint' => 'The returned amount must be less than or equal to the total amount',
         'required' => 'This field is required.',
-        'returned'=>'Returned',
+        'returned' => 'Returned',
         'col_product' => 'Product (search then select)',
         'col_unit' => 'Unit',
         'col_onhand' => 'On hand',
@@ -2974,55 +2974,55 @@ return [
     // ===== Notes (if textareas exist) =====
     'notes_ar' => 'Notes (AR)',
     'notes_en' => 'Notes (EN)',
-    
-'cashboxes_hub_modules' => ' Cashboxes Modules',
-'cashboxes_hub_secure' => 'secure management',
-'cashbox_ledger' => 'Cashbox Ledger',
-'cashbox_ledger_desc' => 'Detailed ledger of cashbox transactions with filters, print & export.',
- // ... existing pos keys ...
+
+    'cashboxes_hub_modules' => ' Cashboxes Modules',
+    'cashboxes_hub_secure' => 'secure management',
+    'cashbox_ledger' => 'Cashbox Ledger',
+    'cashbox_ledger_desc' => 'Detailed ledger of cashbox transactions with filters, print & export.',
+    // ... existing pos keys ...
 
     // 🔔 Inventory alerts
     'inventory_alerts_title' => 'Inventory Alerts',
-    'inventory_alerts_sub'   => 'Monitor reorder level and expiry alerts before stock runs out.',
+    'inventory_alerts_sub' => 'Monitor reorder level and expiry alerts before stock runs out.',
 
-    'alert_type'    => 'Alert type',
+    'alert_type' => 'Alert type',
     'alert_reorder' => 'Reorder alerts',
-    'alert_expiry'  => 'Near expiry alerts',
+    'alert_expiry' => 'Near expiry alerts',
     'alert_expired' => 'Expired items',
 
-    'item'       => 'Item',
-    'warehouse'  => 'Warehouse',
-    'qty'        => 'Quantity',
+    'item' => 'Item',
+    'warehouse' => 'Warehouse',
+    'qty' => 'Quantity',
     'alert_message' => 'Alert message',
     'created_at' => 'Created at',
 
-    'total_alerts'   => 'Total alerts',
+    'total_alerts' => 'Total alerts',
     'current_filter' => 'Current alert type',
 
     // 📨 Alert messages (note :item placeholder)
     'reorder_alert_msg' => 'Item ":item" has reached or fallen below its reorder level.',
-    'expiry_alert_msg'  => 'Item ":item" is approaching its expiry date within the alert period.',
+    'expiry_alert_msg' => 'Item ":item" is approaching its expiry date within the alert period.',
     'expired_alert_msg' => 'Item ":item" is expired and requires immediate action.',
 
     'no_alerts' => 'No alerts are currently available for this type.',
-     // ... existing pos keys ...
+    // ... existing pos keys ...
 
     // 🧾 Stock count - start new count
-    'start_new_count'     => 'Start new stock count',
+    'start_new_count' => 'Start new stock count',
     'start_new_count_sub' => 'Start a new stock count for a selected warehouse with a chosen policy.',
 
     'warehouse' => 'Warehouse',
-    'choose'    => 'Select from list',
+    'choose' => 'Select from list',
 
     'hint_choose_warehouse' => 'Select the warehouse on which the stock count will be performed.',
 
-    'policy'         => 'Count policy',
+    'policy' => 'Count policy',
     'count_periodic' => 'Periodic (full) count',
-    'count_spot'     => 'Spot (partial) count',
+    'count_spot' => 'Spot (partial) count',
     'hint_count_policy' => 'Periodic count covers all items, while spot count targets a specific subset.',
 
-    'notes'               => 'Notes',
-    'hint_notes'          => 'You can write a short description or purpose of this stock count.',
+    'notes' => 'Notes',
+    'hint_notes' => 'You can write a short description or purpose of this stock count.',
     'hint_notes_optional' => 'Add notes to help you later when reviewing the result (optional).',
 
     'count_start_hint' => 'A new count will be opened in "open" status and can be completed later.',
@@ -3030,19 +3030,139 @@ return [
     'btn_start' => 'Start count',
 
     // 📊 Previous counts
-    'previous_counts'     => 'Previous stock counts',
+    'previous_counts' => 'Previous stock counts',
     'previous_counts_sub' => 'History of previous stock count sessions with their status and timing.',
 
     'total_counts' => 'Total counts',
-    'open_counts'  => 'Open counts',
-    'wh_name'       => 'Warehouse Name',
-    'status'     => 'Status',
+    'open_counts' => 'Open counts',
+    'wh_name' => 'Warehouse Name',
+    'status' => 'Status',
     'started_at' => 'Started at',
 
-    'open'   => 'Open',
+    'open' => 'Open',
     'closed' => 'Closed',
 
     'no_data' => 'No data available.',
 
+    // ...
+
+    'locker_receipts_title' => 'Locker Receipts / Vouchers',
+    'locker_receipt_create_title' => 'Create Locker Voucher',
+    'locker_receipt_edit_title' => 'Edit Locker Voucher',
+    'locker_receipt_list_title' => 'Locker Vouchers List',
+
+    'locker_doc_type' => 'Document Type',
+    'locker_doc_type_in' => 'Cash Receipt',
+    'locker_doc_type_out' => 'Payment Voucher',
+
+    'locker_finance_settings' => 'Locker / Finance Account',
+    'locker_finance_settings_required' => 'Please select a locker.',
+    'locker_finance_settings_invalid' => 'Selected locker is invalid.',
+
+    'locker_receipt_date' => 'Receipt Date',
+    'locker_handover_date' => 'Handover Date',
+    'locker_receipt_date_required' => 'Receipt date is required.',
+
+    'locker_delivered_by' => 'Delivered By',
+    'locker_received_by' => 'Received By',
+    'locker_none' => 'None',
+
+    'locker_doc_no' => 'Document No.',
+    'locker_reference' => 'Reference',
+
+    'locker_payment_method' => 'Payment Method',
+    'locker_method_cash' => 'Cash',
+    'locker_method_bank' => 'Bank',
+    'locker_method_pos' => 'POS',
+    'locker_method_transfer' => 'Bank Transfer',
+    'locker_payment_method_required' => 'Payment method is required.',
+
+    'locker_currency' => 'Currency',
+    'locker_currency_required' => 'Currency is required.',
+    'locker_currency_invalid' => 'Selected currency is invalid.',
+
+    'locker_amount' => 'Amount',
+    'locker_amount_required' => 'Amount is required.',
+    'locker_amount_numeric' => 'Amount must be numeric.',
+    'locker_amount_min' => 'Amount must be greater than zero.',
+
+    'locker_status' => 'Status',
+    'locker_status_required' => 'Status is required.',
+    'locker_status_draft' => 'Draft',
+    'locker_status_posted' => 'Posted',
+    'locker_status_returned' => 'Returned',
+    'locker_status_canceled' => 'Canceled',
+
+    'locker_customer' => 'Customer',
+    'locker_notes' => 'Notes',
+
+    'locker_btn_save' => 'Save Voucher',
+    'locker_btn_reset' => 'Reset Form',
+
+    'locker_filter_doc_type_all' => 'All types',
+    'locker_filter_status_all' => 'All statuses',
+
+    'locker_tbl_date' => 'Date',
+    'locker_tbl_doc_type' => 'Type',
+    'locker_tbl_cashbox' => 'Locker',
+    'locker_tbl_amount' => 'Amount',
+    'locker_tbl_currency' => 'Currency',
+    'locker_tbl_status' => 'Status',
+    'locker_tbl_actions' => 'Actions',
+
+    'locker_kpi_total_receipts' => 'Total vouchers',
+    'locker_select_placeholder' => 'Select...',
+
+    'locker_receipt_saved' => 'Locker voucher saved and locker movement updated.',
+    'locker_receipt_posted' => 'Locker voucher posted successfully.',
+    'locker_receipt_back_to_draft' => 'Voucher returned to draft and movement removed.',
+    'locker_receipt_deleted' => 'Voucher and related movements deleted.',
+    'locker_only_posted_can_print' => 'Only posted vouchers can be printed.',
+    'locker_confirm_delete' => 'Are you sure you want to delete this voucher?',
+    'locker_no_receipts' => 'No locker vouchers found.',
+
+    'locker_print_title' => 'Print Locker Voucher',
+    'locker_print_title_in_ar' => 'Locker Cash Receipt',
+    'locker_print_title_out_ar' => 'Locker Payment Voucher',
+    'locker_print_title_in_en' => 'Locker Cash Receipt',
+    'locker_print_title_out_en' => 'Locker Payment Voucher',
+
+    'locker_print_receipt_no' => 'Receipt No.',
+    'locker_print_date' => 'Date',
+    'locker_print_amount' => 'Amount',
+    'locker_print_sign_cashier' => 'Cashier Signature',
+    'locker_print_sign_receiver' => 'Receiver Signature',
+    'locker_print_btn' => 'Print',
+    'cashbox_ledger_filters_title' => 'Ledger Filters',
+    'cashbox_ledger_kpi_total_in' => 'Total In',
+    'cashbox_ledger_kpi_total_out' => 'Total Out',
+    'cashbox_ledger_kpi_balance' => 'Closing Balance',
+    'cashbox_ledger_filter_cashbox' => 'Cashbox / Locker',
+    'cashbox_ledger_filter_currency' => 'Currency',
+    'cashbox_ledger_filter_from' => 'From Date',
+    'cashbox_ledger_filter_to' => 'To Date',
+    'cashbox_ledger_filter_direction' => 'Movement Type',
+    'cashbox_ledger_filter_method' => 'Payment Method',
+    'cashbox_ledger_filter_status' => 'Movement Status',
+    'cashbox_ledger_all' => 'All',
+    'cashbox_ledger_btn_apply' => 'Apply Filters',
+    'cashbox_ledger_btn_reset' => 'Reset',
+    'cashbox_ledger_table_title' => 'Cashbox Movements',
+    'cashbox_ledger_rows_count' => 'Rows Count',
+    'cashbox_ledger_col_date' => 'Date',
+    'cashbox_ledger_col_direction' => 'Type',
+    'cashbox_ledger_col_doc_no' => 'Document No.',
+    'cashbox_ledger_col_reference' => 'Reference',
+    'cashbox_ledger_col_in' => 'In',
+    'cashbox_ledger_col_out' => 'Out',
+    'cashbox_ledger_col_balance' => 'Balance',
+    'cashbox_ledger_col_method' => 'Method',
+    'cashbox_ledger_col_status' => 'Status',
+    'cashbox_ledger_status_void' => 'Voided',
+    'cashbox_ledger_no_rows' => 'No movements match the selected filters.',
+
+    'locker_btn_new' => 'New Cashbox Receipt',
+    'locker_btn_refresh' => 'Refresh',
+    'locker_quick_summary' => 'Quick Summary',
 
 ];
