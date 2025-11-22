@@ -46,7 +46,9 @@
                     <select class="form-select" wire:model="category_id">
                         <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
                         @foreach ($categories as $c)
-                            <option value="{{ $c->id }}">{{ method_exists($c,'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : ($c->name ?? $c->name_ar ?? $c->name_en) }}</option>
+                            <option value="{{ $c->id }}">
+                                {{ method_exists($c,'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : ($c->name ?? $c->name_ar ?? $c->name_en) }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -58,7 +60,9 @@
                     <select class="form-select" wire:model="unit_id">
                         <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
                         @foreach ($units as $u)
-                            <option value="{{ $u->id }}">{{ method_exists($u,'getTranslation') ? $u->getTranslation('name', app()->getLocale()) : ($u->name ?? $u->name_ar ?? $u->name_en) }}</option>
+                            <option value="{{ $u->id }}">
+                                {{ method_exists($u,'getTranslation') ? $u->getTranslation('name', app()->getLocale()) : ($u->name ?? $u->name_ar ?? $u->name_en) }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -83,12 +87,12 @@
             </div>
 
             {{-- Summary --}}
-            <div class="d-flex align-items-center mt-3 small text-muted">
+            <div class="d-flex align-items-center mt-3 small text-muted filters-summary">
                 <i class="mdi mdi-dots-grid me-1"></i>
                 <span>{{ __('pos.search') ?? 'بحث' }}:</span>
-                <span class="badge bg-light text-dark ms-1">{{ $search ?: '—' }}</span>
+                <span class="chip-light ms-1">{{ $search ?: '—' }}</span>
                 <span class="ms-3">{{ __('pos.filter_status') ?? 'الحالة' }}:</span>
-                <span class="badge bg-light text-dark ms-1">
+                <span class="chip-light ms-1">
                     {{ $status ? __($status == 'active' ? 'pos.status_active' : 'pos.status_inactive') : __('pos.all') }}
                 </span>
                 <span class="ms-auto">
@@ -101,7 +105,7 @@
     </div>
 
     {{-- ✅ Bulk actions bar: زر طباعة الباركود --}}
-    <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="d-flex justify-content-between align-items-center mb-2 bulk-bar">
         <div class="small text-muted">
             @if (!empty($selected))
                 <i class="mdi mdi-check-all me-1"></i>
@@ -175,10 +179,9 @@
                             {{-- الصورة --}}
                             <td>
                                 @if ($img)
-                                    <img src="{{ $img }}" alt="" class="rounded-3 border" width="42" height="42" style="object-fit:cover">
+                                    <img src="{{ $img }}" alt="" class="rounded-3 border product-thumb">
                                 @else
-                                    <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center"
-                                         style="width:42px;height:42px;">
+                                    <div class="rounded-3 border bg-light d-inline-flex align-items-center justify-content-center product-thumb">
                                         <i class="mdi mdi-image-off-outline text-muted"></i>
                                     </div>
                                 @endif
@@ -190,7 +193,6 @@
                             <td>
                                 @if ($row->barcode)
                                     <div class="barcode-card text-center">
-                                        {{-- اختيارياً لو مركّب DNS1D --}}
                                         @if (class_exists('\DNS1D'))
                                             {!! DNS1D::getBarcodeHTML($row->barcode, 'C128', 1.6, 38) !!}
                                         @endif
@@ -225,7 +227,7 @@
 
                             {{-- الإجراءات --}}
                             <td class="text-end">
-                                <div class="btn-group">
+                                <div class="btn-group actions-group">
                                     <button class="btn btn-outline-secondary btn-sm rounded-pill m-1"
                                             wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
                                             title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
@@ -259,7 +261,7 @@
         </div>
 
         {{-- Pagination --}}
-        <div class="card-body d-flex justify-content-between align-items-center">
+        <div class="card-body d-flex justify-content-between align-items-center table-footer">
             <div class="small text-muted">
                 <i class="mdi mdi-information-outline"></i>
                 {{ $rows->firstItem() }}–{{ $rows->lastItem() }} / {{ $rows->total() }}
@@ -337,13 +339,161 @@
 </script>
 
 <style>
-    .pretty-table thead th { position: sticky; top: 0; z-index: 1; background: var(--bs-light, #f8f9fa); }
-    .sticky-col { position: sticky; left: 0; background: #fff; }
-    .table-hover tbody tr:hover { background: rgba(13, 110, 253, .03); }
+    .page-wrap{
+        max-width:100%;
+        padding: .25rem;
+    }
+
+    /* هيدر الصفحة */
+    .page-wrap h3{
+        color:#1a5490;
+        letter-spacing:.2px;
+    }
+
+    /* كروت الفلاتر والجدول */
+    .page-wrap .card{
+        border:1px solid #e5e7eb;
+        box-shadow:
+            0 6px 18px rgba(15,23,42,.05),
+            0 1px 1px rgba(15,23,42,.02);
+    }
+    .page-wrap .card .card-body{
+        padding: 14px 18px;
+    }
+
+    /* لابيل الفلاتر */
+    .page-wrap .form-label{
+        font-size:.85rem;
+        font-weight:600;
+        color:#334155;
+    }
+
+    .page-wrap .form-control,
+    .page-wrap .form-select{
+        border-radius: 999px;
+        font-size:.9rem;
+    }
+    .page-wrap .form-control:focus,
+    .page-wrap .form-select:focus{
+        border-color:#93c5fd;
+        box-shadow:0 0 0 3px rgba(59,130,246,.15);
+    }
+
+    /* شريط ملخص الفلاتر */
+    .filters-summary{
+        border-top:1px dashed #e5e7eb;
+        margin-top:1rem!important;
+        padding-top:.5rem;
+    }
+    .chip-light{
+        display:inline-flex;
+        align-items:center;
+        padding:.1rem .55rem;
+        border-radius:999px;
+        background:#f8fafc;
+        border:1px solid #e5e7eb;
+        font-size:.78rem;
+        color:#475569;
+    }
+
+    /* شريط التحديد */
+    .bulk-bar{
+        padding-inline: .25rem;
+    }
+
+    /* الصورة */
+    .product-thumb{
+        width:42px;
+        height:42px;
+        object-fit:cover;
+        box-shadow:0 1px 2px rgba(15,23,42,.08);
+    }
+
+    /* جدول أنيق */
+    .pretty-table thead th{
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #f9fafb;
+        font-size:.8rem;
+        font-weight:700;
+        text-transform:uppercase;
+        letter-spacing:.04em;
+        color:#6b7280;
+        border-bottom:1px solid #e5e7eb;
+    }
+    .pretty-table tbody td{
+        padding:.55rem .75rem;
+        font-size:.9rem;
+        vertical-align:middle;
+    }
+
+    .sticky-col{
+        position: sticky;
+        left: 0;
+        background: #fff;
+        box-shadow: 4px 0 6px -4px rgba(15,23,42,.08);
+    }
+
+    .table-hover tbody tr:hover{
+        background: rgba(26,84,144,.04);
+    }
+
+    /* سطر متعاقب خفيف */
+    .pretty-table tbody tr:nth-child(even){
+        background: #fcfdff;
+    }
+
     .fw-600 { font-weight: 600; }
     .w-1 { width: 1%; white-space: nowrap; }
-    .barcode-card { border: 1px dashed rgba(0, 0, 0, .15); background: #fff; border-radius: .75rem; padding: .35rem .5rem; min-width: 140px; box-shadow: 0 1px 2px rgba(16, 24, 40, .05); }
-    .btn-xs { padding: .15rem .5rem; font-size: .75rem; }
-    .bg-success-subtle{ background:#d1e7dd !important; color:#0f5132 !important }
-    .bg-secondary-subtle{ background:#e2e3e5 !important; color:#41464b !important }
+
+    /* كارت الباركود */
+    .barcode-card{
+        border: 1px dashed rgba(148,163,184,.7);
+        background: linear-gradient(180deg,#ffffff 0%, #f9fafb 100%);
+        border-radius: .9rem;
+        padding: .35rem .5rem .35rem;
+        min-width: 150px;
+        box-shadow: 0 1px 3px rgba(15,23,42,.08);
+    }
+
+    .btn-xs{
+        padding: .15rem .55rem;
+        font-size: .75rem;
+    }
+
+    .bg-success-subtle{
+        background:#d1e7dd !important;
+        color:#0f5132 !important;
+        border-radius:999px;
+    }
+    .bg-secondary-subtle{
+        background:#e2e3e5 !important;
+        color:#41464b !important;
+        border-radius:999px;
+    }
+
+    .actions-group .btn{
+        min-width:32px;
+    }
+
+    /* فوتر الجدول */
+    .table-footer{
+        border-top:1px solid #e5e7eb;
+        background:#f9fafb;
+        border-radius:0 0 1.2rem 1.2rem;
+    }
+
+    @media (max-width: 768px){
+        .page-wrap .d-flex.align-items-center.justify-content-between.mb-3{
+            flex-direction:column;
+            align-items:flex-start;
+            gap:.5rem;
+        }
+        .page-wrap .d-flex.gap-2{
+            width:100%;
+            justify-content:flex-start;
+            flex-wrap:wrap;
+        }
+    }
 </style>

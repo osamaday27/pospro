@@ -31,6 +31,7 @@ body{font-family:Tahoma,Arial; color:var(--txt); margin:16px; background:#fff}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .chip{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px 8px;font-size:12px}
+.chip-title{background:#e0f2fe;border-color:#bae6fd;font-weight:bold}
 
 .table-wrap{margin-top:12px}
 table{width:100%; border-collapse:separate; border-spacing:0; font-size:13px}
@@ -73,19 +74,37 @@ function toggleOrientation(cb){
 
 <div class="header">
   <div>
-    <h3>طباعة رصيد المخزون</h3>
-    <div class="sub">تقرير مجمّع حسب المخزن/الصنف/الوحدة/الباتش والصلاحية</div>
+    <h3>{{ __('inv_balance.print_title') }}</h3>
+    <div class="sub">{{ __('inv_balance.print_subtitle') }}</div>
+
+    {{-- فلاتر التقرير --}}
     <div class="chips">
       @foreach(($filters ?? []) as $k=>$v)
-        @if($v!=='') <span class="chip">{{ $k }}: {{ $v }}</span> @endif
+        @if($v!=='')
+          <span class="chip">{{ $k }}: {{ $v }}</span>
+        @endif
       @endforeach
     </div>
+
+    {{-- الصلاحيات --}}
+    @if(!empty($permissions))
+      <div class="chips">
+        <span class="chip chip-title">{{ __('inv_balance.perm_title') }}</span>
+        @foreach($permissions as $label)
+          <span class="chip">{{ $label }}</span>
+        @endforeach
+      </div>
+    @endif
   </div>
 
   <div class="toolbar">
-  
+    <label class="small" style="color:#e2e8f0;">
+      <input type="checkbox" onchange="toggleOrientation(this)">
+      {{ __('inv_balance.print_landscape_toggle') }}
+    </label>
+
     <button class="btn btn-primary" onclick="doPrint()">
-      🖨️ طباعة
+      🖨️ {{ __('inv_balance.btn_print') }}
     </button>
   </div>
 </div>
@@ -95,14 +114,14 @@ function toggleOrientation(cb){
     <thead>
       <tr>
         <th style="width:60px">#</th>
-        <th>المخزن</th>
-        <th>الصنف</th>
+        <th>{{ __('inv_balance.col_warehouse') }}</th>
+        <th>{{ __('inv_balance.col_product') }}</th>
         <th style="width:120px">code</th>
-        <th style="width:140px">الوحدة</th>
-        <th class="num" style="width:140px">الكمية</th>
-        <th class="num" style="width:170px">بالوحدة الأساسية</th>
-        <th style="width:140px">باتش</th>
-        <th style="width:140px">الصلاحية</th>
+        <th style="width:140px">{{ __('inv_balance.col_unit') }}</th>
+        <th class="num" style="width:140px">{{ __('inv_balance.col_qty') }}</th>
+        <th class="num" style="width:170px">{{ __('inv_balance.col_qty_bu') }}</th>
+        <th style="width:140px">{{ __('inv_balance.col_batch') }}</th>
+        <th style="width:140px">{{ __('inv_balance.col_expiry') }}</th>
       </tr>
     </thead>
     <tbody>
@@ -111,6 +130,9 @@ function toggleOrientation(cb){
         @php
           $sumQty += (float)($b->quantity ?? 0);
           $sumBU  += (float)($b->quantity_in_basic_unit ?? 0);
+
+          $rawExpire = $b->expiry_date ?? $b->expire_date ?? null;
+          $expDate   = $rawExpire ? \Illuminate\Support\Carbon::parse($rawExpire)->format('Y-m-d') : '—';
         @endphp
         <tr>
           <td class="num">{{ $i+1 }}</td>
@@ -126,7 +148,7 @@ function toggleOrientation(cb){
           <td class="num">{{ number_format((float)($b->quantity ?? 0), 4) }}</td>
           <td class="num">{{ number_format((float)($b->quantity_in_basic_unit ?? 0), 4) }}</td>
           <td class="right">{{ $b->batch_no ?: '—' }}</td>
-          <td class="right">{{ optional($b->expire_date)->format('Y-m-d') ?: '—' }}</td>
+          <td class="right">{{ $expDate }}</td>
         </tr>
       @endforeach
     </tbody>
@@ -134,10 +156,10 @@ function toggleOrientation(cb){
 </div>
 
 <div class="footer">
-  <div class="k">عدد الصفوف: <strong>{{ count($rows) }}</strong></div>
-  <div class="k">إجمالي الكمية: <strong>{{ number_format($sumQty,4) }}</strong></div>
-  <div class="k">إجمالي بالأساسية: <strong>{{ number_format($sumBU,4) }}</strong></div>
-  <div class="k small">تاريخ الطباعة: {{ now()->format('Y-m-d H:i') }}</div>
+  <div class="k">{{ __('inv_balance.footer_rows') }} <strong>{{ count($rows) }}</strong></div>
+  <div class="k">{{ __('inv_balance.footer_sum_qty') }} <strong>{{ number_format($sumQty,4) }}</strong></div>
+  <div class="k">{{ __('inv_balance.footer_sum_bu') }} <strong>{{ number_format($sumBU,4) }}</strong></div>
+  <div class="k small">{{ __('inv_balance.footer_printed_at') }} {{ now()->format('Y-m-d H:i') }}</div>
 </div>
 
 </body>

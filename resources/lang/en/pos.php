@@ -2974,4 +2974,75 @@ return [
     // ===== Notes (if textareas exist) =====
     'notes_ar' => 'Notes (AR)',
     'notes_en' => 'Notes (EN)',
+    
+'cashboxes_hub_modules' => ' Cashboxes Modules',
+'cashboxes_hub_secure' => 'secure management',
+'cashbox_ledger' => 'Cashbox Ledger',
+'cashbox_ledger_desc' => 'Detailed ledger of cashbox transactions with filters, print & export.',
+ // ... existing pos keys ...
+
+    // 🔔 Inventory alerts
+    'inventory_alerts_title' => 'Inventory Alerts',
+    'inventory_alerts_sub'   => 'Monitor reorder level and expiry alerts before stock runs out.',
+
+    'alert_type'    => 'Alert type',
+    'alert_reorder' => 'Reorder alerts',
+    'alert_expiry'  => 'Near expiry alerts',
+    'alert_expired' => 'Expired items',
+
+    'item'       => 'Item',
+    'warehouse'  => 'Warehouse',
+    'qty'        => 'Quantity',
+    'alert_message' => 'Alert message',
+    'created_at' => 'Created at',
+
+    'total_alerts'   => 'Total alerts',
+    'current_filter' => 'Current alert type',
+
+    // 📨 Alert messages (note :item placeholder)
+    'reorder_alert_msg' => 'Item ":item" has reached or fallen below its reorder level.',
+    'expiry_alert_msg'  => 'Item ":item" is approaching its expiry date within the alert period.',
+    'expired_alert_msg' => 'Item ":item" is expired and requires immediate action.',
+
+    'no_alerts' => 'No alerts are currently available for this type.',
+     // ... existing pos keys ...
+
+    // 🧾 Stock count - start new count
+    'start_new_count'     => 'Start new stock count',
+    'start_new_count_sub' => 'Start a new stock count for a selected warehouse with a chosen policy.',
+
+    'warehouse' => 'Warehouse',
+    'choose'    => 'Select from list',
+
+    'hint_choose_warehouse' => 'Select the warehouse on which the stock count will be performed.',
+
+    'policy'         => 'Count policy',
+    'count_periodic' => 'Periodic (full) count',
+    'count_spot'     => 'Spot (partial) count',
+    'hint_count_policy' => 'Periodic count covers all items, while spot count targets a specific subset.',
+
+    'notes'               => 'Notes',
+    'hint_notes'          => 'You can write a short description or purpose of this stock count.',
+    'hint_notes_optional' => 'Add notes to help you later when reviewing the result (optional).',
+
+    'count_start_hint' => 'A new count will be opened in "open" status and can be completed later.',
+
+    'btn_start' => 'Start count',
+
+    // 📊 Previous counts
+    'previous_counts'     => 'Previous stock counts',
+    'previous_counts_sub' => 'History of previous stock count sessions with their status and timing.',
+
+    'total_counts' => 'Total counts',
+    'open_counts'  => 'Open counts',
+    'wh_name'       => 'Warehouse Name',
+    'status'     => 'Status',
+    'started_at' => 'Started at',
+
+    'open'   => 'Open',
+    'closed' => 'Closed',
+
+    'no_data' => 'No data available.',
+
+
 ];

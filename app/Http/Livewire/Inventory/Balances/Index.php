@@ -5,11 +5,10 @@ namespace App\Http\Livewire\Inventory\Balances;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Arr;
-use App\models\inventory\stock_balance as StockBalance;
+use App\models\inventory\productstorebalance as StockBalance;
 use App\models\inventory\warehouse     as Warehouse;
 use App\models\product\product         as Product;
 use App\models\unit\unit               as Unit;
-use App\Services\Inventory\UnitConversion;
 
 class Index extends Component
 {
@@ -18,9 +17,9 @@ class Index extends Component
     protected $paginationTheme = 'bootstrap';
 
     // فلاتر
-    public string $warehouse_id = '';
+    public string $warehouse_id = ''; // فعلياً store_id
     public string $product_id   = '';
-    public string $unit_id      = '';
+    public string $unit_id      = ''; // فعلياً base_unit_id
     public string $batch_no     = '';
     public string $has_expiry   = '';
     public string $search       = '';
@@ -44,50 +43,83 @@ class Index extends Component
         'page'         => ['except' => 1],
     ];
 
+    /** عمود اسم المنتج الحقيقي فى جدول products */
+    protected string $productNameColumn = 'name_ar';
+
     public function mount(): void
     {
-        $this->warehouses = Warehouse::orderBy('name')->get(['id','name']);
-        // مهم: نجيب units_matrix مع المنتج مرة واحدة
-        $this->products   = Product  ::orderBy('name')->get(['id','name','code','units_matrix']);
-        $this->units      = Unit     ::orderBy('name')->get(['id','name']);
+        $nameCol = $this->productNameColumn;
+
+        // المخازن (stores)
+        $this->warehouses = Warehouse::orderBy('name')
+            ->get(['id', 'name']);
+
+        // المنتجات
+        $this->products = Product::query()
+            ->orderBy($nameCol)
+            ->get([
+                'id',
+                'code',
+                "{$nameCol} as name",
+            ]);
+
+        // الوحدات
+        $this->units = Unit::orderBy('name')
+            ->get(['id', 'name']);
     }
 
     public function updating($field): void
     {
-        if (in_array($field, ['warehouse_id','product_id','unit_id','batch_no','has_expiry','search'], true)) {
+        if (in_array($field, ['warehouse_id', 'product_id', 'unit_id', 'batch_no', 'has_expiry', 'search'], true)) {
             $this->resetPage();
         }
     }
 
     private function baseQuery()
     {
-        $s = $this->search !== '' ? '%'.$this->search.'%' : null;
+        $s       = $this->search !== '' ? '%' . $this->search . '%' : null;
+        $nameCol = $this->productNameColumn;
 
         return StockBalance::query()
             ->with([
+                // نفترض إن العلاقات معرفة فى الموديل كالتالى:
+                // warehouse() -> store_id
+                // unit()      -> base_unit_id
                 'warehouse:id,name',
-                // نحتاج units_matrix داخل المنتج للحساب
-                'product:id,name,code,units_matrix',
                 'unit:id,name',
+                'product' => function ($q) use ($nameCol) {
+                    $q->select(
+                        'id',
+                        'code',
+                        "{$nameCol} as name"
+                    );
+                },
             ])
-            ->when($this->warehouse_id !== '',  fn($q) => $q->where('warehouse_id', $this->warehouse_id))
-            ->when($this->product_id   !== '',  fn($q) => $q->where('product_id',   $this->product_id))
-            ->when($this->unit_id      !== '',  fn($q) => $q->where('unit_id',      $this->unit_id))
-            ->when($this->batch_no     !== '',  fn($q) => $q->where('batch_no','like','%'.$this->batch_no.'%'))
-            ->when($this->has_expiry === 'yes', fn($q) => $q->whereNotNull('expire_date'))
-            ->when($this->has_expiry === 'no',  fn($q) => $q->whereNull('expire_date'))
-            ->when($s, function ($q) use ($s) {
-                $q->where(function ($x) use ($s) {
-                    $x->whereHas('product',    fn($p) => $p->where('name','like',$s)->orWhere('code','like',$s))
-                      ->orWhereHas('warehouse', fn($w) => $w->where('name','like',$s))
-                      ->orWhereHas('unit',      fn($u) => $u->where('name','like',$s))
-                      ->orWhere('batch_no','like',$s);
+            // ✅ استخدم store_id بدلاً من warehouse_id
+            ->when($this->warehouse_id !== '', fn($q) => $q->where('store_id', $this->warehouse_id))
+            ->when($this->product_id   !== '', fn($q) => $q->where('product_id',   $this->product_id))
+            // ✅ استخدم base_unit_id بدلاً من unit_id
+            ->when($this->unit_id      !== '', fn($q) => $q->where('base_unit_id', $this->unit_id))
+            ->when($this->batch_no     !== '', fn($q) => $q->where('batch_no', 'like', '%' . $this->batch_no . '%'))
+            // فى جدول product_store_balances العمود اسمه expiry_date
+            ->when($this->has_expiry === 'yes', fn($q) => $q->whereNotNull('expiry_date'))
+            ->when($this->has_expiry === 'no',  fn($q) => $q->whereNull('expiry_date'))
+            ->when($s, function ($q) use ($s, $nameCol) {
+                $q->where(function ($x) use ($s, $nameCol) {
+                    $x->whereHas('product', function ($p) use ($s, $nameCol) {
+                            $p->where($nameCol, 'like', $s)
+                              ->orWhere('code', 'like', $s);
+                        })
+                        ->orWhereHas('warehouse', fn($w) => $w->where('name', 'like', $s))
+                        ->orWhereHas('unit',      fn($u) => $u->where('name', 'like', $s))
+                        ->orWhere('batch_no', 'like', $s);
                 });
             })
-            ->orderBy('warehouse_id')
+            // ✅ ترتيب على أعمدة موجودة فى الجدول
+            ->orderBy('store_id')
             ->orderBy('product_id')
-            ->orderBy('unit_id')
-            ->orderBy('expire_date');
+            ->orderBy('base_unit_id')
+            ->orderBy('expiry_date');
     }
 
     private function filtersArray(): array
@@ -128,23 +160,10 @@ class Index extends Component
         $query    = $this->baseQuery();
         $balances = $query->paginate(10);
 
-        // نحسب الإجماليات (بالوحدة الأساسية) ديناميكياً من units_matrix
-        $conv = app(UnitConversion::class);
-
-        // إجمالي الكمية العادية من قاعدة البيانات مباشرة
-        $totalQty = (float) (clone $query)->sum('quantity');
-
-        // نجلب كل الصفوف المفلترة (بدون ترقيم) لنجمع “بالأساسية” صح
-        $allRowsForTotals = (clone $query)->get(['product_id','unit_id','quantity']);
-
-        $totalBasic = 0;
-        foreach ($allRowsForTotals as $r) {
-            $totalBasic += $conv->toSmallestByProduct(
-                (int)$r->product_id,
-                $r->unit_id ? (int)$r->unit_id : null,
-                (float)$r->quantity
-            );
-        }
+        // إجمالي الكمية من قاعدة البيانات مباشرة
+        $totalQty   = (float) (clone $query)->sum('quantity');
+        // بما أن quantity بالفعل بالوحدة الأساسية
+        $totalBasic = $totalQty;
 
         $totals = [
             'rows'   => $balances->total(),

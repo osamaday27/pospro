@@ -32,7 +32,22 @@ class productstorebalance extends Model
 
     /* ================= العلاقات ================= */
  
+    public function warehouse()
+    {
+        // store_id → warehouses.id
+        return $this->belongsTo(Warehouse::class, 'store_id');
+    }
 
+    /**
+     * الوحدة الأساسية للرصيد
+     */
+    public function unit()
+    {
+        // base_unit_id → units.id
+        return $this->belongsTo(Unit::class, 'base_unit_id');
+    }
+
+    
     // المنتج
     public function product()
     {

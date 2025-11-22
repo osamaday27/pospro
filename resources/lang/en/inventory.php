@@ -179,4 +179,49 @@ return [
     'enabled' => 'Enabled',
     'disabled' => 'Disabled',
     'none' => 'None',
+     'modules_count'        => 'Inventory Count',
+    'modules_ready'        => 'Ready Units',
+      // 🧩 Inventory settings main title
+    'settings_title' => 'Inventory Settings',
+    'settings_sub'   => 'Configure negative stock policy, expiry alerts, and transaction numbering pattern.',
+
+    // 🔐 Security block in header
+    'security_focus' => 'Secure inventory policies',
+    'security_sub'   => 'Apply negative stock policy and alerts accurately on all inventory transactions.',
+
+    // 🧾 Card header help
+    'settings_header_help' => 'Configure inventory policies and alerts before starting actual operation.',
+    'live_effect'          => 'Changes are applied immediately to all inventory movements.',
+
+    // 🎯 Negative stock policy
+    'negative_stock_policy'            => 'Negative stock policy',
+    'help_negative_stock_policy_short' => 'Define how the system behaves when issuing more than available stock.',
+    'policy_block'                     => 'Block transaction (no negative stock)',
+    'policy_warn'                      => 'Warning with ability to continue',
+    'negative_block_hint'              => 'Completely stops the transaction if quantity becomes less than zero.',
+    'negative_warn_hint'               => 'Shows a warning and allows users with permission to proceed.',
+
+    // ⏰ Expiry alerts
+    'expiry_alert_days'      => 'Expiry alert days',
+    'help_expiry_alert_days' => 'Number of days before expiry date when the system starts alerting about items close to expiry.',
+    'days_label'             => 'day(s)',
+    'expiry_hint'            => 'Items whose expiry date is within this period will appear in expiry alert reports.',
+
+    // 🔢 Transaction pattern
+    'transaction_pattern'      => 'Inventory transaction numbering pattern',
+    'help_transaction_pattern' => 'Use {YYYY}, {YY}, {MM}, {DD}, {####} placeholders to generate dynamic serial numbers.',
+    'example'                  => 'Example',
+
+    // 💾 Save button
+    'btn_save_settings' => 'Save settings',
+    'save_hint'         => 'Review these settings carefully before saving; they will affect all inventory operations.',
+
+    // ℹ️ Side tips card
+    'side_tips_title' => 'Quick tips',
+    'side_tips_sub'   => 'These settings have a direct impact on stock-taking accuracy and inventory reports.',
+
+    'tip_1' => 'Choose the negative stock policy according to financial and regulatory rules.',
+    'tip_2' => 'Set expiry alert days according to your purchasing and replenishment cycle.',
+    'tip_3' => 'Keep a consistent numbering pattern to make tracking and auditing easier.',
+    'tip_4' => 'Limit changing these settings to system or inventory managers only.',
 ];

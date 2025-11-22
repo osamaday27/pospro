@@ -1,6 +1,6 @@
 @extends('layouts.master')
 @section('title')
-{{ trans('main_trans.title') }}
+    {{ trans('main_trans.title') }}
 @stop
 
 @section('content')
@@ -8,12 +8,14 @@
     <!-- start page title -->
     <div class="row">
         <div class="col-12">
-            <div class="page-title-box d-sm-flex align-products-center justify-content-between">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
                 <h4 class="mb-sm-0 font">{{ trans('settings_trans.settings') }}</h4>
 
                 <div class="page-title-right">
                     <ol class="breadcrumb m-0">
-                        <li class="breadcrumb-item"><a href="javascript: void(0);">{{ trans('settings_trans.settings') }}</a></li>
+                        <li class="breadcrumb-item">
+                            <a href="javascript: void(0);">{{ trans('settings_trans.settings') }}</a>
+                        </li>
                         <li class="breadcrumb-item active">{{ trans('settings_trans.system_settings') }}</li>
                     </ol>
                 </div>
@@ -22,122 +24,275 @@
     </div>
     <!-- end page title -->
 
+    <style>
+        :root {
+            --panel-border: #eef2ff;
+            --panel-shadow: 0 12px 36px rgba(17, 24, 39, .06);
+            --tile-border: #eef2ff;
+            --tile-shadow: 0 10px 26px rgba(17, 24, 39, .06);
+            --tile-hover: 0 14px 40px rgba(17, 24, 39, .10);
+            --accent: #1971ff;
+            --accent-soft-1: #f2f7ff;
+            --accent-soft-2: #e9f1ff;
+            --title-muted: #8a9ab5;
+        }
+
+        .hub-panel {
+            background:#fff;
+            border:1px solid var(--panel-border);
+            border-radius:24px;
+            padding:18px 18px 22px;
+            box-shadow:var(--panel-shadow);
+        }
+
+        .hub-header {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            margin-bottom:8px;
+        }
+
+        .hub-heading {
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+
+        .hub-heading-icon {
+            width:44px;
+            height:44px;
+            border-radius:999px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            background:linear-gradient(135deg,var(--accent), #198754);
+            color:#fff;
+            box-shadow:0 8px 18px rgba(25,113,255,.35);
+        }
+
+        .hub-heading-icon i {
+            font-size:22px;
+        }
+
+        .hub-title {
+            font-weight:800;
+            font-size:22px;
+            margin:0;
+        }
+
+        .hub-sub {
+            margin-top:4px;
+            color:#94a3b8;
+            font-size:.9rem;
+        }
+
+        .hub-chips {
+            display:flex;
+            align-items:center;
+            gap:.4rem;
+        }
+
+        .hub-chip {
+            display:inline-flex;
+            align-items:center;
+            gap:.3rem;
+            padding:.22rem .7rem;
+            border-radius:999px;
+            background:#f8fafc;
+            border:1px solid rgba(148,163,184,.45);
+            font-size:.78rem;
+            color:#475569;
+        }
+
+        .hub-chip i {
+            font-size:.9rem;
+            color:var(--accent);
+        }
+
+        .tile {
+            position: relative;
+            background: #fff;
+            border: 1px solid var(--tile-border);
+            border-radius: 22px;
+            padding: 18px 18px 14px;
+            height: 100%;
+            box-shadow: var(--tile-shadow);
+            transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+        }
+
+        .tile:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--tile-hover);
+            border-color: #dbe4ff;
+        }
+
+        .tile-icon {
+            width: 62px;
+            height: 62px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, var(--accent-soft-1), #fff);
+            border: 1px solid var(--accent-soft-2);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, .9),
+                0 6px 18px rgba(25, 113, 255, .08);
+            margin-bottom: 10px;
+        }
+
+        .tile-icon i {
+            font-size: 28px;
+            color: var(--accent);
+        }
+
+        .tile-title {
+            margin: .6rem 0 .15rem;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--accent);
+        }
+
+        .tile-sub {
+            color: var(--title-muted);
+            font-size: .9rem;
+            margin-bottom: .75rem;
+        }
+
+        .tile-actions .btn {
+            border-radius: 999px;
+            padding-inline: 1rem;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .hub-header {
+                flex-direction:column;
+                align-items:flex-start;
+                gap:6px;
+            }
+        }
+    </style>
+
     <div class="row">
         <div class="col-12">
-            <div class="row">
+            <div class="hub-panel">
 
-                {{-- إعدادات الجنسيات --}}
-                <div class="col-xxl-4 col-lg-6">
-                    <div class="card card-body text-center">
-                        <div class="avatar-md mx-auto mb-3">
-                            <div class="avatar-title bg-soft-light border border-info p-2 text-success rounded">
-                                <script src="{{ URL::asset('assets/images/icon/bhenfmcm.js') }}"></script>
-                                <lord-icon
-                                    src="{{ URL::asset('assets/images/icon/oqhlhtfq.json') }}"
-                                    trigger="loop"
-                                    delay="500"
-                                    colors="primary:#4bb3fd,secondary:#ebe6ef"
-                                    style="width:250px;height:250px">
-                                </lord-icon>
+                {{-- Header --}}
+                <div class="hub-header">
+                    <div>
+                        <div class="hub-heading">
+                            <div class="hub-heading-icon">
+                                <i class="mdi mdi-cog-outline"></i>
+                            </div>
+                            <div>
+                                <h4 class="hub-title">{{ trans('settings_trans.system_settings') }}</h4>
+                                <div class="hub-sub">
+                                    {{ trans('settings_trans.settings') }} – {{ trans('settings_trans.Go_to_settings_now') }}
+                                </div>
                             </div>
                         </div>
-                        <h4 class="card-title font">{{ trans('settings_trans.nationalities_settings') }}</h4>
-                        <a href="{{ url('/' . $page='nationalities_settings') }}" class="btn btn-info">
-                            {{ trans('settings_trans.Go_to_settings_now') }}
-                        </a>
                     </div>
-                </div><!-- end col -->
 
-                {{-- إعدادات الأماكن --}}
-                <div class="col-xxl-4 col-lg-6">
-                    <div class="card card-body text-center">
-                        <div class="avatar-md mx-auto mb-3">
-                            <div class="avatar-title bg-soft-light border border-info p-2 text-success rounded">
-                                <script src="{{ URL::asset('assets/images/icon/bhenfmcm.js') }}"></script>
-                                <lord-icon
-                                    src="{{ URL::asset('assets/images/icon/oaflahpk.json') }}"
-                                    trigger="loop"
-                                    delay="500"
-                                    colors="primary:#4bb3fd"
-                                    style="width:250px;height:250px">
-                                </lord-icon>
+                    <div class="hub-chips d-none d-md-flex">
+                        <span class="hub-chip">
+                            <i class="mdi mdi-tune-variant"></i>
+                            <span>{{ __('الإعدادات الأساسية') }}</span>
+                        </span>
+                    </div>
+                </div>
+
+                {{-- Tiles --}}
+                <div class="row g-3 mt-2">
+
+                    {{-- إعدادات الأماكن --}}
+                    <div class="col-xxl-4 col-lg-4 col-md-6">
+                        <div class="tile text-center h-100">
+                            <div class="tile-icon">
+                                <i class="mdi mdi-map-marker-radius-outline"></i>
+                            </div>
+                            <div class="tile-title">
+                                {{ trans('settings_trans.Place_settings') }}
+                            </div>
+                            <div class="tile-sub">
+                                {{ trans('settings_trans.system_settings') }}
+                            </div>
+                            <div class="tile-actions">
+                                <a href="{{ url('/' . $page='places_settings') }}" class="btn btn-primary">
+                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
+                                    {{ trans('settings_trans.Go_to_settings_now') }}
+                                </a>
                             </div>
                         </div>
-                        <h4 class="card-title font">{{ trans('settings_trans.Place_settings') }}</h4>
-                        <a href="{{ url('/' . $page='places_settings') }}" class="btn btn-info">
-                            {{ trans('settings_trans.Go_to_settings_now') }}
-                        </a>
                     </div>
-                </div><!-- end col -->
 
-                {{-- إعدادات العملات --}}
-                <div class="col-xxl-4 col-lg-6">
-                    <div class="card card-body text-center">
-                        <div class="avatar-md mx-auto mb-3">
-                            <div class="avatar-title bg-soft-light border border-info p-2 text-success rounded">
-                                <script src="{{ URL::asset('assets/images/icon/bhenfmcm.js') }}"></script>
-                                <lord-icon
-                                    src="{{ URL::asset('assets/images/icon/hpnrikyx.json') }}"
-                                    trigger="loop"
-                                    delay="500"
-                                    colors="primary:#b26836,secondary:#ffc738"
-                                    style="width:250px;height:250px">
-                                </lord-icon>
+                    {{-- إعدادات العملات --}}
+                    <div class="col-xxl-4 col-lg-4 col-md-6">
+                        <div class="tile text-center h-100">
+                            <div class="tile-icon">
+                                <i class="mdi mdi-currency-usd-circle-outline"></i>
+                            </div>
+                            <div class="tile-title">
+                                {{ trans('settings_trans.currency_settings') }}
+                            </div>
+                            <div class="tile-sub">
+                                {{ __('إدارة العملات والعملة الافتراضية') }}
+                            </div>
+                            <div class="tile-actions">
+                                <a href="{{ url('/' . $page='currencies') }}" class="btn btn-primary">
+                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
+                                    {{ trans('settings_trans.Go_to_settings_now') }}
+                                </a>
                             </div>
                         </div>
-                        <h4 class="card-title font">{{ trans('settings_trans.currency_settings') }}</h4>
-                        <a href="{{ url('/' . $page='currencies') }}" class="btn btn-info">
-                            {{ trans('settings_trans.Go_to_settings_now') }}
-                        </a>
                     </div>
-                </div><!-- end col -->
 
-                {{-- إعدادات عامة --}}
-                <div class="col-xxl-4 col-lg-6">
-                    <div class="card card-body text-center">
-                        <div class="avatar-md mx-auto mb-3">
-                            <div class="avatar-title bg-soft-light border border-info p-2 text-success rounded">
-                                <script src="{{ URL::asset('assets/images/icon/bhenfmcm.js') }}"></script>
-                                <lord-icon
-                                    src="{{ URL::asset('assets/images/icon/nnbhwnej.json') }}"
-                                    trigger="loop"
-                                    delay="500"
-                                    colors="primary:#646e78"
-                                    style="width:250px;height:250px">
-                                </lord-icon>
+                    {{-- إعدادات الوحدات --}}
+                    <div class="col-xxl-4 col-lg-4 col-md-6">
+                        <div class="tile text-center h-100">
+                            <div class="tile-icon">
+                                <i class="mdi mdi-ruler-square-compass"></i>
+                            </div>
+                            <div class="tile-title">
+                                {{ trans('settings_trans.units_settings') }}
+                            </div>
+                            <div class="tile-sub">
+                                {{ __('إدارة وحدات القياس وربطها بالأصناف') }}
+                            </div>
+                            <div class="tile-actions">
+                                <a href="{{ route('units.index') }}" class="btn btn-primary">
+                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
+                                    {{ trans('settings_trans.Go_to_settings_now') }}
+                                </a>
                             </div>
                         </div>
-                        <h4 class="card-title font">{{ trans('settings_trans.general_settings') }}</h4>
-                        <a href="javascript:void(0);" class="btn btn-info">
-                            {{ trans('settings_trans.Go_to_settings_now') }}
-                        </a>
                     </div>
-                </div><!-- end col -->
 
-                {{-- إعدادات الوحدات (بنفس شكل الباقي وزر أزرق) --}}
-                <div class="col-xxl-4 col-lg-6">
-                    <div class="card card-body text-center">
-                        <div class="avatar-md mx-auto mb-3">
-                            <div class="avatar-title bg-soft-light border border-info p-2 text-success rounded">
-                                <script src="{{ URL::asset('assets/images/icon/bhenfmcm.js') }}"></script>
-                                <lord-icon
-                                    src="{{ URL::asset('assets/images/icon/oqhlhtfq.json') }}"
-                                    trigger="loop"
-                                    delay="500"
-                                    colors="primary:#4bb3fd,secondary:#ebe6ef"
-                                    style="width:250px;height:250px">
-                                </lord-icon>
+                    {{-- لو حبيت ترجع الجنسيات/إعدادات عامة بعدين، تقدر تضيف نفس الـ tile هنا بنفس الشكل --}}
+                    {{--
+                    <div class="col-xxl-4 col-lg-4 col-md-6">
+                        <div class="tile text-center h-100">
+                            <div class="tile-icon">
+                                <i class="mdi mdi-earth"></i>
+                            </div>
+                            <div class="tile-title">
+                                {{ trans('settings_trans.nationalities_settings') }}
+                            </div>
+                            <div class="tile-sub">
+                                {{ __('إدارة الجنسيات والبلدان') }}
+                            </div>
+                            <div class="tile-actions">
+                                <a href="{{ url('/' . $page='nationalities_settings') }}" class="btn btn-primary">
+                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
+                                    {{ trans('settings_trans.Go_to_settings_now') }}
+                                </a>
                             </div>
                         </div>
-                        <h4 class="card-title font">{{ trans('settings_trans.units_settings') }}</h4>
-                        <a href="{{ route('units.index') }}" class="btn btn-info">
-                            {{ trans('settings_trans.Go_to_settings_now') }}
-                        </a>
                     </div>
-                </div><!-- end col -->
+                    --}}
 
-            </div><!-- end row -->
-        </div><!-- end col -->
-    </div><!-- end row -->
-
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
