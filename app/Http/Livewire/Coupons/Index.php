@@ -11,50 +11,121 @@ class Index extends Component
     use WithPagination;
 
     protected $paginationTheme = 'bootstrap';
-    protected $listeners = ['deleteConfirmed' => 'delete'];
+    protected $listeners       = ['deleteConfirmed' => 'delete'];
 
-    public $search=''; public $status=''; public $type='';
-    public $date_from=null; public $date_to=null;
-    public $toDeleteId;
+    public $search     = '';
+    public $status     = '';
+    public $type       = '';
+    public $date_from  = null;
+    public $date_to    = null;
+    public $toDeleteId = null;
 
-    public function updating($f){ if(in_array($f,['search','status','type','date_from','date_to'])) $this->resetPage(); }
+    /**
+     * لما أي فلتر يتغير نرجّع الباجيناشن لأول صفحة
+     */
+    public function updating($field)
+    {
+        if (in_array($field, ['search', 'status', 'type', 'date_from', 'date_to'], true)) {
+            $this->resetPage();
+        }
+    }
 
+    /**
+     * فتح الـ SweetAlert لتأكيد الحذف
+     */
     public function confirmDelete($id)
     {
         $this->toDeleteId = $id;
-        $this->dispatchBrowserEvent('confirm-delete', ['id'=>$id]);
+
+        $this->dispatchBrowserEvent('confirm-delete', [
+            'id' => $id,
+        ]);
     }
 
-    public function delete($id)
+    /**
+     * تنفيذ الحذف الفعلي
+     */
+    public function delete($id = null)
     {
-        if($c = Coupon::find($id)){
-            $c->delete();
+        $id = $id ?? $this->toDeleteId;
+
+        if (!$id) {
+            return;
+        }
+
+        if ($coupon = Coupon::find($id)) {
+            $coupon->delete(); // SoftDelete من الموديل
+            $this->resetPage();
             session()->flash('success', trans('pos.msg_deleted_ok'));
         }
     }
 
+    /**
+     * تبديل الحالة بين active / paused فقط
+     */
     public function toggleStatus($id)
     {
-        $c = Coupon::findOrFail($id);
-        // لا نعيد "expired" إلى active — تبديل بين active/paused فقط
-        if ($c->status === 'active') $c->status = 'paused';
-        elseif ($c->status === 'paused') $c->status = 'active';
-        $c->save();
+        $coupon = Coupon::findOrFail($id);
+
+        if ($coupon->status === 'active') {
+            $coupon->status = 'paused';
+        } elseif ($coupon->status === 'paused') {
+            $coupon->status = 'active';
+        }
+
+        $coupon->save();
+
         session()->flash('success', trans('pos.msg_status_changed'));
     }
 
     public function render()
     {
-        $q = Coupon::query()
-            ->when($this->search, fn($qq)=>$qq
-                ->where('code','like',"%{$this->search}%")
-                ->orWhere('name->'.app()->getLocale(),'like',"%{$this->search}%"))
-            ->when($this->status, fn($qq)=>$qq->where('status',$this->status))
-            ->when($this->type, fn($qq)=>$qq->where('type',$this->type))
-            ->when($this->date_from, fn($qq)=>$qq->whereDate('start_at','>=',$this->date_from))
-            ->when($this->date_to, fn($qq)=>$qq->whereDate('end_at','<=',$this->date_to))
-            ->latest('id');
+        $locale     = app()->getLocale();
+        $searchTerm = $this->search ? '%' . $this->search . '%' : null;
 
-        return view('livewire.coupons.index', ['coupons'=>$q->paginate(10)]);
+        $query = Coupon::query()
+            // 🔍 البحث في الكود والاسم (اللغة الحالية) داخل جروب واحد
+            ->when($searchTerm, function ($q) use ($searchTerm, $locale) {
+                $q->where(function ($sub) use ($searchTerm, $locale) {
+                    $sub->where('code', 'like', $searchTerm)
+                        ->orWhere("name->{$locale}", 'like', $searchTerm);
+                });
+            })
+
+            // فلتر الحالة
+            ->when($this->status !== '', function ($q) {
+                $q->where('status', $this->status);
+            })
+
+            // فلتر النوع
+            ->when($this->type !== '', function ($q) {
+                $q->where('type', $this->type);
+            })
+
+            // فلتر من تاريخ (start_at) مع مراعاة null
+            ->when($this->date_from, function ($q) {
+                $from = $this->date_from;
+
+                $q->where(function ($w) use ($from) {
+                    $w->whereNull('start_at')
+                      ->orWhereDate('start_at', '>=', $from);
+                });
+            })
+
+            // فلتر إلى تاريخ (end_at) مع مراعاة null
+            ->when($this->date_to, function ($q) {
+                $to = $this->date_to;
+
+                $q->where(function ($w) use ($to) {
+                    $w->whereNull('end_at')
+                      ->orWhereDate('end_at', '<=', $to);
+                });
+            })
+
+            ->orderByDesc('id');
+
+        return view('livewire.coupons.index', [
+            'coupons' => $query->paginate(10),
+        ]);
     }
 }

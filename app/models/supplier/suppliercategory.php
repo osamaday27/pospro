@@ -19,5 +19,5 @@ class suppliercategory extends Model
 
     protected $casts = ['name'=>'array'];
 
-    public function suppliers(){ return $this->hasMany(supplier::class,'supplier_category_id'); }
+    public function suppliers(){ return $this->hasMany(supplier::class,'category_id'); }
 }

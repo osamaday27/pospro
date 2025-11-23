@@ -1,4 +1,4 @@
-<div class="container-fluid">
+<div>
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -32,8 +32,194 @@
         .badge-status.cancelled{background:#fef2f2;color:#991b1b;border-color:rgba(153,27,27,.15)}
         .toolbar .form-select,.toolbar .form-control{border-radius:9999px}
         .toolbar .btn{border-radius:9999px}
+
+        /* ====== HERO RIBBON (ستايل شبيه بالصورة) ====== */
+        .p-hero{
+            position:relative;
+            margin-bottom:24px;
+            padding:18px 26px;
+            border-radius:30px;
+            background:linear-gradient(90deg,#0d6efd,#0b5ed7,#1a5490);
+            color:#fff;
+            box-shadow:0 18px 45px rgba(15,23,42,.18);
+            overflow:hidden;
+        }
+        .p-hero::before{
+            content:"";
+            position:absolute;
+            inset:-40%;
+            background:
+                radial-gradient(circle at 0 100%,rgba(255,255,255,.2) 0,transparent 55%),
+                radial-gradient(circle at 100% 0,rgba(255,255,255,.18) 0,transparent 60%);
+            opacity:.9;
+            z-index:0;
+        }
+        .p-hero-inner{
+            position:relative;
+            z-index:1;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:24px;
+            flex-wrap:wrap;
+        }
+        .p-hero-left{
+            min-width:210px;
+            max-width:260px;
+            position:relative;
+        }
+        .p-hero-bubble{
+            position:absolute;
+            inset:0;
+            margin:auto;
+            width:190px;
+            height:190px;
+            border-radius:999px;
+            background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.3) 0,transparent 60%);
+            border:1px solid rgba(255,255,255,.25);
+            opacity:.9;
+        }
+        .p-hero-main-btn{
+            position:relative;
+            z-index:1;
+            display:inline-flex;
+            align-items:center;
+            gap:.5rem;
+            padding:.7rem 1.8rem;
+            border-radius:999px;
+            background:#e0f2ff;
+            color:#0b5ed7;
+            text-decoration:none;
+            font-weight:700;
+            font-size:.95rem;
+            box-shadow:0 10px 22px rgba(15,23,42,.2);
+        }
+        .p-hero-main-btn:hover{
+            background:#f1f9ff;
+            color:#0a58ca;
+        }
+        .p-hero-main-btn i{
+            font-size:1.2rem;
+        }
+
+        .p-hero-right{
+            flex:1;
+            text-align:end;
+        }
+        .p-hero-title{
+            font-size:1.45rem;
+            font-weight:800;
+            letter-spacing:.02em;
+            margin-bottom:.25rem;
+        }
+        .p-hero-sub{
+            font-size:.9rem;
+            opacity:.9;
+            margin-bottom:1rem;
+        }
+        .p-hero-chips{
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:flex-end;
+            gap:.6rem;
+        }
+        .p-hero-chip{
+            display:inline-flex;
+            align-items:center;
+            gap:.35rem;
+            padding:.35rem 1rem;
+            border-radius:999px;
+            font-size:.82rem;
+            background:rgba(15,23,42,.16);
+            border:1px solid rgba(255,255,255,.5);
+            color:#f9fbff;
+            backdrop-filter:blur(10px);
+            white-space:nowrap;
+        }
+        .p-hero-chip--action{
+            cursor:pointer;
+            background:rgba(255,255,255,.13);
+            color:#e0f2ff;
+        }
+        .p-hero-chip--action:hover{
+            background:rgba(255,255,255,.22);
+        }
+
+        @media (max-width:768px){
+            .p-hero{
+                border-radius:22px;
+                padding:14px 16px;
+            }
+            .p-hero-inner{
+                flex-direction:column-reverse;
+                align-items:stretch;
+            }
+            .p-hero-left{
+                align-self:flex-start;
+            }
+            .p-hero-title{
+                font-size:1.2rem;
+            }
+            .p-hero-bubble{
+                display:none;
+            }
+        }
     </style>
 
+    {{-- ====== HERO RIBBON ====== --}}
+    <div class="p-hero">
+        <div class="p-hero-inner">
+
+            {{-- اليسار: زر إنشاء داخل فقاعة --}}
+            <div class="p-hero-left d-flex align-items-center">
+                <div class="p-hero-bubble"></div>
+
+                <a href="{{ route('purchases.create') }}" class="p-hero-main-btn">
+                    <i class="mdi mdi-plus-circle-outline"></i>
+                    {{ __('pos.purchases_new') }}
+                </a>
+            </div>
+
+            {{-- اليمين: العنوان + الوصف + الشرائح --}}
+            <div class="p-hero-right">
+                <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
+                    <div class="p-hero-title mb-0">
+                        {{ __('pos.purchases_index_title') }}
+                    </div>
+                    <div class="pos-hero-icon d-none d-md-flex">
+                        <i class="mdi mdi-receipt-text-outline"></i>
+                    </div>
+                </div>
+
+                <div class="p-hero-sub">
+                    {{ __('pos.purchases_index_subtitle') }}
+                </div>
+
+                <div class="p-hero-chips">
+                    <div class="p-hero-chip">
+                        <i class="mdi mdi-database-outline"></i>
+                        {{ __('pos.records_total') ?? 'الإجمالي' }}:
+                        <strong>{{ $rows->total() }}</strong>
+                    </div>
+
+                    <div class="p-hero-chip">
+                        <i class="mdi mdi-eye-outline"></i>
+                        {{ __('pos.records_showing') ?? 'المعروض الآن' }}:
+                        <strong>{{ $rows->count() }}</strong>
+                    </div>
+
+                    <button type="button" class="p-hero-chip p-hero-chip--action"
+                            onclick="scrollToPurchasesFilters()">
+                        <i class="mdi mdi-tune-variant"></i>
+                        {{ __('pos.filter_status') }}
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {{-- ====== الكارد الرئيسي (فلاتر + جدول) ====== --}}
     <div class="card shadow-sm rounded-4 stylish-card">
         <div class="card-header bg-light d-flex align-items-center justify-content-between">
             <div>
@@ -44,15 +230,13 @@
             </div>
 
             <div class="toolbar d-flex align-items-center gap-2">
-                <a href="{{ route('purchases.create') }}"
-                   class="btn btn-primary rounded-pill px-3 shadow-sm">
-                    <i class="mdi mdi-plus-circle-outline me-1"></i> {{ __('pos.purchases_new') }}
-                </a>
-
                 <div class="d-flex align-items-center gap-2">
                     <div class="text-muted small">{{ __('pos.per_page') }}</div>
                     <select class="form-select form-select-sm" style="width:auto" wire:model="perPage">
-                        <option>10</option><option>20</option><option>30</option><option>50</option>
+                        <option>10</option>
+                        <option>20</option>
+                        <option>30</option>
+                        <option>50</option>
                     </select>
                 </div>
             </div>
@@ -60,7 +244,7 @@
 
         <div class="card-body">
             {{-- Filters --}}
-            <div class="row g-2 mb-3">
+            <div class="row g-2 mb-3" id="purchasesFilters">
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">{{ __('pos.search') }}</label>
                     <input type="text" class="form-control" placeholder="{{ __('pos.purchases_search_ph') }}"
@@ -97,7 +281,7 @@
                                 $wname = $w->name;
                                 if (is_string($wname) && str_starts_with(trim($wname), '{')) {
                                     $a=json_decode($wname,true)?:[];
-                                    $wname=$a[app()->getLocale()]??$a['ar']??$w->name;
+                                    $wname=$a[app()->getLocale()]??($a['ar']??$w->name);
                                 }
                             @endphp
                             <option value="{{ $w->id }}">{{ $wname }}</option>
@@ -114,14 +298,14 @@
                                 $sname = $s->name;
                                 if (is_string($sname) && str_starts_with(trim($sname), '{')) {
                                     $a=json_decode($sname,true)?:[];
-                                    $sname=$a[app()->getLocale()]??$a['ar']??$s->name;
+                                    $sname=$a[app()->getLocale()]??($a['ar']??$s->name);
                                 }
                             @endphp
                             <option value="{{ $s->id }}">{{ $sname }}</option>
                         @endforeach
                     </select>
                 </div>
-
+            </div> {{-- /row filters --}}
 
             {{-- Table --}}
             <div class="table-responsive">
@@ -144,13 +328,15 @@
                             @php
                                 $wn = $r->warehouse->name ?? '—';
                                 if (is_string($wn) && str_starts_with(trim($wn), '{')) {
-                                    $a=json_decode($wn,true)?:[]; $wn = $a[app()->getLocale()]??$a['ar']??$wn;
+                                    $a=json_decode($wn,true)?:[];
+                                    $wn=$a[app()->getLocale()]??($a['ar']??$wn);
                                 }
                                 $sn = $r->supplier->name ?? '—';
                                 if (is_string($sn) && str_starts_with(trim($sn), '{')) {
-                                    $a=json_decode($sn,true)?:[]; $sn = $a[app()->getLocale()]??$a['ar']??$sn;
+                                    $a=json_decode($sn,true)?:[];
+                                    $sn=$a[app()->getLocale()]??($a['ar']??$sn);
                                 }
-                                $count = $r->lines_count ?? ($r->items_count ?? (isset($r->lines) ? count($r->lines) : 0));
+                                $count = $r->lines_count ?? ($r->items_count ?? (isset($r->lines)?count($r->lines):0));
                                 $delivery = $r->supply_date ?? $r->delivery_date;
                                 $status = $r->status ?? 'draft';
                                 $statusKey = 'pos.status_'.$status;
@@ -252,6 +438,12 @@
     {{-- SweetAlert2 --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        function scrollToPurchasesFilters(){
+            const el = document.getElementById('purchasesFilters');
+            if(!el) return;
+            window.scrollTo({top: el.offsetTop - 80, behavior: 'smooth'});
+        }
+
         function confirmDeletePurchase(id){
             Swal.fire({
                 title: '{{ __("pos.confirm_delete_title") }}',

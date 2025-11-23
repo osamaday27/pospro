@@ -1,6 +1,6 @@
 <div class="supplier-index">
 
-    {{-- ===== تحسينات شكلية خفيفة فقط ===== --}}
+    {{-- ===== تنسيقات الصفحة ===== --}}
     <style>
         .k-card{border:1px solid rgba(0,0,0,.06);border-radius:1rem;box-shadow:0 8px 20px rgba(0,0,0,.04)}
         .k-header{gap:.5rem}
@@ -12,22 +12,104 @@
         .btn-icon-sm i{font-size:16px;line-height:1}
         .cell-muted{color:#6c757d}
         .fw-600{font-weight:600}
+
+        /* 🎯 هيدر نار للموردين */
+        .supplier-hero {overflow:hidden;border-radius:1.25rem}
+        .supplier-hero-bg{
+            position:relative;
+            background:linear-gradient(135deg,#0d6efd,#1a5490);
+            color:#fff;
+        }
+        .supplier-hero-bg::before,
+        .supplier-hero-bg::after{
+            content:"";
+            position:absolute;
+            border-radius:50%;
+            opacity:.15;
+            pointer-events:none;
+        }
+        .supplier-hero-bg::before{
+            width:260px;height:260px;
+            background:#fff;
+            top:-80px;right:-60px;
+        }
+        .supplier-hero-bg::after{
+            width:220px;height:220px;
+            background:#0dcaf0;
+            bottom:-90px;left:-40px;
+        }
+        .supplier-hero-title{
+            font-weight:800;
+            letter-spacing:.03em;
+        }
+        .supplier-hero-sub{
+            opacity:.9;
+        }
+        .supplier-stat-chip{
+            background:rgba(255,255,255,.12);
+            border-radius:999px;
+            padding:.35rem .9rem;
+            font-size:.85rem;
+            backdrop-filter:blur(4px);
+            border:1px solid rgba(255,255,255,.25);
+        }
+        .supplier-hero-icon{
+            width:56px;height:56px;
+            border-radius:18px;
+            background:rgba(255,255,255,.15);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .supplier-hero-icon i{
+            font-size:28px;
+        }
     </style>
 
-    {{-- هيدر الصفحة + زر إنشاء --}}
-    <div class="d-flex flex-wrap align-products-center justify-content-between k-header mb-3">
-        <div class="d-flex align-products-center gap-2">
-            <h4 class="mb-0">
-                <i class="mdi mdi-truck-outline me-1 text-primary"></i>
-                {{ __('pos.supplier_list') }}
-            </h4>
-            <span class="badge k-badge rounded-pill">
-                {{ $suppliers->total() }} {{ __('pos.supplier_title') }}
-            </span>
+    {{-- 🎯 هيدر الصفحة الاحترافي --}}
+    <div class="card border-0 shadow-lg mb-4 supplier-hero">
+        <div class="card-body supplier-hero-bg p-3 p-md-4">
+            <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+
+                <div class="d-flex align-items-start gap-3">
+                    <div class="supplier-hero-icon text-white">
+                        <i class="mdi mdi-truck-fast-outline"></i>
+                    </div>
+                    <div>
+                        <h3 class="mb-1 supplier-hero-title text-primary">
+                            {{ __('pos.supplier_list') }}
+                        </h3>
+                        <div class="supplier-hero-sub small">
+                            إدارة شبكة الموردين – متابعة الكود، التصنيف، الحالة، وموقع المورد في لمح البصر.
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <span class="supplier-stat-chip">
+                                <i class="mdi mdi-account-multiple-outline me-1"></i>
+                                {{ $suppliers->total() }} {{ __('pos.supplier_title') }}
+                            </span>
+                            <span class="supplier-stat-chip">
+                                <i class="mdi mdi-check-circle-outline me-1"></i>
+                                {{ __('pos.status_active') }}
+                                : {{ $suppliers->where('status','active')->count() }}
+                            </span>
+                            <span class="supplier-stat-chip">
+                                <i class="mdi mdi-tune-variant me-1"></i>
+                                {{ __('pos.filter_category') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2">
+                    <a href="{{ route('suppliers.create') }}"
+                       class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
+                        <i class="mdi mdi-plus-circle-outline me-1"></i>
+                        {{ __('pos.supplier_create') }}
+                    </a>
+                </div>
+            </div>
         </div>
-        <a href="{{ route('suppliers.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-            <i class="mdi mdi-plus me-1"></i> {{ __('pos.supplier_create') }}
-        </a>
     </div>
 
     {{-- تنبيهات --}}
@@ -41,7 +123,7 @@
     {{-- شريط الفلاتر --}}
     <div class="card border-0 shadow-sm rounded-4 mb-3 k-card">
         <div class="card-body py-3">
-            <div class="row g-2 align-products-end">
+            <div class="row g-2 align-items-end">
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label small mb-1">
                         <i class="mdi mdi-magnify text-primary me-1"></i>{{ __('pos.search_supplier') }}
@@ -138,7 +220,6 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="btn-group" role="group" aria-label="actions">
-                                        {{-- أزرار صغيرة (أيقونات فقط) --}}
                                         <a href="{{ route('suppliers.show', $row->id) }}"
                                            class="btn btn-outline-secondary btn-icon-sm"
                                            title="{{ __('pos.btn_show') }}">
@@ -181,7 +262,7 @@
                 </table>
             </div>
 
-            <div class="d-flex justify-content-between align-products-center p-3">
+            <div class="d-flex justify-content-between align-items-center p-3">
                 <small class="text-muted">
                     {{ $suppliers->firstItem() }}–{{ $suppliers->lastItem() }} / {{ $suppliers->total() }}
                 </small>
@@ -190,7 +271,7 @@
         </div>
     </div>
 
-{{-- ✅ SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function confirmDelete(id) {
@@ -206,11 +287,10 @@
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('تم الحذف!', '✅ تم الحذف  بنجاح.', 'success');
+                    Swal.fire('تم الحذف!', '✅ تم الحذف بنجاح.', 'success');
                 }
             })
         }
     </script>
-
 
 </div>

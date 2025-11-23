@@ -4,15 +4,17 @@ namespace App\Http\Livewire\offers;
 
 use Livewire\Component;
 use App\models\offers\offers as Offer;
-use Illuminate\Support\Arr;
+use App\models\General\Branch;
+use App\models\product\product as Product;
+use App\models\product\category as Category;
 
 class Manage extends Component
 {
     public ?Offer $offer = null;
 
     // حقول مترجمة
-    public $name = ['ar'=>'','en'=>''];
-    public $description = ['ar'=>'','en'=>''];
+    public $name = ['ar' => '', 'en' => ''];
+    public $description = ['ar' => '', 'en' => ''];
 
     // خصائص العرض
     public $type = 'percentage';            // percentage|fixed|bxgy|bundle
@@ -30,7 +32,7 @@ class Manage extends Component
     // النطاق الزمني
     public $start_at = null;
     public $end_at = null;
-    public $days_of_week = [];              // 1..7 (الاثنين..الأحد حسب نظامك)
+    public $days_of_week = [];              // 1..7
     public $hours_from = null;              // HH:ii
     public $hours_to = null;                // HH:ii
 
@@ -39,6 +41,11 @@ class Manage extends Component
     public $branch_ids = [];
     public $product_ids = [];
     public $category_ids = [];
+
+    // قوائم للاختيار
+    public $branches = [];
+    public $products = [];
+    public $categories = [];
 
     /* ==================== القواعد ==================== */
     protected function rules()
@@ -73,7 +80,7 @@ class Manage extends Component
             'max_discount_per_order'   => 'nullable|numeric|min:0',
         ];
 
-        if (in_array($this->type, ['percentage','fixed'])) {
+        if (in_array($this->type, ['percentage', 'fixed'])) {
             $base['discount_value'] = $this->type === 'percentage'
                 ? 'required|numeric|min:0|max:100'
                 : 'required|numeric|min:0';
@@ -106,7 +113,6 @@ class Manage extends Component
         'priority.min'               => 'الأولوية يجب ألا تقل عن 1.',
     ];
 
-    /* أسماء الحقول لرسائل أوضح */
     protected $validationAttributes = [
         'name.ar'                  => 'الاسم (عربي)',
         'name.en'                  => 'الاسم (إنجليزي)',
@@ -125,36 +131,53 @@ class Manage extends Component
     /* ==================== دورة الحياة ==================== */
     public function mount(?Offer $offer = null)
     {
+        // تحميل القوائم
+        $this->branches   = Branch::orderBy('id')->get();
+        $this->products   = Product::where('status', 'active')->orderBy('name_ar')->get();
+        $this->categories = Category::where('status', 'active')->orderBy('name')->get();
+
         if ($offer && $offer->exists) {
             $this->offer = $offer;
 
-            // تعبئة الحقـول البسيطة
+            // تعبئة الحقول البسيطة
             $this->fill($offer->only([
-                'type','discount_value','x_qty','y_qty','bundle_price','max_discount_per_order',
-                'is_stackable','priority','policy','status','start_at','end_at','days_of_week',
-                'hours_from','hours_to','sales_channel'
+                'type', 'discount_value', 'x_qty', 'y_qty', 'bundle_price',
+                'max_discount_per_order', 'is_stackable', 'priority', 'policy',
+                'status', 'start_at', 'end_at', 'days_of_week',
+                'hours_from', 'hours_to', 'sales_channel',
             ]));
 
             // الترجمات
             $this->name        = $offer->getTranslations('name') ?: $this->name;
             $this->description = $offer->getTranslations('description') ?: $this->description;
 
-            // العلاقات
-            $this->branch_ids   = $offer->branches()->pluck('branches.id')->toArray();
-            $this->product_ids  = $offer->products()->pluck('products.id')->toArray();
-            $this->category_ids = $offer->categories()->pluck('categories.id')->toArray();
+            // العلاقات (IDs فقط)
+            $this->branch_ids = $offer->branches()
+                ->pluck('branches.id')->map(fn ($v) => (int) $v)->unique()->values()->all();
+
+            $this->product_ids = $offer->products()
+                ->pluck('products.id')->map(fn ($v) => (int) $v)->unique()->values()->all();
+
+            $this->category_ids = $offer->categories()
+                ->pluck('categories.id')->map(fn ($v) => (int) $v)->unique()->values()->all();
         }
     }
 
-    /* تحديث فوري وتحقق للحقل المتغير + تصفير الحقول الخاصة بالأنواع */
+    /* تحديث فوري */
     public function updated($name, $value)
     {
-        // تحقق فوري للحقل
         $this->validateOnly($name);
 
-        // ضبط الحقول حسب نوع العرض
+        // تنظيف مصفوفات الـ IDs
+        if (in_array($name, ['branch_ids', 'product_ids', 'category_ids'], true)) {
+            $this->$name = array_values(
+                array_unique(array_map('intval', (array) $this->$name))
+            );
+        }
+
+        // تغيير نوع العرض => تصفية الحقول الخاصة
         if ($name === 'type') {
-            if (in_array($this->type, ['percentage','fixed'])) {
+            if (in_array($this->type, ['percentage', 'fixed'])) {
                 $this->x_qty = $this->y_qty = $this->bundle_price = null;
             } elseif ($this->type === 'bxgy') {
                 $this->discount_value = $this->bundle_price = null;
@@ -163,10 +186,13 @@ class Manage extends Component
             }
         }
 
-        // توحيد أيام الأسبوع = أرقام صحيحة فريدة 1..7
+        // توحيد أيام الأسبوع
         if ($name === 'days_of_week') {
             $this->days_of_week = array_values(array_unique(
-                array_filter(array_map('intval', (array) $this->days_of_week), fn($d) => $d >= 1 && $d <= 7)
+                array_filter(
+                    array_map('intval', (array) $this->days_of_week),
+                    fn ($d) => $d >= 1 && $d <= 7
+                )
             ));
         }
     }
@@ -174,22 +200,19 @@ class Manage extends Component
     /* ==================== حفظ ==================== */
     public function save()
     {
-        // تحقق أساسي
         $data = $this->validate();
 
-        // تحقق إضافي لساعات اليوم (لأن after/before لا يعمل على time)
+        // تحقق إضافي لساعات اليوم
         if ($this->hours_from && $this->hours_to && $this->hours_to < $this->hours_from) {
             $this->addError('hours_to', 'وقت النهاية يجب أن يكون بعد وقت البداية.');
             return;
         }
 
-        // تحضير المدخلات
         $attrs = array_merge($data, [
             'name'        => $this->name,
             'description' => $this->description,
         ]);
 
-        // إنشاء/تحديث
         if ($this->offer) {
             $this->offer->update($attrs);
             $offer = $this->offer->refresh();
@@ -200,63 +223,56 @@ class Manage extends Component
 
         // مزامنة العلاقات
         $offer->branches()->sync($this->branch_ids);
+
         $offer->products()->sync(
             collect($this->product_ids)
-                ->mapWithKeys(fn($id) => [(int)$id => ['min_qty' => 1]])
+                ->mapWithKeys(fn ($id) => [(int) $id => ['min_qty' => 1]])
                 ->all()
         );
+
         $offer->categories()->sync($this->category_ids);
 
         session()->flash('success', __('pos.msg_saved_ok'));
         return redirect()->route('offers.index');
     }
 
-    /* ==================== تحذيرات ديناميكية (تظهر فورًا) ==================== */
+    /* ==================== تحذيرات ديناميكية ==================== */
     public function getWarningsProperty(): array
     {
         $warn = [];
 
-        // نسبة الخصم > 100
         if ($this->type === 'percentage' && is_numeric($this->discount_value) && $this->discount_value > 100) {
             $warn[] = 'تنبيه: لا يُنصح بتحديد نسبة خصم تتجاوز 100%.';
         }
 
-        // خصم ثابت وسالب
         if ($this->type === 'fixed' && is_numeric($this->discount_value) && $this->discount_value < 0) {
             $warn[] = 'تنبيه: قيمة الخصم الثابت يجب أن تكون موجبة.';
         }
 
-        // ساعات يومية غير صحيحة
         if ($this->hours_from && $this->hours_to && $this->hours_to < $this->hours_from) {
             $warn[] = 'تحذير: وقت النهاية أقل من وقت البداية.';
         }
 
-        // نطاق زمني غير محدد + مفتوح
         if (!$this->start_at && !$this->end_at) {
             $warn[] = 'معلومة: عدم تحديد فترة زمنية يجعل العرض مفتوح المدة.';
         }
 
-        // نطاق التطبيق واسع جدًا
         if (empty($this->branch_ids) && empty($this->product_ids) && empty($this->category_ids)) {
             $warn[] = 'ملاحظة: لم يتم تحديد فروع/منتجات/فئات — سيتم تطبيق العرض على الكل.';
         }
 
-        // سياسة ودمج غير متناسقين
         if (!$this->is_stackable && $this->policy === 'largest_discount') {
             $warn[] = 'تنبيه: عند إيقاف الدمج لن يكون لسياسة "الخصم الأكبر" أي تأثير.';
         }
 
-        // BxGy بدون قيم
         if ($this->type === 'bxgy' && (empty($this->x_qty) || empty($this->y_qty))) {
             $warn[] = 'تحذير: يجب تحديد قيم X و Y لعرض BxGy.';
         }
 
-        // Bundle بدون سعر
         if ($this->type === 'bundle' && (is_null($this->bundle_price) || $this->bundle_price === '')) {
             $warn[] = 'تحذير: يجب تحديد سعر الحزمة لعرض Bundle.';
         }
 
-        // حد خصم لكل فاتورة عالي جدًا (تذكير)
         if (is_numeric($this->max_discount_per_order) && $this->max_discount_per_order > 0) {
             $warn[] = 'معلومة: تم تفعيل حد أقصى للخصم على كل فاتورة.';
         }
@@ -264,10 +280,12 @@ class Manage extends Component
         return $warn;
     }
 
-    /* ==================== العرض ==================== */
     public function render()
     {
-        // يمكنك تمرير التحذيرات للعرض عند الحاجة: ['warnings' => $this->warnings]
-        return view('livewire.offers.manage');
+        return view('livewire.offers.manage', [
+            'branches'   => $this->branches,
+            'products'   => $this->products,
+            'categories' => $this->categories,
+        ]);
     }
 }

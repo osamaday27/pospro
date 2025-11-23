@@ -19,8 +19,7 @@
         </div>
     @endif
 
-    {{-- ====== CSS (كما هو) ====== --}}
-
+    {{-- ====== CSS ====== --}}
     <style>
         :root {
             --bg: #f7fafc;
@@ -31,93 +30,136 @@
             --radius: 12px;
             --shadow: 0 1px 3px rgba(0, 0, 0, .08);
             --shadow-md: 0 6px 16px rgba(0, 0, 0, .08);
-            --sky: #0ea5e9;
-            --sky-600: #0284c7;
+            --sky: #0d6efd;
+            --sky-600: #1a5490;
             --sky-300: #7dd3fc;
-            --accent: #8b5cf6
+            --accent: #8b5cf6;
         }
 
         body {
             background: var(--bg);
-            color: var(--text)
+            color: var(--text);
         }
 
+        /* 🎯 هيرو أزرق موحّد */
         .hero {
             position: relative;
             border-radius: 16px;
             overflow: hidden;
             margin: 10px 0 14px;
-            border: 1px solid var(--border);
-            background: radial-gradient(800px 400px at 100% -20%, rgba(255, 255, 255, .35) 0%, transparent 70%), linear-gradient(135deg, var(--sky) 0%, var(--sky-600) 100%);
+            border: 1px solid rgba(255, 255, 255, .12);
+            background:
+                radial-gradient(700px 340px at 110% -20%, rgba(255, 255, 255, .32) 0%, transparent 65%),
+                radial-gradient(520px 280px at -10% 120%, rgba(13, 202, 240, .24) 0%, transparent 60%),
+                linear-gradient(135deg, var(--sky) 0%, var(--sky-600) 100%);
             color: #fff;
-            box-shadow: var(--shadow-md)
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero::before,
+        .hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+            opacity: .18;
+        }
+
+        .hero::before {
+            width: 220px;
+            height: 220px;
+            background: #fff;
+            top: -70px;
+            right: -40px;
+        }
+
+        .hero::after {
+            width: 180px;
+            height: 180px;
+            background: rgba(13, 202, 240, .8);
+            bottom: -70px;
+            left: -40px;
         }
 
         .hero-inner {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 18px
+            padding: 16px 18px;
+            z-index: 1;
         }
 
         .hero-title {
             display: flex;
             align-items: center;
-            gap: 12px
+            gap: 14px;
         }
 
         .hero-title i {
-            background: rgba(255, 255, 255, .18);
-            border: 1px solid rgba(255, 255, 255, .25);
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, .3);
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
             display: inline-flex;
             align-items: center;
-            justify-content: center
+            justify-content: center;
+            font-size: 1.2rem;
         }
 
         .hero h1 {
             margin: 0;
             font-size: 1.15rem;
-            font-weight: 800
+            font-weight: 800;
+            letter-spacing: .03em;
         }
 
         .hero-sub {
-            opacity: .95;
+            opacity: .96;
             font-size: .85rem;
-            margin-top: 2px
+            margin-top: 2px;
         }
 
         .hero-actions {
             display: flex;
             gap: 8px;
-            align-items: center
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
         }
 
         .hero .btn-ghost {
-            background: rgba(255, 255, 255, .15);
+            background: rgba(255, 255, 255, .16);
             color: #fff;
-            border: 1px solid rgba(255, 255, 255, .25);
-            padding: .45rem .8rem;
-            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, .3);
+            padding: .45rem .9rem;
+            border-radius: 999px;
             font-size: .85rem;
-            font-weight: 600
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
         }
 
         .hero .btn-ghost:hover {
-            background: rgba(255, 255, 255, .22)
+            background: rgba(255, 255, 255, .24);
         }
 
         .hero .stat {
-            display: flex;
-            gap: 10px;
+            display: inline-flex;
+            gap: 8px;
             align-items: center;
-            padding: .35rem .6rem;
+            padding: .35rem .8rem;
             border-radius: 999px;
-            background: rgba(255, 255, 255, .14);
-            border: 1px solid rgba(255, 255, 255, .25);
-            font-size: .8rem
+            background: rgba(15, 23, 42, .18);
+            border: 1px solid rgba(255, 255, 255, .28);
+            font-size: .8rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero .stat i {
+            opacity: .9;
         }
 
         .toolbar {
@@ -126,7 +168,7 @@
             border-radius: var(--radius);
             box-shadow: var(--shadow);
             padding: 12px 14px;
-            margin-bottom: 12px
+            margin-bottom: 12px;
         }
 
         .toolbar .form-control,
@@ -135,37 +177,37 @@
             padding: .35rem .7rem;
             font-size: .9rem;
             border: 1px solid var(--border);
-            border-radius: 10px
+            border-radius: 10px;
         }
 
         .toolbar .form-control:focus,
         .toolbar .form-select:focus {
             border-color: var(--sky);
-            box-shadow: 0 0 0 3px rgba(14, 165, 233, .15)
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, .18);
         }
 
         .toolbar .input-group-text {
             font-size: .85rem;
             background: #f8fafc;
             border: 1px solid var(--border);
-            color: var(--muted)
+            color: var(--muted);
         }
 
         .small-note {
             font-size: .75rem;
             color: var(--muted);
-            margin-top: 4px
+            margin-top: 4px;
         }
 
         .pos-grid {
             display: grid;
             grid-template-columns: 1fr 420px;
-            gap: 14px
+            gap: 14px;
         }
 
         @media(max-width:992px) {
             .pos-grid {
-                grid-template-columns: 1fr
+                grid-template-columns: 1fr;
             }
         }
 
@@ -173,11 +215,11 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            box-shadow: var(--shadow)
+            box-shadow: var(--shadow);
         }
 
         .panel-body {
-            padding: 14px
+            padding: 14px;
         }
 
         .chips {
@@ -185,7 +227,7 @@
             gap: 8px;
             overflow: auto;
             padding: 4px 0 10px;
-            margin-bottom: 4px
+            margin-bottom: 4px;
         }
 
         .chip {
@@ -196,23 +238,23 @@
             font-size: .8rem;
             white-space: nowrap;
             cursor: pointer;
-            transition: .18s
+            transition: .18s;
         }
 
         .chip:hover {
             background: #f8fafc;
-            border-color: var(--sky-300)
+            border-color: var(--sky-300);
         }
 
         .chip.active {
             background: var(--sky);
             color: #fff;
-            border-color: var(--sky)
+            border-color: var(--sky);
         }
 
         .dim {
             opacity: .45;
-            pointer-events: none
+            pointer-events: none;
         }
 
         .products-grid {
@@ -221,7 +263,7 @@
             gap: 10px;
             max-height: 55vh;
             overflow: auto;
-            padding: 4px
+            padding: 4px;
         }
 
         .product-card {
@@ -234,13 +276,13 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            overflow: hidden
+            overflow: hidden;
         }
 
         .product-card:hover {
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
-            border-color: var(--sky-300)
+            border-color: var(--sky-300);
         }
 
         .product-card::before {
@@ -250,7 +292,7 @@
             left: 0;
             right: 0;
             height: 3px;
-            background: linear-gradient(90deg, var(--sky), var(--accent))
+            background: linear-gradient(90deg, var(--sky), var(--accent));
         }
 
         .product-thumb {
@@ -263,7 +305,7 @@
             color: var(--sky-600);
             font-size: 1.5rem;
             margin-bottom: 8px;
-            overflow: hidden
+            overflow: hidden;
         }
 
         .product-name {
@@ -271,7 +313,7 @@
             font-weight: 700;
             color: var(--text);
             margin-bottom: 4px;
-            line-height: 1.25
+            line-height: 1.25;
         }
 
         .product-meta {
@@ -279,13 +321,13 @@
             justify-content: space-between;
             font-size: .8rem;
             color: var(--muted);
-            margin-top: auto
+            margin-top: auto;
         }
 
         .cart-items {
             max-height: 52vh;
             overflow: auto;
-            padding-right: 4px
+            padding-right: 4px;
         }
 
         .cart-item {
@@ -293,14 +335,14 @@
             gap: 10px;
             border-bottom: 1px dashed var(--border);
             padding: 10px 0;
-            transition: .18s
+            transition: .18s;
         }
 
         .cart-item:hover {
             background: #f8fafc;
             margin: 0 -8px;
             padding: 10px 8px;
-            border-radius: 10px
+            border-radius: 10px;
         }
 
         .cart-thumb {
@@ -312,13 +354,13 @@
             align-items: center;
             justify-content: center;
             color: var(--sky-600);
-            overflow: hidden
+            overflow: hidden;
         }
 
         .cart-name {
             font-weight: 700;
             font-size: .9rem;
-            margin-bottom: 2px
+            margin-bottom: 2px;
         }
 
         .price-badge {
@@ -328,7 +370,7 @@
             font-size: .8rem;
             background: var(--card);
             color: var(--sky-600);
-            font-weight: 700
+            font-weight: 700;
         }
 
         .qty-btn {
@@ -340,13 +382,13 @@
             color: var(--text);
             display: flex;
             align-items: center;
-            justify-content: center
+            justify-content: center;
         }
 
         .qty-btn:hover {
             background: var(--sky);
             color: #fff;
-            border-color: var(--sky)
+            border-color: var(--sky);
         }
 
         .summary {
@@ -354,7 +396,7 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 14px;
-            margin-top: 12px
+            margin-top: 12px;
         }
 
         .summary-row {
@@ -363,7 +405,7 @@
             font-size: .9rem;
             margin-bottom: 8px;
             padding-bottom: 6px;
-            border-bottom: 1px dashed var(--border)
+            border-bottom: 1px dashed var(--border);
         }
 
         .btn-primary {
@@ -372,11 +414,11 @@
             border: none;
             border-radius: 10px;
             padding: .5rem 1rem;
-            font-weight: 700
+            font-weight: 700;
         }
 
         .btn-primary:hover {
-            background: var(--sky-600)
+            background: var(--sky-600);
         }
 
         .btn-outline {
@@ -385,11 +427,11 @@
             color: var(--text);
             border-radius: 10px;
             padding: .45rem .9rem;
-            font-weight: 600
+            font-weight: 600;
         }
 
         .btn-outline:hover {
-            border-color: var(--sky-300)
+            border-color: var(--sky-300);
         }
     </style>
 
@@ -397,10 +439,12 @@
     <div class="hero">
         <div class="hero-inner">
             <div class="hero-title">
-                <i class="mdi mdi-clipboard-list-outline"></i>
+                <i class="mdi mdi-cash-register"></i>
                 <div>
-                    <h1>{{ __('pos.sales_management') }}</h1>
-                    <div class="hero-sub">{{ __('pos.modern_fast_interface') }}</div>
+                    <h1 style="color:white;">{{ __('pos.sales_management') }}</h1>
+                    <div class="hero-sub">
+                        {{ __('pos.modern_fast_interface') }}
+                    </div>
                 </div>
             </div>
             <div class="hero-actions">
@@ -412,11 +456,11 @@
                     <i class="fa-solid fa-list"></i> {{ __('pos.sales_list') }}
                 </a>
                 <button class="btn-ghost" type="button" data-bs-toggle="modal" data-bs-target="#orderPreviewModal"
-                    {{ empty($warehouse_id) || empty($rows) ? 'disabled' : '' }}>
+                        {{ empty($warehouse_id) || empty($rows) ? 'disabled' : '' }}>
                     <i class="fa-regular fa-eye"></i> {{ __('pos.preview_order') }}
                 </button>
                 <button class="btn-ghost" type="button" onclick="printOrder()"
-                    {{ empty($warehouse_id) || empty($rows) ? 'disabled' : '' }}>
+                        {{ empty($warehouse_id) || empty($rows) ? 'disabled' : '' }}>
                     <i class="fa-solid fa-print"></i> {{ __('pos.print') }}
                 </button>
             </div>
@@ -431,7 +475,7 @@
                 <div class="input-group">
                     <span class="input-group-text"><i class="fa-solid fa-barcode"></i></span>
                     <input type="text" class="form-control" placeholder="{{ __('pos.barcode_search_ph') }}"
-                        wire:model.defer="barcode" wire:keydown.enter.prevent="addByBarcode">
+                           wire:model.defer="barcode" wire:keydown.enter.prevent="addByBarcode">
                 </div>
                 <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
             </div>
@@ -441,10 +485,9 @@
                 <div class="input-group {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
                     <input type="text" class="form-control" placeholder="{{ __('pos.product_search_ph') }}"
-                        wire:model.debounce.350ms="filterProductText" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                           wire:model.debounce.350ms="filterProductText" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                 </div>
-                                <div class="small-note">{{ __('pos.hint_product_enter') }}</div>
-
+                <div class="small-note">{{ __('pos.hint_product_enter') }}</div>
             </div>
 
             {{-- المخزن + العميل --}}
@@ -456,13 +499,13 @@
                             <span class="input-group-text"><i class="fa-solid fa-warehouse"></i></span>
 
                             <input type="text" class="form-control"
-                                placeholder="{{ __('pos.search_warehouse_ph') }}" list="dl-warehouses"
-                                wire:model.lazy="warehouseSearch" wire:change="selectWarehouseUnified"
-                                wire:blur="selectWarehouseUnified">
+                                   placeholder="{{ __('pos.search_warehouse_ph') }}" list="dl-warehouses"
+                                   wire:model.lazy="warehouseSearch" wire:change="selectWarehouseUnified"
+                                   wire:blur="selectWarehouseUnified">
 
                             @if (!empty($warehouseSearch))
                                 <button class="btn btn-outline-secondary" type="button" title="{{ __('pos.clear') }}"
-                                    wire:click="$set('warehouseSearch',''); $set('warehouse_id', null)">
+                                        wire:click="$set('warehouseSearch',''); $set('warehouse_id', null)">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
                             @endif
@@ -486,7 +529,7 @@
                         <div class="input-group">
                             <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
                             <select class="form-select" wire:model="customer_id"
-                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 <option value="">{{ __('pos.customer_optional') }}</option>
                                 @foreach ($customers as $c)
                                     <option value="{{ $c->id }}">{{ $this->jsonName($c->name) }}</option>
@@ -494,7 +537,7 @@
                             </select>
                         </div>
                         <input type="text" class="form-control mt-2" placeholder="{{ __('pos.new_customer_now') }}"
-                            wire:model.defer="new_customer_name" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                               wire:model.defer="new_customer_name" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                         <div class="small-note">{{ __('pos.new_customer_hint') }}</div>
                     </div>
                 </div>
@@ -519,7 +562,7 @@
 
                     @foreach ($categories as $cat)
                         <div class="chip {{ (int) $activeCategoryId === (int) $cat->id ? 'active' : '' }}"
-                            wire:click="selectCategory({{ $cat->id }})">
+                             wire:click="selectCategory({{ $cat->id }})">
                             {{ $this->jsonName($cat->name) }}
                         </div>
                     @endforeach
@@ -542,12 +585,12 @@
 
                         @if ($passCat && $match)
                             <div class="product-card" wire:click="addProductToCart({{ $p->id }})"
-                                title="{{ __('pos.add_to_cart') }}">
+                                 title="{{ __('pos.add_to_cart') }}">
                                 <div class="product-thumb">
                                     @if ($img)
                                         <img src="{{ $img }}" alt="{{ $pname }}"
-                                            style="width:100%;height:100%;object-fit:cover;border-radius:10px"
-                                            onerror="this.style.display='none'">
+                                             style="width:100%;height:100%;object-fit:cover;border-radius:10px"
+                                             onerror="this.style.display='none'">
                                     @else
                                         <i class="fa-solid fa-box-open"></i>
                                     @endif
@@ -577,7 +620,7 @@
                     </div>
                     <div class="col-6">
                         <input type="text" class="form-control form-control-sm"
-                            placeholder="{{ __('pos.note') }}" wire:model.defer="notes_ar">
+                               placeholder="{{ __('pos.note') }}" wire:model.defer="notes_ar">
                     </div>
                 </div>
 
@@ -587,7 +630,7 @@
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.payment_method') }}</label>
                             <select class="form-select form-select-sm" wire:model="payment_method"
-                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 <option value="cash">{{ __('pos.pm_cash') }}</option>
                                 <option value="card">{{ __('pos.pm_card') }} (Visa)</option>
                                 <option value="instapay">{{ __('pos.pm_instapay') }}</option>
@@ -597,7 +640,7 @@
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.currency') }}</label>
                             <select class="form-select form-select-sm" wire:model="currency_id"
-                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 @foreach ($currencies as $cur)
                                     <option value="{{ $cur->id }}">{{ $cur->name }} ({{ $cur->symbol }})
                                     </option>
@@ -607,7 +650,7 @@
                         <div class="col-12">
                             <label class="small mb-1">{{ __('pos.treasury') }}</label>
                             <select class="form-select form-select-sm" wire:model="finance_settings_id"
-                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 @foreach ($finSettings as $fs)
                                     <option value="{{ $fs->id }}">{{ $fs->name }} — {{ __('pos.branch') }}
                                         #{{ $fs->branch_id }}</option>
@@ -623,11 +666,11 @@
                         <div class="col-8">
                             <label class="small mb-1">{{ __('pos.coupon_code') }}</label>
                             <input type="text" class="form-control form-control-sm" wire:model.defer="coupon_code"
-                                placeholder="ABC123" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                   placeholder="ABC123" {{ empty($warehouse_id) ? 'disabled' : '' }}>
                         </div>
                         <div class="col-4">
                             <button type="button" class="btn btn-outline w-100" wire:click="applyCoupon"
-                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 {{ __('pos.apply') }}
                             </button>
                         </div>
@@ -660,8 +703,8 @@
                                 @php $rimg = $r['preview']['image'] ?? null; @endphp
                                 @if ($rimg)
                                     <img src="{{ $rimg }}" alt=""
-                                        style="width:100%;height:100%;object-fit:cover;border-radius:10px"
-                                        onerror="this.style.display='none'">
+                                         style="width:100%;height:100%;object-fit:cover;border-radius:10px"
+                                         onerror="this.style.display='none'">
                                 @else
                                     <i class="fa-solid fa-box"></i>
                                 @endif
@@ -687,8 +730,8 @@
 
                                 <div class="d-flex align-items-center gap-2 mt-1">
                                     <select class="form-select form-select-sm" style="width:auto"
-                                        wire:model="rows.{{ $i }}.unit_id"
-                                        wire:change="rowUnitChanged({{ $i }})">
+                                            wire:model="rows.{{ $i }}.unit_id"
+                                            wire:change="rowUnitChanged({{ $i }})">
                                         @foreach ($r['unit_options'] ?? [] as $uid => $uname)
                                             <option value="{{ $uid }}">{{ $uname }}</option>
                                         @endforeach
@@ -707,20 +750,20 @@
                             <div class="d-flex align-items-center gap-2">
                                 {{-- زرار إنقاص --}}
                                 <button type="button" class="qty-btn"
-                                    wire:click="decQty({{ $i }})">-</button>
+                                        wire:click="decQty({{ $i }})">-</button>
 
                                 {{-- إدخال يدوي للكمية --}}
                                 <input type="number" class="form-control form-control-sm"
-                                    style="width: 90px; text-align:center" step="0.01" min="0.01"
-                                    wire:model.lazy="rows.{{ $i }}.qty">
+                                       style="width: 90px; text-align:center" step="0.01" min="0.01"
+                                       wire:model.lazy="rows.{{ $i }}.qty">
 
                                 {{-- زرار زيادة --}}
                                 <button type="button" class="qty-btn"
-                                    wire:click="incQty({{ $i }})">+</button>
+                                        wire:click="incQty({{ $i }})">+</button>
 
                                 {{-- حذف السطر --}}
                                 <button class="btn-outline btn btn-sm" type="button"
-                                    wire:click="removeRow({{ $i }})" title="{{ __('pos.delete') }}">
+                                        wire:click="removeRow({{ $i }})" title="{{ __('pos.delete') }}">
                                     <i class="mdi mdi-delete-outline text-danger"></i>
                                 </button>
                             </div>
@@ -741,7 +784,7 @@
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.discount') }}</span>
                         <input type="number" step="0.01" class="form-control form-control-sm"
-                            style="width:120px" wire:model.lazy="discount">
+                               style="width:120px" wire:model.lazy="discount">
                     </div>
 
                     @if ($coupon_value > 0)
@@ -754,7 +797,7 @@
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.tax') }}</span>
                         <input type="number" step="0.01" class="form-control form-control-sm"
-                            style="width:120px" wire:model.lazy="tax">
+                               style="width:120px" wire:model.lazy="tax">
                     </div>
 
                     <div class="summary-row">
@@ -765,7 +808,7 @@
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.amount_paid') }}</span>
                         <input type="number" step="0.01" class="form-control form-control-sm"
-                            style="width:140px" wire:model.debounce.400ms="amount_paid">
+                               style="width:140px" wire:model.debounce.400ms="amount_paid">
                     </div>
 
                     <div class="summary-row">
@@ -775,9 +818,9 @@
 
                     <div class="d-grid mt-2">
                         <button class="btn btn-primary" type="submit" wire:loading.attr="disabled"
-                            {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
                             <span wire:loading wire:target="save"
-                                class="spinner-border spinner-border-sm me-1"></span>
+                                  class="spinner-border spinner-border-sm me-1"></span>
                             <i class="fa-regular fa-floppy-disk me-1"></i>
                             {{ $pos_id ? __('pos.update_btn') : __('pos.save_finish') }}
                         </button>
@@ -802,7 +845,7 @@
                         <i class="fa-solid fa-receipt me-1"></i>{{ __('pos.order_preview') }}
                     </h6>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="{{ __('pos.close') }}"></button>
+                            aria-label="{{ __('pos.close') }}"></button>
                 </div>
 
                 <div class="modal-body">

@@ -49,7 +49,7 @@ class Index extends Component
                   ->orWhere('name->ar','like',"%{$this->search}%")
                   ->orWhere('name->en','like',"%{$this->search}%");
             })
-            ->when($this->filter_category, fn($q)=>$q->where('supplier_category_id',$this->filter_category))
+            ->when($this->filter_category, fn($q)=>$q->where('category_id',$this->filter_category))
             ->when($this->filter_governorate, fn($q)=>$q->where('governorate_id',$this->filter_governorate))
             ->when($this->filter_city, fn($q)=>$q->where('city_id',$this->filter_city))
             ->when($this->filter_status, fn($q)=>$q->where('status',$this->filter_status))

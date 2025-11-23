@@ -14,6 +14,10 @@
         </div>
     @endif
 
+    @php
+        $locale = app()->getLocale();
+    @endphp
+
     <style>
         :root{
             --accent:#0d6efd;      /* primary */
@@ -53,6 +57,19 @@
         .days-grid{ display:grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap:.35rem; }
         @media (max-width: 767.98px){ .days-grid{ grid-template-columns: repeat(3, minmax(0,1fr)); } }
         .days-grid .form-check{ background:#fafbfc; border:1px solid var(--card-brd); padding:.35rem .5rem; border-radius:.75rem }
+
+        /* Grid/box للفروع والمنتجات والفئات */
+        .scope-grid{
+            max-height: 220px;
+            overflow-y: auto;
+            border:1px solid var(--card-brd);
+            border-radius:.75rem;
+            padding:.4rem .6rem;
+            background:#fafbfc;
+        }
+        .scope-grid .form-check{
+            margin-bottom:.2rem;
+        }
     </style>
 
     {{-- ====== عنوان علوي ثابت + زر حفظ زجاجي ====== --}}
@@ -288,7 +305,6 @@
                         <div class="col-12">
                             <label class="form-label fw-bold"><i class="mdi mdi-calendar-week-outline"></i> أيام الأسبوع</label>
                             @php
-                                // ترقيم الإثنين=1 .. الأحد=7 (عدّل الترتيب لو نظامك مختلف)
                                 $daysMap = [
                                     1 => 'الإثنين', 2 => 'الثلاثاء', 3 => 'الأربعاء',
                                     4 => 'الخميس', 5 => 'الجمعة', 6 => 'السبت', 7 => 'الأحد'
@@ -311,17 +327,28 @@
                             @error('days_of_week.*') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
-                        {{-- ====== نطاق التطبيق: فروع/منتجات/فئات ====== --}}
+                        {{-- ====== نطاق التطبيق: فروع/منتجات/فئات (Checkbox) ====== --}}
                         <div class="col-12"><div class="section-title"><i class="mdi mdi-crosshairs-gps me-1"></i> النطاق</div></div>
 
+                        {{-- الفروع --}}
                         <div class="col-md-4">
                             <label class="form-label fw-bold">الفروع</label>
-                            <select class="form-select" multiple wire:model="branch_ids">
-                                {{-- مرّر $branches من الكومبوننت/الكنترولر إن توفر --}}
+                            <div class="scope-grid">
                                 @foreach(($branches ?? []) as $b)
-                                    <option value="{{ $b->id }}">{{ $b->name }}</option>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="branch_{{ $b->id }}"
+                                               value="{{ $b->id }}"
+                                               wire:model="branch_ids">
+                                        <label class="form-check-label small" for="branch_{{ $b->id }}">
+                                            {{ $b->name }}
+                                        </label>
+                                    </div>
                                 @endforeach
-                            </select>
+                                @if(empty($branches) || count($branches) === 0)
+                                    <div class="small text-muted">لا توجد فروع متاحة.</div>
+                                @endif
+                            </div>
                             <div class="mt-1 preview-chip">
                                 <i class="mdi mdi-store-outline"></i>
                                 @if(empty($branch_ids)) {{ __('pos.all') ?? 'الكل' }} @else {{ count($branch_ids) }} مختار @endif
@@ -329,13 +356,25 @@
                             <small class="help">اتركه فارغًا لتطبيق العرض على كل الفروع.</small>
                         </div>
 
+                        {{-- المنتجات --}}
                         <div class="col-md-4">
                             <label class="form-label fw-bold">المنتجات</label>
-                            <select class="form-select" multiple wire:model="product_ids">
+                            <div class="scope-grid">
                                 @foreach(($products ?? []) as $p)
-                                    <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="product_{{ $p->id }}"
+                                               value="{{ $p->id }}"
+                                               wire:model="product_ids">
+                                        <label class="form-check-label small" for="product_{{ $p->id }}">
+                                            {{ $locale === 'ar' ? $p->name_ar : $p->name_en }}
+                                        </label>
+                                    </div>
                                 @endforeach
-                            </select>
+                                @if(empty($products) || count($products) === 0)
+                                    <div class="small text-muted">لا توجد منتجات متاحة.</div>
+                                @endif
+                            </div>
                             <div class="mt-1 preview-chip">
                                 <i class="mdi mdi-cube-outline"></i>
                                 @if(empty($product_ids)) {{ __('pos.all') ?? 'الكل' }} @else {{ count($product_ids) }} مختار @endif
@@ -343,13 +382,25 @@
                             <small class="help">اتركه فارغًا لتطبيق العرض على كل المنتجات أو استخدم الفئات.</small>
                         </div>
 
+                        {{-- الفئات --}}
                         <div class="col-md-4">
                             <label class="form-label fw-bold">الفئات</label>
-                            <select class="form-select" multiple wire:model="category_ids">
+                            <div class="scope-grid">
                                 @foreach(($categories ?? []) as $c)
-                                    <option value="{{ $c->id }}">{{ $c->name }}</option>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox"
+                                               id="category_{{ $c->id }}"
+                                               value="{{ $c->id }}"
+                                               wire:model="category_ids">
+                                        <label class="form-check-label small" for="category_{{ $c->id }}">
+                                            {{ $c->name }}
+                                        </label>
+                                    </div>
                                 @endforeach
-                            </select>
+                                @if(empty($categories) || count($categories) === 0)
+                                    <div class="small text-muted">لا توجد فئات متاحة.</div>
+                                @endif
+                            </div>
                             <div class="mt-1 preview-chip">
                                 <i class="mdi mdi-shape-outline"></i>
                                 @if(empty($category_ids)) {{ __('pos.all') ?? 'الكل' }} @else {{ count($category_ids) }} مختار @endif
@@ -360,7 +411,10 @@
                         {{-- ====== الوصف ====== --}}
                         <div class="col-12">
                             <label class="form-label fw-bold"><i class="mdi mdi-text-long"></i> {{ __('pos.description') }}</label>
-                            <textarea class="form-control mb-1" wire:model.lazy="description.{{ app()->getLocale() }}" rows="3" placeholder="{{ __('pos.ph_description') }}"></textarea>
+                            <textarea class="form-control mb-1"
+                                      wire:model.lazy="description.{{ app()->getLocale() }}"
+                                      rows="3"
+                                      placeholder="{{ __('pos.ph_description') }}"></textarea>
                             <div class="mt-1 preview-chip">
                                 <i class="mdi mdi-eye-outline"></i> {{ $description[app()->getLocale()] ?? __('pos.no_value') }}
                             </div>

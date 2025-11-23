@@ -109,6 +109,7 @@
             color:var(--accent);
         }
 
+        /* 🔷 الكروت مربعة ومتساوية + الأيقونات في المنتصف */
         .tile {
             position: relative;
             background: #fff;
@@ -118,6 +119,11 @@
             height: 100%;
             box-shadow: var(--tile-shadow);
             transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
         }
 
         .tile:hover {
@@ -127,8 +133,8 @@
         }
 
         .tile-icon {
-            width: 62px;
-            height: 62px;
+            width: 80px;
+            height: 80px;
             border-radius: 18px;
             display: flex;
             align-items: center;
@@ -138,7 +144,7 @@
             box-shadow:
                 inset 0 1px 0 rgba(255, 255, 255, .9),
                 0 6px 18px rgba(25, 113, 255, .08);
-            margin-bottom: 10px;
+            margin: 0 auto 10px; /* ✅ الأيقونة في المنتصف أفقياً */
         }
 
         .tile-icon i {
@@ -157,6 +163,10 @@
             color: var(--title-muted);
             font-size: .9rem;
             margin-bottom: .75rem;
+        }
+
+        .tile-actions {
+            margin-top: auto; /* يخلي الزر في آخر الكارت مع الحفاظ على التساوي */
         }
 
         .tile-actions .btn {
@@ -180,6 +190,7 @@
 
                 {{-- Header --}}
                 <div class="hub-header">
+
                     <div>
                         <div class="hub-heading">
                             <div class="hub-heading-icon">
@@ -207,15 +218,17 @@
 
                     {{-- إعدادات الأماكن --}}
                     <div class="col-xxl-4 col-lg-4 col-md-6">
-                        <div class="tile text-center h-100">
-                            <div class="tile-icon">
-                                <i class="mdi mdi-map-marker-radius-outline"></i>
-                            </div>
-                            <div class="tile-title">
-                                {{ trans('settings_trans.Place_settings') }}
-                            </div>
-                            <div class="tile-sub">
-                                {{ trans('settings_trans.system_settings') }}
+                        <div class="tile h-100">
+                            <div>
+                                <div class="tile-icon">
+                                    <i class="mdi mdi-map-marker-radius-outline"></i>
+                                </div>
+                                <div class="tile-title">
+                                    {{ trans('settings_trans.Place_settings') }}
+                                </div>
+                                <div class="tile-sub">
+                                    {{ trans('settings_trans.system_settings') }}
+                                </div>
                             </div>
                             <div class="tile-actions">
                                 <a href="{{ url('/' . $page='places_settings') }}" class="btn btn-primary">
@@ -228,15 +241,18 @@
 
                     {{-- إعدادات العملات --}}
                     <div class="col-xxl-4 col-lg-4 col-md-6">
-                        <div class="tile text-center h-100">
-                            <div class="tile-icon">
-                                <i class="mdi mdi-currency-usd-circle-outline"></i>
-                            </div>
-                            <div class="tile-title">
-                                {{ trans('settings_trans.currency_settings') }}
-                            </div>
-                            <div class="tile-sub">
-                                {{ __('إدارة العملات والعملة الافتراضية') }}
+                        <div class="tile h-100">
+                            <div>
+                                <div class="tile-icon">
+                                    {{-- 🔁 أيقونة جديدة للعملات --}}
+                                    <i class="mdi mdi-cash-multiple"></i>
+                                </div>
+                                <div class="tile-title">
+                                    {{ trans('settings_trans.currency_settings') }}
+                                </div>
+                                <div class="tile-sub">
+                                    {{ __('إدارة العملات والعملة الافتراضية') }}
+                                </div>
                             </div>
                             <div class="tile-actions">
                                 <a href="{{ url('/' . $page='currencies') }}" class="btn btn-primary">
@@ -249,15 +265,17 @@
 
                     {{-- إعدادات الوحدات --}}
                     <div class="col-xxl-4 col-lg-4 col-md-6">
-                        <div class="tile text-center h-100">
-                            <div class="tile-icon">
-                                <i class="mdi mdi-ruler-square-compass"></i>
-                            </div>
-                            <div class="tile-title">
-                                {{ trans('settings_trans.units_settings') }}
-                            </div>
-                            <div class="tile-sub">
-                                {{ __('إدارة وحدات القياس وربطها بالأصناف') }}
+                        <div class="tile h-100">
+                            <div>
+                                <div class="tile-icon">
+                                    <i class="mdi mdi-ruler-square-compass"></i>
+                                </div>
+                                <div class="tile-title">
+                                    {{ trans('settings_trans.units_settings') }}
+                                </div>
+                                <div class="tile-sub">
+                                    {{ __('إدارة وحدات القياس وربطها بالأصناف') }}
+                                </div>
                             </div>
                             <div class="tile-actions">
                                 <a href="{{ route('units.index') }}" class="btn btn-primary">
@@ -268,18 +286,43 @@
                         </div>
                     </div>
 
+                    {{-- إعدادات الفروع --}}
+                    <div class="col-xxl-4 col-lg-4 col-md-6">
+                        <div class="tile h-100">
+                            <div>
+                                <div class="tile-icon">
+                                    <i class="mdi mdi-store-outline"></i>
+                                </div>
+                                <div class="tile-title">
+                                    {{ trans('settings_trans.branches_settings') }}
+                                </div>
+                                <div class="tile-sub">
+                                    {{ __('إدارة الفروع والمخازن') }}
+                                </div>
+                            </div>
+                            <div class="tile-actions">
+                                <a href="{{ route('branches.index') }}" class="btn btn-primary">
+                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
+                                    {{ trans('settings_trans.Go_to_settings_now') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- لو حبيت ترجع الجنسيات/إعدادات عامة بعدين، تقدر تضيف نفس الـ tile هنا بنفس الشكل --}}
                     {{--
                     <div class="col-xxl-4 col-lg-4 col-md-6">
-                        <div class="tile text-center h-100">
-                            <div class="tile-icon">
-                                <i class="mdi mdi-earth"></i>
-                            </div>
-                            <div class="tile-title">
-                                {{ trans('settings_trans.nationalities_settings') }}
-                            </div>
-                            <div class="tile-sub">
-                                {{ __('إدارة الجنسيات والبلدان') }}
+                        <div class="tile h-100">
+                            <div>
+                                <div class="tile-icon">
+                                    <i class="mdi mdi-earth"></i>
+                                </div>
+                                <div class="tile-title">
+                                    {{ trans('settings_trans.nationalities_settings') }}
+                                </div>
+                                <div class="tile-sub">
+                                    {{ __('إدارة الجنسيات والبلدان') }}
+                                </div>
                             </div>
                             <div class="tile-actions">
                                 <a href="{{ url('/' . $page='nationalities_settings') }}" class="btn btn-primary">

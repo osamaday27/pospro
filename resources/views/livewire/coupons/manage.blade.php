@@ -45,6 +45,18 @@
         .help{font-size:.8rem;color:var(--muted)}
         .badge-soft{ border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.15); color:#fff }
         .input-group-text{ background:#fff; border-color: var(--card-brd) }
+
+        .options-grid{
+            display:grid;
+            grid-template-columns: repeat(auto-fill,minmax(160px,1fr));
+            gap:.35rem;
+        }
+        .options-grid .form-check{
+            border:1px solid var(--card-brd);
+            border-radius:.75rem;
+            padding:.35rem .5rem;
+            background:#fafbfc;
+        }
     </style>
 
     {{-- ====== عنوان علوي ثابت + زر حفظ زجاجي ====== --}}
@@ -206,43 +218,52 @@
                             <small class="help">{{ __('pos.hint_stackable') }}</small>
                         </div>
 
-                        {{-- نطاق التطبيق (اختياري) --}}
+                        {{-- نطاق التطبيق (Checkboxes) --}}
                         <div class="col-12">
                             <hr class="text-muted" />
                         </div>
 
+                        {{-- الفروع كـ Checkboxes --}}
                         <div class="col-md-6">
                             <label class="form-label fw-bold">{{ __('pos.branches') ?? 'الفروع' }}</label>
-                            <select class="form-select" multiple wire:model="branch_ids">
-                                @foreach(($branches ?? []) as $b)
-                                    <option value="{{ $b->id }}">{{ $b->name }}</option>
-                                @endforeach
-                            </select>
-                            <div class="mt-1 preview-chip"><i class="mdi mdi-store-outline"></i>
+
+                            @if(isset($branches) && $branches->count())
+                                <div class="options-grid">
+                                    @foreach($branches as $b)
+                                        <div class="form-check">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   id="branch_{{ $b->id }}"
+                                                   value="{{ $b->id }}"
+                                                   wire:model="branch_ids">
+                                            <label class="form-check-label small" for="branch_{{ $b->id }}">
+                                                {{ $b->name }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="text-muted small">لا توجد فروع متاحة.</div>
+                            @endif
+
+                            <div class="mt-1 preview-chip">
+                                <i class="mdi mdi-store-outline"></i>
                                 @if(empty($branch_ids)) {{ __('pos.all') ?? 'الكل' }} @else {{ count($branch_ids) }} مختار @endif
                             </div>
                             <small class="help">اتركه فارغًا لتطبيق الكوبون على كل الفروع.</small>
+                            @error('branch_ids.*') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-bold">{{ __('pos.customers') ?? 'العملاء' }}</label>
-                            <select class="form-select" multiple wire:model="customer_ids">
-                                @foreach(($customers ?? []) as $c)
-                                    <option value="{{ $c->id }}">{{ $c->name ?? $c->email }}</option>
-                                @endforeach
-                            </select>
-                            <div class="mt-1 preview-chip"><i class="mdi mdi-account-group-outline"></i>
-                                @if(empty($customer_ids)) {{ __('pos.all') ?? 'الكل' }} @else {{ count($customer_ids) }} مختار @endif
-                            </div>
-                            <small class="help">اتركه فارغًا ليكون متاحًا لجميع العملاء.</small>
-                        </div>
-
+                        
                         {{-- الوصف --}}
                         <div class="col-12">
                             <label class="form-label fw-bold"><i class="mdi mdi-text-long"></i> {{ __('pos.description') }}</label>
-                            <textarea class="form-control mb-1" wire:model.lazy="description.{{ app()->getLocale() }}"
+                            <textarea class="form-control mb-1"
+                                      wire:model.lazy="description.{{ app()->getLocale() }}"
                                       rows="3" placeholder="{{ __('pos.ph_description') }}"></textarea>
-                            <div class="mt-1 preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $description[app()->getLocale()] ?? __('pos.no_value') }}</div>
+                            <div class="mt-1 preview-chip">
+                                <i class="mdi mdi-eye-outline"></i> {{ $description[app()->getLocale()] ?? __('pos.no_value') }}
+                            </div>
                             <small class="help">{{ __('pos.hint_description') }}</small>
                         </div>
 

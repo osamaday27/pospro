@@ -154,6 +154,7 @@ Route::group(
             Route::get('/', [offerscontroller::class, 'index'])->name('index');
             Route::get('/create', [offerscontroller::class, 'create'])->name('create');
             Route::get('/{offer}/edit', [offerscontroller::class, 'edit'])->name('edit');
+            Route::get('/{offer}', [offerscontroller::class, 'show'])->name('show');
         });
 
         // كوبونات

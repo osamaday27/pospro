@@ -25,7 +25,7 @@ return [
     'clinic_settings' => 'اعدادات العيادة',
     'general_settings' => 'اعدادات عامة',
     'scheduling_settings' => 'اعدادات الجدولة',
-
+    'branches_settings' => 'اعدادات الفروع',
 
     //Control buttons
     'add' => 'اضافة',

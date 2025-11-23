@@ -206,19 +206,35 @@
                                     </span>
                                 </div>
                             </td>
-                            <td class="text-end">
-                                <div class="btn-group" role="group">
-                                    <a href="{{ route('offers.edit',$off->id) }}" class="btn btn-outline-primary btn-sm rounded-pill">
-                                        <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
-                                    </a>
-                                    <button class="btn btn-outline-warning btn-sm rounded-pill" wire:click="toggleStatus({{ $off->id }})">
-                                        <i class="mdi mdi-toggle-switch-outline"></i> {{ __('pos.toggle_status') }}
-                                    </button>
-                                    <button class="btn btn-outline-danger btn-sm rounded-pill" onclick="confirmDelete({{ $off->id }})">
-                                        <i class="mdi mdi-delete-outline"></i> {{ __('pos.delete') }}
-                                    </button>
-                                </div>
-                            </td>
+                        <td class="text-end">
+    <div class="btn-group" role="group">
+
+        {{-- زر عرض تفاصيل العرض --}}
+        <a href="{{ route('offers.show', $off->id) }}"
+           class="btn btn-outline-info btn-sm rounded-pill">
+            <i class="mdi mdi-eye-outline"></i> {{ __('pos.show') }}
+        </a>
+
+        {{-- تعديل --}}
+        <a href="{{ route('offers.edit', $off->id) }}"
+           class="btn btn-outline-primary btn-sm rounded-pill">
+            <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
+        </a>
+
+        {{-- تفعيل / إيقاف --}}
+        <button class="btn btn-outline-warning btn-sm rounded-pill"
+                wire:click="toggleStatus({{ $off->id }})">
+            <i class="mdi mdi-toggle-switch-outline"></i> {{ __('pos.toggle_status') }}
+        </button>
+
+        {{-- حذف --}}
+        <button class="btn btn-outline-danger btn-sm rounded-pill"
+                onclick="confirmDelete({{ $off->id }})">
+            <i class="mdi mdi-delete-outline"></i> {{ __('pos.delete') }}
+        </button>
+    </div>
+</td>
+
                         </tr>
                     @empty
                         <tr><td colspan="8" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td></tr>

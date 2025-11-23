@@ -8,9 +8,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 use Carbon\Carbon;
 
-/**
- * موديل الكوبونات (coupons)
- */
 class coupons extends Model
 {
     use HasFactory, SoftDeletes, HasTranslations;
@@ -18,10 +15,18 @@ class coupons extends Model
     protected $table = 'coupons';
 
     protected $fillable = [
-        'code', 'name', 'description',
-        'type', 'discount_value',
-        'max_uses_per_customer', 'max_total_uses', 'used_count',
-        'is_stackable', 'status', 'start_at', 'end_at',
+        'code',
+        'name',
+        'description',
+        'type',
+        'discount_value',
+        'max_uses_per_customer',
+        'max_total_uses',
+        'used_count',
+        'is_stackable',
+        'status',
+        'start_at',
+        'end_at',
     ];
 
     public $translatable = ['name', 'description'];
@@ -32,23 +37,46 @@ class coupons extends Model
         'end_at'       => 'datetime',
     ];
 
-    /** علاقات */
+    /* ==================== العلاقات ==================== */
+
+    /**
+     * الفروع المرتبطة بالكوبون
+     * pivot: coupon_branches (coupon_id, branch_id)
+     */
     public function branches()
     {
-        return $this->belongsToMany(\App\models\General\Branch::class, 'coupon_branches');
+        return $this->belongsToMany(
+            \App\models\General\branch::class,
+            'coupon_branches',
+            'coupon_id',
+            'branch_id'
+        );
     }
 
+    /**
+     * العملاء المسموح لهم بهذا الكوبون
+     * pivot: coupon_customers (coupon_id, customer_id)
+     */
     public function customers()
     {
-        return $this->belongsToMany(\App\models\Customers\Customer::class, 'coupon_customers');
+        return $this->belongsToMany(
+            \App\models\customer\customer::class,
+            'coupon_customers',
+            'coupon_id',
+            'customer_id'
+        );
     }
 
+    /**
+     * سجلات الاستخدام (logs)
+     */
     public function usages()
     {
         return $this->hasMany(couponusages::class, 'coupon_id');
     }
 
-    /** Scopes */
+    /* ==================== Scopes ==================== */
+
     public function scopeActive($q)
     {
         return $q->where('status', 'active');
@@ -57,14 +85,20 @@ class coupons extends Model
     public function scopeWithinPeriod($q, ?Carbon $when = null)
     {
         $when = $when ?: now();
-        return $q->where(function ($qq) use ($when) {
-            $qq->whereNull('start_at')->orWhere('start_at', '<=', $when);
-        })->where(function ($qq) use ($when) {
-            $qq->whereNull('end_at')->orWhere('end_at', '>=', $when);
-        });
+
+        return $q
+            ->where(function ($qq) use ($when) {
+                $qq->whereNull('start_at')
+                   ->orWhere('start_at', '<=', $when);
+            })
+            ->where(function ($qq) use ($when) {
+                $qq->whereNull('end_at')
+                   ->orWhere('end_at', '>=', $when);
+            });
     }
 
-    /** Helpers */
+    /* ==================== Helpers ==================== */
+
     public function getNameCurrentLangAttribute(): string
     {
         return $this->getTranslation('name', app()->getLocale());
@@ -72,21 +106,28 @@ class coupons extends Model
 
     public function isActiveNow(?int $branchId = null, ?Carbon $at = null): bool
     {
-        if ($this->status !== 'active') return false;
-
-        $at = $at ?: now();
-
-        if (($this->start_at && $at->lt($this->start_at)) || ($this->end_at && $at->gt($this->end_at))) {
+        if ($this->status !== 'active') {
             return false;
         }
 
-        if ($branchId && !$this->branches()->where('branches.id', $branchId)->exists()) return false;
+        $at = $at ?: now();
+
+        if (
+            ($this->start_at && $at->lt($this->start_at)) ||
+            ($this->end_at   && $at->gt($this->end_at))
+        ) {
+            return false;
+        }
+
+        if ($branchId && !$this->branches()->where('branches.id', $branchId)->exists()) {
+            return false;
+        }
 
         return true;
     }
 
     /**
-     * تحقق إمكانية الاستخدام لعميل/فرع
+     * @return array [bool allowed, ?string reason_key]
      */
     public function canBeApplied(?int $customerId = null, ?int $branchId = null, ?Carbon $at = null): array
     {
@@ -100,6 +141,7 @@ class coupons extends Model
 
         if ($customerId) {
             $count = $this->usages()->where('customer_id', $customerId)->count();
+
             if ($count >= $this->max_uses_per_customer) {
                 return [false, 'customer_limit_reached'];
             }
@@ -108,9 +150,6 @@ class coupons extends Model
         return [true, null];
     }
 
-    /**
-     * تسجيل استخدام الكوبون (يزوّد العداد + ينشئ سجل usage)
-     */
     public function logUsage(?int $customerId, ?int $branchId, ?int $orderId, float $amountDiscounted, ?Carbon $at = null): void
     {
         $at = $at ?: now();
@@ -126,7 +165,9 @@ class coupons extends Model
         ]);
     }
 
-    /** ترقيم تلقائي */
+    /**
+     * ترقيم تلقائي للكود
+     */
     protected static function booted()
     {
         static::creating(function (self $model) {

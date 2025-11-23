@@ -4,14 +4,16 @@ namespace App\Http\Livewire\coupons;
 
 use Livewire\Component;
 use App\models\offers\coupons as Coupon;
+use App\models\General\branch as Branch;
+use App\models\customer\customer as Customer;
 
 class Manage extends Component
 {
     public ?Coupon $coupon = null;
 
     // حقول مترجمة
-    public $name = ['ar'=>'','en'=>''];
-    public $description = ['ar'=>'','en'=>''];
+    public $name = ['ar' => '', 'en' => ''];
+    public $description = ['ar' => '', 'en' => ''];
 
     // خصائص الكوبون
     public $type = 'percentage';            // percentage | fixed
@@ -25,7 +27,7 @@ class Manage extends Component
     public $start_at = null;
     public $end_at = null;
 
-    // نطاق التطبيق
+    // نطاق التطبيق (pivot)
     public $branch_ids = [];
     public $customer_ids = [];
 
@@ -62,24 +64,22 @@ class Manage extends Component
         return $base;
     }
 
-    /* ==================== رسائل عربية محسّنة ==================== */
     protected $messages = [
-        'name.ar.required'              => 'الاسم بالعربية مطلوب.',
-        'name.en.required'              => 'الاسم بالإنجليزية مطلوب.',
-        'name.*.max'                    => 'الاسم يجب ألا يتجاوز 255 حرفًا.',
-        'discount_value.required'       => 'قيمة الخصم مطلوبة.',
-        'discount_value.max'            => 'قيمة نسبة الخصم يجب ألا تتجاوز 100%.',
-        'max_uses_per_customer.required'=> 'حد استخدام العميل مطلوب.',
-        'max_uses_per_customer.min'     => 'الحد الأدنى لاستخدام العميل مرة واحدة على الأقل.',
-        'max_total_uses.min'            => 'إجمالي مرات الاستخدام يجب أن يكون رقمًا موجبًا.',
-        'end_at.after_or_equal'         => 'تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.',
-        'status.in'                     => 'حالة الكوبون غير صحيحة.',
-        'type.in'                       => 'نوع الخصم غير صحيح.',
-        'branch_ids.array'              => 'تنسيق الفروع غير صحيح.',
-        'customer_ids.array'            => 'تنسيق العملاء غير صحيح.',
+        'name.ar.required'               => 'الاسم بالعربية مطلوب.',
+        'name.en.required'               => 'الاسم بالإنجليزية مطلوب.',
+        'name.*.max'                     => 'الاسم يجب ألا يتجاوز 255 حرفًا.',
+        'discount_value.required'        => 'قيمة الخصم مطلوبة.',
+        'discount_value.max'             => 'قيمة نسبة الخصم يجب ألا تتجاوز 100%.',
+        'max_uses_per_customer.required' => 'حد استخدام العميل مطلوب.',
+        'max_uses_per_customer.min'      => 'الحد الأدنى لاستخدام العميل مرة واحدة على الأقل.',
+        'max_total_uses.min'             => 'إجمالي مرات الاستخدام يجب أن يكون رقمًا موجبًا.',
+        'end_at.after_or_equal'          => 'تاريخ النهاية يجب أن يكون بعد أو يساوي تاريخ البداية.',
+        'status.in'                      => 'حالة الكوبون غير صحيحة.',
+        'type.in'                        => 'نوع الخصم غير صحيح.',
+        'branch_ids.array'               => 'تنسيق الفروع غير صحيح.',
+        'customer_ids.array'             => 'تنسيق العملاء غير صحيح.',
     ];
 
-    /* أسماء أوضح في رسائل الأخطاء */
     protected $validationAttributes = [
         'name.ar'                 => 'الاسم (عربي)',
         'name.en'                 => 'الاسم (إنجليزي)',
@@ -99,31 +99,49 @@ class Manage extends Component
             $this->coupon = $coupon;
 
             $this->fill($coupon->only([
-                'type','discount_value','max_uses_per_customer','max_total_uses',
-                'is_stackable','status','start_at','end_at'
+                'type',
+                'discount_value',
+                'max_uses_per_customer',
+                'max_total_uses',
+                'is_stackable',
+                'status',
+                'start_at',
+                'end_at',
             ]));
 
             $this->name        = $coupon->getTranslations('name') ?: $this->name;
             $this->description = $coupon->getTranslations('description') ?: $this->description;
 
-            $this->branch_ids   = $coupon->branches()->pluck('branches.id')->map(fn($v)=>(int)$v)->unique()->values()->all();
-            $this->customer_ids = $coupon->customers()->pluck('customers.id')->map(fn($v)=>(int)$v)->unique()->values()->all();
+            // IDs الفروع من جدول الـ pivot (آمن مهما كان اسم جدول الفروع)
+            $this->branch_ids = $coupon->branches()
+                ->pluck('coupon_branches.branch_id')
+                ->map(fn ($v) => (int) $v)
+                ->unique()
+                ->values()
+                ->all();
+
+            // IDs العملاء من جدول الـ pivot (بدل customers.id)
+            $this->customer_ids = $coupon->customers()
+                ->pluck('coupon_customers.customer_id')
+                ->map(fn ($v) => (int) $v)
+                ->unique()
+                ->values()
+                ->all();
         }
     }
 
-    /* تحقق فوري للحقل + ضبط عند تغيير النوع */
     public function updated($name, $value)
     {
         $this->validateOnly($name);
 
         // تنظيف المصفوفات لتكون أرقام فريدة
-        if (in_array($name, ['branch_ids','customer_ids'], true)) {
-            $this->$name = array_values(array_unique(array_map('intval', (array)$this->$name)));
+        if (in_array($name, ['branch_ids', 'customer_ids'], true)) {
+            $this->$name = array_values(array_unique(array_map('intval', (array) $this->$name)));
         }
 
         // لو النوع نسبة؛ قصّ القيمة على 100 كحد أقصى (تجميلي)
         if ($name === 'discount_value' && $this->type === 'percentage' && is_numeric($this->discount_value)) {
-            $this->discount_value = min(100, max(0, (float)$this->discount_value));
+            $this->discount_value = min(100, max(0, (float) $this->discount_value));
         }
 
         // عند تغيير النوع؛ تأكد من ملاءمة قيمة الخصم
@@ -139,7 +157,7 @@ class Manage extends Component
     {
         $data = $this->validate();
 
-        // تحقق إضافي: لا يجوز أن يكون حد العميل أكبر من الإجمالي (إن كان محددًا)
+        // لا يجوز أن يكون حد العميل أكبر من الإجمالي (إن كان محددًا)
         if (!is_null($this->max_total_uses) && $this->max_uses_per_customer > $this->max_total_uses) {
             $this->addError('max_uses_per_customer', 'لا يمكن أن يتجاوز حد استخدام العميل إجمالي مرات الاستخدام.');
             return;
@@ -150,27 +168,33 @@ class Manage extends Component
             'description' => $this->description,
         ]);
 
+        $attrs['is_stackable'] = (bool) $this->is_stackable;
+
         if ($this->coupon) {
             $this->coupon->update($attrs);
             $coupon = $this->coupon->refresh();
         } else {
-            $coupon = Coupon::create($attrs);
+            $coupon       = Coupon::create($attrs);
             $this->coupon = $coupon;
         }
 
-        $coupon->branches()->sync($this->branch_ids);
-        $coupon->customers()->sync($this->customer_ids);
+        // نفلتر IDs الموجودة فعلاً في قاعدة البيانات علشان ما يعملش FK error
+        $validBranchIds = Branch::whereIn('id', (array) $this->branch_ids)->pluck('id')->all();
+        $validCustomerIds = Customer::whereIn('id', (array) $this->customer_ids)->pluck('id')->all();
+
+        // مزامنة Pivot
+        $coupon->branches()->sync($validBranchIds);
+        $coupon->customers()->sync($validCustomerIds);
 
         session()->flash('success', __('pos.msg_saved_ok'));
+
         return redirect()->route('coupons.index');
     }
 
-    /* ==================== تحذيرات ديناميكية للواجهة ==================== */
     public function getWarningsProperty(): array
     {
         $warn = [];
 
-        // نسب/قيم غير منطقية
         if ($this->type === 'percentage' && is_numeric($this->discount_value) && $this->discount_value > 90) {
             $warn[] = 'تنبيه: نسبة الخصم أعلى من 90% وقد تؤثر على هامش الربح.';
         }
@@ -178,12 +202,10 @@ class Manage extends Component
             $warn[] = 'ملاحظة: خصم بقيمة 0 لن يغير سعر الفاتورة.';
         }
 
-        // مدة غير محددة
         if (!$this->start_at && !$this->end_at) {
             $warn[] = 'معلومة: لم يتم تحديد فترة صلاحية — الكوبون سيكون مفتوح المدة حتى تغييره يدويًا.';
         }
 
-        // نطاق التطبيق واسع
         if (empty($this->branch_ids)) {
             $warn[] = 'ملاحظة: لم يتم تحديد فروع — سيتم السماح باستخدام الكوبون في جميع الفروع.';
         }
@@ -191,24 +213,20 @@ class Manage extends Component
             $warn[] = 'ملاحظة: لم يتم تقييد الكوبون بعملاء محددين — سيكون متاحًا لجميع العملاء.';
         }
 
-        // الدمج
         if (!$this->is_stackable) {
             $warn[] = 'تنبيه: هذا الكوبون غير قابل للدمج وسيعطّل باقي العروض/الكوبونات عند تطبيقه.';
         }
 
-        // حدود الاستخدام
         if (is_null($this->max_total_uses)) {
             $warn[] = 'معلومة: إجمالي مرات الاستخدام غير محدد (غير محدود).';
         } elseif ($this->max_total_uses <= 10) {
             $warn[] = 'تذكير: إجمالي مرات الاستخدام منخفض (≤10).';
         }
 
-        // اتساق الحالة والزمن
         if ($this->status === 'active' && $this->end_at && now()->gt($this->end_at)) {
             $warn[] = 'تحذير: الحالة نشطة لكن تاريخ النهاية قد مضى — سيُعتبر الكوبون منتهي الصلاحية فعليًا.';
         }
 
-        // اتساق حدود الاستخدام
         if (!is_null($this->max_total_uses) && $this->max_uses_per_customer > $this->max_total_uses) {
             $warn[] = 'تحذير: حد العميل أكبر من الإجمالي — لن يتمكن عميل واحد من تخطي الإجمالي.';
         }
@@ -216,10 +234,12 @@ class Manage extends Component
         return $warn;
     }
 
-    /* ==================== العرض ==================== */
     public function render()
     {
-        // اعرض التحذيرات في الـ Blade عبر $this->warnings (مثال نفس صفحة العروض)
-        return view('livewire.coupons.manage');
+        // تحميل الفروع والعملاء للـ checkboxes
+        $branches  = Branch::orderBy('name')->get();
+        $customers = Customer::orderBy('id')->get(); // غيّر الترتيب لو عندك عمود name مثلاً
+
+        return view('livewire.coupons.manage', compact('branches', 'customers'));
     }
 }

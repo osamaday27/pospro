@@ -9,7 +9,13 @@ class lockerreceiptprintcontroller extends Controller
 {
     public function show($id)
     {
-        $receipt = FinanceReceipt::with(['cashbox', 'currency'])
+        $receipt = FinanceReceipt::with([
+                'cashbox',
+                'currency',
+                'customer',
+                'deliveredBy',
+                'receivedBy',
+            ])
             ->findOrFail($id);
 
         if ($receipt->status !== FinanceReceipt::STATUS_POSTED) {

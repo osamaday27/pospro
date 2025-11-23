@@ -10,6 +10,7 @@ class finance_receipt extends Model
     use SoftDeletes;
 
     protected $table = 'finance_receipts';
+
     protected $primaryKey = 'id';
 
     protected $fillable = [
@@ -48,29 +49,36 @@ class finance_receipt extends Model
     ];
 
     protected $casts = [
-        'receipt_date'      => 'datetime',
-        'handover_date'     => 'date',
-        'canceled_at'       => 'datetime',
-        'last_printed_at'   => 'datetime',
-        'amount'            => 'decimal:2',
-        'return_amount'     => 'decimal:2',
-        'print_count'       => 'integer',
+        'receipt_date' => 'datetime',
+        'handover_date' => 'date',
+        'canceled_at' => 'datetime',
+        'last_printed_at' => 'datetime',
+        'amount' => 'decimal:2',
+        'return_amount' => 'decimal:2',
+        'print_count' => 'integer',
     ];
 
     // ثوابت للحالات
-    public const STATUS_DRAFT    = 'draft';
-    public const STATUS_POSTED   = 'posted';
+    public const STATUS_DRAFT = 'draft';
+
+    public const STATUS_POSTED = 'posted';
+
     public const STATUS_RETURNED = 'returned';
+
     public const STATUS_CANCELED = 'canceled';
 
     // ثوابت لطريقة الدفع
-    public const METHOD_CASH     = 'cash';
-    public const METHOD_BANK     = 'bank';
-    public const METHOD_POS      = 'pos';
+    public const METHOD_CASH = 'cash';
+
+    public const METHOD_BANK = 'bank';
+
+    public const METHOD_POS = 'pos';
+
     public const METHOD_TRANSFER = 'transfer';
 
     // نوع السند
-    public const DOC_IN  = 'in';   // سند قبض
+    public const DOC_IN = 'in';   // سند قبض
+
     public const DOC_OUT = 'out';  // سند صرف
 
     /* علاقات */
@@ -88,5 +96,20 @@ class finance_receipt extends Model
     public function movement()
     {
         return $this->hasOne('App\models\finance\finance_movement', 'receipt_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(\App\models\customer\customer::class, 'customer_id');
+    }
+
+    public function deliveredBy()
+    {
+        return $this->belongsTo(\App\User::class, 'delivered_by_user_id');
+    }
+
+    public function receivedBy()
+    {
+        return $this->belongsTo(\App\User::class, 'received_by_user_id');
     }
 }

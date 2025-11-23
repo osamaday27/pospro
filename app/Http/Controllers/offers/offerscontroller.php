@@ -25,4 +25,9 @@ class offerscontroller extends Controller
     {
         return view('offers.edit', compact('offer'));
     }
+    // صفحة العرض
+    public function show(offers $offer)
+    {
+        return view('offers.show', compact('offer'));
+    }
 }

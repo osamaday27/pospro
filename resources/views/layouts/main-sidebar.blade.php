@@ -59,6 +59,15 @@
                                 <span data-key="t-suppliers">{{ __('pos.supplier_title') }}</span>
                             </a>
                         </li>
+                        
+                        {{-- المنتجات --}}
+                        <li class="nav-item">
+                            <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'products.')) active @endif"
+                                href="{{ route('product.manage') }}">
+                                <i class="mdi mdi-cube-outline"></i>
+                                <span data-key="t-products">{{ __('pos.products_title') }}</span>
+                            </a>
+                        </li>
                         {{-- إدارة المبيعات (POS) --}}
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'pos.')) active @endif"
@@ -68,14 +77,6 @@
                             </a>
                         </li>
 
-                        {{-- المنتجات --}}
-                        <li class="nav-item">
-                            <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'products.')) active @endif"
-                                href="{{ route('product.manage') }}">
-                                <i class="mdi mdi-cube-outline"></i>
-                                <span data-key="t-products">{{ __('pos.products_index_title') }}</span>
-                            </a>
-                        </li>
                         {{-- المشتريات --}}
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'purchases.')) active @endif"

@@ -8,6 +8,12 @@
         * {
             box-sizing: border-box;
         }
+
+        @page {
+            size: A4 portrait;
+            margin: 10mm 10mm 12mm 10mm;
+        }
+
         body {
             margin: 0;
             padding: 20px;
@@ -26,6 +32,7 @@
             border-radius: 14px;
             padding: 20px 24px 26px;
             box-shadow: 0 8px 22px rgba(15, 23, 42, .12);
+            page-break-inside: avoid;
         }
 
         .receipt-header {
@@ -33,9 +40,10 @@
             padding-bottom: 10px;
             margin-bottom: 12px;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: space-between;
             gap: 10px;
+            flex-direction: row-reverse; /* عشان الـ RTL يبان مظبوط */
         }
 
         .receipt-title {
@@ -53,7 +61,7 @@
         }
 
         .receipt-meta {
-            text-align: left;
+            text-align: right;
             font-size: 12px;
             color: #0f172a;
         }
@@ -175,6 +183,7 @@
             background: #0369a1;
         }
 
+        /* وضع الطباعة */
         @media print {
             body {
                 background: #ffffff;
@@ -182,6 +191,11 @@
             }
             .receipt-wrap {
                 margin: 0;
+            }
+            .receipt-card {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 10px 6px 12px;
             }
             .actions {
                 display: none;

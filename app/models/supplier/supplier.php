@@ -15,7 +15,7 @@ class supplier extends Model
 
     protected $fillable = [
         'code', 'name', 'commercial_register', 'tax_number',
-        'supplier_category_id', 'payment_term_id',
+        'category_id', 'payment_term_id',
         'country_id', 'governorate_id', 'city_id', 'area_id',
         'status',
     ];
@@ -31,10 +31,10 @@ class supplier extends Model
         return $this->hasMany(\App\models\inventory\storemovement::class, 'supplier_id');
     }
 
-    // العلاقات المرجعية
     public function category()
     {
-        return $this->belongsTo(suppliercategory::class, 'supplier_category_id');
+        // ✅ دلوقتي مربوط على جدول categories
+        return $this->belongsTo(\App\models\product\category::class, 'category_id');
     }
 
     public function paymentTerm()

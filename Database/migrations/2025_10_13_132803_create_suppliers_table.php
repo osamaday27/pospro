@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->string('tax_number')->nullable();
 
             // الأعمدة أولاً
-            $table->unsignedBigInteger('supplier_category_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
             $table->unsignedBigInteger('payment_term_id')->nullable();
 
             // جغرافياك القائمة
@@ -32,7 +32,7 @@ return new class extends Migration {
 
         // أضف القيود بعد التأكد أن الجداول الموجودة جاهزة
         Schema::table('suppliers', function (Blueprint $table) {
-            $table->foreign('supplier_category_id')->references('id')->on('supplier_categories');
+            $table->foreign('category_id')->references('id')->on('supplier_categories');
             $table->foreign('payment_term_id')->references('id')->on('payment_terms');
 
             // أسماء جغرافياك كما هي (Case Sensitive)

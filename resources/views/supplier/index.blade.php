@@ -5,7 +5,7 @@
 @endsection
 
 @section('content')
-<div class="container-fluid py-3">
+<div>
     @livewire('supplier.index')
 </div>
 @endsection

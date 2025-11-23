@@ -25,7 +25,7 @@ return [
     'clinic_settings' => 'Clinic settings',
     'general_settings' => 'General settings',
     'scheduling_settings' => 'Scheduling settings',
-    
+    'branches_settings' => 'Branches settings',
     //Control buttons
     'add' => 'ADD',
     'update' => 'Update',
