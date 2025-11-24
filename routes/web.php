@@ -23,9 +23,10 @@ use App\Http\Controllers\placescontroller;
 use App\Http\Controllers\poscontroller;
 use App\Http\Controllers\product\categorycontroller;
 use App\Http\Controllers\product\productcontroller;
+use App\Http\Controllers\reports\systemdashboardcontroller;
 use App\Http\Controllers\Security\securitydashboardcontroller;
-use App\Http\Controllers\Security\securityusercontroller;
 use App\Http\Controllers\Security\securityrolecontroller;
+use App\Http\Controllers\Security\securityusercontroller;
 use App\Http\Controllers\supplier\suppliercontroller;
 // ✅ استيراد كنترولر الأمان
 use App\Http\Controllers\unitcontroller;
@@ -236,16 +237,16 @@ Route::group(
             Route::get('/city', 'cities')->name('city.index');
             Route::get('/area', 'areas')->name('area.index');
         });
+        route::get('system-dashboard', [systemdashboardcontroller::class, 'index'])
+            ->name('reports.system_dashboard');
 
+        // ===== Security Management =====
+        Route::prefix('security')->name('security.')->group(function () {
+            Route::get('/dashboard', [securitydashboardcontroller::class, 'index'])->name('dashboard');
 
-// ===== Security Management =====
-Route::prefix('security')->name('security.')->group(function () {
-    Route::get('/dashboard', [securitydashboardcontroller::class, 'index'])->name('dashboard');
-
-    Route::resource('users', securityusercontroller::class);
-    Route::resource('roles', securityrolecontroller::class);
-});
-
+            Route::resource('users', securityusercontroller::class);
+            Route::resource('roles', securityrolecontroller::class);
+        });
 
         Route::get('/{page}', 'AdminController@index');
     }
