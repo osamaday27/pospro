@@ -3251,7 +3251,116 @@ return [
     'select_payment_method' => 'select payment method',
     'payment_completed' => 'payment completed successfully',
 
-    
+    'available_qty' => 'Available Qty',
+    'choose_offer' => 'Choose Offer',
 
+    'offer' => 'Offers',
+    'offer_details' => 'Offer Details',
+    'offer_price' => 'Offer Price',
+    'offer_validity' => 'Offer Validity',
+    'offer_validity_from' => 'Valid From',
+    'offer_validity_to' => 'Valid To',
+    'offer_terms' => 'Offer Terms',
+    'apply_offer' => 'Apply Offer',
+    'offer_applied' => 'Offer applied successfully',
+    'offer_not_applicable' => 'Offer not applicable to this invoice',
+
+    // ... your existing keys
+
+    // ===== Global Reports Dashboard =====
+    'reports_dashboard_title' => 'Global Reports Dashboard',
+    'reports_dashboard_subtitle' => 'A consolidated view of key system metrics (customers, suppliers, sales, inventory, offers & coupons…)',
+
+    'reports_dashboard_today_label' => 'Today',
+    'reports_dashboard_month_range_label' => 'Report month',
+    'reports_dashboard_go_to_pos' => 'Go to Sales Management',
+
+    // ===== Top Analytics Cards =====
+    'reports_dashboard_sales_ytd_title' => 'Sales YTD',
+    'reports_dashboard_sales_ytd_sub' => 'Compared to same period last year',
+    'reports_dashboard_sales_ytd_month' => 'Sales this month',
+
+    'reports_dashboard_volume_vs_target_title' => 'Volume Sales versus Target',
+    'reports_dashboard_volume_vs_target_sub' => 'Total sales versus target',
+    'reports_dashboard_volume_vs_target_var' => 'Variance from target',
+
+    'reports_dashboard_snapshot_title' => 'System Snapshot',
+    'reports_dashboard_snapshot_sub' => 'Total registered entities',
+    'reports_dashboard_snapshot_customers' => 'Customers',
+    'reports_dashboard_snapshot_suppliers' => 'Suppliers',
+    'reports_dashboard_snapshot_products' => 'Products',
+
+    'reports_dashboard_variance_up' => 'Above target',
+    'reports_dashboard_variance_down' => 'Below target',
+
+    // ===== Gauge KPIs =====
+    'reports_dashboard_gauge_sales_today_title' => 'Sales Today',
+    'reports_dashboard_gauge_sales_today_suffix' => 'Total today',
+    'reports_dashboard_gauge_sales_today_target' => 'Monthly target',
+
+    'reports_dashboard_gauge_invoices_today_title' => 'Invoices Today',
+    'reports_dashboard_gauge_invoices_today_suffix' => 'Invoice(s)',
+    'reports_dashboard_gauge_invoices_today_target' => 'Approximate target',
+
+    'reports_dashboard_gauge_active_customers_title' => 'Active Customers',
+    'reports_dashboard_gauge_active_customers_suffix' => 'Active customer(s)',
+    'reports_dashboard_gauge_active_customers_target' => 'Total customers',
+
+    'reports_dashboard_gauge_promos_title' => 'Active Offers & Coupons',
+    'reports_dashboard_gauge_promos_suffix' => 'Promotional item(s)',
+    'reports_dashboard_gauge_promos_target' => 'Currently active',
+
+    'reports_dashboard_gauge_target_label' => 'Target',
+
+    // ===== Table Titles & Sections =====
+    'reports_dashboard_latest_sales_title' => 'Latest Sales Invoices',
+    'reports_dashboard_latest_sales_sub' => 'Last :count invoice(s)',
+    'reports_dashboard_latest_sales_empty' => 'No sales data found',
+
+    'reports_dashboard_low_stock_title' => 'Low Stock Products',
+    'reports_dashboard_low_stock_sub' => 'From inventory balances table',
+    'reports_dashboard_low_stock_empty' => 'No low stock data',
+
+    'reports_dashboard_latest_customers_title' => 'Latest Registered Customers',
+    'reports_dashboard_latest_customers_sub' => ':count customer(s)',
+    'reports_dashboard_latest_customers_empty' => 'No customers found',
+
+    'reports_dashboard_coupons_title' => 'Coupons',
+    'reports_dashboard_coupons_sub' => 'Last :count coupon(s)',
+    'reports_dashboard_coupons_empty' => 'No coupons found',
+
+    'reports_dashboard_offers_title' => 'Offers',
+    'reports_dashboard_offers_sub' => 'Last :count offer(s)',
+    'reports_dashboard_offers_empty' => 'No offers found',
+
+    // ===== Column Headers =====
+    'reports_dashboard_col_number' => '#',
+    'reports_dashboard_col_date' => 'Date',
+    'reports_dashboard_col_customer' => 'Customer',
+    'reports_dashboard_col_store' => 'Warehouse',
+    'reports_dashboard_col_total' => 'Total',
+
+    'reports_dashboard_col_product' => 'Product',
+    'reports_dashboard_col_batch' => 'Batch',
+    'reports_dashboard_col_expiry' => 'Expiry date',
+    'reports_dashboard_col_qty' => 'Quantity',
+
+    'reports_dashboard_col_name' => 'Name',
+    'reports_dashboard_col_phone' => 'Phone',
+    'reports_dashboard_col_status' => 'Status',
+
+    'reports_dashboard_col_code' => 'Code',
+    'reports_dashboard_col_type' => 'Type',
+    'reports_dashboard_col_value' => 'Value',
+
+    // ===== Status labels =====
+    'reports_dashboard_status_active' => 'Active',
+    'reports_dashboard_status_inactive' => 'Inactive',
+    'reports_dashboard_status_paused' => 'Paused',
+    'reports_dashboard_status_expired' => 'Expired',
+    'pm_discount_percentage' => 'Discount Percentage',
+
+
+    
 
 ];

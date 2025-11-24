@@ -3298,4 +3298,116 @@ return [
     'v_number'             => 'يجب إدخال رقم صحيح',
     'v_gt_zero'            => 'يجب أن يكون أكبر من صفر',
     'v_invalid'            => 'قيمة غير صحيحة',
+    'choose_offer' => 'اختر العرض',
+
+'offer' => 'العروض',
+    'offers' => 'العروض',
+    'no_offers' => 'لا توجد عروض متاحة حالياً.',
+    'offer_code' => 'كود العرض',
+    'offer_name' => 'اسم العرض',
+    'offer_details' => 'تفاصيل العرض',
+    'offer_price' => 'سعر العرض',
+    'offer_validity' => 'صلاحية العرض',
+    'offer_validity_from' => 'صالح من',
+    'offer_validity_to' => 'صالح إلى',
+    'offer_terms' => 'شروط العرض',
+    'apply_offer' => 'تطبيق العرض',
+    'offer_applied' => 'تم تطبيق العرض بنجاح',
+    'offer_not_applicable' => 'العرض غير قابل للتطبيق على هذه الفاتورة',
+    'available_qty' => 'الكمية المتاحة',
+
+      // ... مفاتيحك القديمة هنا
+
+    // ===== لوحة التقارير العامة =====
+    'reports_dashboard_title'               => 'لوحة التقارير العامة',
+    'reports_dashboard_subtitle'           => 'نظرة شاملة على أهم أرقام النظام (عملاء، موردين، مبيعات، مخزون، عروض وكوبونات…)',
+
+    'reports_dashboard_today_label'        => 'اليوم',
+    'reports_dashboard_month_range_label'  => 'شهر التقرير',
+    'reports_dashboard_go_to_pos'          => 'الذهاب لإدارة المبيعات',
+
+    // ===== الكروت العلوية (Analytics Row) =====
+    'reports_dashboard_sales_ytd_title'    => 'المبيعات منذ بداية السنة',
+    'reports_dashboard_sales_ytd_sub'      => 'مقارنة بنفس الفترة من العام السابق',
+    'reports_dashboard_sales_ytd_month'    => 'مبيعات هذا الشهر',
+
+    'reports_dashboard_volume_vs_target_title'   => 'المبيعات مقابل الهدف',
+    'reports_dashboard_volume_vs_target_sub'     => 'إجمالي المبيعات مقابل الهدف',
+    'reports_dashboard_volume_vs_target_var'     => 'الانحراف عن الهدف',
+
+    'reports_dashboard_snapshot_title'     => 'ملخص النظام',
+    'reports_dashboard_snapshot_sub'       => 'إجمالي الكيانات المسجلة',
+    'reports_dashboard_snapshot_customers' => 'عملاء',
+    'reports_dashboard_snapshot_suppliers' => 'موردون',
+    'reports_dashboard_snapshot_products'  => 'منتجات',
+
+    'reports_dashboard_variance_up'        => 'ارتفاع عن الهدف',
+    'reports_dashboard_variance_down'      => 'انخفاض عن الهدف',
+
+    // ===== عدّادات دائرية (Gauge KPIs) =====
+    'reports_dashboard_gauge_sales_today_title'      => 'مبيعات اليوم',
+    'reports_dashboard_gauge_sales_today_suffix'     => 'إجمالي اليوم',
+    'reports_dashboard_gauge_sales_today_target'     => 'هدف الشهر',
+
+    'reports_dashboard_gauge_invoices_today_title'   => 'عدد فواتير اليوم',
+    'reports_dashboard_gauge_invoices_today_suffix'  => 'فاتورة',
+    'reports_dashboard_gauge_invoices_today_target'  => 'الهدف التقريبي',
+
+    'reports_dashboard_gauge_active_customers_title'  => 'العملاء الفعّالون',
+    'reports_dashboard_gauge_active_customers_suffix' => 'عميل فعّال',
+    'reports_dashboard_gauge_active_customers_target' => 'إجمالي العملاء',
+
+    'reports_dashboard_gauge_promos_title'           => 'العروض والكوبونات الفعّالة',
+    'reports_dashboard_gauge_promos_suffix'          => 'عنصر ترويجي',
+    'reports_dashboard_gauge_promos_target'          => 'النشط حالياً',
+
+    'reports_dashboard_gauge_target_label'           => 'الهدف',
+
+    // ===== عناوين الجداول والأقسام =====
+    'reports_dashboard_latest_sales_title'      => 'آخر فواتير المبيعات',
+    'reports_dashboard_latest_sales_sub'        => 'آخر :count فاتورة',
+    'reports_dashboard_latest_sales_empty'      => 'لا توجد بيانات مبيعات بعد',
+
+    'reports_dashboard_low_stock_title'         => 'منتجات قريبة من النفاد',
+    'reports_dashboard_low_stock_sub'           => 'من جدول أرصدة المخزون',
+    'reports_dashboard_low_stock_empty'         => 'لا توجد بيانات قريبة من النفاد',
+
+    'reports_dashboard_latest_customers_title'  => 'آخر العملاء المسجلين',
+    'reports_dashboard_latest_customers_sub'    => ':count عميل',
+    'reports_dashboard_latest_customers_empty'  => 'لا توجد بيانات',
+
+    'reports_dashboard_coupons_title'           => 'الكوبونات',
+    'reports_dashboard_coupons_sub'             => 'آخر :count كوبون',
+    'reports_dashboard_coupons_empty'           => 'لا توجد كوبونات',
+
+    'reports_dashboard_offers_title'            => 'العروض',
+    'reports_dashboard_offers_sub'              => 'آخر :count عرض',
+    'reports_dashboard_offers_empty'            => 'لا توجد عروض',
+
+    // ===== عناوين الأعمدة =====
+    'reports_dashboard_col_number'      => 'الرقم',
+    'reports_dashboard_col_date'        => 'التاريخ',
+    'reports_dashboard_col_customer'    => 'العميل',
+    'reports_dashboard_col_store'       => 'المخزن',
+    'reports_dashboard_col_total'       => 'الإجمالي',
+
+    'reports_dashboard_col_product'     => 'المنتج',
+    'reports_dashboard_col_batch'       => 'الباتش',
+    'reports_dashboard_col_expiry'      => 'تاريخ الصلاحية',
+    'reports_dashboard_col_qty'         => 'الكمية',
+
+    'reports_dashboard_col_name'        => 'الاسم',
+    'reports_dashboard_col_phone'       => 'الهاتف',
+    'reports_dashboard_col_status'      => 'الحالة',
+
+    'reports_dashboard_col_code'        => 'الكود',
+    'reports_dashboard_col_type'        => 'النوع',
+    'reports_dashboard_col_value'       => 'القيمة',
+
+    // ===== الحالات =====
+    'reports_dashboard_status_active'   => 'فعال',
+    'reports_dashboard_status_inactive' => 'غير فعال',
+    'reports_dashboard_status_paused'   => 'متوقف مؤقتاً',
+    'reports_dashboard_status_expired'  => 'منتهي',
+    'pm_discount_percentage' => 'نسبة الخصم',
 ];

@@ -59,7 +59,7 @@
                                 <span data-key="t-suppliers">{{ __('pos.supplier_title') }}</span>
                             </a>
                         </li>
-                        
+
                         {{-- المنتجات --}}
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'products.')) active @endif"
@@ -138,54 +138,93 @@
 
 
                         <!--user management-->
-                        <li class="menu-title"><i class="ri-more-fill"></i> <span
-                                data-key="t-components">{{ trans('main_trans.user_management') }}</span></li>
+                        <li class="menu-title">
+                            <i class="ri-more-fill"></i>
+                            <span data-key="t-components">{{ trans('main_trans.user_management') }}</span>
+                        </li>
+
                         <li class="nav-item">
                             <a class="nav-link menu-link font" href="#sidebaruser_management" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarAuth">
-                                <i class="mdi mdi-account-lock-outline"></i> <span
-                                    data-key="t-authentication">{{ trans('main_trans.users') }}</span>
+                                role="button" aria-expanded="false" aria-controls="sidebaruser_management">
+                                <i class="mdi mdi-account-lock-outline"></i>
+                                <span data-key="t-authentication">{{ trans('main_trans.users') }}</span>
                             </a>
+
                             <div class="collapse menu-dropdown" id="sidebaruser_management">
                                 <ul class="nav nav-sm flex-column">
+
+                                    {{-- لوحة إدارة المستخدمين كاملة --}}
                                     <li class="nav-item">
-                                        <a class="nav-link" data-bs-toggle="collapse" role="button"
-                                            aria-expanded="false" aria-controls="sidebarSignIn"
-                                            data-key="t-signin">{{ trans('main_trans.user_add') }}</a>
+                                        <a class="nav-link" href="{{ route('security.dashboard') }}"
+                                            data-key="t-security-dashboard">
+                                            <i class="mdi mdi-shield-account-outline me-1"></i>
+                                            <span>{{ trans('main_trans.security_dashboard') }}</span>
+                                        </a>
                                     </li>
+
+                                    {{-- إدارة المستخدمين (جدول المستخدمين + تعديل) --}}
                                     <li class="nav-item">
-                                        <a class="nav-link" data-bs-toggle="collapse" role="button"
-                                            aria-expanded="false" aria-controls="sidebarSignUp"
-                                            data-key="t-signup">{{ trans('main_trans.user_management') }}</a>
+                                        <a class="nav-link"
+                                            href="{{ route('security.dashboard', ['tab' => 'users']) }}"
+                                            data-key="t-users-list">
+                                            <i class="mdi mdi-account-multiple-outline me-1"></i>
+                                            <span>{{ trans('main_trans.user_management') }}</span>
+                                        </a>
+                                    </li>
+
+                                    {{-- إضافة مستخدم جديد --}}
+                                    <li class="nav-item">
+                                        <a class="nav-link"
+                                            href="{{ route('security.dashboard', ['tab' => 'create-user']) }}"
+                                            data-key="t-user-add">
+                                            <i class="mdi mdi-account-plus-outline me-1"></i>
+                                            <span>{{ trans('main_trans.user_add') }}</span>
+                                        </a>
+                                    </li>
+
+                                    {{-- الأدوار والصلاحيات --}}
+                                    <li class="nav-item">
+                                        <a class="nav-link"
+                                            href="{{ route('security.dashboard', ['tab' => 'roles']) }}"
+                                            data-key="t-roles-permissions">
+                                            <i class="mdi mdi-key-chain-variant me-1"></i>
+                                            <span>{{ trans('main_trans.roles_permissions') }}</span>
+                                        </a>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </li>
+
+
+                        <!--reports-->
+                        <li class="menu-title">
+                            <i class="ri-more-fill"></i>
+                            <span data-key="t-components">{{ trans('main_trans.reports') }}</span>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link menu-link font" href="#sidebarreports" data-bs-toggle="collapse"
+                                role="button" aria-expanded="false" aria-controls="sidebarreports">
+                                <i class="mdi mdi-book-search-outline"></i>
+                                <span data-key="t-authentication">{{ trans('main_trans.reports') }}</span>
+                            </a>
+
+                            <div class="collapse menu-dropdown" id="sidebarreports">
+                                <ul class="nav nav-sm flex-column">
+                                    {{-- لوحة التقارير العامة للنظام --}}
+                                    <li class="nav-item">
+                                        <a href="{{ route('system_reports.index') }}" class="nav-link font">
+                                            <i class="mdi mdi-view-dashboard-outline"></i>
+                                            <span data-key="t-system-reports">
+                                                {{ __('system_reports.title') ?? 'لوحة التقارير العامة' }}
+                                            </span>
+                                        </a>
                                     </li>
                                 </ul>
                             </div>
                         </li>
 
-                        <!--reports-->
-                        <li class="menu-title"><i class="ri-more-fill"></i> <span
-                                data-key="t-components">{{ trans('main_trans.reports') }}</span></li>
-                        <li class="nav-item">
-                            <a class="nav-link menu-link font" href="#sidebarreports" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebarAuth">
-                                <i class="mdi mdi-book-search-outline"></i> <span
-                                    data-key="t-authentication">{{ trans('main_trans.reports') }}</span>
-                            </a>
-                            <div class="collapse menu-dropdown" id="sidebarreports">
-                                <ul class="nav nav-sm flex-column">
-                                    <li class="nav-item">
-                                        <a class="nav-link" data-bs-toggle="collapse" role="button"
-                                            aria-expanded="false" aria-controls="sidebarSignIn"
-                                            data-key="t-signin">{{ trans('main_trans.collections_expenses') }}</a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" data-bs-toggle="collapse" role="button"
-                                            aria-expanded="false" aria-controls="sidebarSignUp"
-                                            data-key="t-signup">{{ trans('main_trans.claims_management') }}</a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </li>
 
 
                         <!--settings-->

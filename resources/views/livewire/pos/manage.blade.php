@@ -9,7 +9,8 @@
 
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
-            <i class="fa-solid fa-triangle-exclamation me-2"></i><strong>{{ __('pos.input_errors') }}</strong>
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <strong>{{ __('pos.input_errors') }}</strong>
             <ul class="mb-0 mt-1 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>
@@ -473,9 +474,13 @@
             {{-- باركود --}}
             <div class="col-md-3">
                 <div class="input-group">
-                    <span class="input-group-text"><i class="fa-solid fa-barcode"></i></span>
-                    <input type="text" class="form-control" placeholder="{{ __('pos.barcode_search_ph') }}"
-                           wire:model.defer="barcode" wire:keydown.enter.prevent="addByBarcode">
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-barcode"></i>
+                    </span>
+                    <input type="text" class="form-control"
+                           placeholder="{{ __('pos.barcode_search_ph') }}"
+                           wire:model.defer="barcode"
+                           wire:keydown.enter.prevent="addByBarcode">
                 </div>
                 <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
             </div>
@@ -483,9 +488,13 @@
             {{-- بحث نصي --}}
             <div class="col-md-3">
                 <div class="input-group {{ empty($warehouse_id) ? 'dim' : '' }}">
-                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
-                    <input type="text" class="form-control" placeholder="{{ __('pos.product_search_ph') }}"
-                           wire:model.debounce.350ms="filterProductText" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                    <span class="input-group-text">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" class="form-control"
+                           placeholder="{{ __('pos.product_search_ph') }}"
+                           wire:model.debounce.350ms="filterProductText"
+                           {{ empty($warehouse_id) ? 'disabled' : '' }}>
                 </div>
                 <div class="small-note">{{ __('pos.hint_product_enter') }}</div>
             </div>
@@ -496,15 +505,20 @@
                     {{-- المخزن (datalist موحّد) --}}
                     <div class="col-md-6">
                         <div class="input-group">
-                            <span class="input-group-text"><i class="fa-solid fa-warehouse"></i></span>
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-warehouse"></i>
+                            </span>
 
                             <input type="text" class="form-control"
-                                   placeholder="{{ __('pos.search_warehouse_ph') }}" list="dl-warehouses"
-                                   wire:model.lazy="warehouseSearch" wire:change="selectWarehouseUnified"
+                                   placeholder="{{ __('pos.search_warehouse_ph') }}"
+                                   list="dl-warehouses"
+                                   wire:model.lazy="warehouseSearch"
+                                   wire:change="selectWarehouseUnified"
                                    wire:blur="selectWarehouseUnified">
 
                             @if (!empty($warehouseSearch))
-                                <button class="btn btn-outline-secondary" type="button" title="{{ __('pos.clear') }}"
+                                <button class="btn btn-outline-secondary" type="button"
+                                        title="{{ __('pos.clear') }}"
                                         wire:click="$set('warehouseSearch',''); $set('warehouse_id', null)">
                                     <i class="fa-solid fa-xmark"></i>
                                 </button>
@@ -536,8 +550,11 @@
                                 @endforeach
                             </select>
                         </div>
-                        <input type="text" class="form-control mt-2" placeholder="{{ __('pos.new_customer_now') }}"
-                               wire:model.defer="new_customer_name" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                        <input type="text"
+                               class="form-control mt-2"
+                               placeholder="{{ __('pos.new_customer_now') }}"
+                               wire:model.defer="new_customer_name"
+                               {{ empty($warehouse_id) ? 'disabled' : '' }}>
                         <div class="small-note">{{ __('pos.new_customer_hint') }}</div>
                     </div>
                 </div>
@@ -545,6 +562,7 @@
         </div>
     </div>
 
+    {{-- MAIN GRID --}}
     <form wire:submit.prevent="save" class="pos-grid">
         {{-- LEFT: Products --}}
         <section class="panel">
@@ -557,8 +575,10 @@
 
                 {{-- فلاتر الأقسام --}}
                 <div class="chips {{ empty($warehouse_id) ? 'dim' : '' }}">
-                    <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}" wire:click="selectCategory(null)">
-                        {{ __('pos.all') }}</div>
+                    <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}"
+                         wire:click="selectCategory(null)">
+                        {{ __('pos.all') }}
+                    </div>
 
                     @foreach ($categories as $cat)
                         <div class="chip {{ (int) $activeCategoryId === (int) $cat->id ? 'active' : '' }}"
@@ -575,16 +595,21 @@
                     @forelse($grid as $p)
                         @php
                             $passCat =
-                                empty($activeCategoryId) || (int) ($p->department_id ?? 0) === (int) $activeCategoryId;
-                            $txt = trim((string) $filterProductText);
+                                empty($activeCategoryId) ||
+                                (int) ($p->department_id ?? 0) === (int) $activeCategoryId;
+
+                            $txt   = trim((string) $filterProductText);
                             $pname = $this->productName($p);
-                            $hay = mb_strtolower($pname . ' ' . ($p->code ?? '') . ' ' . ($p->barcode ?? ''));
+                            $hay   = mb_strtolower($pname . ' ' . ($p->code ?? '') . ' ' . ($p->barcode ?? ''));
                             $match = !$txt || str_contains($hay, mb_strtolower($txt));
-                            $img = $p->image_path ? asset('attachments/' . ltrim($p->image_path, '/')) : null;
+                            $img   = $p->image_path ? asset('attachments/' . ltrim($p->image_path, '/')) : null;
+
+                            $availBase = (float) ($stockBalances[$p->id] ?? 0);
                         @endphp
 
                         @if ($passCat && $match)
-                            <div class="product-card" wire:click="addProductToCart({{ $p->id }})"
+                            <div class="product-card"
+                                 wire:click="addProductToCart({{ $p->id }})"
                                  title="{{ __('pos.add_to_cart') }}">
                                 <div class="product-thumb">
                                     @if ($img)
@@ -595,9 +620,14 @@
                                         <i class="fa-solid fa-box-open"></i>
                                     @endif
                                 </div>
+
                                 <div class="product-name">{{ $pname }}</div>
+
                                 <div class="product-meta">
-                                    <span class="text-muted">{{ __('pos.available') }}</span>
+                                    <span class="text-muted">
+                                        {{ __('pos.available_qty') }}:
+                                        <strong>{{ number_format($availBase, 2) }}</strong>
+                                    </span>
                                 </div>
                             </div>
                         @endif
@@ -619,8 +649,10 @@
                         @enderror
                     </div>
                     <div class="col-6">
-                        <input type="text" class="form-control form-control-sm"
-                               placeholder="{{ __('pos.note') }}" wire:model.defer="notes_ar">
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               placeholder="{{ __('pos.note') }}"
+                               wire:model.defer="notes_ar">
                     </div>
                 </div>
 
@@ -629,7 +661,8 @@
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.payment_method') }}</label>
-                            <select class="form-select form-select-sm" wire:model="payment_method"
+                            <select class="form-select form-select-sm"
+                                    wire:model="payment_method"
                                     {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 <option value="cash">{{ __('pos.pm_cash') }}</option>
                                 <option value="card">{{ __('pos.pm_card') }} (Visa)</option>
@@ -639,21 +672,25 @@
                         </div>
                         <div class="col-6">
                             <label class="small mb-1">{{ __('pos.currency') }}</label>
-                            <select class="form-select form-select-sm" wire:model="currency_id"
+                            <select class="form-select form-select-sm"
+                                    wire:model="currency_id"
                                     {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 @foreach ($currencies as $cur)
-                                    <option value="{{ $cur->id }}">{{ $cur->name }} ({{ $cur->symbol }})
+                                    <option value="{{ $cur->id }}">
+                                        {{ $cur->name }} ({{ $cur->symbol }})
                                     </option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="col-12">
                             <label class="small mb-1">{{ __('pos.treasury') }}</label>
-                            <select class="form-select form-select-sm" wire:model="finance_settings_id"
+                            <select class="form-select form-select-sm"
+                                    wire:model="finance_settings_id"
                                     {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 @foreach ($finSettings as $fs)
-                                    <option value="{{ $fs->id }}">{{ $fs->name }} — {{ __('pos.branch') }}
-                                        #{{ $fs->branch_id }}</option>
+                                    <option value="{{ $fs->id }}">
+                                        {{ $fs->name }} — {{ __('pos.branch') }} #{{ $fs->branch_id }}
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -665,11 +702,15 @@
                     <div class="row g-2 align-items-end">
                         <div class="col-8">
                             <label class="small mb-1">{{ __('pos.coupon_code') }}</label>
-                            <input type="text" class="form-control form-control-sm" wire:model.defer="coupon_code"
-                                   placeholder="ABC123" {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                            <input type="text" class="form-control form-control-sm"
+                                   wire:model.defer="coupon_code"
+                                   placeholder="ABC123"
+                                   {{ empty($warehouse_id) ? 'disabled' : '' }}>
                         </div>
                         <div class="col-4">
-                            <button type="button" class="btn btn-outline w-100" wire:click="applyCoupon"
+                            <button type="button"
+                                    class="btn btn-outline w-100"
+                                    wire:click="applyCoupon"
                                     {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 {{ __('pos.apply') }}
                             </button>
@@ -686,6 +727,34 @@
                     </div>
                 </div>
 
+                {{-- Offers --}}
+                <div class="p-2 border rounded-3 mb-3 {{ empty($warehouse_id) ? 'dim' : '' }}">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-12">
+                            <label class="small mb-1">{{ __('pos.offer') }}</label>
+                            <select class="form-select form-select-sm"
+                                    wire:model="offer_id"
+                                    {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                                <option value="">{{ __('pos.choose_offer') }}</option>
+                                @foreach ($offers as $off)
+                                    <option value="{{ $off->id }}">
+                                        {{ $this->jsonName($off->name) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        @if ($offer_applied)
+                            <div class="col-12 small text-success">
+                                {{ __('pos.offer_applied') }} — {{ $offer_note }}
+                            </div>
+                        @endif
+                        @if ($offer_error)
+                            <div class="col-12 small text-danger">{{ $offer_error }}</div>
+                        @endif
+                    </div>
+                </div>
+
                 {{-- Cart --}}
                 <div class="cart-items">
                     @forelse($rows as $i => $r)
@@ -694,8 +763,13 @@
                             $pnameRow = $r['preview']['name'] ?? ($prodForRow ? $this->productName($prodForRow) : null);
                             if (trim((string) $pnameRow) === '') {
                                 $pnameRow =
-                                    $r['code'] ?? ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
+                                    $r['code'] ??
+                                    ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
                             }
+
+                            $availableRow = isset($r['product_id'])
+                                ? (float) ($stockBalances[$r['product_id']] ?? 0)
+                                : 0;
                         @endphp
 
                         <div class="cart-item" wire:key="row-{{ $i }}">
@@ -715,7 +789,7 @@
                                 <div class="small text-muted">
                                     @php
                                         $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
-                                        $barRow = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
+                                        $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
                                     @endphp
                                     @if ($codeRow)
                                         {{ __('pos.code') }}: {{ $codeRow }}
@@ -726,6 +800,11 @@
                                     @if ($barRow)
                                         {{ __('pos.barcode') }}: {{ $barRow }}
                                     @endif
+                                </div>
+
+                                <div class="small text-muted mt-1">
+                                    {{ __('pos.available_qty') }}:
+                                    <strong>{{ number_format($availableRow, 2) }}</strong>
                                 </div>
 
                                 <div class="d-flex align-items-center gap-2 mt-1">
@@ -743,7 +822,9 @@
 
                                 <div class="small text-muted mt-1">
                                     {{ __('pos.total') }}:
-                                    <strong>{{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}</strong>
+                                    <strong>
+                                        {{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}
+                                    </strong>
                                 </div>
                             </div>
 
@@ -753,8 +834,10 @@
                                         wire:click="decQty({{ $i }})">-</button>
 
                                 {{-- إدخال يدوي للكمية --}}
-                                <input type="number" class="form-control form-control-sm"
-                                       style="width: 90px; text-align:center" step="0.01" min="0.01"
+                                <input type="number"
+                                       class="form-control form-control-sm"
+                                       style="width: 90px; text-align:center"
+                                       step="0.01" min="0.01"
                                        wire:model.lazy="rows.{{ $i }}.qty">
 
                                 {{-- زرار زيادة --}}
@@ -763,11 +846,11 @@
 
                                 {{-- حذف السطر --}}
                                 <button class="btn-outline btn btn-sm" type="button"
-                                        wire:click="removeRow({{ $i }})" title="{{ __('pos.delete') }}">
+                                        wire:click="removeRow({{ $i }})"
+                                        title="{{ __('pos.delete') }}">
                                     <i class="mdi mdi-delete-outline text-danger"></i>
                                 </button>
                             </div>
-
                         </div>
                     @empty
                         <div class="text-muted small text-center py-3">{{ __('pos.cart_empty') }}</div>
@@ -783,8 +866,10 @@
 
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.discount') }}</span>
-                        <input type="number" step="0.01" class="form-control form-control-sm"
-                               style="width:120px" wire:model.lazy="discount">
+                        <input type="number" step="0.01"
+                               class="form-control form-control-sm"
+                               style="width:120px"
+                               wire:model.lazy="discount">
                     </div>
 
                     @if ($coupon_value > 0)
@@ -794,10 +879,19 @@
                         </div>
                     @endif
 
+                    @if ($offer_value > 0)
+                        <div class="summary-row">
+                            <span>{{ __('pos.offer_discount') }}</span>
+                            <span>-{{ number_format((float) $offer_value, 2) }}</span>
+                        </div>
+                    @endif
+
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.tax') }}</span>
-                        <input type="number" step="0.01" class="form-control form-control-sm"
-                               style="width:120px" wire:model.lazy="tax">
+                        <input type="number" step="0.01"
+                               class="form-control form-control-sm"
+                               style="width:120px"
+                               wire:model.lazy="tax">
                     </div>
 
                     <div class="summary-row">
@@ -807,8 +901,10 @@
 
                     <div class="summary-row align-items-center">
                         <span>{{ __('pos.amount_paid') }}</span>
-                        <input type="number" step="0.01" class="form-control form-control-sm"
-                               style="width:140px" wire:model.debounce.400ms="amount_paid">
+                        <input type="number" step="0.01"
+                               class="form-control form-control-sm"
+                               style="width:140px"
+                               wire:model.debounce.400ms="amount_paid">
                     </div>
 
                     <div class="summary-row">
@@ -817,7 +913,9 @@
                     </div>
 
                     <div class="d-grid mt-2">
-                        <button class="btn btn-primary" type="submit" wire:loading.attr="disabled"
+                        <button class="btn btn-primary"
+                                type="submit"
+                                wire:loading.attr="disabled"
                                 {{ empty($warehouse_id) ? 'disabled' : '' }}>
                             <span wire:loading wire:target="save"
                                   class="spinner-border spinner-border-sm me-1"></span>
@@ -858,9 +956,7 @@
                                 @php
                                     $w = $warehouses->firstWhere('id', (int) $warehouse_id);
                                     if (!$w && $warehouse_id) {
-                                        $w = \App\models\inventory\warehouse::select(['id', 'name'])->find(
-                                            $warehouse_id,
-                                        );
+                                        $w = \App\models\inventory\warehouse::select(['id','name'])->find($warehouse_id);
                                     }
                                     $wLabel = $w ? $this->warehouseLabel($w) : '';
                                 @endphp
@@ -900,14 +996,13 @@
                                                 $r['code'] ??
                                                 ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
                                         }
+
+                                        $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
+                                        $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
                                     @endphp
                                     <tr>
                                         <td>
                                             <div class="fw-semibold">{{ $pnameRow }}</div>
-                                            @php
-                                                $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
-                                                $barRow = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
-                                            @endphp
                                             @if ($codeRow || $barRow)
                                                 <div class="text-muted small">
                                                     @if ($codeRow)
@@ -922,11 +1017,13 @@
                                                 </div>
                                             @endif
                                         </td>
-                                        <td class="text-center">{{ $r['preview']['uom'] ?? ($r['uom_text'] ?? '—') }}
+                                        <td class="text-center">
+                                            {{ $r['preview']['uom'] ?? ($r['uom_text'] ?? '—') }}
                                         </td>
                                         <td class="text-center">{{ (float) ($r['qty'] ?? 0) }}</td>
                                         <td class="text-center">
-                                            {{ number_format((float) ($r['unit_price'] ?? 0), 2) }}</td>
+                                            {{ number_format((float) ($r['unit_price'] ?? 0), 2) }}
+                                        </td>
                                         <td class="text-end">
                                             {{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}
                                         </td>
@@ -942,6 +1039,12 @@
                                     <tr>
                                         <th colspan="4" class="text-end">{{ __('pos.coupon_discount') }}</th>
                                         <th class="text-end">-{{ number_format((float) $coupon_value, 2) }}</th>
+                                    </tr>
+                                @endif
+                                @if ($offer_value > 0)
+                                    <tr>
+                                        <th colspan="4" class="text-end">{{ __('pos.offer_discount') }}</th>
+                                        <th class="text-end">-{{ number_format((float) $offer_value, 2) }}</th>
                                     </tr>
                                 @endif
                                 <tr>
@@ -971,6 +1074,7 @@
         </div>
     </div>
 
+    {{-- Scripts --}}
     <script>
         window.addEventListener('pos-saved', () => {
             const modal = new bootstrap.Modal(document.getElementById('orderPreviewModal'));
@@ -978,12 +1082,29 @@
         });
 
         function printOrder() {
-            const printContents = document.getElementById('printArea').innerHTML;
-            const originalContents = document.body.innerHTML;
+            const printContents   = document.getElementById('printArea').innerHTML;
+            const originalContent = document.body.innerHTML;
             document.body.innerHTML = printContents;
             window.print();
-            document.body.innerHTML = originalContents;
+            document.body.innerHTML = originalContent;
             location.reload();
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const bc = document.querySelector('input[wire\\:model\\.defer="barcode"]');
+            if (bc) {
+                bc.focus();
+                setTimeout(() => bc.focus(), 300);
+            }
+        });
+
+        // بعد إضافة منتج للسلة – رجّع الفوكس للباركود
+        window.addEventListener('focus-barcode', () => {
+            const bc = document.querySelector('input[wire\\:model\\.defer="barcode"]');
+            if (bc) {
+                bc.focus();
+                setTimeout(() => bc.focus(), 150);
+            }
+        });
     </script>
 </div>
