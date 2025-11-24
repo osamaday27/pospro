@@ -1,5 +1,11 @@
 @extends('layouts.master')
 
 @section('content')
-    @livewire('purchases.show', ['purchaseId' => $id])
+    <div class="container-fluid">
+        {{-- عرض بيانات الفاتورة --}}
+        @livewire('purchases.show', ['purchaseId' => $id])
+
+        {{-- جزء سداد الفاتورة --}}
+        @livewire('purchases.pay-invoice', ['purchaseId' => $id], key('pay-'.$id))
+    </div>
 @endsection

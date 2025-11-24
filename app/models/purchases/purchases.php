@@ -6,7 +6,6 @@ use App\models\inventory\warehouse;
 use App\models\supplier\supplier;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-// علاقات
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
@@ -35,14 +34,15 @@ class purchases extends Model
 
     protected $casts = [
         'purchase_date' => 'date',
-        'supply_date' => 'date',
-        'subtotal' => 'decimal:4',
-        'discount' => 'decimal:4',
-        'tax' => 'decimal:4',
-        'grand_total' => 'decimal:4',
+        'supply_date'   => 'date',
+        'subtotal'      => 'decimal:4',
+        'discount'      => 'decimal:4',
+        'tax'           => 'decimal:4',
+        'grand_total'   => 'decimal:4',
     ];
 
-    /* Relations */
+    /* ============ Relations ============ */
+
     public function warehouse()
     {
         return $this->belongsTo(warehouse::class, 'warehouse_id');
