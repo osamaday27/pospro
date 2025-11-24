@@ -23,12 +23,12 @@ use App\Http\Controllers\placescontroller;
 use App\Http\Controllers\poscontroller;
 use App\Http\Controllers\product\categorycontroller;
 use App\Http\Controllers\product\productcontroller;
+use App\Http\Controllers\Security\securitydashboardcontroller;
+use App\Http\Controllers\Security\securityusercontroller;
+use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\supplier\suppliercontroller;
-use App\Http\Controllers\unitcontroller;
-
 // ✅ استيراد كنترولر الأمان
-use App\Http\Controllers\security\securitydashboardcontroller;
-
+use App\Http\Controllers\unitcontroller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -43,7 +43,7 @@ Route::group(['middleware' => ['guest']], function () {
 
 Route::group(
     [
-        'prefix'     => LaravelLocalization::setLocale(),
+        'prefix' => LaravelLocalization::setLocale(),
         'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath', 'auth', 'verified'],
     ],
     function () {
@@ -201,13 +201,13 @@ Route::group(
         Route::get('/finance/balances/manage', [financecontroller::class, 'balancesManage'])->name('finance.balances.manage');
 
         Route::resource('finance_settings', finance_settingscontroller::class)->names([
-            'index'   => 'finance_settings.index',
-            'create'  => 'finance_settings.create',
-            'store'   => 'finance_settings.store',
-            'edit'    => 'finance_settings.edit',
-            'update'  => 'finance_settings.update',
+            'index' => 'finance_settings.index',
+            'create' => 'finance_settings.create',
+            'store' => 'finance_settings.store',
+            'edit' => 'finance_settings.edit',
+            'update' => 'finance_settings.update',
             'destroy' => 'finance_settings.destroy',
-            'show'    => 'finance_settings.show',
+            'show' => 'finance_settings.show',
         ]);
 
         Route::get('finance/receipts/print/{id}', [lockerreceiptprintcontroller::class, 'show'])
@@ -237,24 +237,15 @@ Route::group(
             Route::get('/area', 'areas')->name('area.index');
         });
 
-        // ===== Security (Users / Roles / Permissions) =====
-        Route::prefix('security')->name('security.')->group(function () {
-            Route::get('/', [securitydashboardcontroller::class, 'index'])->name('dashboard');
 
-            // إنشاء دور جديد
-            Route::post('/roles', [securitydashboardcontroller::class, 'storeRole'])->name('roles.store');
+// ===== Security Management =====
+Route::prefix('security')->name('security.')->group(function () {
+    Route::get('/dashboard', [securitydashboardcontroller::class, 'index'])->name('dashboard');
 
-            // إنشاء صلاحية جديدة
-            Route::post('/permissions', [securitydashboardcontroller::class, 'storePermission'])->name('permissions.store');
+    Route::resource('users', securityusercontroller::class);
+    Route::resource('roles', securityrolecontroller::class);
+});
 
-            // مزامنة أدوار المستخدم
-            Route::post('/users/{user}/sync-roles', [securitydashboardcontroller::class, 'syncUserRoles'])
-                ->name('users.syncRoles');
-
-            // مزامنة صلاحيات الدور
-            Route::post('/roles/{role}/sync-permissions', [securitydashboardcontroller::class, 'syncRolePermissions'])
-                ->name('roles.syncPermissions');
-        });
 
         Route::get('/{page}', 'AdminController@index');
     }

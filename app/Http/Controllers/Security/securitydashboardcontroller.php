@@ -1,108 +1,88 @@
 <?php
 
-namespace App\Http\Controllers\security;
+namespace App\Http\Controllers\Security;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\User; // في مشروعك الحالي
+use App\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
-use Carbon\Carbon;
 
 class securitydashboardcontroller extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $today = Carbon::today();
+        // ====== METRICS أساسية ======
+        $totalUsers  = User::count();
 
-        // المستخدمين مع الأدوار
-        $users = User::with('roles')
-            ->orderBy('id', 'desc')
-            ->get();
+        // لو عندك عمود status في جدول users هيشتغل الشرط ده، لو مش موجود شيله
+        $activeUsers = Schema::hasColumn('users', 'status')
+            ? User::where('status', 'active')->count()
+            : $totalUsers;
 
-        // الأدوار مع الصلاحيات
-        $roles = Role::with('permissions')
-            ->orderBy('name')
-            ->get();
+        $lockedUsers = Schema::hasColumn('users', 'status')
+            ? User::whereIn('status', ['inactive', 'blocked', 'locked'])->count()
+            : 0;
 
-        // كل الصلاحيات
-        $permissions = Permission::orderBy('name')->get();
+        $rolesTotal       = Role::count();
+        $permissionsTotal = Permission::count();
 
-        $stats = [
-            'users_total'       => User::count(),
-            'roles_total'       => Role::count(),
-            'permissions_total' => Permission::count(),
-            'users_with_roles'  => User::has('roles')->count(),
+        $adminRole   = Role::where('name', 'admin')->first();
+        $adminsCount = $adminRole ? $adminRole->users()->count() : 0;
+
+        // آخر تسجيل دخول (لو عندك عمود last_login_at في users)
+        $lastLoginAt = null;
+        if (Schema::hasColumn('users', 'last_login_at')) {
+            $lastLoginAt = User::max('last_login_at');
+        }
+
+        $metrics = [
+            'users_total'       => $totalUsers,
+            'users_active'      => $activeUsers,
+            'users_locked'      => $lockedUsers,
+            'roles_total'       => $rolesTotal,
+            'permissions_total' => $permissionsTotal,
+            'admins_count'      => $adminsCount,
+            'last_login_at'     => $lastLoginAt,
         ];
 
-        return view('security.dashboard', compact(
-            'today',
-            'users',
-            'roles',
-            'permissions',
-            'stats'
-        ));
-    }
+        // ====== سجلات الدخول (اختياري – لو عندك جدول login_logs) ======
+        if (Schema::hasTable('login_logs')) {
+            $recentLogins = DB::table('login_logs')
+                ->orderByDesc('created_at')
+                ->limit(15)
+                ->get();
+        } else {
+            $recentLogins = collect();
+        }
 
-    public function storeRole(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:190|unique:roles,name',
-        ], [
-            'name.required' => trans('validation.required', ['attribute' => trans('main_trans.role_name')]),
-            'name.unique'   => trans('validation.unique', ['attribute' => trans('main_trans.role_name')]),
+        // ====== الأدوار مع عدد المستخدمين والصلاحيات ======
+        $rolesWithCounts = Role::withCount(['users', 'permissions'])
+            ->orderByDesc('users_count')
+            ->get();
+
+        // ====== صلاحيات حساسة (تقدر تعدل الأسماء على حسب نظامك) ======
+        $sensitivePermissionNames = [
+            'users.view',
+            'users.manage',
+            'roles.view',
+            'roles.manage',
+            'permissions.view',
+            'permissions.manage',
+            'settings.manage',
+            'finance.lockers.manage',
+            'finance.banks.manage',
+            'security.manage',
+        ];
+
+        $sensitivePermissions = Permission::whereIn('name', $sensitivePermissionNames)->get();
+
+        return view('security.dashboard', [
+            'metrics'              => $metrics,
+            'recentLogins'         => $recentLogins,
+            'rolesWithCounts'      => $rolesWithCounts,
+            'sensitivePermissions' => $sensitivePermissions,
         ]);
-
-        Role::create([
-            'name'       => $request->name,
-            'guard_name' => 'web',
-        ]);
-
-        return back()->with('success', trans('main_trans.role_created_successfully'));
-    }
-
-    public function storePermission(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:190|unique:permissions,name',
-        ], [
-            'name.required' => trans('validation.required', ['attribute' => trans('main_trans.permission_name')]),
-            'name.unique'   => trans('validation.unique', ['attribute' => trans('main_trans.permission_name')]),
-        ]);
-
-        Permission::create([
-            'name'       => $request->name,
-            'guard_name' => 'web',
-        ]);
-
-        return back()->with('success', trans('main_trans.permission_created_successfully'));
-    }
-
-    public function syncUserRoles(Request $request, User $user)
-    {
-        $data = $request->validate([
-            'roles'   => 'array',
-            'roles.*' => 'exists:roles,name',
-        ]);
-
-        $roles = $data['roles'] ?? [];
-
-        $user->syncRoles($roles);
-
-        return back()->with('success', trans('main_trans.user_roles_updated'));
-    }
-
-    public function syncRolePermissions(Request $request, Role $role)
-    {
-        $data = $request->validate([
-            'permissions'   => 'array',
-            'permissions.*' => 'exists:permissions,name',
-        ]);
-
-        $perms = $data['permissions'] ?? [];
-
-        $role->syncPermissions($perms);
-
-        return back()->with('success', trans('main_trans.role_permissions_updated'));
     }
 }

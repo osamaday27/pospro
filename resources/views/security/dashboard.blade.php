@@ -1,9 +1,9 @@
 @extends('layouts.master')
 
-@section('title', trans('main_trans.security_dashboard') ?? 'إدارة المستخدمين والأدوار')
+@section('title', __('security.dashboard_title') ?? 'لوحة الأمان والصلاحيات')
 
 @section('content')
-<div class="container-fluid px-3" dir="rtl">
+<div style="direction: rtl; margin-bottom: 30px;">
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -12,25 +12,26 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-
-    @if ($errors->any())
+    @if (session()->has('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
-            <i class="ri-error-warning-line me-1"></i>
-            <strong>{{ trans('main_trans.input_errors') ?? 'يوجد بعض الأخطاء في الإدخال' }}</strong>
-            <ul class="mb-0 mt-1 small">
-                @foreach ($errors->all() as $e)
-                    <li>{{ $e }}</li>
-                @endforeach
-            </ul>
+            <i class="ri-error-warning-line me-1"></i>{{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     @php
-        $usersTotal       = data_get($stats, 'users_total', 0);
-        $rolesTotal       = data_get($stats, 'roles_total', 0);
-        $permsTotal       = data_get($stats, 'permissions_total', 0);
-        $usersWithRoles   = data_get($stats, 'users_with_roles', 0);
+        $metrics = $metrics ?? [];
+        $usersTotal       = data_get($metrics, 'users_total', 0);
+        $usersActive      = data_get($metrics, 'users_active', 0);
+        $usersLocked      = data_get($metrics, 'users_locked', 0);
+        $rolesTotal       = data_get($metrics, 'roles_total', 0);
+        $permissionsTotal = data_get($metrics, 'permissions_total', 0);
+        $adminsCount      = data_get($metrics, 'admins_count', 0);
+        $lastLoginAt      = data_get($metrics, 'last_login_at');
+
+        $rolesWithCounts      = $rolesWithCounts ?? collect();
+        $sensitivePermissions = $sensitivePermissions ?? collect();
+        $recentLogins         = $recentLogins ?? collect();
     @endphp
 
     <style>
@@ -45,6 +46,7 @@
             --sky: #1a5490;
             --sky-soft: #e0efff;
             --accent: #0ea5e9;
+            --danger-soft: #fee2e2;
         }
 
         body { background-color: var(--bg); }
@@ -54,7 +56,7 @@
             background:
                 radial-gradient(circle at 10% 20%, #22d3ee 0, rgba(34,211,238,0) 60%),
                 radial-gradient(circle at 90% -10%, #38bdf8 0, rgba(56,189,248,0) 55%),
-                linear-gradient(135deg, #2563eb, #1a5490);
+                linear-gradient(135deg, #0f172a, #1a5490);
             border-radius: 24px;
             padding: 18px 22px;
             color: #fff;
@@ -71,7 +73,7 @@
             width: 220px;
             height: 220px;
             border-radius: 50%;
-            background: rgba(15, 23, 42, .14);
+            background: rgba(15, 23, 42, .22);
         }
 
         .hero-security__title h1 {
@@ -100,58 +102,76 @@
 
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             margin-bottom: 18px;
         }
 
         .kpi-card {
             background: var(--card);
-            border-radius: 18px;
+            border-radius: var(--radius);
             border: 1px solid var(--border);
             box-shadow: var(--shadow);
-            padding: 12px 14px;
+            padding: 14px 14px 10px;
             position: relative;
             overflow: hidden;
         }
 
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            inset-inline-start: -20px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--sky-soft);
+            opacity: .9;
+        }
+
         .kpi-card__icon {
-            width: 34px;
-            height: 34px;
+            position: relative;
+            width: 36px;
+            height: 36px;
             border-radius: 12px;
             background: linear-gradient(135deg, #eff6ff, #dbeafe);
             display: flex;
             align-items: center;
             justify-content: center;
+            margin-bottom: 8px;
             color: var(--sky);
-            margin-bottom: 6px;
         }
 
         .kpi-card__label {
-            font-size: .78rem;
+            font-size: .8rem;
             color: var(--muted);
+            margin-bottom: 3px;
+            position: relative;
         }
 
         .kpi-card__value {
             font-size: 1.4rem;
             font-weight: 800;
             color: var(--text);
-            line-height: 1.1;
+            position: relative;
         }
 
         .kpi-card__sub {
             font-size: .75rem;
             color: var(--muted);
+            position: relative;
         }
 
-        .panel {
-            background: var(--card);
-            border-radius: 18px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            padding: 12px 14px;
-            height: 100%;
+        .badge-soft {
+            border-radius: 999px;
+            font-size: .7rem;
+            padding: 0.15rem 0.5rem;
         }
+
+        .badge-soft-success { background:#ecfdf3; color:#16a34a; }
+        .badge-soft-danger  { background:#fef2f2; color:#b91c1c; }
+        .badge-soft-warning { background:#fffbeb; color:#b45309; }
+        .badge-soft-info    { background:#e0f2fe; color:#0369a1; }
 
         .section-title {
             display: flex;
@@ -166,7 +186,14 @@
             margin: 0;
         }
 
-        .section-title small { color: var(--muted); }
+        .panel {
+            background: var(--card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            padding: 12px 14px;
+            height: 100%;
+        }
 
         .table-sm th,
         .table-sm td {
@@ -174,368 +201,273 @@
             vertical-align: middle;
         }
 
-        .badge-soft {
-            border-radius: 999px;
-            font-size: .7rem;
-            padding: 0.15rem 0.45rem;
+        .chip-perm {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            padding:.15rem .55rem;
+            border-radius:999px;
+            background:#f9fafb;
+            border:1px dashed #e5e7eb;
+            font-size:.72rem;
+            margin:2px;
         }
 
-        .badge-soft-success {
-            background: #ecfdf3;
-            color: #16a34a;
+        .role-pill {
+            display:inline-flex;
+            align-items:center;
+            gap:4px;
+            padding:.18rem .6rem;
+            border-radius:999px;
+            background:#eff6ff;
+            color:#1d4ed8;
+            font-size:.75rem;
+            margin:2px 0;
         }
 
-        .badge-soft-warning {
-            background: #fffbeb;
-            color: #b45309;
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display:inline-block;
+            margin-inline-end:4px;
         }
-
-        .badge-soft-info {
-            background: #e0f2fe;
-            color: #0369a1;
-        }
-
-        .badge-soft-neutral {
-            background: #e5e7eb;
-            color: #374151;
-        }
-
-        .form-control-sm, .form-select-sm {
-            font-size: .78rem;
-        }
-
-        .roles-badge {
-            background: #eef2ff;
-            color: #4338ca;
-        }
-
-        .perm-badge {
-            background: #ecfeff;
-            color: #0f766e;
-        }
-
-        .chips-inline {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
+        .activity-dot.success { background:#16a34a; }
+        .activity-dot.danger  { background:#b91c1c; }
     </style>
 
     {{-- HERO --}}
     <div class="hero-security mb-3">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
             <div class="hero-security__title">
-                <h1>{{ trans('main_trans.security_dashboard') ?? 'إدارة المستخدمين والأدوار والصلاحيات' }}</h1>
-                <p>{{ trans('main_trans.security_dashboard_sub') ?? 'تنظيم الدخول للنظام بطريقة احترافية وآمنة' }}</p>
+                <h1>{{ __('security.dashboard_title') ?? 'لوحة الأمان والصلاحيات' }}</h1>
+                <p>{{ __('security.dashboard_subtitle') ?? 'نظرة شاملة على المستخدمين، الأدوار، والصلاحيات الحساسة في النظام.' }}</p>
             </div>
             <div class="text-end">
                 <div class="mb-1">
                     <span class="hero-chip">
-                        <i class="ri-calendar-line"></i>
-                        {{ trans('main_trans.today') ?? 'اليوم' }}: {{ $today->format('Y-m-d') }}
+                        <i class="ri-shield-keyhole-line"></i>
+                        {{ __('security.dashboard_chip_roles') ?? 'الأدوار' }}: {{ $rolesTotal }}
                     </span>
                     <span class="hero-chip">
-                        <i class="mdi mdi-shield-check-outline"></i>
-                        {{ trans('main_trans.users_with_roles') ?? 'مستخدمين لديهم أدوار' }}:
-                        {{ $usersWithRoles }} / {{ $usersTotal }}
+                        <i class="ri-key-2-line"></i>
+                        {{ __('security.dashboard_chip_permissions') ?? 'الصلاحيات' }}: {{ $permissionsTotal }}
                     </span>
                 </div>
+                @if($lastLoginAt)
+                    <div class="small">
+                        <i class="ri-time-line me-1"></i>
+                        {{ __('security.dashboard_last_login') ?? 'آخر تسجيل دخول في النظام' }}:
+                        {{ \Carbon\Carbon::parse($lastLoginAt)->format('Y-m-d H:i') }}
+                    </div>
+                @endif
             </div>
         </div>
     </div>
 
-    {{-- KPIs --}}
+    {{-- KPI --}}
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-card__icon">
                 <i class="mdi mdi-account-multiple-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ trans('main_trans.total_users') ?? 'إجمالي المستخدمين' }}</div>
+            <div class="kpi-card__label">{{ __('security.kpi_users_total_label') ?? 'إجمالي المستخدمين' }}</div>
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <div class="kpi-card__value">{{ $usersTotal }}</div>
                     <div class="kpi-card__sub">
-                        {{ trans('main_trans.users_with_roles') ?? 'لديهم أدوار:' }} {{ $usersWithRoles }}
+                        {{ __('security.kpi_users_active_sub') ?? 'مستخدم فعّال' }}:
+                        <strong>{{ $usersActive }}</strong>
                     </div>
                 </div>
+                <span class="badge-soft {{ $usersLocked > 0 ? 'badge-soft-danger' : 'badge-soft-success' }}">
+                    <i class="ri-lock-line me-1"></i>
+                    {{ __('security.kpi_users_locked') ?? 'مستخدمين مقيدين' }}: {{ $usersLocked }}
+                </span>
             </div>
         </div>
 
         <div class="kpi-card">
             <div class="kpi-card__icon">
-                <i class="mdi mdi-account-key-outline"></i>
+                <i class="mdi mdi-shield-account-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ trans('main_trans.total_roles') ?? 'عدد الأدوار' }}</div>
-            <div class="kpi-card__value">{{ $rolesTotal }}</div>
-            <div class="kpi-card__sub">
-                {{ trans('main_trans.roles_hint') ?? 'يمكنك تعريف أدوار متعددة حسب الوظيفة' }}
+            <div class="kpi-card__label">{{ __('security.kpi_roles_permissions_label') ?? 'أدوار وصلاحيات' }}</div>
+            <div class="d-flex justify-content-between align-items-end">
+                <div>
+                    <div class="kpi-card__value">{{ $rolesTotal }}</div>
+                    <div class="kpi-card__sub">
+                        {{ __('security.kpi_roles_permissions_sub') ?? 'إجمالي الصلاحيات' }}:
+                        <strong>{{ $permissionsTotal }}</strong>
+                    </div>
+                </div>
+                <span class="badge-soft badge-soft-info">
+                    <i class="ri-shield-star-line me-1"></i>
+                    {{ __('security.kpi_admins_label') ?? 'عدد المدراء' }}: {{ $adminsCount }}
+                </span>
             </div>
         </div>
 
         <div class="kpi-card">
             <div class="kpi-card__icon">
-                <i class="mdi mdi-lock-check-outline"></i>
+                <i class="mdi mdi-alert-decagram-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ trans('main_trans.total_permissions') ?? 'عدد الصلاحيات' }}</div>
-            <div class="kpi-card__value">{{ $permsTotal }}</div>
-            <div class="kpi-card__sub">
-                {{ trans('main_trans.permissions_hint') ?? 'الصلاحيات مرتبطة بالأدوار والموديولات' }}
+            <div class="kpi-card__label">{{ __('security.kpi_sensitive_label') ?? 'صلاحيات حساسة' }}</div>
+            <div class="d-flex justify-content-between align-items-end">
+                <div>
+                    <div class="kpi-card__value">{{ $sensitivePermissions->count() }}</div>
+                    <div class="kpi-card__sub">
+                        {{ __('security.kpi_sensitive_sub') ?? 'صلاحيات تتعلق بالإعدادات والمالية والأمان' }}
+                    </div>
+                </div>
+                <a href="{{ route('security.roles.index') }}" class="btn btn-sm btn-link text-decoration-none">
+                    {{ __('security.kpi_sensitive_link') ?? 'إدارة الأدوار' }}
+                </a>
             </div>
         </div>
     </div>
 
-    {{-- 3 Columns: Users / Roles / Permissions --}}
-    <div class="row g-3">
-
-        {{-- 1) Users & roles --}}
-        <div class="col-xl-5">
+    {{-- ROW 1: Roles & Sensitive permissions --}}
+    <div class="row g-3 mb-3">
+        <div class="col-xl-6">
             <div class="panel">
                 <div class="section-title">
-                    <h5><i class="mdi mdi-account-lock-outline me-1"></i>{{ trans('main_trans.users_roles') ?? 'المستخدمون والأدوار' }}</h5>
-                    <small>{{ trans('main_trans.users_roles_sub') ?? 'ربط كل مستخدم بالأدوار المناسبة' }}</small>
+                    <h5><i class="mdi mdi-shield-account-outline me-1"></i>{{ __('security.roles_section_title') ?? 'الأدوار وعدد المستخدمين' }}</h5>
+                    <small>{{ __('security.roles_section_sub') ?? 'توزيع المستخدمين حسب الأدوار' }}</small>
                 </div>
-
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead class="table-light">
-                            <tr>
-                                <th>#</th>
-                                <th>{{ trans('main_trans.user_name') ?? 'المستخدم' }}</th>
-                                <th>{{ trans('main_trans.roles') ?? 'الأدوار' }}</th>
-                                <th class="text-end">{{ trans('main_trans.actions') ?? 'إجراءات' }}</th>
-                            </tr>
+                        <tr>
+                            <th>{{ __('security.col_role_name') ?? 'الدور' }}</th>
+                            <th class="text-center">{{ __('security.col_users_count') ?? 'المستخدمون' }}</th>
+                            <th class="text-center">{{ __('security.col_perms_count') ?? 'الصلاحيات' }}</th>
+                            <th class="text-end">{{ __('security.col_actions') ?? 'إجراءات' }}</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            @forelse($users as $user)
-                                <tr>
-                                    <td>{{ $user->id }}</td>
-                                    <td>
-                                        <div class="fw-semibold">{{ $user->name }}</div>
-                                        <div class="text-muted small">{{ $user->email }}</div>
-                                    </td>
-                                    <td>
-                                        @if($user->roles->count())
-                                            <div class="chips-inline">
-                                                @foreach($user->roles as $r)
-                                                    <span class="badge-soft roles-badge">
-                                                        {{ $r->name }}
-                                                    </span>
-                                                @endforeach
-                                            </div>
-                                        @else
-                                            <span class="badge-soft badge-soft-neutral">
-                                                {{ trans('main_trans.no_roles') ?? 'لا توجد أدوار' }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                    <td class="text-end">
-                                        <button class="btn btn-sm btn-outline-secondary"
-                                                type="button"
-                                                data-bs-toggle="collapse"
-                                                data-bs-target="#user-roles-{{ $user->id }}">
-                                            <i class="mdi mdi-pencil-outline"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr class="collapse" id="user-roles-{{ $user->id }}">
-                                    <td colspan="4">
-                                        <form method="POST"
-                                              action="{{ route('security.users.syncRoles', $user->id) }}"
-                                              class="row g-2 align-items-center">
-                                            @csrf
-                                            <div class="col-9">
-                                                <select name="roles[]"
-                                                        class="form-select form-select-sm"
-                                                        multiple>
-                                                    @foreach($roles as $role)
-                                                        <option value="{{ $role->name }}"
-                                                            {{ $user->roles->contains('id', $role->id) ? 'selected' : '' }}>
-                                                            {{ $role->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                <small class="text-muted d-block mt-1">
-                                                    {{ trans('main_trans.hold_ctrl_multi') ?? 'يمكنك اختيار أكثر من دور (Ctrl + Click)' }}
-                                                </small>
-                                            </div>
-                                            <div class="col-3 text-end">
-                                                <button type="submit"
-                                                        class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
-                                                    <i class="mdi mdi-content-save-outline me-1"></i>
-                                                    {{ trans('main_trans.save') ?? 'حفظ' }}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="text-center text-muted">
-                                        {{ trans('main_trans.no_users_found') ?? 'لا توجد مستخدمين' }}
-                                    </td>
-                                </tr>
-                            @endforelse
+                        @forelse($rolesWithCounts as $role)
+                            <tr>
+                                <td>
+                                    <span class="role-pill">
+                                        <i class="ri-shield-user-line"></i> {{ $role->name }}
+                                    </span>
+                                </td>
+                                <td class="text-center">{{ $role->users_count }}</td>
+                                <td class="text-center">{{ $role->permissions_count }}</td>
+                                <td class="text-end">
+                                    <a href="{{ route('security.roles.show', $role->id) }}"
+                                       class="btn btn-sm btn-soft-primary">
+                                        <i class="ri-eye-line"></i>
+                                    </a>
+                                    <a href="{{ route('security.roles.edit', $role->id) }}"
+                                       class="btn btn-sm btn-soft-secondary">
+                                        <i class="ri-pencil-line"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    {{ __('security.roles_section_empty') ?? 'لا توجد أدوار بعد.' }}
+                                </td>
+                            </tr>
+                        @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
 
-        {{-- 2) Roles & permissions --}}
-        <div class="col-xl-4">
-            <div class="panel mb-3">
-                <div class="section-title">
-                    <h5><i class="mdi mdi-account-key-outline me-1"></i>{{ trans('main_trans.roles') ?? 'الأدوار' }}</h5>
-                    <small>{{ trans('main_trans.roles_list_sub') ?? 'أنشئ أدوار وربطها بالصلاحيات' }}</small>
-                </div>
-                <div class="table-responsive" style="max-height: 260px; overflow:auto;">
-                    <table class="table table-sm mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>#</th>
-                                <th>{{ trans('main_trans.role_name') ?? 'اسم الدور' }}</th>
-                                <th>{{ trans('main_trans.permissions') ?? 'الصلاحيات' }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($roles as $role)
-                                <tr>
-                                    <td>{{ $role->id }}</td>
-                                    <td>
-                                        <strong>{{ $role->name }}</strong>
-                                        <div class="text-muted small">{{ $role->guard_name }}</div>
-                                    </td>
-                                    <td>
-                                        @if($role->permissions->count())
-                                            <span class="badge-soft perm-badge">
-                                                {{ $role->permissions->count() }} {{ trans('main_trans.permissions') ?? 'صلاحية' }}
-                                            </span>
-                                        @else
-                                            <span class="badge-soft badge-soft-neutral">
-                                                {{ trans('main_trans.no_permissions') ?? 'لا توجد صلاحيات' }}
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="3">
-                                        <form method="POST"
-                                              action="{{ route('security.roles.syncPermissions', $role->id) }}"
-                                              class="row g-1 align-items-center">
-                                            @csrf
-                                            <div class="col-9">
-                                                <select name="permissions[]"
-                                                        class="form-select form-select-sm"
-                                                        multiple size="4">
-                                                    @foreach($permissions as $perm)
-                                                        <option value="{{ $perm->name }}"
-                                                            {{ $role->permissions->contains('id', $perm->id) ? 'selected' : '' }}>
-                                                            {{ $perm->name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                            <div class="col-3 text-end">
-                                                <button type="submit"
-                                                        class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
-                                                    <i class="mdi mdi-content-save-outline me-1"></i>
-                                                    {{ trans('main_trans.save') ?? 'حفظ' }}
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted">
-                                        {{ trans('main_trans.no_roles_found') ?? 'لا توجد أدوار' }}
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {{-- إنشاء دور جديد --}}
+        {{-- Sensitive permissions --}}
+        <div class="col-xl-6">
             <div class="panel">
                 <div class="section-title">
-                    <h5><i class="mdi mdi-plus-circle-outline me-1"></i>{{ trans('main_trans.create_role') ?? 'إنشاء دور جديد' }}</h5>
-                    <small>{{ trans('main_trans.create_role_sub') ?? 'مثال: cashier, inventory_manager, admin' }}</small>
+                    <h5><i class="mdi mdi-alert-decagram-outline me-1 text-danger"></i>{{ __('security.sensitive_section_title') ?? 'صلاحيات حساسة' }}</h5>
+                    <small>{{ __('security.sensitive_section_sub') ?? 'داعي الحذر عند منح هذه الصلاحيات' }}</small>
                 </div>
-                <form method="POST" action="{{ route('security.roles.store') }}">
-                    @csrf
-                    <div class="mb-2">
-                        <label class="form-label small">{{ trans('main_trans.role_name') ?? 'اسم الدور' }}</label>
-                        <input type="text" name="name"
-                               class="form-control form-control-sm"
-                               placeholder="{{ trans('main_trans.role_name_ph') ?? 'مثال: pos_cashier' }}"
-                               value="{{ old('name') }}">
+                @if($sensitivePermissions->isEmpty())
+                    <div class="text-center text-muted small py-3">
+                        {{ __('security.sensitive_section_empty') ?? 'لا توجد صلاحيات حساسة محدّدة بعد.' }}
                     </div>
-                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
-                        <i class="mdi mdi-content-save-outline me-1"></i>
-                        {{ trans('main_trans.save') ?? 'حفظ' }}
-                    </button>
-                </form>
+                @else
+                    <div class="mb-2">
+                        @foreach($sensitivePermissions as $perm)
+                            <span class="chip-perm">
+                                <i class="ri-key-2-line"></i>{{ $perm->name }}
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
+                <div class="small text-muted">
+                    <i class="ri-information-line me-1"></i>
+                    {{ __('security.sensitive_hint') ?? 'يفضّل ربط هذه الصلاحيات بأدوار محددة بعدد مستخدمين محدود.' }}
+                </div>
             </div>
         </div>
-
-        {{-- 3) Permissions --}}
-        <div class="col-xl-3">
-            <div class="panel mb-3">
-                <div class="section-title">
-                    <h5><i class="mdi mdi-lock-check-outline me-1"></i>{{ trans('main_trans.permissions') ?? 'الصلاحيات' }}</h5>
-                    <small>{{ trans('main_trans.permissions_list_sub') ?? 'قائمة الصلاحيات المتاحة في النظام' }}</small>
-                </div>
-                <div class="table-responsive" style="max-height: 260px; overflow:auto;">
-                    <table class="table table-sm mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>#</th>
-                                <th>{{ trans('main_trans.permission_name') ?? 'الصلاحية' }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($permissions as $perm)
-                                <tr>
-                                    <td>{{ $perm->id }}</td>
-                                    <td>{{ $perm->name }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="2" class="text-center text-muted">
-                                        {{ trans('main_trans.no_permissions_found') ?? 'لا توجد صلاحيات' }}
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {{-- إنشاء صلاحية جديدة --}}
-            <div class="panel">
-                <div class="section-title">
-                    <h5><i class="mdi mdi-plus-circle-outline me-1"></i>{{ trans('main_trans.create_permission') ?? 'إنشاء صلاحية جديدة' }}</h5>
-                    <small>{{ trans('main_trans.create_permission_sub') ?? 'مثال: pos.sales.view, inventory.warehouses.manage' }}</small>
-                </div>
-                <form method="POST" action="{{ route('security.permissions.store') }}">
-                    @csrf
-                    <div class="mb-2">
-                        <label class="form-label small">{{ trans('main_trans.permission_name') ?? 'اسم الصلاحية' }}</label>
-                        <input type="text" name="name"
-                               class="form-control form-control-sm"
-                               placeholder="{{ trans('main_trans.permission_name_ph') ?? 'مثال: pos.sales.view' }}"
-                               value="{{ old('name') }}">
-                    </div>
-                    <button type="submit" class="btn btn-success btn-sm rounded-pill px-3 shadow-sm">
-                        <i class="mdi mdi-content-save-outline me-1"></i>
-                        {{ trans('main_trans.save') ?? 'حفظ' }}
-                    </button>
-                </form>
-            </div>
-        </div>
-
     </div>
+
+    {{-- ROW 2: Recent logins (لو متوفر جدول) --}}
+    <div class="row g-3">
+        <div class="col-xl-12">
+            <div class="panel">
+                <div class="section-title">
+                    <h5><i class="mdi mdi-history me-1"></i>{{ __('security.logins_section_title') ?? 'أحدث محاولات تسجيل الدخول' }}</h5>
+                    <small>{{ __('security.logins_section_sub') ?? 'عرض آخر الأنشطة الخاصة بالدخول إلى النظام' }}</small>
+                </div>
+                @if($recentLogins->isEmpty())
+                    <div class="text-center text-muted small py-3">
+                        {{ __('security.logins_section_empty') ?? 'لا توجد سجلات دخول متاحة.' }}
+                    </div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>{{ __('security.col_login_user') ?? 'المستخدم' }}</th>
+                                    <th>{{ __('security.col_login_ip') ?? 'عنوان IP' }}</th>
+                                    <th>{{ __('security.col_login_agent') ?? 'المتصفح / الجهاز' }}</th>
+                                    <th>{{ __('security.col_login_status') ?? 'الحالة' }}</th>
+                                    <th class="text-end">{{ __('security.col_login_time') ?? 'الوقت' }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($recentLogins as $log)
+                                    @php
+                                        $ok = (bool)($log->success ?? true);
+                                    @endphp
+                                    <tr>
+                                        <td>{{ $log->user_name ?? $log->user_id ?? '-' }}</td>
+                                        <td>{{ $log->ip_address ?? '-' }}</td>
+                                        <td>
+                                            <span class="text-truncate d-inline-block" style="max-width:260px;">
+                                                {{ $log->user_agent ?? '-' }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if($ok)
+                                                <span class="badge-soft badge-soft-success">
+                                                    <span class="activity-dot success"></span>
+                                                    {{ __('security.login_status_success') ?? 'ناجح' }}
+                                                </span>
+                                            @else
+                                                <span class="badge-soft badge-soft-danger">
+                                                    <span class="activity-dot danger"></span>
+                                                    {{ __('security.login_status_failed') ?? 'فاشل' }}
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="text-end">
+                                            {{ \Carbon\Carbon::parse($log->created_at)->format('Y-m-d H:i') }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection

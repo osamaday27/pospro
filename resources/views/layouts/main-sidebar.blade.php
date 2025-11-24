@@ -137,64 +137,58 @@
                         </li>
 
 
-                        <!--user management-->
+                        {{-- ================= USER MANAGEMENT & SECURITY ================= --}}
+
+                        {{-- عنوان المجموعة --}}
                         <li class="menu-title">
                             <i class="ri-more-fill"></i>
-                            <span data-key="t-components">{{ trans('main_trans.user_management') }}</span>
+                            <span data-key="t-components">
+                                {{ trans('main_trans.user_management') }}
+                            </span>
                         </li>
 
+                        {{-- قائمة إدارة المستخدمين + الأدوار + لوحة الأمان --}}
                         <li class="nav-item">
-                            <a class="nav-link menu-link font" href="#sidebaruser_management" data-bs-toggle="collapse"
-                                role="button" aria-expanded="false" aria-controls="sidebaruser_management">
+                            <a class="nav-link menu-link font" href="#sidebarUserManagement" data-bs-toggle="collapse"
+                                role="button" aria-expanded="false" aria-controls="sidebarUserManagement">
                                 <i class="mdi mdi-account-lock-outline"></i>
-                                <span data-key="t-authentication">{{ trans('main_trans.users') }}</span>
+                                <span data-key="t-authentication">
+                                    {{ trans('main_trans.user_management') }}
+                                </span>
                             </a>
 
-                            <div class="collapse menu-dropdown" id="sidebaruser_management">
+                            <div class="collapse menu-dropdown" id="sidebarUserManagement">
                                 <ul class="nav nav-sm flex-column">
 
-                                    {{-- لوحة إدارة المستخدمين كاملة --}}
+                                    {{-- 🔹 المستخدمون --}}
                                     <li class="nav-item">
-                                        <a class="nav-link" href="{{ route('security.dashboard') }}"
-                                            data-key="t-security-dashboard">
-                                            <i class="mdi mdi-shield-account-outline me-1"></i>
-                                            <span>{{ trans('main_trans.security_dashboard') }}</span>
+                                        <a href="{{ route('security.users.index') }}" class="nav-link">
+                                            <i class="ri-user-3-line me-1"></i>
+                                            <span>{{ trans('security.users_index_title') }}</span>
                                         </a>
                                     </li>
 
-                                    {{-- إدارة المستخدمين (جدول المستخدمين + تعديل) --}}
+                                    {{-- 🔹 الأدوار والصلاحيات --}}
                                     <li class="nav-item">
-                                        <a class="nav-link"
-                                            href="{{ route('security.dashboard', ['tab' => 'users']) }}"
-                                            data-key="t-users-list">
-                                            <i class="mdi mdi-account-multiple-outline me-1"></i>
-                                            <span>{{ trans('main_trans.user_management') }}</span>
+                                        <a href="{{ route('security.roles.index') }}" class="nav-link">
+                                            <i class="ri-shield-user-line me-1"></i>
+                                            <span>{{ trans('security.roles_index_title') }}</span>
                                         </a>
                                     </li>
 
-                                    {{-- إضافة مستخدم جديد --}}
+                                    {{-- 🔹 لوحة الأمان والصلاحيات --}}
                                     <li class="nav-item">
-                                        <a class="nav-link"
-                                            href="{{ route('security.dashboard', ['tab' => 'create-user']) }}"
-                                            data-key="t-user-add">
-                                            <i class="mdi mdi-account-plus-outline me-1"></i>
-                                            <span>{{ trans('main_trans.user_add') }}</span>
-                                        </a>
-                                    </li>
-
-                                    {{-- الأدوار والصلاحيات --}}
-                                    <li class="nav-item">
-                                        <a class="nav-link"
-                                            href="{{ route('security.dashboard', ['tab' => 'roles']) }}"
-                                            data-key="t-roles-permissions">
-                                            <i class="mdi mdi-key-chain-variant me-1"></i>
-                                            <span>{{ trans('main_trans.roles_permissions') }}</span>
+                                        <a href="{{ route('security.dashboard') }}" class="nav-link">
+                                            <i class="ri-lock-2-line me-1"></i>
+                                            <span>{{ trans('security.dashboard_title') }}</span>
                                         </a>
                                     </li>
 
                                 </ul>
                             </div>
                         </li>
+
+
 
 
                         <!--reports-->
@@ -217,7 +211,7 @@
                                         <a href="{{ route('system_reports.index') }}" class="nav-link font">
                                             <i class="mdi mdi-view-dashboard-outline"></i>
                                             <span data-key="t-system-reports">
-                                                {{ __('system_reports.title') ?? 'لوحة التقارير العامة' }}
+                                                {{ __('pos.reports_dashboard_title') ?? 'لوحة التقارير العامة' }}
                                             </span>
                                         </a>
                                     </li>
