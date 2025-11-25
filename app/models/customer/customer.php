@@ -9,23 +9,25 @@ use Spatie\Translatable\HasTranslations;
 
 class customer extends Model
 {
-    use HasFactory, SoftDeletes, HasTranslations;
- protected $table = 'customer'; 
+    use HasFactory, HasTranslations, SoftDeletes;
+
+    protected $table = 'customer';
+
     protected $primaryKey = 'id';
 
     protected $fillable = [
-        'code','type','name','address','city','country',
-        'email','phone','mobile','tax_no','commercial_no',
-        'status','notes','user_id',
+        'code', 'type', 'name', 'address', 'city', 'country',
+        'email', 'phone', 'mobile', 'tax_no', 'commercial_no',
+        'status', 'notes', 'user_id',
     ];
 
-    public $translatable = ['name','address','city','notes'];
+    public $translatable = ['name', 'address', 'city', 'notes'];
 
     protected $casts = [
-        'name'    => 'array',
+        'name' => 'array',
         'address' => 'array',
-        'city'    => 'array',
-        'notes'   => 'array',
+        'city' => 'array',
+        'notes' => 'array',
     ];
 
     // helpers
@@ -33,6 +35,16 @@ class customer extends Model
     {
         $loc = app()->getLocale();
         $n = $this->getTranslation('name', $loc) ?: ($this->name['ar'] ?? $this->name['en'] ?? '');
+
         return (string) $n;
+    }
+    // app/models/pos/customers.php
+
+    public function visits()
+    {
+        return $this->hasMany(
+            \App\models\customer\customervisits::class,
+            'customer_id'
+        );
     }
 }

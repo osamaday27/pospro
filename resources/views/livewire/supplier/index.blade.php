@@ -9,10 +9,38 @@
         .table thead th{position:sticky;top:0;background:#f8f9fa;z-index:1}
         .table-hover tbody tr:hover{background:rgba(13,110,253,.03)}
         .td-actions{white-space:nowrap}
-        .btn-icon-sm{padding:.25rem .5rem;border-radius:999px}
-        .btn-icon-sm i{font-size:16px;line-height:1}
         .cell-muted{color:#6c757d}
         .fw-600{font-weight:600}
+
+        /* 🎯 أزرار الأكشن الجديدة */
+        .actions-group {
+            display:inline-flex;
+            gap:.25rem;
+        }
+        .action-btn{
+            border-radius:999px;
+            padding:.25rem .55rem;
+            border:1px solid rgba(148,163,184,.7);
+            background:#fff;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            transition:all .15s ease-in-out;
+        }
+        .action-btn i{
+            font-size:16px;
+            line-height:1;
+        }
+        .action-btn.view{border-color:rgba(59,130,246,.7);color:#1d4ed8}
+        .action-btn.view:hover{background:#eff6ff}
+        .action-btn.edit{border-color:rgba(37,99,235,.7);color:#1d4ed8}
+        .action-btn.edit:hover{background:#e0edff}
+        .action-btn.toggle{border-color:rgba(16,185,129,.7);color:#047857}
+        .action-btn.toggle:hover{background:#ecfdf5}
+        .action-btn.statement{border-color:rgba(8,145,178,.7);color:#0369a1}
+        .action-btn.statement:hover{background:#e0f2fe}
+        .action-btn.delete{border-color:rgba(239,68,68,.7);color:#b91c1c}
+        .action-btn.delete:hover{background:#fef2f2}
 
         /* 🎯 هيدر نار للموردين */
         .supplier-hero {overflow:hidden;border-radius:1.25rem}
@@ -200,7 +228,7 @@
                             <th>{{ __('pos.governorate') }}</th>
                             <th>{{ __('pos.city') }}</th>
                             <th>{{ __('pos.status') }}</th>
-                            <th class="text-end td-actions" style="width:220px">{{ __('pos.actions') }}</th>
+                            <th class="text-end td-actions" style="width:260px">{{ __('pos.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -226,38 +254,57 @@
                                     </span>
                                 </td>
                                 <td class="text-end">
-                                    <div class="btn-group" role="group" aria-label="actions">
+                                    <div class="actions-group" role="group" aria-label="actions">
+
                                         @can('suppliers.view')
+                                            {{-- 👁 عرض المورد --}}
                                             <a href="{{ route('suppliers.show', $row->id) }}"
-                                               class="btn btn-outline-secondary btn-icon-sm"
+                                               class="action-btn view"
                                                title="{{ __('pos.btn_show') }}">
                                                 <i class="mdi mdi-eye-outline"></i>
                                             </a>
                                         @endcan
 
+                                           @can('suppliers.view')
+                                            {{-- 📑 كشف حساب المورد --}}
+                                            <a href="{{ route('supplier_statement_report.index', ['supplier_id' => $row->id]) }}"
+                                               class="action-btn statement"
+                                               title="{{ __('pos.supplier_statement_btn') ?? 'كشف حساب المورد' }}">
+                                                <i class="mdi mdi-file-document-multiple-outline"></i>
+                                            </a>
+                                        @endcan
+
                                         @can('suppliers.edit')
+                                            {{-- ✏ تعديل المورد --}}
                                             <a href="{{ route('suppliers.edit', $row->id) }}"
-                                               class="btn btn-primary btn-icon-sm"
+                                               class="action-btn edit"
                                                title="{{ __('pos.btn_edit') }}">
                                                 <i class="mdi mdi-square-edit-outline"></i>
                                             </a>
                                         @endcan
 
                                         @can('suppliers.edit')
+                                            {{-- 🔁 تفعيل / إيقاف --}}
                                             <button wire:click="toggleStatus({{ $row->id }})"
-                                                    class="btn btn-success btn-icon-sm"
+                                                    class="action-btn toggle"
+                                                    type="button"
                                                     title="{{ __('pos.btn_toggle') }}">
                                                 <i class="mdi mdi-toggle-switch"></i>
                                             </button>
                                         @endcan
 
+                                     
+
                                         @can('suppliers.delete')
+                                            {{-- 🗑 حذف --}}
                                             <button onclick="confirmDelete({{ $row->id }})"
-                                                    class="btn btn-danger btn-icon-sm"
+                                                    class="action-btn delete"
+                                                    type="button"
                                                     title="{{ __('pos.btn_delete') }}">
                                                 <i class="mdi mdi-trash-can-outline"></i>
                                             </button>
                                         @endcan
+
                                     </div>
                                 </td>
                             </tr>

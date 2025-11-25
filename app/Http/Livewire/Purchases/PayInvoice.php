@@ -6,6 +6,7 @@ use Livewire\Component;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\models\purchases\purchases as Purchase;
+use App\models\supplier\supplierpaymentplan;
 
 class PayInvoice extends Component
 {
@@ -16,10 +17,15 @@ class PayInvoice extends Component
     public float $amount = 0;
     public string $method = 'cash';
     public ?int $finance_settings_id = null;
+    public ?int $currency_id = null;
     public ?string $notes = null;
 
     /** @var \Illuminate\Support\Collection */
     public $financeSettings;
+    /** @var \Illuminate\Support\Collection */
+    public $currencies;
+    /** @var \Illuminate\Support\Collection */
+    public $payments;
 
     public bool $isPaid   = false;
     public bool $showForm = false;
@@ -29,11 +35,6 @@ class PayInvoice extends Component
         $this->purchaseId = $purchaseId;
         $this->purchase   = Purchase::with(['supplier', 'warehouse'])->findOrFail($purchaseId);
 
-        // تاريخ السداد الافتراضى اليوم
-        $this->payment_date = now()->toDateString();
-        // القيمة الافتراضية = إجمالى الفاتورة
-        $this->amount = (float) ($this->purchase->grand_total ?? 0);
-
         // تحميل إعدادات المالية المتاحة
         $this->financeSettings = DB::table('finance_settings')
             ->select('id', 'name', 'warehouse_id', 'currency_id')
@@ -42,30 +43,90 @@ class PayInvoice extends Component
             ->orderBy('id')
             ->get();
 
+        // تحميل العملات
+        $this->currencies = DB::table('currencies')
+            ->select('id', 'name')
+            ->whereNull('deleted_at')
+            ->orderBy('id')
+            ->get();
+
         // اختيار إعداد مالى لنفس المخزن إن وجد، أو أول إعداد
         $fsForWarehouse = $this->financeSettings->firstWhere('warehouse_id', $this->purchase->warehouse_id);
         if ($fsForWarehouse) {
             $this->finance_settings_id = $fsForWarehouse->id;
+            $this->currency_id         = $fsForWarehouse->currency_id;
         } elseif ($this->financeSettings->count()) {
-            $this->finance_settings_id = $this->financeSettings->first()->id;
+            $firstFs                   = $this->financeSettings->first();
+            $this->finance_settings_id = $firstFs->id;
+            $this->currency_id         = $firstFs->currency_id;
+        } elseif ($this->currencies->count()) {
+            // fallback لو مافيش إعداد مالى
+            $this->currency_id = $this->currencies->first()->id;
         }
 
-        // هل تم سداد الفاتورة من قبل؟
+        // تاريخ السداد الافتراضى اليوم
+        $this->payment_date = now()->toDateString();
+
+        // تحميل الدفعات الحالية + تحديد حالة الفاتورة
+        $this->loadPayments();
+
+        // المبلغ الافتراضى = المتبقى أو إجمالى الفاتورة
+        $this->amount = $this->isPaid ? 0.0 : (float) $this->remainingAmount;
+    }
+
+    /**
+     * تحميل جدول الدفعات من supplier_payment_plans
+     */
+    protected function loadPayments(): void
+    {
+        $this->payments = supplierpaymentplan::where('purchase_id', $this->purchaseId)
+            ->orderBy('due_date')
+            ->get();
+
         $this->isPaid = $this->checkIfPaid();
     }
 
     /**
-     * نعتبر الفاتورة مسددة لو فيه حركة مالية بـ reference = "purchase:{id}"
+     * إجمالى الفاتورة
+     */
+    public function getGrandTotalProperty(): float
+    {
+        return (float) ($this->purchase->grand_total ?? 0);
+    }
+
+    /**
+     * إجمالى المدفوع (من جدول supplier_payment_plans)
+     */
+    public function getTotalPaidProperty(): float
+    {
+        if (! $this->payments) {
+            return 0.0;
+        }
+
+        return (float) $this->payments
+            ->where('status', 'paid')
+            ->sum('amount');
+    }
+
+    /**
+     * المبلغ المتبقى على الفاتورة
+     */
+    public function getRemainingAmountProperty(): float
+    {
+        $remaining = $this->grandTotal - $this->totalPaid;
+        return $remaining > 0 ? $remaining : 0.0;
+    }
+
+    /**
+     * نعتبر الفاتورة مسددة لو مجموع الدفعات >= إجمالى الفاتورة
      */
     protected function checkIfPaid(): bool
     {
-        $ref = 'purchase:' . $this->purchaseId;
+        if ($this->grandTotal <= 0) {
+            return false;
+        }
 
-        return DB::table('finance_movements')
-            ->where('reference', $ref)
-            ->whereNull('deleted_at')
-            ->where('status', 'posted')
-            ->exists();
+        return $this->totalPaid + 0.0001 >= $this->grandTotal;
     }
 
     public function toggleForm(): void
@@ -75,6 +136,11 @@ class PayInvoice extends Component
         }
 
         $this->showForm = ! $this->showForm;
+
+        // عند فتح النموذج، خلي المبلغ الافتراضى = المتبقى
+        if ($this->showForm) {
+            $this->amount = (float) $this->remainingAmount;
+        }
     }
 
     protected function rules(): array
@@ -84,6 +150,7 @@ class PayInvoice extends Component
             'amount'              => ['required', 'numeric', 'gt:0'],
             'method'              => ['required', 'in:cash,bank,pos,transfer'],
             'finance_settings_id' => ['nullable', 'integer'],
+            'currency_id'         => ['nullable', 'integer'],
             'notes'               => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -102,7 +169,7 @@ class PayInvoice extends Component
 
     public function pay(): void
     {
-        // لو مسددة فعلاً
+        // لو الفاتورة مسددة بالكامل
         if ($this->checkIfPaid()) {
             $this->isPaid   = true;
             $this->showForm = false;
@@ -111,6 +178,12 @@ class PayInvoice extends Component
         }
 
         $this->validate();
+
+        // تحقق إضافى: المبلغ لا يتجاوز المتبقى
+        if ($this->amount > $this->remainingAmount + 0.0001) {
+            $this->addError('amount', __('pos.amount_gt_remaining') ?? 'المبلغ المدفوع أكبر من المبلغ المتبقى على الفاتورة.');
+            return;
+        }
 
         DB::transaction(function () {
             $purchase = $this->purchase->fresh();
@@ -123,10 +196,10 @@ class PayInvoice extends Component
                     ->first();
             }
 
-            $currencyId = $fs->currency_id ?? null;
+            $currencyId = $this->currency_id ?? ($fs->currency_id ?? null);
             $ref        = 'purchase:' . $purchase->id;
 
-            // إدخال حركة مالية فى جدول finance_movements
+            // 1️⃣ إدخال حركة مالية فى جدول finance_movements
             DB::table('finance_movements')->insert([
                 'finance_settings_id' => $fs->id    ?? null,
                 'receipt_id'          => null,
@@ -143,12 +216,39 @@ class PayInvoice extends Component
                 'created_at'          => now(),
                 'updated_at'          => now(),
             ]);
+
+            // 2️⃣ تسجيل الدفعة فى جدول supplier_payment_plans كقسط مدفوع
+            $lastInstallmentNo = supplierpaymentplan::where('purchase_id', $purchase->id)
+                ->max('installment_no');
+
+            $installmentNo = $lastInstallmentNo ? $lastInstallmentNo + 1 : 1;
+
+            supplierpaymentplan::create([
+                'supplier_id'   => $purchase->supplier_id,
+                'purchase_id'   => $purchase->id,
+                'installment_no'=> $installmentNo,
+                'due_date'      => $this->payment_date,   // هنا التاريخ الفعلى يعتبر تاريخ استحقاق
+                'amount'        => $this->amount,
+                'status'        => 'paid',
+                'paid_at'       => $this->payment_date,
+                'notes'         => $this->notes,
+            ]);
         });
 
-        $this->isPaid   = true;
+        // إعادة تحميل الدفعات وتحديث الحالة
+        $this->loadPayments();
+
+        $this->isPaid   = $this->checkIfPaid();
         $this->showForm = false;
 
-        session()->flash('success', __('pos.invoice_paid_ok') ?? 'تم تسجيل سداد الفاتورة بنجاح.');
+        // لو لسه فيه جزء متبقى و حابب تسدد دفعة بعدها
+        if (! $this->isPaid) {
+            $this->amount = (float) $this->remainingAmount;
+        } else {
+            $this->amount = 0.0;
+        }
+
+        session()->flash('success', __('pos.invoice_paid_ok') ?? 'تم تسجيل الدفعة بنجاح.');
     }
 
     public function render()
@@ -156,6 +256,11 @@ class PayInvoice extends Component
         return view('livewire.purchases.pay-invoice', [
             'purchase'        => $this->purchase,
             'financeSettings' => $this->financeSettings,
+            'currencies'      => $this->currencies,
+            'payments'        => $this->payments,
+            'grandTotal'      => $this->grandTotal,
+            'totalPaid'       => $this->totalPaid,
+            'remainingAmount' => $this->remainingAmount,
         ]);
     }
 }

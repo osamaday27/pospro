@@ -228,7 +228,7 @@
                             <th style="width:120px">{{ __('pos.country') }}</th>
                             <th class="text-center" style="width:110px">{{ __('pos.status') }}</th>
                             <th style="width:170px">{{ __('pos.created_at') }}</th>
-                            <th style="width:220px">{{ __('pos.actions') }}</th>
+                            <th style="width:260px">{{ __('pos.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -255,21 +255,34 @@
                                     <div class="btn-group">
 
                                         @can('customers.view')
-                                            <a href="{{ route('customers.show', $r->id) }}" class="btn btn-sm btn-outline-info"
+                                            {{-- 👁 عرض بيانات العميل --}}
+                                            <a href="{{ route('customers.show', $r->id) }}"
+                                               class="btn btn-sm btn-outline-info"
                                                title="{{ __('pos.show') }}">
                                                 <i class="mdi mdi-eye-outline"></i>
                                             </a>
                                         @endcan
 
+                                        @can('customers.view')
+                                            {{-- 📅 جدول الزيارات --}}
+                                            <a href="{{ route('customer_visits.index', $r->id) }}"
+                                               class="btn btn-sm btn-outline-warning"
+                                               title="جدول الزيارات">
+                                                <i class="mdi mdi-calendar-clock"></i>
+                                            </a>
+                                        @endcan
+
                                         @can('customers.manage')
-                                            <a href="{{ route('customers.edit', $r->id) }}" class="btn btn-sm btn-outline-primary"
+                                            <a href="{{ route('customers.edit', $r->id) }}"
+                                               class="btn btn-sm btn-outline-primary"
                                                title="{{ __('pos.edit') }}">
                                                 <i class="mdi mdi-pencil-outline"></i>
                                             </a>
                                         @endcan
 
                                         @can('customers.manage')
-                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-secondary"
                                                     wire:click="toggle({{ $r->id }})"
                                                     title="{{ __('pos.change_status') }}">
                                                 <i class="mdi mdi-swap-horizontal"></i>
@@ -277,7 +290,8 @@
                                         @endcan
 
                                         @can('customers.manage')
-                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
                                                     onclick="confirmDelete({{ $r->id }})"
                                                     title="{{ __('pos.delete') }}">
                                                 <i class="mdi mdi-trash-can-outline"></i>

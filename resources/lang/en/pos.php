@@ -3360,7 +3360,8 @@ return [
     'reports_dashboard_status_expired' => 'Expired',
     'pm_discount_percentage' => 'Discount Percentage',
 
-
-    
-
+    'mode_create' => 'Create',
+    'mode_edit' => 'Edit',
+    'total_paid' => 'Total Paid',
+    'remaining' => 'Remaining',
 ];

@@ -28,6 +28,7 @@ use App\Http\Controllers\Security\securitydashboardcontroller;
 use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\Security\securityusercontroller;
 use App\Http\Controllers\supplier\suppliercontroller;
+use App\Http\Controllers\supplier\ssupplier_statement_reportcontroller;
 // ✅ استيراد كنترولر الأمان
 use App\Http\Controllers\unitcontroller;
 use Illuminate\Support\Facades\Auth;
@@ -75,13 +76,15 @@ Route::group(
             Route::get('/create', [customercontroller::class, 'create'])->name('customers.create');
             Route::get('/{id}/edit', [customercontroller::class, 'edit'])->name('customers.edit');
             Route::get('/{id}/show', [customercontroller::class, 'show'])->name('customers.show');
+            Route::get('/{id}/visits', [customercontroller::class, 'visits'])->name('customer_visits.index');
         });
 
         // ===== Suppliers =====
         Route::resource('suppliers', suppliercontroller::class)
             ->parameters(['suppliers' => 'supplier'])
             ->names('suppliers');
-
+        Route::get('supplier_statement_report', [ssupplier_statement_reportcontroller::class, 'index'])
+            ->name('supplier_statement_report.index');
         // ===== Products & Categories =====
         Route::prefix('products')->group(function () {
             Route::get('/', [productcontroller::class, 'index'])->name('product.index');
