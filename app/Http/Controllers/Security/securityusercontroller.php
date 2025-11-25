@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\Security;
 
 use App\Http\Controllers\Controller;
-use App\User;
+use App\User; // لمشروعك الحالي (لو عندك App\Models\User عدل هنا)
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
 class securityusercontroller extends Controller
 {
     /**
-     * عرض قائمة المستخدمين + الأدوار (نفس الفيو اللي عملناه)
+     * عرض قائمة المستخدمين + الأدوار
      */
     public function index(Request $request)
     {
@@ -33,7 +34,6 @@ class securityusercontroller extends Controller
         }
 
         $users = $query->orderByDesc('id')->get();
-
         $roles = Role::withCount(['users', 'permissions'])->orderBy('name')->get();
 
         return view('security.users.index', compact('users', 'roles'));
@@ -45,8 +45,9 @@ class securityusercontroller extends Controller
     public function create()
     {
         $roles = Role::orderBy('name')->get();
+        $hasStatusColumn = Schema::hasColumn('users', 'status');
 
-        return view('security.users.create', compact('roles'));
+        return view('security.users.create', compact('roles', 'hasStatusColumn'));
     }
 
     /**
@@ -55,32 +56,42 @@ class securityusercontroller extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'                  => ['required', 'string', 'max:255'],
-            'email'                 => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password'              => ['required', 'string', 'min:6', 'confirmed'],
-            'status'                => ['nullable', 'in:active,inactive,blocked,locked'],
-            'roles'                 => ['nullable', 'array'],
-            'roles.*'               => ['exists:roles,name'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'status' => ['nullable', 'in:active,inactive,blocked,locked'],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['exists:roles,name'],
         ], [], [
-            'name'     => __('security.col_user_name'),
-            'email'    => __('security.col_user_email'),
+            'name' => __('security.col_user_name'),
+            'email' => __('security.col_user_email'),
             'password' => __('security.col_user_password'),
         ]);
 
-        $user = new User();
-        $user->name  = $request->input('name');
+        $roles = $request->input('roles', []);   // ✅ هنستخدمها أكثر من مرة
+
+        $user = new User;
+        $user->name = $request->input('name');
         $user->email = $request->input('email');
         $user->password = Hash::make($request->input('password'));
 
-        if ($request->filled('status') && \Schema::hasColumn('users', 'status')) {
-            $user->status = $request->input('status');
+        // ✅ حالة المستخدم (لو العمود موجود)
+        if (\Schema::hasColumn('users', 'status') || \Schema::hasColumn('users', 'Status')) {
+            $user->status = $request->input('status', 'active');
+        }
+
+        // ✅ تعبئة roles_name حتى لا يعطي خطأ NOT NULL
+        if (\Schema::hasColumn('users', 'roles_name')) {
+            // ممكن تخزنها كـ JSON أو نص مفصول بفواصل
+            $user->roles_name = ! empty($roles)
+                ? implode(',', $roles)    // مثال: "Admin,Finance,POS"
+                : '';                     // قيمة فاضية لكن ليست NULL
         }
 
         $user->save();
 
-        // ربط الأدوار
-        $roles = $request->input('roles', []);
-        if (!empty($roles)) {
+        // ✅ ربط الأدوار في جدول Spatie
+        if (! empty($roles)) {
             $user->syncRoles($roles);
         }
 
@@ -104,10 +115,11 @@ class securityusercontroller extends Controller
      */
     public function edit($id)
     {
-        $user  = User::with('roles')->findOrFail($id);
+        $user = User::with('roles')->findOrFail($id);
         $roles = Role::orderBy('name')->get();
+        $hasStatusColumn = Schema::hasColumn('users', 'status');
 
-        return view('security.users.edit', compact('user', 'roles'));
+        return view('security.users.edit', compact('user', 'roles', 'hasStatusColumn'));
     }
 
     /**
@@ -118,28 +130,33 @@ class securityusercontroller extends Controller
         $user = User::with('roles')->findOrFail($id);
 
         $request->validate([
-            'name'      => ['required', 'string', 'max:255'],
-            'email'     => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'password'  => ['nullable', 'string', 'min:6', 'confirmed'],
-            'status'    => ['nullable', 'in:active,inactive,blocked,locked'],
-            'roles'     => ['nullable', 'array'],
-            'roles.*'   => ['exists:roles,name'],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+            'status' => ['nullable', 'in:active,inactive,blocked,locked'],
+            'roles' => ['nullable', 'array'],
+            'roles.*' => ['exists:roles,name'],
         ]);
 
-        $user->name  = $request->input('name');
+        $roles = $request->input('roles', []);
+
+        $user->name = $request->input('name');
         $user->email = $request->input('email');
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->input('password'));
         }
 
-        if ($request->filled('status') && \Schema::hasColumn('users', 'status')) {
-            $user->status = $request->input('status');
+        if (\Schema::hasColumn('users', 'status') || \Schema::hasColumn('users', 'Status')) {
+            $user->status = $request->input('status', $user->status ?? 'active');
+        }
+
+        if (\Schema::hasColumn('users', 'roles_name')) {
+            $user->roles_name = ! empty($roles) ? implode(',', $roles) : ($user->roles_name ?? '');
         }
 
         $user->save();
 
-        $roles = $request->input('roles', []);
         $user->syncRoles($roles);
 
         return redirect()
@@ -154,14 +171,14 @@ class securityusercontroller extends Controller
     {
         $user = User::findOrFail($id);
 
-        // لو مش عايز تحذف نفسك:
+        // منع حذف المستخدم الحالي
         if (auth()->id() === $user->id) {
             return redirect()
                 ->route('security.users.index')
                 ->with('error', __('security.msg_cannot_delete_self') ?? 'لا يمكن حذف المستخدم الحالي.');
         }
 
-        $user->syncRoles([]); // إزالة الأدوار
+        $user->syncRoles([]);
         $user->delete();
 
         return redirect()
