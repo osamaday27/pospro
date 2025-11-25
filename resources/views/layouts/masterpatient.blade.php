@@ -4,9 +4,9 @@
 		<meta charset="UTF-8">
 		<meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=0'>
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
-		<meta name="Description" content="نظام ادارة العيادات">
-		<meta name="Author" content="نظام ادرة العيادات">
-		<meta name="Keywords" content="العيادات"/>
+		<meta name="Description" content="نظام ادارة المبيعات">
+		<meta name="Author" content="نظام ادرة المبيعات">
+		<meta name="Keywords" content="المبيعات"/>
 		@include('layouts.head')
 	</head>
 	<body>

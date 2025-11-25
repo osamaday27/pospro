@@ -1,4 +1,5 @@
 @extends('layouts.master')
+@section('title', 'purchase')
 
 @section('content')
     <div class="container-fluid">

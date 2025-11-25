@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', 'create_coupon')
+@section('title', 'coupon')
 @section('content')
     @livewire('coupons.manage')
 @endsection
