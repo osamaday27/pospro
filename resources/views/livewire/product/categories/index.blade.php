@@ -1,4 +1,5 @@
 <div class="page-wrap">
+            @can('categories.view')
 
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
@@ -160,6 +161,7 @@
             </div>
         </div>
     </div>
+    @endcan
 </div>
 
 {{-- ✅ SweetAlert2 --}}

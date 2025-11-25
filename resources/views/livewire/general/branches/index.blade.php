@@ -1,4 +1,6 @@
 <div class="page-wrap container-fluid px-3" dir="rtl">
+        @can('settings.view')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
@@ -249,4 +251,5 @@
             });
         }
     </script>
+    @endcan
 </div>

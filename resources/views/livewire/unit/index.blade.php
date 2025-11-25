@@ -1,5 +1,5 @@
 <div class="page-wrap">
-
+  @can('settings.manage')
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show mb-3 soft-alert">
@@ -207,6 +207,7 @@
             </div>
         @endif
     </div>
+    @endcan
 </div>
 
 {{-- ✅ SweetAlert2 --}}

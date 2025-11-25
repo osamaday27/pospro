@@ -1,5 +1,7 @@
 <div class="container-fluid">
 
+    @can('customers.view')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -131,18 +133,30 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a href="{{ route('customers.index') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                    </a>
-                    <a href="{{ route('customers.edit', $row->id) }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
-                    </a>
-                    <button type="button" class="btn btn-warning rounded-pill px-4 shadow-sm" wire:click="toggleStatus">
-                        <i class="mdi mdi-rotate-3d"></i> {{ __('pos.change_status') }}
-                    </button>
-                    <button type="button" class="btn btn-danger rounded-pill px-4 shadow-sm" onclick="confirmDelete({{ $row->id }})">
-                        <i class="mdi mdi-trash-can-outline"></i> {{ __('pos.delete') }}
-                    </button>
+
+                    @can('customers.view')
+                        <a href="{{ route('customers.index') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                        </a>
+                    @endcan
+
+                    @can('customers.manage')
+                        <a href="{{ route('customers.edit', $row->id) }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
+                        </a>
+                    @endcan
+
+                    @can('customers.manage')
+                        <button type="button" class="btn btn-warning rounded-pill px-4 shadow-sm" wire:click="toggleStatus">
+                            <i class="mdi mdi-rotate-3d"></i> {{ __('pos.change_status') }}
+                        </button>
+                    @endcan
+
+                    @can('customers.manage')
+                        <button type="button" class="btn btn-danger rounded-pill px-4 shadow-sm" onclick="confirmDelete({{ $row->id }})">
+                            <i class="mdi mdi-trash-can-outline"></i> {{ __('pos.delete') }}
+                        </button>
+                    @endcan
                 </div>
             </div>
         </div>
@@ -291,16 +305,23 @@
                                 </td>
                                 <td class="text-end">{{ number_format((float)($i['grand_total'] ?? 0), 2) }}</td>
                                 <td class="d-flex gap-1">
-                                    @if (Route::has('pos.show'))
-                                        <a href="{{ route('pos.show', $i['id']) }}" class="btn btn-sm btn-outline-secondary">
-                                            <i class="mdi mdi-eye-outline"></i>
-                                        </a>
-                                    @endif
-                                    @if (Route::has('pos.edit'))
-                                        <a href="{{ route('pos.edit', $i['id']) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="mdi mdi-file-document-edit-outline"></i>
-                                        </a>
-                                    @endif
+
+                                    @can('pos.sales.view')
+                                        @if (Route::has('pos.show'))
+                                            <a href="{{ route('pos.show', $i['id']) }}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="mdi mdi-eye-outline"></i>
+                                            </a>
+                                        @endif
+                                    @endcan
+
+                                    @can('pos.sales.edit')
+                                        @if (Route::has('pos.edit'))
+                                            <a href="{{ route('pos.edit', $i['id']) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="mdi mdi-file-document-edit-outline"></i>
+                                            </a>
+                                        @endif
+                                    @endcan
+
                                 </td>
                             </tr>
                         @empty
@@ -333,4 +354,6 @@
             })
         }
     </script>
+
+    @endcan
 </div>

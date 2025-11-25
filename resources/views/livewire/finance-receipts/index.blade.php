@@ -1,4 +1,5 @@
 {{-- resources/views/livewire/finance-receipts/index.blade.php --}}
+@canany(['finance.receipts.view','finance.receipts.manage'])
 <div>
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -76,19 +77,24 @@
     </style>
 
     <div class="pos-ribbon">
-        <div class="fw-bold"><i
-                class="mdi mdi-clipboard-text-outline me-1"></i>{{ __('pos.cashboxes_receipts') ?? 'إيصالات الخزينة' }}
+        <div class="fw-bold">
+            <i class="mdi mdi-clipboard-text-outline me-1"></i>{{ __('pos.cashboxes_receipts') ?? 'إيصالات الخزينة' }}
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('finance.receipts.manage') }}" class="pill-btn"><i class="mdi mdi-plus"></i>
-                {{ __('pos.btn_new') ?? 'جديد' }}</a>
+            @can('finance.receipts.manage')
+                <a href="{{ route('finance.receipts.manage') }}" class="pill-btn">
+                    <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') ?? 'جديد' }}
+                </a>
+            @endcan
+
+            @canany(['finance.receipts.view','finance.receipts.manage'])
                 <a href="{{route('finance.receipts.ledger')}}"
-   class="btn btn-outline-secondary rounded-pill px-3 shadow-sm">
-    <i class="mdi mdi-notebook-outline me-1"></i>
-    {{ __('pos.cashbox_ledger') ?? 'دفتر الخزينة' }}
-</a>
+                   class="btn btn-outline-secondary rounded-pill px-3 shadow-sm">
+                    <i class="mdi mdi-notebook-outline me-1"></i>
+                    {{ __('pos.cashbox_ledger') ?? 'دفتر الخزينة' }}
+                </a>
+            @endcanany
         </div>
-        
     </div>
 
     <div class="card stylish-card shadow-sm">
@@ -102,7 +108,7 @@
                 <div class="col-xxl-3 col-lg-4">
                     <label class="form-label">{{ __('pos.search') ?? 'بحث' }}</label>
                     <input type="text" class="form-control" wire:model.debounce.500ms="q"
-                        placeholder="{{ __('pos.search') ?? 'بحث...' }}">
+                           placeholder="{{ __('pos.search') ?? 'بحث...' }}">
                 </div>
 
                 <div class="col-xl-2 col-lg-3">
@@ -195,7 +201,7 @@
                             <th>{{ __('pos.doc_no') ?? 'رقم' }}</th>
                             <th style="width:160px">
                                 <a href="#" class="text-decoration-none"
-                                    wire:click.prevent="setSort('receipt_date')">{{ __('pos.date') ?? 'التاريخ' }}
+                                   wire:click.prevent="setSort('receipt_date')">{{ __('pos.date') ?? 'التاريخ' }}
                                     @if ($sortField === 'receipt_date')
                                         <i class="mdi mdi-chevron-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                     @endif
@@ -239,43 +245,50 @@
                                 <td class="text-end">{{ number_format($row->amount_total, 2) }}</td>
                                 <td class="text-end">{{ number_format($row->return_amount, 2) }}</td>
                                 <td class="text-end">{{ number_format($net, 2) }}</td>
-                                <td><span
-                                        class="badge bg-{{ $sMap[$row->status] ?? 'secondary' }} soft-badge">{{ __('pos.' . $row->status) ?? $row->status }}</span>
+                                <td>
+                                    <span class="badge bg-{{ $sMap[$row->status] ?? 'secondary' }} soft-badge">
+                                        {{ __('pos.' . $row->status) ?? $row->status }}
+                                    </span>
                                 </td>
                                 <td class="text-end">
-                                    <div class="btn-group">
-                                        <a href="{{ route('finance.receipts.manage', $row->id) }}"
-                                            class="btn btn-sm btn-outline-primary"><i
-                                                class="mdi mdi-pencil-outline"></i></a>
+                                    @can('finance.receipts.manage')
+                                        <div class="btn-group">
+                                            <a href="{{ route('finance.receipts.manage', $row->id) }}"
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="mdi mdi-pencil-outline"></i>
+                                            </a>
 
-                                        @if (!$row->trashed())
-                                            <button class="btn btn-sm btn-outline-success"
-                                                wire:click="setStatus({{ $row->id }}, 'posted')"
-                                                title="{{ __('pos.posted') }}"><i
-                                                    class="mdi mdi-check-all"></i></button>
-                                            <button class="btn btn-sm btn-outline-warning"
-                                                wire:click="setStatus({{ $row->id }}, 'returned')"
-                                                title="{{ __('pos.returned') }}"><i
-                                                    class="mdi mdi-backup-restore"></i></button>
-                                            <button class="btn btn-sm btn-outline-dark"
-                                                wire:click="setStatus({{ $row->id }}, 'canceled')"
-                                                title="{{ __('pos.canceled') }}"><i
-                                                    class="mdi mdi-cancel"></i></button>
-                                            <button class="btn btn-sm btn-outline-danger"
-                                                onclick="confirmDelete({{ $row->id }})"><i
-                                                    class="mdi mdi-trash-can-outline"></i></button>
-                                        @else
-                                            <button class="btn btn-sm btn-outline-secondary"
-                                                wire:click="restore({{ $row->id }})"><i
-                                                    class="mdi mdi-restore"></i></button>
-                                        @endif
-                                    </div>
+                                            @if (!$row->trashed())
+                                                <button class="btn btn-sm btn-outline-success"
+                                                        wire:click="setStatus({{ $row->id }}, 'posted')"
+                                                        title="{{ __('pos.posted') }}"><i
+                                                        class="mdi mdi-check-all"></i></button>
+                                                <button class="btn btn-sm btn-outline-warning"
+                                                        wire:click="setStatus({{ $row->id }}, 'returned')"
+                                                        title="{{ __('pos.returned') }}"><i
+                                                        class="mdi mdi-backup-restore"></i></button>
+                                                <button class="btn btn-sm btn-outline-dark"
+                                                        wire:click="setStatus({{ $row->id }}, 'canceled')"
+                                                        title="{{ __('pos.canceled') }}"><i
+                                                        class="mdi mdi-cancel"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger"
+                                                        onclick="confirmDelete({{ $row->id }})">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </button>
+                                            @else
+                                                <button class="btn btn-sm btn-outline-secondary"
+                                                        wire:click="restore({{ $row->id }})">
+                                                    <i class="mdi mdi-restore"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-center text-muted py-4"><i
-                                        class="mdi mdi-information-outline me-1"></i>{{ __('pos.no_data') ?? 'لا توجد بيانات' }}
+                                <td colspan="10" class="text-center text-muted py-4">
+                                    <i class="mdi mdi-information-outline me-1"></i>{{ __('pos.no_data') ?? 'لا توجد بيانات' }}
                                 </td>
                             </tr>
                         @endforelse
@@ -313,6 +326,10 @@
             })
         }
     </script>
-
-
 </div>
+@else
+    <div class="alert alert-danger rounded-4 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض إيصالات الخزائن.' }}
+    </div>
+@endcanany

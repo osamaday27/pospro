@@ -3,6 +3,7 @@
 @section('title', __('security.users_index_title') ?? 'إدارة المستخدمين')
 
 @section('content')
+@can('security.users.view')
 <div class="container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -113,9 +114,11 @@
                     {{ __('security.users_active_label') ?? 'الفعّالون' }}: {{ $active }}
                 </span>
             </div>
+            @can('security.users.manage')
             <a href="{{ route('security.users.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
                 <i class="ri-user-add-line me-1"></i>{{ __('security.btn_add_user') ?? 'إضافة مستخدم' }}
             </a>
+            @endcan
         </div>
     </div>
 
@@ -227,6 +230,7 @@
                                class="btn btn-sm btn-soft-primary me-1">
                                 <i class="ri-eye-line"></i>
                             </a>
+                            @can('security.users.manage')
                             <a href="{{ route('security.users.edit', $u->id) }}"
                                class="btn btn-sm btn-soft-secondary me-1">
                                 <i class="ri-pencil-line"></i>
@@ -240,6 +244,7 @@
                                     <i class="ri-delete-bin-line"></i>
                                 </button>
                             </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty
@@ -256,4 +261,5 @@
     </div>
 
 </div>
+@endcan
 @endsection

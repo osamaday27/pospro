@@ -1,4 +1,5 @@
 <div class="page-wrap">
+            @can('products.manage')
 
     {{-- alerts --}}
     @if (session()->has('success'))
@@ -483,6 +484,7 @@
             </button>
         </div>
     </form>
+            @endcan
 </div>
 
 {{-- styles --}}

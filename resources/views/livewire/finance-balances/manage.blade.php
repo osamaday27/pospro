@@ -1,4 +1,6 @@
 <div>
+        @can('finance.balances.manage')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -212,4 +214,5 @@
             </div>
         </div>
     @endif
+    @endcan
 </div>

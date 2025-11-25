@@ -1,4 +1,5 @@
 {{-- resources/views/livewire/finance_settings/index.blade.php --}}
+@canany(['finance.settings.view','finance.settings.manage'])
 <div>
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -44,9 +45,11 @@
             <span class="pill-badge">{{ now()->format('d-m-Y') }}</span>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('finance_settings.create') }}" class="pill-btn">
-                <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
-            </a>
+            @can('finance.settings.manage')
+                <a href="{{ route('finance_settings.create') }}" class="pill-btn">
+                    <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
+                </a>
+            @endcan
             <button type="button" class="pill-btn" wire:click="$refresh">
                 <i class="mdi mdi-refresh"></i> {{ __('pos.reload') ?? 'تحديث' }}
             </button>
@@ -175,36 +178,40 @@
                                         <span class="badge {{ $row->is_available ? 'bg-success' : 'bg-secondary' }} soft-badge">
                                             {{ $row->is_available ? __('pos.enabled') : __('pos.disabled') }}
                                         </span>
-                                        @if (!$row->trashed())
-                                            <button class="btn btn-sm btn-outline-success rounded-pill"
-                                                    wire:click="toggleStatus({{ $row->id }})"
-                                                    title="{{ __('pos.toggle') ?? 'تبديل' }}">
-                                                <i class="mdi mdi-toggle-switch"></i>
-                                            </button>
-                                        @endif
+                                        @can('finance.settings.manage')
+                                            @if (!$row->trashed())
+                                                <button class="btn btn-sm btn-outline-success rounded-pill"
+                                                        wire:click="toggleStatus({{ $row->id }})"
+                                                        title="{{ __('pos.toggle') ?? 'تبديل' }}">
+                                                    <i class="mdi mdi-toggle-switch"></i>
+                                                </button>
+                                            @endif
+                                        @endcan
                                     </div>
                                 </td>
                                 <td>{{ $row->return_window_days }}</td>
                                 <td>{{ $row->next_return_number }}</td>
                                 <td>{{ $row->updated_at?->format('Y-m-d H:i') }}</td>
                                 <td class="text-end">
-                                    <div class="btn-group">
-                                        @if ($row->trashed())
-                                            <button class="btn btn-sm btn-outline-secondary rounded-pill"
-                                                    wire:click="restore({{ $row->id }})">
-                                                <i class="mdi mdi-restore"></i>
-                                            </button>
-                                        @else
-                                            <a href="{{ route('finance_settings.edit', $row->id) }}"
-                                               class="btn btn-sm btn-outline-primary rounded-pill">
-                                                <i class="mdi mdi-pencil-outline"></i>
-                                            </a>
-                                            <button class="btn btn-sm btn-outline-danger rounded-pill"
-                                                    onclick="confirmDelete({{ $row->id }})">
-                                                <i class="mdi mdi-trash-can-outline"></i>
-                                            </button>
-                                        @endif
-                                    </div>
+                                    @can('finance.settings.manage')
+                                        <div class="btn-group">
+                                            @if ($row->trashed())
+                                                <button class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                        wire:click="restore({{ $row->id }})">
+                                                    <i class="mdi mdi-restore"></i>
+                                                </button>
+                                            @else
+                                                <a href="{{ route('finance_settings.edit', $row->id) }}"
+                                                   class="btn btn-sm btn-outline-primary rounded-pill">
+                                                    <i class="mdi mdi-pencil-outline"></i>
+                                                </a>
+                                                <button class="btn btn-sm btn-outline-danger rounded-pill"
+                                                        onclick="confirmDelete({{ $row->id }})">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -255,6 +262,10 @@
             })
         }
     </script>
-
-
 </div>
+@else
+    <div class="alert alert-danger rounded-4 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض إعدادات الخزائن.' }}
+    </div>
+@endcanany

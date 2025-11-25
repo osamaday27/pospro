@@ -1,3 +1,5 @@
+{{-- resources/views/livewire/finance/handovers/index.blade.php --}}
+@canany(['finance.handovers.view','finance.handovers.manage'])
 <div>
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -29,9 +31,11 @@
             <i class="mdi mdi-handshake-outline me-1"></i>{{ __('pos.handover_title_index') ?? 'استلام/تسليم الخزينة' }}
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('finance.handovers.manage') }}" class="pill-btn">
-                <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
-            </a>
+            @can('finance.handovers.manage')
+                <a href="{{ route('finance.handovers.manage') }}" class="pill-btn">
+                    <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
+                </a>
+            @endcan
         </div>
     </div>
 
@@ -124,7 +128,6 @@
                     <tbody>
                         @forelse($rows as $row)
                             @php
-                                // اسم الخزنة المترجم بأمان
                                 $cbName = '';
                                 if ($row->cashbox) {
                                     try{
@@ -135,7 +138,6 @@
                                         $cbName = is_array($raw) ? ($raw[app()->getLocale()] ?? reset($raw)) : ($raw ?? '');
                                     }
                                 }
-                                // لو الفرق مش مخزون نحسبه على الطاير
                                 $diff = is_null($row->difference)
                                     ? (float)$row->amount_counted - (float)$row->amount_expected
                                     : (float)$row->difference;
@@ -159,24 +161,26 @@
                                 </td>
                                 <td>{{ $row->doc_no ?? '—' }}</td>
                                 <td class="text-end">
-                                    <div class="btn-group">
-                                        <a href="{{ route('finance.handovers.manage', $row->id) }}" class="btn btn-sm btn-outline-primary">
-                                            <i class="mdi mdi-pencil-outline"></i>
-                                        </a>
+                                    @can('finance.handovers.manage')
+                                        <div class="btn-group">
+                                            <a href="{{ route('finance.handovers.manage', $row->id) }}" class="btn btn-sm btn-outline-primary">
+                                                <i class="mdi mdi-pencil-outline"></i>
+                                            </a>
 
-                                        @if(!$row->trashed())
-                                            <button class="btn btn-sm btn-outline-warning" wire:click="setStatus({{ $row->id }}, 'submitted')" title="{{ __('pos.submitted') }}"><i class="mdi mdi-send"></i></button>
-                                            <button class="btn btn-sm btn-outline-success" wire:click="setStatus({{ $row->id }}, 'received')"  title="{{ __('pos.received') }}"><i class="mdi mdi-check-all"></i></button>
-                                            <button class="btn btn-sm btn-outline-dark"    wire:click="setStatus({{ $row->id }}, 'rejected')"  title="{{ __('pos.rejected') }}"><i class="mdi mdi-cancel"></i></button>
-                                            <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete({{ $row->id }})">
-                                                <i class="mdi mdi-trash-can-outline"></i>
-                                            </button>
-                                        @else
-                                            <button class="btn btn-sm btn-outline-secondary" wire:click="restore({{ $row->id }})">
-                                                <i class="mdi mdi-restore"></i>
-                                            </button>
-                                        @endif
-                                    </div>
+                                            @if(!$row->trashed())
+                                                <button class="btn btn-sm btn-outline-warning" wire:click="setStatus({{ $row->id }}, 'submitted')" title="{{ __('pos.submitted') }}"><i class="mdi mdi-send"></i></button>
+                                                <button class="btn btn-sm btn-outline-success" wire:click="setStatus({{ $row->id }}, 'received')"  title="{{ __('pos.received') }}"><i class="mdi mdi-check-all"></i></button>
+                                                <button class="btn btn-sm btn-outline-dark"    wire:click="setStatus({{ $row->id }}, 'rejected')"  title="{{ __('pos.rejected') }}"><i class="mdi mdi-cancel"></i></button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="confirmDelete({{ $row->id }})">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </button>
+                                            @else
+                                                <button class="btn btn-sm btn-outline-secondary" wire:click="restore({{ $row->id }})">
+                                                    <i class="mdi mdi-restore"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -199,7 +203,7 @@
         </div>
     </div>
 
-   {{-- ✅ SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function confirmDelete(id) {
@@ -220,6 +224,10 @@
             })
         }
     </script>
-
-
 </div>
+@else
+    <div class="alert alert-danger rounded-4 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض استلام/تسليم الخزائن.' }}
+    </div>
+@endcanany

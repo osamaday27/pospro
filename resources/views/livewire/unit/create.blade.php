@@ -1,5 +1,5 @@
 <div>
-
+  @can('settings.manage')
     <style>
         .stylish-card{
             border:1px solid rgba(15,23,42,.06);
@@ -245,4 +245,5 @@
             </form>
         </div>
     </div>
+    @endcan
 </div>

@@ -2,10 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\User; // لو مشروعك جديد وفيه App\Models\User عدِّل ال namespace هنا
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
-use App\User; // لو موديل المستخدم عندك في App\Models\User عدّل السطر ده
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class SecuritySeeder extends Seeder
 {
@@ -15,17 +16,24 @@ class SecuritySeeder extends Seeder
     public function run(): void
     {
         // مسح الكاش الخاص بالصلاحيات
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         /*
         |--------------------------------------------------------------------------
-        | تعريف الصلاحيات حسب الموديول
+        | تعريف الصلاحيات حسب الموديول (متوافقة مع الـ Sidebar)
         |--------------------------------------------------------------------------
+        |
+        | كل عنصر رئيسي في الـ Sidebar له مجموعة صلاحيات هنا
+        | هتستخدم مثلاً:
+        |   @can('customers.view')   → عرض منيو العملاء
+        |   @can('suppliers.view')  → عرض منيو الموردين
+        |   @can('finance.dashboard.view') → عرض "الخزائن" وهكذا
+        |
         */
 
         $permissionsByModule = [
 
-            // 🔐 أمان النظام
+            // 🔐 أمان النظام العام
             'security' => [
                 'security.manage',
                 'security.roles.view',
@@ -36,7 +44,7 @@ class SecuritySeeder extends Seeder
                 'security.users.manage',
             ],
 
-            // 👤 المستخدمون
+            // 👤 المستخدمون (لو عندك شاشة مستقلة للمستخدمين)
             'users' => [
                 'users.view',
                 'users.create',
@@ -44,13 +52,65 @@ class SecuritySeeder extends Seeder
                 'users.delete',
             ],
 
-            // 🧾 POS & مبيعات
+            // 👥 العملاء
+            'customers' => [
+                'customers.view',
+                'customers.create',
+                'customers.edit',
+                'customers.manage', // لتغيير حالة العميل (تفعيل/تعطيل)
+                'customers.delete',
+            ],
+
+            // 🚚 الموردون
+            'suppliers' => [
+                'suppliers.view',
+                'suppliers.create',
+                'suppliers.edit',
+                'suppliers.delete',
+            ],
+
+            // 📦 إدارة المنتجات
+            'products' => [
+                'products.view',
+                'products.create',
+                'products.manage',
+                'products.edit',
+                'products.delete',
+            ],
+            // 🏷️ التصنيفات
+            'categories' => [
+                'categories.view',
+                'categories.create',
+                'categories.edit',
+                'categories.delete',
+            ],  
+
+            // 🧾 POS & مبيعات (إدارة المبيعات)
             'pos' => [
                 'pos.reports.dashboard',
                 'pos.sales.view',
                 'pos.sales.create',
                 'pos.sales.edit',
+                'pos.sales.manage',
                 'pos.sales.cancel',
+                
+            ],
+
+            // 🧾 إدارة المشتريات
+            'purchases' => [
+                'purchases.view',
+                'purchases.create',
+                'purchases.edit',
+                'purchases.cancel',
+                'purchases.delete',
+            ],
+
+            // 🎟 عروض وكوبونات
+            'offers' => [
+                'offers.offers.view',
+                'offers.offers.manage',
+                'offers.coupons.view',
+                'offers.coupons.manage',
             ],
 
             // 📦 مخزون
@@ -61,30 +121,56 @@ class SecuritySeeder extends Seeder
                 'inventory.transactions.manage',
                 'inventory.balances.view',
                 'inventory.alerts.view',
+                
             ],
 
-            // 💰 مالية / خزائن
+            // 💰 مالية / خزائن (الخزائن)
             'finance' => [
+                // Dashboard الخزائن
                 'finance.dashboard.view',
-                'finance.receipts.view',
-                'finance.receipts.manage',
+
+                // إعدادات الخزائن
+                'finance.settings.view',
+                'finance.settings.manage',
+
+                // الحركات
                 'finance.movements.view',
                 'finance.movements.manage',
+
+                // الأرصدة
+                'finance.balances.view',
+                'finance.balances.manage',
+
+                // استلام/تسليم الخزائن
                 'finance.handovers.view',
                 'finance.handovers.manage',
-                'finance.settings.manage',
+
+                // إيصالات الخزائن
+                'finance.receipts.view',
+                'finance.receipts.manage',
             ],
 
-            // 🎟 عروض وكوبونات
-            'offers' => [
-                'offers.offers.view',
-                'offers.offers.manage',
-                'offers.coupons.view',
-                'offers.coupons.manage',
+            // 📊 التقارير العامة
+            'reports' => [
+                'reports.view',              // صلاحية عامة لعرض منيو التقارير
+                'reports.sales.view',        // تقارير المبيعات
+                'reports.purchases.view',    // تقارير المشتريات
+                'reports.inventory.view',    // تقارير المخزون
+                'reports.finance.view',      // تقارير الخزائن / البنوك
+            ],
+
+            // ⚙️ الإعدادات العامة للنظام
+            'settings' => [
+                'settings.view',
+                'settings.manage',
             ],
         ];
 
-        // إنشاء الصلاحيات
+        /*
+        |--------------------------------------------------------------------------
+        | إنشاء الصلاحيات في الجدول
+        |--------------------------------------------------------------------------
+        */
         foreach ($permissionsByModule as $group => $perms) {
             foreach ($perms as $permName) {
                 Permission::firstOrCreate(
@@ -130,51 +216,116 @@ class SecuritySeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        // admin → كل الصلاحيات
+        // 🛡 admin → كل الصلاحيات
         $adminRole->syncPermissions(Permission::all());
 
-        // cashier → صلاحيات الـ POS فقط
+        // 💳 cashier → شغل الـ POS (مبيعات) + عملاء/موردين بسيط
         $cashierRole->syncPermissions([
+            // POS
             'pos.sales.view',
             'pos.sales.create',
             'pos.sales.edit',
             'pos.sales.cancel',
+
+            // عملاء (فرونت ديسك)
+            'customers.view',
+            'customers.create',
+            'customers.edit',
+
+            // موردون لو محتاج يستعملهم في الفواتير
+            'suppliers.view',
         ]);
 
-        // inventory_manager → صلاحيات المخزون
+        // 📦 inventory_manager → صلاحيات المخزون / المنتجات
         $inventoryManagerRole->syncPermissions([
+            // المنتجات
+            'products.view',
+            'products.create',
+            'products.edit',
+            'products.delete',
+
+            // مخزون
             'inventory.warehouses.view',
             'inventory.warehouses.manage',
             'inventory.transactions.view',
             'inventory.transactions.manage',
             'inventory.balances.view',
             'inventory.alerts.view',
+
+            // تقارير المخزون
+            'reports.inventory.view',
         ]);
 
-        // finance_manager → صلاحيات المالية
+        // 💰 finance_manager → صلاحيات المالية (الخزائن + تقاريرها)
         $financeManagerRole->syncPermissions([
+            // Dashboard الخزائن
             'finance.dashboard.view',
-            'finance.receipts.view',
-            'finance.receipts.manage',
+
+            // إعدادات الخزائن
+            'finance.settings.view',
+            'finance.settings.manage',
+
+            // الحركات
             'finance.movements.view',
             'finance.movements.manage',
+
+            // الأرصدة
+            'finance.balances.view',
+            'finance.balances.manage',
+
+            // استلام/تسليم الخزائن
             'finance.handovers.view',
             'finance.handovers.manage',
-            'finance.settings.manage',
+
+            // إيصالات الخزائن
+            'finance.receipts.view',
+            'finance.receipts.manage',
+
+            // تقارير مالية
+            'reports.finance.view',
         ]);
 
-        // manager → صلاحيات مشاهدة في أغلب الموديولات
+        // 👔 manager → صلاحيات مشاهدة أغلب الموديولات (قراءة فقط في معظمها)
         $managerRole->syncPermissions([
+            // Dashboard POS & مبيعات
             'pos.reports.dashboard',
             'pos.sales.view',
+
+            // عملاء/موردون
+            'customers.view',
+            'suppliers.view',
+
+            // منتجات
+            'products.view',
+
+            // مشتريات
+            'purchases.view',
+
+            // مخزون (عرض فقط)
             'inventory.warehouses.view',
             'inventory.balances.view',
             'inventory.alerts.view',
+
+            // خزائن (عرض)
             'finance.dashboard.view',
+            'finance.settings.view',
             'finance.receipts.view',
             'finance.movements.view',
+            'finance.balances.view',
+            'finance.handovers.view',
+
+            // عروض وكوبونات
             'offers.offers.view',
             'offers.coupons.view',
+
+            // تقارير عامة
+            'reports.view',
+            'reports.sales.view',
+            'reports.purchases.view',
+            'reports.inventory.view',
+            'reports.finance.view',
+
+            // إدارة المستخدمين (قراءة فقط)
             'security.users.view',
             'security.roles.view',
         ]);
@@ -187,13 +338,13 @@ class SecuritySeeder extends Seeder
 
         // أول مستخدم في الجدول
         $firstUser = User::first();
-        if ($firstUser && !$firstUser->hasRole('admin')) {
+        if ($firstUser && ! $firstUser->hasRole('admin')) {
             $firstUser->assignRole('admin');
         }
 
         // مثال لو عندك مستخدم admin@admin.com
         $adminUser = User::where('email', 'admin@admin.com')->first();
-        if ($adminUser && !$adminUser->hasRole('admin')) {
+        if ($adminUser && ! $adminUser->hasRole('admin')) {
             $adminUser->assignRole('admin');
         }
     }

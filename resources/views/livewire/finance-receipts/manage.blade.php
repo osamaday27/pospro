@@ -1,5 +1,7 @@
 <div class="page-wrap" dir="rtl">
 
+        @can('finance.receipts.manage')
+
     {{-- 🔔 التنبيهات --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-pill px-4 mb-3">
@@ -471,6 +473,7 @@
                 </div>
             </div>
         </div>
+    @endcan
     </div>
 
     {{-- 🖨️ سكربت فتح نافذة الطباعة --}}

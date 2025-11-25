@@ -5,6 +5,7 @@
 @endphp
 
 <div>
+@can('purchases.view')
 
     {{-- ✅ Alerts خاصة بالسداد --}}
     @if (session()->has('success'))
@@ -203,4 +204,5 @@
             </div>
         @endif
     </div>
+    @endcan
 </div>

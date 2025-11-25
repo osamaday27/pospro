@@ -1,4 +1,5 @@
 {{-- resources/views/livewire/finance/movements/index.blade.php --}}
+@canany(['finance.movements.view','finance.movements.manage'])
 <div>
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -50,9 +51,11 @@
             <strong>{{ __('pos.mov_title_index') ?? 'حركات الخزائن' }}</strong>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('finance.movements.manage') }}" class="pill">
-                <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
-            </a>
+            @can('finance.movements.manage')
+                <a href="{{ route('finance.movements.manage') }}" class="pill">
+                    <i class="mdi mdi-plus"></i> {{ __('pos.btn_new') }}
+                </a>
+            @endcan
             <button class="pill" onclick="location.reload()">
                 <i class="mdi mdi-refresh"></i>
             </button>
@@ -249,25 +252,25 @@
                                 <td><span class="badge bg-{{ $statusMap[$row->status] }} soft-badge">{{ $statusTxt[$row->status] }}</span></td>
                                 <td>{{ $row->doc_no ?? '—' }}</td>
                                 <td class="text-end">
-                                    <div class="btn-group">
-                                       
-
-                                        @if(!$row->trashed())
-                                            <button class="btn btn-sm btn-outline-success rounded-pill" wire:click="togglePost({{ $row->id }})" title="{{ __('pos.posted') ?? 'ترحيل' }}">
-                                                <i class="mdi mdi-checkbox-multiple-marked-outline"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-dark rounded-pill" wire:click="void({{ $row->id }})" title="{{ __('pos.void') ?? 'إلغاء' }}">
-                                                <i class="mdi mdi-cancel"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="confirmDelete({{ $row->id }})">
-                                                <i class="mdi mdi-trash-can-outline"></i>
-                                            </button>
-                                        @else
-                                            <button class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="restore({{ $row->id }})">
-                                                <i class="mdi mdi-restore"></i>
-                                            </button>
-                                        @endif
-                                    </div>
+                                    @can('finance.movements.manage')
+                                        <div class="btn-group">
+                                            @if(!$row->trashed())
+                                                <button class="btn btn-sm btn-outline-success rounded-pill" wire:click="togglePost({{ $row->id }})" title="{{ __('pos.posted') ?? 'ترحيل' }}">
+                                                    <i class="mdi mdi-checkbox-multiple-marked-outline"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-dark rounded-pill" wire:click="void({{ $row->id }})" title="{{ __('pos.void') ?? 'إلغاء' }}">
+                                                    <i class="mdi mdi-cancel"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="confirmDelete({{ $row->id }})">
+                                                    <i class="mdi mdi-trash-can-outline"></i>
+                                                </button>
+                                            @else
+                                                <button class="btn btn-sm btn-outline-secondary rounded-pill" wire:click="restore({{ $row->id }})">
+                                                    <i class="mdi mdi-restore"></i>
+                                                </button>
+                                            @endif
+                                        </div>
+                                    @endcan
                                 </td>
                             </tr>
                         @empty
@@ -290,7 +293,7 @@
         </div>
     </div>
 
-  {{-- ✅ SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function confirmDelete(id) {
@@ -311,6 +314,10 @@
             })
         }
     </script>
-
-
 </div>
+@else
+    <div class="alert alert-danger rounded-4 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض حركات الخزائن.' }}
+    </div>
+@endcanany

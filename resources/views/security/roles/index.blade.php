@@ -3,6 +3,7 @@
 @section('title', __('security.roles_index_title') ?? 'إعداد الأدوار والصلاحيات')
 
 @section('content')
+@can('security.roles.view')
 <div class="container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -80,10 +81,12 @@
                     {{ __('security.roles_count_label') ?? 'عدد الأدوار' }}: {{ $roles->count() }}
                 </span>
             </div>
+            @can('security.roles.manage')
             <a href="{{ route('security.roles.create') }}"
                class="btn btn-success rounded-pill px-4 shadow-sm">
                 <i class="ri-shield-star-line me-1"></i>{{ __('security.btn_add_role') ?? 'إضافة دور' }}
             </a>
+            @endcan
         </div>
     </div>
 
@@ -124,6 +127,7 @@
                                    class="btn btn-sm btn-soft-primary me-1">
                                     <i class="ri-eye-line"></i>
                                 </a>
+                                @can('security.roles.manage')
                                 <a href="{{ route('security.roles.edit', $role->id) }}"
                                    class="btn btn-sm btn-soft-secondary me-1">
                                     <i class="ri-pencil-line"></i>
@@ -137,6 +141,7 @@
                                         <i class="ri-delete-bin-line"></i>
                                     </button>
                                 </form>
+                                @endcan
                             </td>
                         </tr>
                     @empty
@@ -152,4 +157,5 @@
     </div>
 
 </div>
+@endcan
 @endsection

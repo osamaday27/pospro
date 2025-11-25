@@ -1,3 +1,4 @@
+@can('suppliers.create')
 <div class="supplier-create">
 
     {{-- ✅ رأس الصفحة الصغير --}}
@@ -6,9 +7,11 @@
             <i class="mdi mdi-account-plus-outline me-1 text-primary"></i>
             {{ __('pos.supplier_create') }}
         </h4>
-        <a href="{{ route('suppliers.index') }}" class="btn btn-secondary rounded-pill px-3">
-            <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
-        </a>
+        @can('suppliers.view')
+            <a href="{{ route('suppliers.index') }}" class="btn btn-secondary rounded-pill px-3">
+                <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
+            </a>
+        @endcan
     </div>
 
     {{-- ✅ بطاقة الإدخال --}}
@@ -88,7 +91,7 @@
                     @endif
                 </div>
 
-                {{-- التصنيف + شرط الدفع --}}
+                {{-- التصنيف --}}
                 <div class="col-md-4">
                     <label class="form-label fw-bold">
                         <i class="mdi mdi-format-list-bulleted me-1 text-primary"></i> {{ __('pos.category') }}
@@ -108,7 +111,6 @@
                     @enderror
                 </div>
 
-        
                 {{-- الجغرافيا: دولة / محافظة / مدينة / منطقة --}}
                 <div class="col-md-3">
                     <label class="form-label fw-bold">
@@ -356,9 +358,11 @@
                     <button class="btn btn-success rounded-pill px-4 shadow-sm">
                         <i class="mdi mdi-content-save-outline"></i> {{ __('pos.btn_save') }}
                     </button>
-                    <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
-                    </a>
+                    @can('suppliers.view')
+                        <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
+                        </a>
+                    @endcan
                 </div>
 
                 @if ($status === 'inactive')
@@ -370,3 +374,9 @@
         </div>
     </div>
 </div>
+@else
+    <div class="alert alert-warning rounded-3 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.no_permission_suppliers_create') ?? 'ليس لديك صلاحية لإنشاء مورد جديد.' }}
+    </div>
+@endcan

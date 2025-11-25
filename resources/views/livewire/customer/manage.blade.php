@@ -1,5 +1,7 @@
 <div class="page-wrap">
 
+    @can('customers.manage')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -128,9 +130,13 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a href="{{ route('customers.index') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                    </a>
+
+                    @can('customers.view')
+                        <a href="{{ route('customers.index') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                        </a>
+                    @endcan
+
                     <button type="button" class="btn btn-outline-light rounded-pill px-4 shadow-sm" wire:click="$refresh">
                         <i class="mdi mdi-refresh"></i> {{ __('pos.refresh') }}
                     </button>
@@ -151,9 +157,13 @@
                 @endif
             </div>
             <div class="toolbar">
-                <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary btn-sm px-3">
-                    <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                </a>
+
+                @can('customers.view')
+                    <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                    </a>
+                @endcan
+
                 <button type="button" class="btn btn-outline-primary btn-sm px-3" wire:click="$refresh">
                     <i class="mdi mdi-refresh"></i> {{ __('pos.refresh') }}
                 </button>
@@ -312,12 +322,17 @@
                         <i class="mdi mdi-content-save-outline"></i>
                         {{ $isEdit ? __('pos.update') : __('pos.save') }}
                     </button>
-                    <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                    </a>
+
+                    @can('customers.view')
+                        <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                        </a>
+                    @endcan
                 </div>
 
             </form>
         </div>
     </div>
+
+    @endcan
 </div>

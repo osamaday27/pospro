@@ -1,3 +1,4 @@
+@canany(['purchases.create','purchases.edit'])
 <div class="page-wrap">
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -47,9 +48,11 @@
                 @endif
             </div>
             <div class="toolbar">
-                <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary btn-sm px-3">
-                    <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                </a>
+                @can('purchases.view')
+                    <a href="{{ route('purchases.index') }}" class="btn btn-outline-secondary btn-sm px-3">
+                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                    </a>
+                @endcan
                 <button type="button" class="btn btn-outline-primary btn-sm px-3" wire:click="$refresh">
                     <i class="mdi mdi-refresh"></i> {{ __('pos.refresh') }}
                 </button>
@@ -329,16 +332,34 @@
 
                 {{-- Actions --}}
                 <div class="col-12 d-flex gap-2">
-                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm"
-                        wire:loading.attr="disabled">
-                        <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
-                        <i class="mdi mdi-content-save-outline"></i>
-                        {{ $purchase_id ? __('pos.update') : __('pos.save') }}
-                    </button>
-                    <a href="{{ route('purchases.index') }}"
-                        class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
-                    </a>
+
+                    {{-- زر الحفظ بحسب حالة المشتريات --}}
+                    @if ($purchase_id)
+                        @can('purchases.edit')
+                            <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm"
+                                wire:loading.attr="disabled">
+                                <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
+                                <i class="mdi mdi-content-save-outline"></i>
+                                {{ __('pos.update') }}
+                            </button>
+                        @endcan
+                    @else
+                        @can('purchases.create')
+                            <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm"
+                                wire:loading.attr="disabled">
+                                <span wire:loading wire:target="save" class="spinner-border spinner-border-sm me-1"></span>
+                                <i class="mdi mdi-content-save-outline"></i>
+                                {{ __('pos.save') }}
+                            </button>
+                        @endcan
+                    @endif
+
+                    @can('purchases.view')
+                        <a href="{{ route('purchases.index') }}"
+                            class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.back') }}
+                        </a>
+                    @endcan
                 </div>
             </form>
         </div>
@@ -366,3 +387,9 @@
         })
     }
 </script>
+@else
+    <div class="alert alert-warning rounded-3 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.no_permission_purchases_create_edit') ?? 'ليس لديك صلاحية لإنشاء أو تعديل أوامر الشراء.' }}
+    </div>
+@endcanany

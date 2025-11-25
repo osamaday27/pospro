@@ -1,3 +1,4 @@
+@can('inventory.warehouses.manage')
 <div class="inventory-manage container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -190,3 +191,13 @@
         border-color:#bcd2ff;
     }
 </style>
+@endcan
+
+@cannot('inventory.warehouses.manage')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('inventory.no_permission') ?? 'ليس لديك صلاحية لعرض شاشة إدارة المخزون.' }}
+        </div>
+    </div>
+@endcannot

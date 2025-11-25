@@ -1,4 +1,6 @@
 <div>
+        @can('settings.manage')
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ trans('settings_trans.country') }}</h4>
         <button class="btn btn-primary" wire:click="openCreate">
@@ -124,3 +126,4 @@
         })
     }
 </script>
+        @endcan

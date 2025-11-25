@@ -1,4 +1,5 @@
 <div class="container py-3">
+            @can('products.manage')
 
     {{-- شريط أدوات غير قابل للطباعة --}}
     <div class="no-print d-flex justify-content-between align-items-center mb-3">
@@ -19,6 +20,7 @@
     {{-- شبكة الملصقات --}}
     <div class="grid" id="labels"></div>
 </div>
+@endcan
 
 {{-- JsBarcode --}}
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>

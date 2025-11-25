@@ -4,7 +4,7 @@
 
 @section('content')
 <div style="direction: rtl;">
-
+@can('security.users.manage')
     <style>
         .security-show-card {
             background:#fff;
@@ -147,6 +147,6 @@
             @endif
         </div>
     </div>
-
+@endcan
 </div>
 @endsection

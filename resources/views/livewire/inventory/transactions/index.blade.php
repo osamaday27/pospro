@@ -1,3 +1,4 @@
+@can('inventory.stock_trx.view')
 <div class="container-fluid px-3">
 
     {{-- Alerts --}}
@@ -58,9 +59,13 @@
                 <div class="subtitle small">{{ __('pos.trx_index_subtitle') }}</div>
             </div>
             <div class="toolbar">
-                <a href="{{ route('inv.trx.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                    <i class="mdi mdi-plus-circle-outline me-1"></i>{{ __('pos.trx_new') }}
-                </a>
+
+                @can('inventory.stock_trx.manage')
+                    <a href="{{ route('inv.trx.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                        <i class="mdi mdi-plus-circle-outline me-1"></i>{{ __('pos.trx_new') }}
+                    </a>
+                @endcan
+
                 <div class="badge-chip">
                     <i class="mdi mdi-view-list"></i>
                     <span class="d-none d-sm-inline">{{ __('pos.per_page') }}</span>
@@ -71,6 +76,7 @@
             </div>
         </div>
     </div>
+
     {{-- ===== CONTENT ===== --}}
     <div class="row g-3">
         {{-- Filters (Sticky Right / RTL-friendly) --}}
@@ -112,7 +118,11 @@
                 <select class="form-select" wire:model="warehouse_id">
                     <option value="">{{ __('pos.all') }}</option>
                     @foreach($warehouses as $w)
-                        <option value="{{ $w->id }}">{{ is_string($w->name) && str_starts_with($w->name,'{') ? (json_decode($w->name,true)[app()->getLocale()] ?? json_decode($w->name,true)['ar'] ?? $w->name) : $w->name }}</option>
+                        <option value="{{ $w->id }}">
+                            {{ is_string($w->name) && str_starts_with($w->name,'{')
+                                ? (json_decode($w->name,true)[app()->getLocale()] ?? json_decode($w->name,true)['ar'] ?? $w->name)
+                                : $w->name }}
+                        </option>
                     @endforeach
                 </select>
 
@@ -145,8 +155,14 @@
                                     @php
                                         $from = $r->warehouseFrom->name ?? '—';
                                         $to   = $r->warehouseTo->name ?? '—';
-                                        if (is_string($from) && strlen($from) && $from[0]==='{') { $a=json_decode($from,true)?:[]; $from=$a[app()->getLocale()]??$a['ar']??$a['en']??$from; }
-                                        if (is_string($to)   && strlen($to)   && $to[0]==='{') { $a=json_decode($to,true)?:[]; $to=$a[app()->getLocale()]??$a['ar']??$a['en']??$to; }
+                                        if (is_string($from) && strlen($from) && $from[0]==='{') {
+                                            $a=json_decode($from,true)?:[];
+                                            $from=$a[app()->getLocale()]??$a['ar']??$a['en']??$from;
+                                        }
+                                        if (is_string($to)   && strlen($to)   && $to[0]==='{') {
+                                            $a=json_decode($to,true)?:[];
+                                            $to=$a[app()->getLocale()]??$a['ar']??$a['en']??$to;
+                                        }
                                         $typeLabel = __('pos.stock_trx_type.' . ($r->type ?? ''));
                                         $typeLabel = $typeLabel === 'pos.stock_trx_type.' . ($r->type ?? '') ? ($r->type ?? '') : $typeLabel;
                                     @endphp
@@ -163,25 +179,55 @@
                                         <td>{{ $r->user->name ?? '—' }}</td>
                                         <td>
                                             <div class="btn-group">
-                                                <a href="{{ route('inv.trx.edit', $r->id) }}" class="btn btn-sm btn-outline-primary" title="{{ __('pos.edit') }}">
-                                                    <i class="mdi mdi-pencil-outline"></i>
-                                                </a>
-                                                <a href="{{ route('inv.trx.create') }}?copy={{ $r->id }}" class="btn btn-sm btn-outline-secondary" title="{{ __('pos.copy') }}">
-                                                    <i class="mdi mdi-content-copy"></i>
-                                                </a>
-                                                <div class="btn-group">
-                                                    <button type="button" class="btn btn-sm btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" title="{{ __('pos.change_status') }}">
-                                                        <i class="mdi mdi-flag-variant-outline"></i>
+                                                @can('inventory.stock_trx.manage')
+                                                    <a href="{{ route('inv.trx.edit', $r->id) }}"
+                                                       class="btn btn-sm btn-outline-primary"
+                                                       title="{{ __('pos.edit') }}">
+                                                        <i class="mdi mdi-pencil-outline"></i>
+                                                    </a>
+
+                                                    <a href="{{ route('inv.trx.create') }}?copy={{ $r->id }}"
+                                                       class="btn btn-sm btn-outline-secondary"
+                                                       title="{{ __('pos.copy') }}">
+                                                        <i class="mdi mdi-content-copy"></i>
+                                                    </a>
+
+                                                    <div class="btn-group">
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-outline-dark dropdown-toggle"
+                                                                data-bs-toggle="dropdown"
+                                                                title="{{ __('pos.change_status') }}">
+                                                            <i class="mdi mdi-flag-variant-outline"></i>
+                                                        </button>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                            <li>
+                                                                <a class="dropdown-item" href="#"
+                                                                   wire:click.prevent="changeStatus({{ $r->id }}, 'draft')">
+                                                                    {{ __('pos.status_draft') }}
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item" href="#"
+                                                                   wire:click.prevent="changeStatus({{ $r->id }}, 'posted')">
+                                                                    {{ __('pos.status_posted') }}
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item text-danger" href="#"
+                                                                   wire:click.prevent="changeStatus({{ $r->id }}, 'cancelled')">
+                                                                    {{ __('pos.status_cancelled') }}
+                                                                </a>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            onclick="confirmDelete({{ $r->id }})"
+                                                            title="{{ __('pos.delete') }}">
+                                                        <i class="mdi mdi-trash-can-outline"></i>
                                                     </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end">
-                                                        <li><a class="dropdown-item" href="#" wire:click.prevent="changeStatus({{ $r->id }}, 'draft')">{{ __('pos.status_draft') }}</a></li>
-                                                        <li><a class="dropdown-item" href="#" wire:click.prevent="changeStatus({{ $r->id }}, 'posted')">{{ __('pos.status_posted') }}</a></li>
-                                                        <li><a class="dropdown-item text-danger" href="#" wire:click.prevent="changeStatus({{ $r->id }}, 'cancelled')">{{ __('pos.status_cancelled') }}</a></li>
-                                                    </ul>
-                                                </div>
-                                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="confirmDelete({{ $r->id }})" title="{{ __('pos.delete') }}">
-                                                    <i class="mdi mdi-trash-can-outline"></i>
-                                                </button>
+                                                @endcan
                                             </div>
                                         </td>
                                     </tr>
@@ -226,3 +272,13 @@
         </script>
     @endonce
 </div>
+@endcan
+
+@cannot('inventory.stock_trx.view')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('inventory.no_permission_trx') ?? 'ليس لديك صلاحية لعرض حركات المخزون.' }}
+        </div>
+    </div>
+@endcannot

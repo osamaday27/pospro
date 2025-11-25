@@ -1,5 +1,7 @@
 <div class="container-fluid">
 
+    @can('customers.view')
+
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -126,9 +128,12 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-2 align-items-stretch">
-                    <a href="{{ route('customers.create') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-plus-circle-outline me-1"></i> {{ __('pos.customers_new') }}
-                    </a>
+
+                    @can('customers.manage')
+                        <a href="{{ route('customers.create') }}" class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-plus-circle-outline me-1"></i> {{ __('pos.customers_new') }}
+                        </a>
+                    @endcan
 
                     <div class="d-flex align-items-center bg-white bg-opacity-10 rounded-pill px-3 py-1 gap-2">
                         <div class="text-light small">{{ __('pos.per_page') }}</div>
@@ -150,7 +155,7 @@
     <div class="card shadow-sm rounded-4 stylish-card mb-4">
         <div class="card-body">
 
-            {{-- Top metrics (تبقى كما هي) --}}
+            {{-- Top metrics --}}
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     <div class="metric p-3 d-flex justify-content-between align-items-center">
@@ -248,24 +253,37 @@
                                 <td>{{ $r->created_at?->format('Y-m-d H:i') }}</td>
                                 <td>
                                     <div class="btn-group">
-                                        <a href="{{ route('customers.show', $r->id) }}" class="btn btn-sm btn-outline-info"
-                                           title="{{ __('pos.show') }}">
-                                            <i class="mdi mdi-eye-outline"></i>
-                                        </a>
-                                        <a href="{{ route('customers.edit', $r->id) }}" class="btn btn-sm btn-outline-primary"
-                                           title="{{ __('pos.edit') }}">
-                                            <i class="mdi mdi-pencil-outline"></i>
-                                        </a>
-                                        <button type="button" class="btn btn-sm btn-outline-secondary"
-                                                wire:click="toggle({{ $r->id }})"
-                                                title="{{ __('pos.change_status') }}">
-                                            <i class="mdi mdi-swap-horizontal"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-sm btn-outline-danger"
-                                                onclick="confirmDelete({{ $r->id }})"
-                                                title="{{ __('pos.delete') }}">
-                                            <i class="mdi mdi-trash-can-outline"></i>
-                                        </button>
+
+                                        @can('customers.view')
+                                            <a href="{{ route('customers.show', $r->id) }}" class="btn btn-sm btn-outline-info"
+                                               title="{{ __('pos.show') }}">
+                                                <i class="mdi mdi-eye-outline"></i>
+                                            </a>
+                                        @endcan
+
+                                        @can('customers.manage')
+                                            <a href="{{ route('customers.edit', $r->id) }}" class="btn btn-sm btn-outline-primary"
+                                               title="{{ __('pos.edit') }}">
+                                                <i class="mdi mdi-pencil-outline"></i>
+                                            </a>
+                                        @endcan
+
+                                        @can('customers.manage')
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    wire:click="toggle({{ $r->id }})"
+                                                    title="{{ __('pos.change_status') }}">
+                                                <i class="mdi mdi-swap-horizontal"></i>
+                                            </button>
+                                        @endcan
+
+                                        @can('customers.manage')
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    onclick="confirmDelete({{ $r->id }})"
+                                                    title="{{ __('pos.delete') }}">
+                                                <i class="mdi mdi-trash-can-outline"></i>
+                                            </button>
+                                        @endcan
+
                                     </div>
                                 </td>
                             </tr>
@@ -307,4 +325,6 @@
             });
         }
     </script>
+
+    @endcan
 </div>

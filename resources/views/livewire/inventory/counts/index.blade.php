@@ -3,7 +3,7 @@
 @endphp
 
 <div class="page-wrap">
-
+@can('inventory.warehouses.view')
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3 rounded-pill px-4">
@@ -278,6 +278,7 @@
             </div>
         </div>
     </div>
+    @endcan
 </div>
 
 {{-- 🎨 Styles عامة تعتمدها في كل الكروت --}}

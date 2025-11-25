@@ -1,3 +1,4 @@
+@can('purchases.view')
 <div>
 
     {{-- Alerts --}}
@@ -171,14 +172,21 @@
         <div class="p-hero-inner">
 
             {{-- اليسار: زر إنشاء داخل فقاعة --}}
-            <div class="p-hero-left d-flex align-items-center">
-                <div class="p-hero-bubble"></div>
 
-                <a href="{{ route('purchases.create') }}" class="p-hero-main-btn">
-                    <i class="mdi mdi-plus-circle-outline"></i>
-                    {{ __('pos.purchases_new') }}
-                </a>
-            </div>
+            @can('purchases.create')
+                <div class="p-hero-left d-flex align-items-center">
+                    <div class="p-hero-bubble"></div>
+
+                    <a href="{{ route('purchases.create') }}" class="p-hero-main-btn">
+                        <i class="mdi mdi-plus-circle-outline"></i>
+                        {{ __('pos.purchases_new') }}
+                    </a>
+                </div>
+            @else
+                <div class="p-hero-left d-flex align-items-center">
+                    <div class="p-hero-bubble"></div>
+                </div>
+            @endcan
 
             {{-- اليمين: العنوان + الوصف + الشرائح --}}
             <div class="p-hero-right">
@@ -360,6 +368,8 @@
                                 </td>
                                 <td>
                                     <div class="d-flex flex-wrap gap-1">
+
+                                        {{-- View + Print تعتمد على purchases.view والصفحة أصلاً تحت @can --}}
                                         <a href="{{ route('purchases.show', $r->id) }}"
                                            class="btn btn-sm btn-soft btn-soft-info"
                                            title="{{ __('pos.view') }}">
@@ -372,51 +382,62 @@
                                             <i class="mdi mdi-printer"></i>
                                         </a>
 
-                                        <a href="{{ route('purchases.edit', $r->id) }}"
-                                           class="btn btn-sm btn-soft btn-soft-primary"
-                                           title="{{ __('pos.edit') }}">
-                                            <i class="mdi mdi-pencil-outline"></i>
-                                        </a>
+                                        {{-- Edit --}}
+                                        @can('purchases.edit')
+                                            <a href="{{ route('purchases.edit', $r->id) }}"
+                                               class="btn btn-sm btn-soft btn-soft-primary"
+                                               title="{{ __('pos.edit') }}">
+                                                <i class="mdi mdi-pencil-outline"></i>
+                                            </a>
+                                        @endcan
 
                                         {{-- Change status --}}
-                                        <div class="btn-group">
-                                            <button class="btn btn-sm btn-soft btn-soft-success dropdown-toggle"
-                                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="mdi mdi-swap-horizontal"></i> {{ __('pos.change_status') }}
-                                            </button>
-                                            <ul class="dropdown-menu dropdown-menu-end">
-                                                <li>
-                                                    <button class="dropdown-item"
-                                                            @if($status==='approved') disabled @endif
-                                                            onclick="confirmStatus({{ $r->id }}, 'approved')">
-                                                        {{ __('pos.status_approved') }}
-                                                    </button>
-                                                </li>
-                                                <li>
-                                                    <button class="dropdown-item"
-                                                            @if($status==='posted') disabled @endif
-                                                            onclick="confirmStatus({{ $r->id }}, 'posted')">
-                                                        {{ __('pos.status_posted') }}
-                                                    </button>
-                                                </li>
-                                                <li><hr class="dropdown-divider"></li>
-                                                <li>
-                                                    <button class="dropdown-item text-danger"
-                                                            @if($status==='cancelled') disabled @endif
-                                                            onclick="confirmStatus({{ $r->id }}, 'cancelled')">
-                                                        {{ __('pos.status_cancelled') }}
-                                                    </button>
-                                                </li>
-                                            </ul>
-                                        </div>
+                                        @canany(['purchases.edit','purchases.cancel'])
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-soft btn-soft-success dropdown-toggle"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="mdi mdi-swap-horizontal"></i> {{ __('pos.change_status') }}
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                    @can('purchases.edit')
+                                                        <li>
+                                                            <button class="dropdown-item"
+                                                                    @if($status==='approved') disabled @endif
+                                                                    onclick="confirmStatus({{ $r->id }}, 'approved')">
+                                                                {{ __('pos.status_approved') }}
+                                                            </button>
+                                                        </li>
+                                                        <li>
+                                                            <button class="dropdown-item"
+                                                                    @if($status==='posted') disabled @endif
+                                                                    onclick="confirmStatus({{ $r->id }}, 'posted')">
+                                                                {{ __('pos.status_posted') }}
+                                                            </button>
+                                                        </li>
+                                                    @endcan
+                                                    @can('purchases.cancel')
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li>
+                                                            <button class="dropdown-item text-danger"
+                                                                    @if($status==='cancelled') disabled @endif
+                                                                    onclick="confirmStatus({{ $r->id }}, 'cancelled')">
+                                                                {{ __('pos.status_cancelled') }}
+                                                            </button>
+                                                        </li>
+                                                    @endcan
+                                                </ul>
+                                            </div>
+                                        @endcanany
 
                                         {{-- Delete --}}
-                                        <button type="button"
-                                                class="btn btn-sm btn-soft btn-soft-danger"
-                                                onclick="confirmDeletePurchase({{ $r->id }})"
-                                                title="{{ __('pos.delete') }}">
-                                            <i class="mdi mdi-trash-can-outline"></i>
-                                        </button>
+                                        @can('purchases.delete')
+                                            <button type="button"
+                                                    class="btn btn-sm btn-soft btn-soft-danger"
+                                                    onclick="confirmDeletePurchase({{ $r->id }})"
+                                                    title="{{ __('pos.delete') }}">
+                                                <i class="mdi mdi-trash-can-outline"></i>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -481,3 +502,10 @@
         }
     </script>
 </div>
+
+@else
+    <div class="alert alert-warning shadow-sm rounded-3">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.no_permission_purchases_view') ?? 'ليس لديك صلاحية لعرض قائمة المشتريات.' }}
+    </div>
+@endcan

@@ -3,6 +3,7 @@
 @section('title', __('security.role_show_title') ?? 'تفاصيل الدور')
 
 @section('content')
+@can('security.roles.view')
 <div class="container-fluid px-3" dir="rtl">
 
     <style>
@@ -62,10 +63,12 @@
                 </span>
             </div>
             <div class="d-flex gap-2">
+                @can('security.roles.manage')
                 <a href="{{ route('security.roles.edit',$role->id) }}"
                    class="btn btn-sm btn-soft-secondary rounded-pill px-3">
                     <i class="ri-pencil-line me-1"></i>{{ __('security.btn_edit_role') ?? 'تعديل' }}
                 </a>
+                @endcan
                 <a href="{{ route('security.roles.index') }}"
                    class="btn btn-sm btn-light rounded-pill px-3">
                     <i class="ri-arrow-go-back-line me-1"></i>{{ __('security.btn_back_to_roles') ?? 'رجوع' }}
@@ -107,4 +110,5 @@
     </div>
 
 </div>
+@endcan
 @endsection

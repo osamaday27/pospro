@@ -1,3 +1,6 @@
+{{-- resources/views/livewire/products/index.blade.php مثلاً --}}
+
+@can('products.view')
 <div class="page-wrap">
 
     {{-- ✅ Alerts --}}
@@ -17,12 +20,20 @@
             <div class="text-muted small">{{ __('pos.products_management_sub') ?? 'بحث، تصفية، تعديل، وحذف المنتجات' }}</div>
         </div>
         <div class="d-flex gap-2">
-            <a href="{{ route('categories.index') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
-                <i class="mdi mdi-shape-outline"></i> {{ __('pos.category_title') ?? 'الأقسام' }}
-            </a>
-            <a href="{{ route('product.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                <i class="mdi mdi-plus"></i> {{ __('pos.btn_new_product') ?? 'منتج جديد' }}
-            </a>
+
+            {{-- زر الأقسام بالصلاحية --}}
+            @can('categories.view')
+                <a href="{{ route('categories.index') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
+                    <i class="mdi mdi-shape-outline"></i> {{ __('pos.category_title') ?? 'الأقسام' }}
+                </a>
+            @endcan
+
+            {{-- زر منتج جديد بالصلاحية --}}
+            @can('products.manage')
+                <a href="{{ route('product.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                    <i class="mdi mdi-plus"></i> {{ __('pos.btn_new_product') ?? 'منتج جديد' }}
+                </a>
+            @endcan
         </div>
     </div>
 
@@ -51,7 +62,7 @@
                             </option>
                         @endforeach
                     </select>
-                                        <small class="text-muted">{{'يقوم بتصفية المنتجات حسب القسم' }}</small>
+                    <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب القسم' }}</small>
 
                 </div>
 
@@ -67,7 +78,7 @@
                             </option>
                         @endforeach
                     </select>
-                                        <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الوحدة' }}</small>
+                    <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الوحدة' }}</small>
 
                 </div>
 
@@ -80,7 +91,7 @@
                         <option value="active">{{ __('pos.status_active') ?? 'نشط' }}</option>
                         <option value="inactive">{{ __('pos.status_inactive') ?? 'غير نشط' }}</option>
                     </select>
-                                        <small class="text-muted">{{'يقوم بتصفية المنتجات حسب الحالة' }}</small>
+                    <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الحالة' }}</small>
 
                 </div>
 
@@ -126,11 +137,13 @@
                 </button>
             @endif
 
-            {{-- زر الطباعة --}}
-            <button class="btn btn-primary rounded-pill px-3" wire:click="goPrintSelected"
-                    {{ empty($selected) ? 'disabled' : '' }}>
-                <i class="mdi mdi-printer"></i> {{ __('pos.print_selected') ?? 'طباعة الباركود' }}
-            </button>
+            {{-- زر الطباعة (بصلاحية منفصلة) --}}
+            @can('products.manage')
+                <button class="btn btn-primary rounded-pill px-3" wire:click="goPrintSelected"
+                        {{ empty($selected) ? 'disabled' : '' }}>
+                    <i class="mdi mdi-printer"></i> {{ __('pos.print_selected') ?? 'طباعة الباركود' }}
+                </button>
+            @endcan
         </div>
     </div>
 
@@ -234,21 +247,23 @@
                             {{-- الإجراءات --}}
                             <td class="text-end">
                                 <div class="btn-group actions-group">
-                                    <button class="btn btn-outline-secondary btn-sm rounded-pill m-1"
-                                            wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
-                                            title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
-                                        <i class="mdi mdi-toggle-switch"></i>
-                                    </button>
-                                    <a href="{{ route('product.edit', $row->id) }}"
-                                       class="btn btn-primary btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                       title="{{ __('pos.btn_edit') ?? 'تعديل' }}">
-                                        <i class="mdi mdi-pencil"></i>
-                                    </a>
-                                    <button onclick="confirmDelete({{ $row->id }})"
-                                            class="btn btn-danger btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                            title="{{ __('pos.btn_delete') ?? 'حذف' }}">
-                                        <i class="mdi mdi-delete-outline"></i>
-                                    </button>
+                                    @can('products.manage')
+                                        <button class="btn btn-outline-secondary btn-sm rounded-pill m-1"
+                                                wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
+                                                title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
+                                            <i class="mdi mdi-toggle-switch"></i>
+                                        </button>
+                                        <a href="{{ route('product.edit', $row->id) }}"
+                                           class="btn btn-primary btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
+                                           title="{{ __('pos.btn_edit') ?? 'تعديل' }}">
+                                            <i class="mdi mdi-pencil"></i>
+                                        </a>
+                                        <button onclick="confirmDelete({{ $row->id }})"
+                                                class="btn btn-danger btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
+                                                title="{{ __('pos.btn_delete') ?? 'حذف' }}">
+                                            <i class="mdi mdi-delete-outline"></i>
+                                        </button>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -350,13 +365,11 @@
         padding: .25rem;
     }
 
-    /* هيدر الصفحة */
     .page-wrap h3{
         color:#1a5490;
         letter-spacing:.2px;
     }
 
-    /* كروت الفلاتر والجدول */
     .page-wrap .card{
         border:1px solid #e5e7eb;
         box-shadow:
@@ -367,7 +380,6 @@
         padding: 14px 18px;
     }
 
-    /* لابيل الفلاتر */
     .page-wrap .form-label{
         font-size:.85rem;
         font-weight:600;
@@ -385,7 +397,6 @@
         box-shadow:0 0 0 3px rgba(59,130,246,.15);
     }
 
-    /* شريط ملخص الفلاتر */
     .filters-summary{
         border-top:1px dashed #e5e7eb;
         margin-top:1rem!important;
@@ -402,12 +413,10 @@
         color:#475569;
     }
 
-    /* شريط التحديد */
     .bulk-bar{
         padding-inline: .25rem;
     }
 
-    /* الصورة */
     .product-thumb{
         width:42px;
         height:42px;
@@ -415,7 +424,6 @@
         box-shadow:0 1px 2px rgba(15,23,42,.08);
     }
 
-    /* جدول أنيق */
     .pretty-table thead th{
         position: sticky;
         top: 0;
@@ -445,7 +453,6 @@
         background: rgba(26,84,144,.04);
     }
 
-    /* سطر متعاقب خفيف */
     .pretty-table tbody tr:nth-child(even){
         background: #fcfdff;
     }
@@ -453,7 +460,6 @@
     .fw-600 { font-weight: 600; }
     .w-1 { width: 1%; white-space: nowrap; }
 
-    /* كارت الباركود */
     .barcode-card{
         border: 1px dashed rgba(148,163,184,.7);
         background: linear-gradient(180deg,#ffffff 0%, #f9fafb 100%);
@@ -483,7 +489,6 @@
         min-width:32px;
     }
 
-    /* فوتر الجدول */
     .table-footer{
         border-top:1px solid #e5e7eb;
         background:#f9fafb;
@@ -503,3 +508,13 @@
         }
     }
 </style>
+@endcan
+
+@cannot('products.view')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('pos.no_permission_products_view') ?? 'ليس لديك صلاحية لعرض إدارة المنتجات.' }}
+        </div>
+    </div>
+@endcannot

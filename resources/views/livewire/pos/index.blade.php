@@ -1,4 +1,5 @@
 {{-- resources/views/livewire/pos/index.blade.php --}}
+@can('pos.sales.view')
 <div class="container-fluid px-3">
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
@@ -516,10 +517,12 @@
             <div class="pos-hero-left d-flex align-items-center">
                 <div class="pos-hero-bubble"></div>
 
-                <a href="{{ route('pos.create') }}" class="pos-hero-main-btn">
-                    <i class="fa-solid fa-plus"></i>
-                    {{ __('pos.btn_new_sale') }}
-                </a>
+                @can('pos.sales.manage')
+                    <a href="{{ route('pos.create') }}" class="pos-hero-main-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        {{ __('pos.btn_new_sale') }}
+                    </a>
+                @endcan
             </div>
 
             {{-- اليمين: العنوان + الوصف + الشرائح --}}
@@ -697,25 +700,30 @@
                                 <td class="text-end">{{ number_format((float) $r->grand_total, 2) }}</td>
                                 <td class="text-end">
                                     <div class="action-buttons">
+
+                                        {{-- عرض متاح مع صلاحية view --}}
                                         <a href="{{ route('pos.show', $r->id) }}"
                                            class="btn btn-sm shadow-sm btn-neo btn-neo-view"
                                            title="{{ __('pos.btn_show') }}">
                                             <i class="fa-regular fa-eye"></i>
                                             <span class="btn-label">{{ __('pos.btn_show') }}</span>
                                         </a>
-                                        <a href="{{ route('pos.edit', $r->id) }}"
-                                           class="btn btn-sm shadow-sm btn-neo btn-neo-edit"
-                                           title="{{ __('pos.btn_edit') }}">
-                                            <i class="fa-regular fa-pen-to-square"></i>
-                                            <span class="btn-label">{{ __('pos.btn_edit') }}</span>
-                                        </a>
-                                        <button type="button"
-                                                class="btn btn-sm shadow-sm btn-neo btn-neo-delete"
-                                                onclick="confirmDelete({{ $r->id }})"
-                                                title="{{ __('pos.btn_delete') }}">
-                                            <i class="fa-regular fa-trash-can"></i>
-                                            <span class="btn-label">{{ __('pos.btn_delete') }}</span>
-                                        </button>
+
+                                        @can('pos.sales.manage')
+                                            <a href="{{ route('pos.edit', $r->id) }}"
+                                               class="btn btn-sm shadow-sm btn-neo btn-neo-edit"
+                                               title="{{ __('pos.btn_edit') }}">
+                                                <i class="fa-regular fa-pen-to-square"></i>
+                                                <span class="btn-label">{{ __('pos.btn_edit') }}</span>
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-sm shadow-sm btn-neo btn-neo-delete"
+                                                    onclick="confirmDelete({{ $r->id }})"
+                                                    title="{{ __('pos.btn_delete') }}">
+                                                <i class="fa-regular fa-trash-can"></i>
+                                                <span class="btn-label">{{ __('pos.btn_delete') }}</span>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -772,3 +780,13 @@
         });
     }
 </script>
+@endcan
+
+@cannot('pos.sales.view')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('pos.no_permission_sales') ?? 'ليس لديك صلاحية لعرض فواتير المبيعات.' }}
+        </div>
+    </div>
+@endcannot

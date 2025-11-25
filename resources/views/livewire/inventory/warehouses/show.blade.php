@@ -63,6 +63,7 @@
     .empty{border:1px dashed var(--border);border-radius:12px;padding:14px;text-align:center;color:#64748b}
     @media print { .btn-ghost,.btn-primary{display:none} }
 </style>
+    @can('inventory.warehouses.view')
 
 {{-- HERO --}}
 <div class="hero">
@@ -260,4 +261,4 @@
         <div class="empty">{{ __('pos.no_data') }}</div>
     @endif
 </div>
-
+@endcan

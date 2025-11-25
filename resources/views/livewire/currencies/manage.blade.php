@@ -1,4 +1,5 @@
 <div class="page-wrap container-fluid px-3" x-data>
+      @can('settings.manage')
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
@@ -429,4 +430,5 @@
             document.querySelector('.page-wrap').scrollIntoView({behavior:'smooth', block:'start'});
         });
     </script>
+    @endcan
 </div>

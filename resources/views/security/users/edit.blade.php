@@ -4,7 +4,8 @@
 
 @section('content')
 <div class="container-fluid px-3" dir="rtl">
-
+@can('security.users.manage')
+    {{-- Errors --}}
     @if (session()->has('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
             <i class="ri-error-warning-line me-1"></i>{{ session('error') }}
@@ -163,6 +164,6 @@
             </div>
         </form>
     </div>
-
+@endcan
 </div>
 @endsection

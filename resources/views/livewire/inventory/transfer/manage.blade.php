@@ -1,4 +1,6 @@
 <div class="container-fluid px-3">
+        @can('inventory.warehouses.manage')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -214,4 +216,5 @@
             </form>
         </div>
     </div>
+    @endcan
 </div>

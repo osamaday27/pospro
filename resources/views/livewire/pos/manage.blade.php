@@ -1,4 +1,5 @@
 <div class="container-fluid px-3" x-data>
+   @can('pos.sales.manage')
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
@@ -1108,3 +1109,14 @@
         });
     </script>
 </div>
+
+@endcan
+
+@cannot('pos.sales.manage')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('pos.no_permission_sales_manage') ?? 'ليس لديك صلاحية لإجراء عمليات البيع من شاشة الكاشير.' }}
+        </div>
+    </div>
+@endcannot

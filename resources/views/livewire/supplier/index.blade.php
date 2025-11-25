@@ -1,3 +1,4 @@
+@can('suppliers.view')
 <div class="supplier-index">
 
     {{-- ===== تنسيقات الصفحة ===== --}}
@@ -102,11 +103,13 @@
                 </div>
 
                 <div class="d-flex flex-column flex-sm-row gap-2">
-                    <a href="{{ route('suppliers.create') }}"
-                       class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-plus-circle-outline me-1"></i>
-                        {{ __('pos.supplier_create') }}
-                    </a>
+                    @can('suppliers.create')
+                        <a href="{{ route('suppliers.create') }}"
+                           class="btn btn-light text-secondary rounded-pill px-4 shadow-sm">
+                            <i class="mdi mdi-plus-circle-outline me-1"></i>
+                            {{ __('pos.supplier_create') }}
+                        </a>
+                    @endcan
                 </div>
             </div>
         </div>
@@ -206,9 +209,13 @@
                                 <td class="cell-muted">#{{ $row->id }}</td>
                                 <td class="fw-600">{{ $row->code }}</td>
                                 <td>
-                                    <a href="{{ route('suppliers.show', $row->id) }}" class="text-decoration-none fw-600">
+                                    @can('suppliers.view')
+                                        <a href="{{ route('suppliers.show', $row->id) }}" class="text-decoration-none fw-600">
+                                            {{ $row->getTranslation('name', app()->getLocale()) }}
+                                        </a>
+                                    @else
                                         {{ $row->getTranslation('name', app()->getLocale()) }}
-                                    </a>
+                                    @endcan
                                 </td>
                                 <td>{{ optional($row->category)?->getTranslation('name', app()->getLocale()) ?? '-' }}</td>
                                 <td>{{ optional($row->governorate)->name ?? '-' }}</td>
@@ -220,26 +227,37 @@
                                 </td>
                                 <td class="text-end">
                                     <div class="btn-group" role="group" aria-label="actions">
-                                        <a href="{{ route('suppliers.show', $row->id) }}"
-                                           class="btn btn-outline-secondary btn-icon-sm"
-                                           title="{{ __('pos.btn_show') }}">
-                                            <i class="mdi mdi-eye-outline"></i>
-                                        </a>
-                                        <a href="{{ route('suppliers.edit', $row->id) }}"
-                                           class="btn btn-primary btn-icon-sm"
-                                           title="{{ __('pos.btn_edit') }}">
-                                            <i class="mdi mdi-square-edit-outline"></i>
-                                        </a>
-                                        <button wire:click="toggleStatus({{ $row->id }})"
-                                                class="btn btn-success btn-icon-sm"
-                                                title="{{ __('pos.btn_toggle') }}">
-                                            <i class="mdi mdi-toggle-switch"></i>
-                                        </button>
-                                        <button onclick="confirmDelete({{ $row->id }})"
-                                                class="btn btn-danger btn-icon-sm"
-                                                title="{{ __('pos.btn_delete') }}">
-                                            <i class="mdi mdi-trash-can-outline"></i>
-                                        </button>
+                                        @can('suppliers.view')
+                                            <a href="{{ route('suppliers.show', $row->id) }}"
+                                               class="btn btn-outline-secondary btn-icon-sm"
+                                               title="{{ __('pos.btn_show') }}">
+                                                <i class="mdi mdi-eye-outline"></i>
+                                            </a>
+                                        @endcan
+
+                                        @can('suppliers.edit')
+                                            <a href="{{ route('suppliers.edit', $row->id) }}"
+                                               class="btn btn-primary btn-icon-sm"
+                                               title="{{ __('pos.btn_edit') }}">
+                                                <i class="mdi mdi-square-edit-outline"></i>
+                                            </a>
+                                        @endcan
+
+                                        @can('suppliers.edit')
+                                            <button wire:click="toggleStatus({{ $row->id }})"
+                                                    class="btn btn-success btn-icon-sm"
+                                                    title="{{ __('pos.btn_toggle') }}">
+                                                <i class="mdi mdi-toggle-switch"></i>
+                                            </button>
+                                        @endcan
+
+                                        @can('suppliers.delete')
+                                            <button onclick="confirmDelete({{ $row->id }})"
+                                                    class="btn btn-danger btn-icon-sm"
+                                                    title="{{ __('pos.btn_delete') }}">
+                                                <i class="mdi mdi-trash-can-outline"></i>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -250,9 +268,11 @@
                                         <i class="mdi mdi-package-variant-closed text-muted" style="font-size:48px"></i>
                                         <div class="mt-2 text-muted">{{ __('pos.no_data') }}</div>
                                         <div class="mt-3">
-                                            <a href="{{ route('suppliers.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                                                <i class="mdi mdi-plus"></i> {{ __('pos.supplier_create') }}
-                                            </a>
+                                            @can('suppliers.create')
+                                                <a href="{{ route('suppliers.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
+                                                    <i class="mdi mdi-plus"></i> {{ __('pos.supplier_create') }}
+                                                </a>
+                                            @endcan
                                         </div>
                                     </div>
                                 </td>
@@ -273,24 +293,32 @@
 
     {{-- ✅ SweetAlert2 --}}
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script>
-        function confirmDelete(id) {
-            Swal.fire({
-                title: 'تحذير',
-                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#198754',
-                cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نعم، احذفها',
-                cancelButtonText: 'إلغاء'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('تم الحذف!', '✅ تم الحذف بنجاح.', 'success');
-                }
-            })
-        }
-    </script>
+    @can('suppliers.delete')
+        <script>
+            function confirmDelete(id) {
+                Swal.fire({
+                    title: 'تحذير',
+                    text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#198754',
+                    cancelButtonColor: '#0d6efd',
+                    confirmButtonText: 'نعم، احذفها',
+                    cancelButtonText: 'إلغاء'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        Livewire.emit('deleteConfirmed', id);
+                        Swal.fire('تم الحذف!', '✅ تم الحذف بنجاح.', 'success');
+                    }
+                })
+            }
+        </script>
+    @endcan
 
 </div>
+@else
+    <div class="alert alert-warning rounded-3 shadow-sm">
+        <i class="mdi mdi-lock-outline me-1"></i>
+        {{ __('pos.no_permission_suppliers_view') ?? 'ليس لديك صلاحية لعرض قائمة الموردين.' }}
+    </div>
+@endcan

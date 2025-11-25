@@ -1,4 +1,5 @@
 <div class="container-fluid">
+        @can('inventory.transactions.manage')
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -284,4 +285,5 @@
             }
         </script>
     @endonce
+    @endcan
 </div>

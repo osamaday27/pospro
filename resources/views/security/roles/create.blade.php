@@ -3,6 +3,7 @@
 @section('title', __('security.role_create_title') ?? 'إضافة دور جديد')
 
 @section('content')
+@can('security.roles.manage')
 <div class="container-fluid px-3" dir="rtl">
 
     @if ($errors->any())
@@ -127,4 +128,5 @@
     </div>
 
 </div>
+@endcan
 @endsection

@@ -66,6 +66,7 @@
 
     {{-- 🏷️ Header --}}
     <div class="card page-header-card shadow-sm">
+      @can('settings.manage')
         <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div class="d-flex align-items-center gap-3">
                 <div class="hero-icon">
@@ -239,4 +240,5 @@
             </form>
         </div>
     </div>
+    @endcan
 </div>

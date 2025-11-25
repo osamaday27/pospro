@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid px-3" dir="rtl">
-
+@can('security.users.manage')
     {{-- Errors --}}
     @if (session()->has('error'))
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
@@ -192,6 +192,6 @@
             </div>
         </form>
     </div>
-
+@endcan
 </div>
 @endsection

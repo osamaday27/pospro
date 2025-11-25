@@ -3,6 +3,7 @@
 @section('title', __('pos.reports_dashboard_title'))
 
 @section('content')
+@can('reports.view')
 <div style="direction: rtl; margin-bottom: 30px;">
 
     {{-- Alerts --}}
@@ -961,4 +962,9 @@
     </div>
 
 </div>
+@else
+<div class="alert alert-danger mt-3">
+    {{ __('pos.permission_denied_reports_view') ?? 'لا تملك صلاحية عرض داشبورد التقارير.' }}
+</div>
+@endcan
 @endsection

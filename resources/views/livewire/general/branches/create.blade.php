@@ -1,4 +1,5 @@
 <div class="container-fluid px-3">
+    @can('settings.manage')
     {{-- Inline style بسيط لعنصر المعاينة --}}
     <style>
         .preview-chip {
@@ -110,4 +111,5 @@
             </div>
         </div>
     </form>
+    @endcan
 </div>

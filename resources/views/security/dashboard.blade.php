@@ -4,7 +4,7 @@
 
 @section('content')
 <div style="direction: rtl; margin-bottom: 30px;">
-
+@can('security.manage')
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
@@ -468,6 +468,6 @@
             </div>
         </div>
     </div>
-
+@endcan
 </div>
 @endsection

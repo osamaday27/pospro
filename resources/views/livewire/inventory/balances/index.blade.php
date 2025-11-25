@@ -27,6 +27,7 @@
 @endphp
 
 <div class="row g-3" dir="rtl">
+    @can('inventory.balances.view')
     {{-- 🔎 Filters --}}
     <div class="col-md-3 filters-col">
         <div class="card stylish-card shadow-sm h-100">
@@ -289,6 +290,7 @@
             </div>
         </div>
     </div>
+    @endcan
 </div>
 
 {{-- 💅 Styles --}}

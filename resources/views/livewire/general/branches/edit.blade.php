@@ -1,4 +1,6 @@
 <div class="container-fluid px-3">
+        @can('settings.manage')
+
     <style>
         .preview-chip{
             display:inline-flex;align-items:center;gap:.35rem;
@@ -85,4 +87,5 @@
             </div>
         </div>
     </form>
+    @endcan
 </div>

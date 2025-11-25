@@ -35,15 +35,9 @@
                     </div>
                     <ul class="navbar-nav" id="navbar-nav">
                         <li class="menu-title"><span data-key="t-menu">Menu</span></li>
-                        {{-- <li class="nav-item">
-                            <a class="nav-link menu-link font  @if (Route::currentRouteName() == 'dashbord.create' || Route::currentRouteName() == 'dashbord.index') active @endif"
-                                href="{{ url('/' . ($page = 'dashbord')) }}">
-                                <i class="mdi mdi-speedometer"></i> <span data-key="t-widgets">
-                                    {{ trans('main_trans.dashboards') }}</span>
-                            </a>
-                        </li> --}}
 
                         {{-- العملاء --}}
+                        @can('customers.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'customers.')) active @endif"
                                 href="{{ route('customers.index') }}">
@@ -51,7 +45,10 @@
                                 <span data-key="t-customers">{{ __('pos.title_customers_index') }}</span>
                             </a>
                         </li>
+                        @endcan
+
                         {{-- المورّدون --}}
+                        @can('suppliers.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'suppliers.')) active @endif"
                                 href="{{ route('suppliers.index') }}">
@@ -59,8 +56,10 @@
                                 <span data-key="t-suppliers">{{ __('pos.supplier_title') }}</span>
                             </a>
                         </li>
+                        @endcan
 
                         {{-- المنتجات --}}
+                        @can('products.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'products.')) active @endif"
                                 href="{{ route('product.manage') }}">
@@ -68,7 +67,10 @@
                                 <span data-key="t-products">{{ __('pos.products_title') }}</span>
                             </a>
                         </li>
+                        @endcan
+
                         {{-- إدارة المبيعات (POS) --}}
+                        @can('pos.sales.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'pos.')) active @endif"
                                 href="{{ route('pos.create') }}">
@@ -76,8 +78,10 @@
                                 <span data-key="t-pos">{{ __('pos.sales_title') ?? 'إدارة المبيعات' }}</span>
                             </a>
                         </li>
+                        @endcan
 
                         {{-- المشتريات --}}
+                        @can('purchases.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'purchases.')) active @endif"
                                 href="{{ route('purchases.index') }}">
@@ -85,6 +89,7 @@
                                 <span data-key="t-purchases">{{ __('pos.purchases_title') ?? 'المشتريات' }}</span>
                             </a>
                         </li>
+                        @endcan
 
                         {{-- العروض والكوبونات --}}
                         @php
@@ -92,6 +97,7 @@
                                 Str::startsWith(Route::currentRouteName(), 'offers.') ||
                                 Str::startsWith(Route::currentRouteName(), 'coupons.');
                         @endphp
+                        @canany(['offers.offers.view','offers.coupons.view'])
                         <li class="nav-item">
                             <a class="nav-link menu-link font {{ $promoOpen ? 'active' : '' }}" href="#sidebarpromos"
                                 data-bs-toggle="collapse" role="button"
@@ -102,23 +108,34 @@
                             </a>
                             <div class="collapse menu-dropdown {{ $promoOpen ? 'show' : '' }}" id="sidebarpromos">
                                 <ul class="nav nav-sm flex-column">
+                                    @can('offers.offers.view')
                                     <li class="nav-item">
                                         <a class="nav-link {{ Str::startsWith(Route::currentRouteName(), 'offers.') ? 'active' : '' }}"
                                             href="{{ route('offers.index') }}">
                                             {{ __('pos.offers_title') }}
                                         </a>
                                     </li>
+                                    @endcan
+                                    @can('offers.coupons.view')
                                     <li class="nav-item">
                                         <a class="nav-link {{ Str::startsWith(Route::currentRouteName(), 'coupons.') ? 'active' : '' }}"
                                             href="{{ route('coupons.index') }}">
                                             {{ __('pos.coupons_title') }}
                                         </a>
                                     </li>
+                                    @endcan
                                 </ul>
                             </div>
                         </li>
+                        @endcanany
 
                         {{-- المخزون --}}
+                        @canany([
+                            'inventory.warehouses.view',
+                            'inventory.transactions.view',
+                            'inventory.balances.view',
+                            'inventory.alerts.view'
+                        ])
                         <li class="nav-item">
                             <a class="nav-link menu-link font 
         @if (Str::startsWith(Route::currentRouteName(), 'inventory.')) active @endif"
@@ -127,7 +144,10 @@
                                 <span data-key="t-inventory">{{ __('pos.inventory_title') ?? 'المخزون' }}</span>
                             </a>
                         </li>
+                        @endcanany
+
                         {{-- الخزائن --}}
+                        @can('finance.dashboard.view')
                         <li class="nav-item">
                             <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'finance.')) active @endif"
                                 href="{{ route('finance.index') }}">
@@ -135,11 +155,13 @@
                                 <span data-key="t-cashboxes">{{ __('pos.finance_title_index') }}</span>
                             </a>
                         </li>
+                        @endcan
 
 
                         {{-- ================= USER MANAGEMENT & SECURITY ================= --}}
 
                         {{-- عنوان المجموعة --}}
+                        @canany(['security.users.view','security.roles.view','security.manage'])
                         <li class="menu-title">
                             <i class="ri-more-fill"></i>
                             <span data-key="t-components">
@@ -161,37 +183,44 @@
                                 <ul class="nav nav-sm flex-column">
 
                                     {{-- 🔹 المستخدمون --}}
+                                    @can('security.users.view')
                                     <li class="nav-item">
                                         <a href="{{ route('security.users.index') }}" class="nav-link">
                                             <i class="ri-user-3-line me-1"></i>
                                             <span>{{ trans('security.users_index_title') }}</span>
                                         </a>
                                     </li>
+                                    @endcan
 
                                     {{-- 🔹 الأدوار والصلاحيات --}}
+                                    @can('security.roles.view')
                                     <li class="nav-item">
                                         <a href="{{ route('security.roles.index') }}" class="nav-link">
                                             <i class="ri-shield-user-line me-1"></i>
                                             <span>{{ trans('security.roles_index_title') }}</span>
                                         </a>
                                     </li>
+                                    @endcan
 
                                     {{-- 🔹 لوحة الأمان والصلاحيات --}}
+                                    @can('security.manage')
                                     <li class="nav-item">
                                         <a href="{{ route('security.dashboard') }}" class="nav-link">
                                             <i class="ri-lock-2-line me-1"></i>
                                             <span>{{ trans('security.dashboard_title') }}</span>
                                         </a>
                                     </li>
+                                    @endcan
 
                                 </ul>
                             </div>
                         </li>
-
+                        @endcanany
 
 
 
                         <!--reports-->
+                        @can('reports.view')
                         <li class="menu-title">
                             <i class="ri-more-fill"></i>
                             <span data-key="t-components">{{ trans('main_trans.reports') }}</span>
@@ -218,10 +247,12 @@
                                 </ul>
                             </div>
                         </li>
+                        @endcan
 
 
 
                         <!--settings-->
+                        @canany(['settings.view','settings.manage'])
                         <li class="menu-title"><i class="ri-more-fill"></i> <span
                                 data-key="t-components">{{ trans('main_trans.settings') }}</span></li>
                         <li class="nav-item">
@@ -231,6 +262,7 @@
                                     data-key="t-widgets">{{ trans('main_trans.settings') }}</span>
                             </a>
                         </li>
+                        @endcanany
 
                     </ul>
                 </div>

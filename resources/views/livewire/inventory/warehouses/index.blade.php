@@ -1,3 +1,4 @@
+@can('inventory.warehouses.view')
 <div>
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -327,11 +328,14 @@
                     <span class="chip gray">
                         <i class="mdi mdi-translate-variant"></i>{{ strtoupper($locale) }}
                     </span>
-                    @if (Route::has('inventory.warehouses.create'))
-                        <a href="{{ route('inventory.warehouses.create') }}" class="btn-primary-hero">
-                            <i class="mdi mdi-plus"></i> {{ __('pos.btn_new_warehouse') }}
-                        </a>
-                    @endif
+
+                    @can('inventory.warehouses.manage')
+                        @if (Route::has('inventory.warehouses.create'))
+                            <a href="{{ route('inventory.warehouses.create') }}" class="btn-primary-hero">
+                                <i class="mdi mdi-plus"></i> {{ __('pos.btn_new_warehouse') }}
+                            </a>
+                        @endif
+                    @endcan
                 </div>
             </div>
         </div>
@@ -499,34 +503,39 @@
                                 </td>
                                 <td class="text-end actions-cell">
                                     <div class="d-inline-flex gap-1">
-                                        @if (Route::has('inventory.warehouses.show'))
-                                            <a href="{{ route('inventory.warehouses.show', $w->id) }}"
-                                               class="btn btn-outline-info btn-sm action-btn"
-                                               data-bs-toggle="tooltip"
-                                               data-bs-title="{{ __('pos.btn_show') ?? 'عرض' }}">
-                                                <i class="mdi mdi-eye-outline"></i>
-                                                <span class="action-text">{{ __('pos.btn_show') ?? 'عرض' }}</span>
-                                            </a>
-                                        @endif
 
-                                        @if (Route::has('inventory.warehouses.edit'))
-                                            <a href="{{ route('inventory.warehouses.edit', $w->id) }}"
-                                               class="btn btn-outline-primary btn-sm action-btn"
-                                               data-bs-toggle="tooltip"
-                                               data-bs-title="{{ __('pos.btn_edit') }}">
-                                                <i class="mdi mdi-pencil-outline"></i>
-                                                <span class="action-text">{{ __('pos.btn_edit') }}</span>
-                                            </a>
-                                        @endif
+                                        @can('inventory.warehouses.view')
+                                            @if (Route::has('inventory.warehouses.show'))
+                                                <a href="{{ route('inventory.warehouses.show', $w->id) }}"
+                                                   class="btn btn-outline-info btn-sm action-btn"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-title="{{ __('pos.btn_show') ?? 'عرض' }}">
+                                                    <i class="mdi mdi-eye-outline"></i>
+                                                    <span class="action-text">{{ __('pos.btn_show') ?? 'عرض' }}</span>
+                                                </a>
+                                            @endif
+                                        @endcan
 
-                                        <button type="button"
-                                                class="btn btn-outline-danger btn-sm action-btn"
-                                                onclick="confirmDelete({{ $w->id }})"
-                                                data-bs-toggle="tooltip"
-                                                data-bs-title="{{ __('pos.btn_delete') }}">
-                                            <i class="mdi mdi-delete-outline"></i>
-                                            <span class="action-text">{{ __('pos.btn_delete') }}</span>
-                                        </button>
+                                        @can('inventory.warehouses.manage')
+                                            @if (Route::has('inventory.warehouses.edit'))
+                                                <a href="{{ route('inventory.warehouses.edit', $w->id) }}"
+                                                   class="btn btn-outline-primary btn-sm action-btn"
+                                                   data-bs-toggle="tooltip"
+                                                   data-bs-title="{{ __('pos.btn_edit') }}">
+                                                    <i class="mdi mdi-pencil-outline"></i>
+                                                    <span class="action-text">{{ __('pos.btn_edit') }}</span>
+                                                </a>
+                                            @endif
+
+                                            <button type="button"
+                                                    class="btn btn-outline-danger btn-sm action-btn"
+                                                    onclick="confirmDelete({{ $w->id }})"
+                                                    data-bs-toggle="tooltip"
+                                                    data-bs-title="{{ __('pos.btn_delete') }}">
+                                                <i class="mdi mdi-delete-outline"></i>
+                                                <span class="action-text">{{ __('pos.btn_delete') }}</span>
+                                            </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>
@@ -594,3 +603,13 @@
         });
     </script>
 </div>
+@endcan
+
+@cannot('inventory.warehouses.view')
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-2"></i>
+            {{ __('inventory.no_permission') ?? 'ليس لديك صلاحية لعرض قائمة المخازن.' }}
+        </div>
+    </div>
+@endcannot

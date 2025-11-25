@@ -1,6 +1,6 @@
 <div>
     <div class="card border-0 shadow-lg rounded-4 stylish-card mb-4">
-
+@can('inventory.alerts.view')
         {{-- 🔔 Header --}}
         <div class="card-header bg-gradient-inv text-white border-0 rounded-top-4 py-3">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -172,6 +172,7 @@
 
         </div>
     </div>
+    @endcan
 </div>
 
 {{-- 🌈 Styles --}}

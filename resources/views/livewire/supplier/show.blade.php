@@ -1,6 +1,7 @@
 @php($loc = app()->getLocale())
 
 <div class="supplier-show">
+    
 
     {{-- 🎨 تنسيقات الهيدر الأزرق --}}
     <style>
@@ -10,6 +11,7 @@
             background:linear-gradient(135deg,#0d6efd,#1a5490);
             color:#fff;
         }
+
         .supplier-hero-bg::before,
         .supplier-hero-bg::after{
             content:"";

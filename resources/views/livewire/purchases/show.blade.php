@@ -45,6 +45,7 @@
     };
 @endphp
 
+@can('purchases.view')
 <div class="container-fluid">
 
     <style>
@@ -123,7 +124,7 @@
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-circle bg-white bg-opacity-10 d-flex align-items-center justify-content-center"
                          style="width:40px;height:40px;">
-                                    <i class="mdi mdi-cash-multiple"></i>
+                        <i class="mdi mdi-cash-multiple"></i>
                     </div>
                     <div>
                         <div class="fw-bold">
@@ -153,10 +154,12 @@
                         <i class="mdi mdi-printer me-1"></i> {{ __('pos.print') }}
                     </a>
 
-                    <a href="{{ route('purchases.index') }}"
-                       class="btn btn-light btn-sm text-secondary rounded-pill px-3">
-                        <i class="mdi mdi-arrow-left me-1"></i> {{ __('pos.back') }}
-                    </a>
+                    @can('purchases.view')
+                        <a href="{{ route('purchases.index') }}"
+                           class="btn btn-light btn-sm text-secondary rounded-pill px-3">
+                            <i class="mdi mdi-arrow-left me-1"></i> {{ __('pos.back') }}
+                        </a>
+                    @endcan
                 </div>
             </div>
         </div>
@@ -352,3 +355,11 @@
         </div>
     </div>
 </div>
+@else
+    <div class="container mt-4">
+        <div class="alert alert-warning shadow-sm rounded-3">
+            <i class="mdi mdi-lock-outline me-1"></i>
+            {{ __('pos.no_permission_purchases_view') ?? 'ليس لديك صلاحية لعرض تفاصيل أمر الشراء.' }}
+        </div>
+    </div>
+@endcan

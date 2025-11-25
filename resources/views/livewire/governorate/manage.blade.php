@@ -1,4 +1,5 @@
 <div>
+    @can('settings.manage')
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ trans('settings_trans.governorate') }}</h4>
         <button class="btn btn-primary" wire:click="openCreate">
@@ -99,7 +100,9 @@
                 <button class="btn btn-primary" wire:click="save">{{ trans('settings_trans.submit') }}</button>
             </div>
         </div></div>
+        
     </div>
+    @endcan
     @if($showModal)<div class="modal-backdrop fade show"></div>@endif
 </div>
 {{-- ✅ SweetAlert2 --}}
