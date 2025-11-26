@@ -3364,4 +3364,6 @@ return [
     'mode_edit' => 'Edit',
     'total_paid' => 'Total Paid',
     'remaining' => 'Remaining',
+    
+    'supplier_statement_btn' => 'Supplier Statement',
 ];

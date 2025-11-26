@@ -37,14 +37,12 @@
                                                 </div>
                                                 <div class="carousel-inner text-center  pb-5">
                                                     <div class="carousel-item active" style="height: 80px;">
-                                                        <p class="fs-15 fst-italic">" A customized software solution to streamline clinic operations and optimize patient care. "</p>
+                                                        <p class="fs-15 fst-italic">"منصة مركزية لإدارة المبيعات، العملاء، الفواتير والمخزون في مكان واحد. "</p>
                                                     </div>
                                                     <div class="carousel-item" style="height: 80px;">
-                                                        <p class="fs-15 fst-italic">"A centralized platform to manage appointments, medical records, billing, and other administrative tasks for a healthcare clinic."</p>
+                                                        <p class="fs-15 fst-italic">"نظام متكامل لإدارة المبيعات مصمم لتحسين كفاءة العمل، وتعزيز التعاون بين الفريق، وتقديم تجربة عملاء استثنائية."</p>
                                                     </div>
-                                                    <div class="carousel-item" style="height: 80px;">
-                                                        <p class="fs-15 fst-italic">" An integrated clinic management system designed to improve workflow efficiency, enhance collaboration between staff, and provide a superior patient experience."</p>
-                                                    </div>
+                                                  
                                                 </div>
                                             </div>
                                             <!-- end carousel -->

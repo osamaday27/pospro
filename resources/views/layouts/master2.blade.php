@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<title>C M S</title>
+		<title>P O S</title>
 	    <link rel="icon" href="{{URL::asset('assets/images/logo.png')}}" type="image/x-icon" /> 
 		<!-- Layout config Js -->
-		<script src="{{URL::asset('ssets/js/layout.js')}}"></script>
+		<script src="{{URL::asset('assets/js/layout.js')}}"></script>
 		<!-- Bootstrap Css -->
 		<link href="{{URL::asset('assets/css/bootstrap.min.css')}}" rel="stylesheet"/>
 		<!-- Icons Css -->

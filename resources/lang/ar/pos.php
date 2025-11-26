@@ -3416,4 +3416,6 @@ return [
 
     'total_paid' => 'إجمالي المدفوع',
     'remaining' => 'إجمالي المتبقي',
+
+    'supplier_statement_btn' => 'عرض كشف حساب المورد',
 ];
