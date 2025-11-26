@@ -27,8 +27,10 @@ use App\Http\Controllers\reports\systemdashboardcontroller;
 use App\Http\Controllers\Security\securitydashboardcontroller;
 use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\Security\securityusercontroller;
-use App\Http\Controllers\supplier\suppliercontroller;
+
+use App\Http\Controllers\services\servicemanagecontroller;
 use App\Http\Controllers\supplier\ssupplier_statement_reportcontroller;
+use App\Http\Controllers\supplier\suppliercontroller;
 // ✅ استيراد كنترولر الأمان
 use App\Http\Controllers\unitcontroller;
 use Illuminate\Support\Facades\Auth;
@@ -90,7 +92,11 @@ Route::group(
             Route::get('/', [productcontroller::class, 'index'])->name('product.index');
             Route::get('/create', [productcontroller::class, 'create'])->name('product.create');
             Route::get('/{id}/edit', [productcontroller::class, 'edit'])->name('product.edit');
+            Route::get('/{id}/show', [productcontroller::class, 'show'])->name('product.show');
+
             Route::get('/manage', [productcontroller::class, 'manage'])->name('product.manage');
+
+            Route::get('services/manage', [servicemanagecontroller::class, 'index'])->name('services.manage.index');
 
             Route::get('/categories', [categorycontroller::class, 'index'])->name('categories.index');
             Route::get('/categories/create', [categorycontroller::class, 'create'])->name('categories.create');

@@ -12,9 +12,14 @@
     @can('offers.coupons.view')
 
         <style>
+            /* 🆕 استدعاء خط حديث للعناوين */
+            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@600;700;800&display=swap');
+
             :root {
-                --accent: #0d6efd; /* Bootstrap primary */
-                --accent-2: #20c997; /* teal */
+                --accent: #0d6efd;
+                /* Bootstrap primary */
+                --accent-2: #20c997;
+                /* teal */
                 --muted: #6c757d;
                 --chip-bg: #f8f9fa;
                 --card-brd: rgba(0, 0, 0, .06);
@@ -35,11 +40,15 @@
             .page-head .title {
                 font-weight: 800;
                 letter-spacing: .2px;
+                /* 🆕 خط حديث (إنجليزي + عربي) */
+                font-family: "Poppins", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
             }
 
             .page-head .subtitle {
                 opacity: .9;
-                font-size: .9rem
+                font-size: .9rem;
+                /* خط مناسب للنص العربي */
+                font-family: "Cairo", system-ui, sans-serif;
             }
 
             .btn-glass {
@@ -133,11 +142,12 @@
             }
         </style>
 
+
         {{-- ====== عنوان علوي + زر إضافة ====== --}}
         <div class="page-head">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
-                    <div class="title h4 mb-0">
+                    <div class="title h4 mb-0 text-primary">
                         <i class="mdi mdi-ticket-percent-outline me-1"></i> {{ __('pos.coupons_title') }}
                     </div>
                     <div class="subtitle mt-1">
@@ -165,7 +175,7 @@
                             <i class="mdi mdi-magnify"></i> {{ __('pos.search') }}
                         </label>
                         <input type="text" class="form-control" wire:model.debounce.400ms="search"
-                               placeholder="{{ __('pos.ph_search_coupon') ?? __('pos.ph_search_offer') }}">
+                            placeholder="{{ __('pos.ph_search_coupon') ?? __('pos.ph_search_offer') }}">
                         <div class="mt-1 preview-chip">
                             <i class="mdi mdi-text-box-search-outline"></i>
                             {{ $search ?: __('pos.no_value') }}
@@ -223,7 +233,7 @@
                     <div class="col">
                         <label class="form-label mb-1 d-block">&nbsp;</label>
                         <button type="button" class="btn btn-reset rounded-pill w-100"
-                                wire:click="$set('search','');$set('status','');$set('type','');$set('date_from',null);$set('date_to',null)">
+                            wire:click="$set('search','');$set('status','');$set('type','');$set('date_from',null);$set('date_to',null)">
                             <i class="mdi mdi-backup-restore"></i> {{ __('Reset') ?? 'إعادة تعيين' }}
                         </button>
                     </div>
@@ -237,88 +247,88 @@
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
-                    <tr>
-                        <th style="width:60px">#</th>
-                        <th>{{ __('pos.code') }}</th>
-                        <th>{{ __('pos.name') }}</th>
-                        <th>{{ __('pos.type') }}</th>
-                        <th>{{ __('pos.period') }}</th>
-                        <th>{{ __('pos.usage') ?? 'Usage' }}</th>
-                        <th>{{ __('pos.status') }}</th>
-                        <th class="text-end" style="width:240px">{{ __('pos.actions') }}</th>
-                    </tr>
+                        <tr>
+                            <th style="width:60px">#</th>
+                            <th>{{ __('pos.code') }}</th>
+                            <th>{{ __('pos.name') }}</th>
+                            <th>{{ __('pos.type') }}</th>
+                            <th>{{ __('pos.period') }}</th>
+                            <th>{{ __('pos.usage') ?? 'Usage' }}</th>
+                            <th>{{ __('pos.status') }}</th>
+                            <th class="text-end" style="width:240px">{{ __('pos.actions') }}</th>
+                        </tr>
                     </thead>
                     <tbody>
-                    @forelse($coupons as $i => $c)
-                        <tr>
-                            <td class="text-muted">{{ $coupons->firstItem() + $i }}</td>
-                            <td><span class="badge badge-soft rounded-pill">{{ $c->code }}</span></td>
-                            <td class="fw-semibold">{{ $c->getTranslation('name', app()->getLocale()) }}</td>
-                            <td>{{ __('pos.type_' . $c->type) }}</td>
-                            <td class="text-nowrap">
-                                @if ($c->start_at || $c->end_at)
-                                    <i class="mdi mdi-calendar-range-outline me-1"></i>
-                                    {{ optional($c->start_at)->format('Y-m-d') }} →
-                                    {{ optional($c->end_at)->format('Y-m-d') }}
-                                @else
-                                    <span class="text-muted">—</span>
-                                @endif
-                            </td>
-                            <td>
-                                <span class="preview-chip">
-                                    <i class="mdi mdi-counter"></i> {{ $c->used_count }} /
-                                    {{ $c->max_total_uses ?? '∞' }}
-                                </span>
-                            </td>
-                            <td>
-                                @php
-                                    $state = [
-                                        'active' => [
-                                            'cls' => 'bg-success-subtle text-success',
-                                            'ico' => 'check-circle-outline',
-                                        ],
-                                        'paused' => [
-                                            'cls' => 'bg-warning-subtle text-warning',
-                                            'ico' => 'pause-circle-outline',
-                                        ],
-                                        'expired' => [
-                                            'cls' => 'bg-danger-subtle text-danger',
-                                            'ico' => 'alert-circle-outline',
-                                        ],
-                                    ][$c->status] ?? [
-                                        'cls' => 'bg-secondary-subtle text-secondary',
-                                        'ico' => 'circle-outline',
-                                    ];
-                                @endphp
-                                <span class="badge {{ $state['cls'] }} d-inline-flex align-items-center gap-1">
-                                    <i class="mdi mdi-{{ $state['ico'] }}"></i>
-                                    {{ __('pos.status_' . $c->status) }}
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                @can('offers.coupons.manage')
-                                    <div class="btn-group" role="group">
-                                        <a href="{{ route('coupons.edit', $c->id) }}"
-                                           class="btn btn-outline-primary btn-sm rounded-pill">
-                                            <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
-                                        </a>
-                                        <button class="btn btn-outline-warning btn-sm rounded-pill"
+                        @forelse($coupons as $i => $c)
+                            <tr>
+                                <td class="text-muted">{{ $coupons->firstItem() + $i }}</td>
+                                <td><span class="badge badge-soft rounded-pill">{{ $c->code }}</span></td>
+                                <td class="fw-semibold">{{ $c->getTranslation('name', app()->getLocale()) }}</td>
+                                <td>{{ __('pos.type_' . $c->type) }}</td>
+                                <td class="text-nowrap">
+                                    @if ($c->start_at || $c->end_at)
+                                        <i class="mdi mdi-calendar-range-outline me-1"></i>
+                                        {{ optional($c->start_at)->format('Y-m-d') }} →
+                                        {{ optional($c->end_at)->format('Y-m-d') }}
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="preview-chip">
+                                        <i class="mdi mdi-counter"></i> {{ $c->used_count }} /
+                                        {{ $c->max_total_uses ?? '∞' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @php
+                                        $state = [
+                                            'active' => [
+                                                'cls' => 'bg-success-subtle text-success',
+                                                'ico' => 'check-circle-outline',
+                                            ],
+                                            'paused' => [
+                                                'cls' => 'bg-warning-subtle text-warning',
+                                                'ico' => 'pause-circle-outline',
+                                            ],
+                                            'expired' => [
+                                                'cls' => 'bg-danger-subtle text-danger',
+                                                'ico' => 'alert-circle-outline',
+                                            ],
+                                        ][$c->status] ?? [
+                                            'cls' => 'bg-secondary-subtle text-secondary',
+                                            'ico' => 'circle-outline',
+                                        ];
+                                    @endphp
+                                    <span class="badge {{ $state['cls'] }} d-inline-flex align-items-center gap-1">
+                                        <i class="mdi mdi-{{ $state['ico'] }}"></i>
+                                        {{ __('pos.status_' . $c->status) }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    @can('offers.coupons.manage')
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ route('coupons.edit', $c->id) }}"
+                                                class="btn btn-outline-primary btn-sm rounded-pill">
+                                                <i class="mdi mdi-pencil-outline"></i> {{ __('pos.edit') }}
+                                            </a>
+                                            <button class="btn btn-outline-warning btn-sm rounded-pill"
                                                 wire:click="toggleStatus({{ $c->id }})">
-                                            <i class="mdi mdi-toggle-switch-outline"></i> {{ __('pos.toggle_status') }}
-                                        </button>
-                                        <button class="btn btn-outline-danger btn-sm rounded-pill"
+                                                <i class="mdi mdi-toggle-switch-outline"></i> {{ __('pos.toggle_status') }}
+                                            </button>
+                                            <button class="btn btn-outline-danger btn-sm rounded-pill"
                                                 onclick="confirmDelete({{ $c->id }})">
-                                            <i class="mdi mdi-delete-outline"></i> {{ __('pos.delete') }}
-                                        </button>
-                                    </div>
-                                @endcan
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
-                        </tr>
-                    @endforelse
+                                                <i class="mdi mdi-delete-outline"></i> {{ __('pos.delete') }}
+                                            </button>
+                                        </div>
+                                    @endcan
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

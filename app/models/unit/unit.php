@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
 
-class Unit extends Model
+class unit extends Model
 {
     use HasFactory, SoftDeletes, HasTranslations;
 
@@ -51,4 +51,5 @@ class Unit extends Model
     {
         return $this->status === self::STATUS_ACTIVE;
     }
+   
 }

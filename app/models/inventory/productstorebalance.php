@@ -3,7 +3,6 @@
 namespace App\models\inventory;
 
 use App\models\product\product;
-use App\models\inventory\warehouse;
 use App\models\unit\Unit;
 use App\User; // عدِّل للمسار الصحيح لو مختلف عندك
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,16 +21,16 @@ class productstorebalance extends Model
 
     /** تحويلات الحقول */
     protected $casts = [
-        'quantity'          => 'decimal:4',
-        'quantity_input'    => 'decimal:4',
+        'quantity' => 'decimal:4',
+        'quantity_input' => 'decimal:4',
         'reserved_quantity' => 'decimal:4',
-        'average_cost'      => 'decimal:4',
-        'expiry_date'       => 'date',
-        'last_movement_at'  => 'datetime',
+        'average_cost' => 'decimal:4',
+        'expiry_date' => 'date',
+        'last_movement_at' => 'datetime',
     ];
 
     /* ================= العلاقات ================= */
- 
+
     public function warehouse()
     {
         // store_id → warehouses.id
@@ -47,7 +46,6 @@ class productstorebalance extends Model
         return $this->belongsTo(Unit::class, 'base_unit_id');
     }
 
-    
     // المنتج
     public function product()
     {
@@ -65,6 +63,16 @@ class productstorebalance extends Model
     {
         return $this->belongsTo(Unit::class, 'input_unit_id');
     }
+
+
+  public function store()
+    {
+        // لو الـ PK في جدول المخازن اسمه id
+        return $this->belongsTo(warehouse::class, 'store_id', 'id');
+    }
+    /**
+     * علاقة وحدة الأساس (base_unit_id -> product_units.id)
+     */
 
     // المستخدم الذي عدّل/أنشأ الرصيد (قد يكون null)
     public function user()
@@ -88,7 +96,8 @@ class productstorebalance extends Model
     {
         return $q->where('product_id', $productId);
     }
-      public function posesForSameStore()
+
+    public function posesForSameStore()
     {
         return $this->hasMany(\App\models\pos\pos::class, 'warehouse_id', 'store_id');
     }
@@ -111,6 +120,7 @@ class productstorebalance extends Model
     public function getAvailableQuantityAttribute(): string
     {
         $q = ($this->quantity ?? 0) - ($this->reserved_quantity ?? 0);
+
         // نحافظ على 4 منازل عشرية بسلسلة متناسقة
         return number_format((float) $q, 4, '.', '');
     }

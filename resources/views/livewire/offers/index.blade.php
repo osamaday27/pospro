@@ -9,53 +9,69 @@
     @endif
 
     @can('offers.offers.view')
+<style>
+    /* 🆕 استدعاء خط حديث */
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@600;700;800&display=swap');
 
-        <style>
-            :root{
-                --accent:#0d6efd;      /* primary */
-                --accent-2:#20c997;    /* teal */
-                --muted:#6c757d;
-                --chip-bg:#f8f9fa;
-                --card-brd:rgba(0,0,0,.06);
-            }
-            .page-head{
-                position:sticky; top:0; z-index:15;
-                background: linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
-                border-radius:1rem; padding:1.25rem 1.25rem; color:#fff;
-                box-shadow:0 10px 30px rgba(13,110,253,.12); margin-bottom:1rem;
-            }
-            .page-head .title{ font-weight:800; letter-spacing:.2px }
-            .page-head .subtitle{ opacity:.9; font-size:.9rem }
-            .btn-glass{
-                backdrop-filter: blur(6px);
-                background: rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25);
-            }
-            .btn-glass:hover{ background: rgba(255,255,255,.25); color:#fff }
-            .stylish-card{border:1px solid var(--card-brd); border-radius:1rem}
-            .preview-chip{
-                display:inline-flex;align-items:center;gap:.35rem;background:var(--chip-bg);
-                border:1px solid var(--card-brd);border-radius:999px;padding:.25rem .6rem;
-                font-size:.8rem;color:var(--muted)
-            }
-            .sticky-filters{position:sticky;top:90px;z-index:10}
-            .table thead th{
-                position: sticky; top: 0; background: #fff; z-index: 5;
-                box-shadow: inset 0 -1px 0 var(--card-brd);
-            }
-            .table tbody tr:hover{ background:#fbfcff }
-            .badge-soft{ border:1px solid var(--card-brd); background:#f6f7f9; color:#111; font-weight:600 }
-            .btn-reset{ border:1px dashed var(--card-brd); background:#fff }
-            @media (max-width: 575.98px){
-                .page-head{ border-radius:.75rem; padding:1rem }
-                .sticky-filters{ top: 86px }
-            }
-        </style>
+    :root{
+        --accent:#0d6efd;      /* primary */
+        --accent-2:#20c997;    /* teal */
+        --muted:#6c757d;
+        --chip-bg:#f8f9fa;
+        --card-brd:rgba(0,0,0,.06);
+    }
+
+    .page-head{
+        position:sticky; top:0; z-index:15;
+        background: linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
+        border-radius:1rem; padding:1.25rem 1.25rem; color:#fff;
+        box-shadow:0 10px 30px rgba(13,110,253,.12); margin-bottom:1rem;
+    }
+
+    .page-head .title{
+        font-weight:800;
+        letter-spacing:.2px;
+        /* 🆕 خط حديث بالعربي والإنجليزي */
+        font-family: "Poppins","Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .page-head .subtitle{
+        opacity:.9;
+        font-size:.9rem;
+        font-family: "Cairo", system-ui, sans-serif;
+    }
+
+    .btn-glass{
+        backdrop-filter: blur(6px);
+        background: rgba(255,255,255,.15); color:#fff; border:1px solid rgba(255,255,255,.25);
+    }
+    .btn-glass:hover{ background: rgba(255,255,255,.25); color:#fff }
+    .stylish-card{border:1px solid var(--card-brd); border-radius:1rem}
+    .preview-chip{
+        display:inline-flex;align-items:center;gap:.35rem;background:var(--chip-bg);
+        border:1px solid var(--card-brd);border-radius:999px;padding:.25rem .6rem;
+        font-size:.8rem;color:var(--muted)
+    }
+    .sticky-filters{position:sticky;top:90px;z-index:10}
+    .table thead th{
+        position: sticky; top: 0; background: #fff; z-index: 5;
+        box-shadow: inset 0 -1px 0 var(--card-brd);
+    }
+    .table tbody tr:hover{ background:#fbfcff }
+    .badge-soft{ border:1px solid var(--card-brd); background:#f6f7f9; color:#111; font-weight:600 }
+    .btn-reset{ border:1px dashed var(--card-brd); background:#fff }
+    @media (max-width: 575.98px){
+        .page-head{ border-radius:.75rem; padding:1rem }
+        .sticky-filters{ top: 86px }
+    }
+</style>
+
 
         {{-- ====== عنوان علوي + زر إضافة ====== --}}
         <div class="page-head">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
-                    <div class="title h4 mb-0">
+                    <div class="title h4 mb-0 text-primary">
                         <i class="mdi mdi-sale-outline me-1"></i> {{ __('pos.offers_title') }}
                     </div>
                     <div class="subtitle mt-1">

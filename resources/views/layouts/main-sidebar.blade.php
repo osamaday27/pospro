@@ -68,7 +68,19 @@
                                 </a>
                             </li>
                         @endcan
-
+                        {{-- الخدمات --}}
+                        @can('products.view')
+                            <li class="nav-item">
+                                <a class="nav-link menu-link font
+            @if (Str::startsWith(Route::currentRouteName(), 'services.')) active @endif"
+                                    href="{{ route('services.manage.index') }}">
+                                    <i class="mdi mdi-clipboard-pulse-outline"></i>
+                                    <span data-key="t-services">
+                                        {{ __('pos.services_title') ?? 'إدارة الخدمات' }}
+                                    </span>
+                                </a>
+                            </li>
+                        @endcan
                         {{-- إدارة المبيعات (POS) --}}
                         @can('pos.sales.view')
                             <li class="nav-item">

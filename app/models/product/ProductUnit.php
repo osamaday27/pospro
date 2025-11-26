@@ -44,7 +44,7 @@ class productunit extends Model
     {
         return $this->belongsTo(\App\models\unit\unit::class, 'unit_id');
     }
-
+  
     public function product()
     {
         // عدّل المسار إذا كان موديل المنتج بمسار آخر لديك

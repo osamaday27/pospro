@@ -1,9 +1,17 @@
 <div class="container-fluid px-3" x-data>
-   @can('pos.sales.manage')
+@can('pos.sales.manage')
+
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
             <i class="fa-solid fa-circle-check me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -43,7 +51,6 @@
             color: var(--text);
         }
 
-        /* 🎯 هيرو أزرق موحّد */
         .hero {
             position: relative;
             border-radius: 16px;
@@ -259,7 +266,8 @@
             pointer-events: none;
         }
 
-        .products-grid {
+        .products-grid,
+        .services-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
             gap: 10px;
@@ -268,7 +276,8 @@
             padding: 4px;
         }
 
-        .product-card {
+        .product-card,
+        .service-card {
             border: 1px solid var(--border);
             border-radius: 12px;
             background: var(--card);
@@ -281,13 +290,15 @@
             overflow: hidden;
         }
 
-        .product-card:hover {
+        .product-card:hover,
+        .service-card:hover {
             transform: translateY(-2px);
             box-shadow: var(--shadow-md);
             border-color: var(--sky-300);
         }
 
-        .product-card::before {
+        .product-card::before,
+        .service-card::before {
             content: '';
             position: absolute;
             top: 0;
@@ -297,7 +308,8 @@
             background: linear-gradient(90deg, var(--sky), var(--accent));
         }
 
-        .product-thumb {
+        .product-thumb,
+        .service-thumb {
             height: 88px;
             border-radius: 10px;
             background: linear-gradient(135deg, #eef7ff, #e6f6ff);
@@ -310,7 +322,8 @@
             overflow: hidden;
         }
 
-        .product-name {
+        .product-name,
+        .service-name {
             font-size: .92rem;
             font-weight: 700;
             color: var(--text);
@@ -318,7 +331,8 @@
             line-height: 1.25;
         }
 
-        .product-meta {
+        .product-meta,
+        .service-meta {
             display: flex;
             justify-content: space-between;
             font-size: .8rem;
@@ -472,7 +486,7 @@
     {{-- TOP FILTERS --}}
     <div class="toolbar">
         <div class="row g-2 align-items-center">
-            {{-- باركود --}}
+            {{-- باركود (منتج أو خدمة) --}}
             <div class="col-md-3">
                 <div class="input-group">
                     <span class="input-group-text">
@@ -480,13 +494,13 @@
                     </span>
                     <input type="text" class="form-control"
                            placeholder="{{ __('pos.barcode_search_ph') }}"
-                           wire:model.defer="barcode"
+                           wire:model.lazy="barcode"
                            wire:keydown.enter.prevent="addByBarcode">
                 </div>
                 <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
             </div>
 
-            {{-- بحث نصي --}}
+            {{-- بحث نصي عن المنتجات --}}
             <div class="col-md-3">
                 <div class="input-group {{ empty($warehouse_id) ? 'dim' : '' }}">
                     <span class="input-group-text">
@@ -503,7 +517,7 @@
             {{-- المخزن + العميل --}}
             <div class="col-md-6">
                 <div class="row g-2 align-items-center">
-                    {{-- المخزن (datalist موحّد) --}}
+                    {{-- المخزن --}}
                     <div class="col-md-6">
                         <div class="input-group">
                             <span class="input-group-text">
@@ -528,7 +542,8 @@
 
                         <datalist id="dl-warehouses">
                             @foreach ($warehouses as $w)
-                                <option value="{{ $this->warehouseLabel($w) }} — (#{{ $w->id }})"></option>
+                                <option
+                                    value="{{ $this->warehouseLabel($w) }} — (#{{ $w->id }})"></option>
                             @endforeach
                         </datalist>
 
@@ -539,24 +554,51 @@
                         @enderror
                     </div>
 
-                    {{-- العميل --}}
+                    {{-- العميل + بحث بالاسم/الهاتف + عميل جديد --}}
                     <div class="col-md-3 {{ empty($warehouse_id) ? 'dim' : '' }}">
-                        <div class="input-group">
+                        <div class="input-group mb-1">
                             <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
                             <select class="form-select" wire:model="customer_id"
                                     {{ empty($warehouse_id) ? 'disabled' : '' }}>
                                 <option value="">{{ __('pos.customer_optional') }}</option>
                                 @foreach ($customers as $c)
-                                    <option value="{{ $c->id }}">{{ $this->jsonName($c->name) }}</option>
+                                    <option value="{{ $c->id }}">
+                                        {{ $this->jsonName($c->name) }}
+                                        @if(!empty($c->phone))
+                                            — {{ $c->phone }}
+                                        @endif
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
+
                         <input type="text"
-                               class="form-control mt-2"
+                               class="form-control form-control-sm mb-1"
+                               placeholder="{{ __('pos.customer_search_by_name_or_phone') ?? 'بحث بالاسم أو الهاتف' }}"
+                               list="dl-customers"
+                               wire:model.defer="customerSearch"
+                               wire:change="selectCustomerBySearch"
+                               {{ empty($warehouse_id) ? 'disabled' : '' }}>
+                        <datalist id="dl-customers">
+                            @foreach ($customers as $c)
+                                @php
+                                    $label = $this->jsonName($c->name);
+                                    if (!empty($c->phone)) {
+                                        $label .= ' — '.$c->phone;
+                                    }
+                                @endphp
+                                <option value="{{ $label }}"></option>
+                            @endforeach
+                        </datalist>
+
+                        <input type="text"
+                               class="form-control form-control-sm"
                                placeholder="{{ __('pos.new_customer_now') }}"
                                wire:model.defer="new_customer_name"
                                {{ empty($warehouse_id) ? 'disabled' : '' }}>
-                        <div class="small-note">{{ __('pos.new_customer_hint') }}</div>
+                        <div class="small-note">
+                            {{ __('pos.new_customer_hint') ?? 'يمكنك تسجيل اسم عميل جديد سريعاً إذا لم يكن موجوداً.' }}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -565,81 +607,166 @@
 
     {{-- MAIN GRID --}}
     <form wire:submit.prevent="save" class="pos-grid">
-        {{-- LEFT: Products --}}
+        {{-- LEFT: Browsing (Tabs منتجات / خدمات) --}}
         <section class="panel">
             <div class="panel-body">
-                @if (empty($warehouse_id))
-                    <div class="alert alert-info small mb-2">
-                        <i class="fa-regular fa-circle-info me-1"></i>{{ __('pos.choose_warehouse_first') }}
-                    </div>
-                @endif
 
-                {{-- فلاتر الأقسام --}}
-                <div class="chips {{ empty($warehouse_id) ? 'dim' : '' }}">
-                    <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}"
-                         wire:click="selectCategory(null)">
-                        {{ __('pos.all') }}
-                    </div>
+                {{-- Tabs --}}
+                <ul class="nav nav-pills mb-2 small">
+                    <li class="nav-item">
+                        <button type="button"
+                                class="nav-link @if($browseTab === 'products') active @endif"
+                                wire:click="$set('browseTab','products')">
+                            <i class="fa-solid fa-box-open me-1"></i>
+                            {{ __('pos.cart_tab_products') ?? 'المنتجات' }}
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button"
+                                class="nav-link @if($browseTab === 'services') active @endif"
+                                wire:click="$set('browseTab','services')">
+                            <i class="fa-solid fa-stethoscope me-1"></i>
+                            {{ __('pos.cart_tab_services') ?? 'الخدمات' }}
+                        </button>
+                    </li>
+                </ul>
 
-                    @foreach ($categories as $cat)
-                        <div class="chip {{ (int) $activeCategoryId === (int) $cat->id ? 'active' : '' }}"
-                             wire:click="selectCategory({{ $cat->id }})">
-                            {{ $this->jsonName($cat->name) }}
-                        </div>
-                    @endforeach
-                </div>
-
-                {{-- شبكة المنتجات --}}
-                <div class="products-grid {{ empty($warehouse_id) ? 'dim' : '' }}">
-                    @php $grid = collect($catalogProducts ?? $products); @endphp
-
-                    @forelse($grid as $p)
-                        @php
-                            $passCat =
-                                empty($activeCategoryId) ||
-                                (int) ($p->department_id ?? 0) === (int) $activeCategoryId;
-
-                            $txt   = trim((string) $filterProductText);
-                            $pname = $this->productName($p);
-                            $hay   = mb_strtolower($pname . ' ' . ($p->code ?? '') . ' ' . ($p->barcode ?? ''));
-                            $match = !$txt || str_contains($hay, mb_strtolower($txt));
-                            $img   = $p->image_path ? asset('attachments/' . ltrim($p->image_path, '/')) : null;
-
-                            $availBase = (float) ($stockBalances[$p->id] ?? 0);
-                        @endphp
-
-                        @if ($passCat && $match)
-                            <div class="product-card"
-                                 wire:click="addProductToCart({{ $p->id }})"
-                                 title="{{ __('pos.add_to_cart') }}">
-                                <div class="product-thumb">
-                                    @if ($img)
-                                        <img src="{{ $img }}" alt="{{ $pname }}"
-                                             style="width:100%;height:100%;object-fit:cover;border-radius:10px"
-                                             onerror="this.style.display='none'">
-                                    @else
-                                        <i class="fa-solid fa-box-open"></i>
-                                    @endif
-                                </div>
-
-                                <div class="product-name">{{ $pname }}</div>
-
-                                <div class="product-meta">
-                                    <span class="text-muted">
-                                        {{ __('pos.available_qty') }}:
-                                        <strong>{{ number_format($availBase, 2) }}</strong>
-                                    </span>
-                                </div>
+                <div class="tab-content">
+                    {{-- تاب المنتجات --}}
+                    <div class="tab-pane fade show active"
+                         style="@if($browseTab!=='products')display:none!important;@endif">
+                        @if (empty($warehouse_id))
+                            <div class="alert alert-info small mb-2">
+                                <i class="fa-regular fa-circle-info me-1"></i>{{ __('pos.choose_warehouse_first') }}
                             </div>
                         @endif
-                    @empty
-                        <div class="text-muted small">{{ __('pos.no_products') }}</div>
-                    @endforelse
+
+                        {{-- فلاتر الأقسام --}}
+                        <div class="chips {{ empty($warehouse_id) ? 'dim' : '' }}">
+                            <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}"
+                                 wire:click="selectCategory(null)">
+                                {{ __('pos.all') }}
+                            </div>
+
+                            @foreach ($categories as $cat)
+                                <div class="chip {{ (int) $activeCategoryId === (int) $cat->id ? 'active' : '' }}"
+                                     wire:click="selectCategory({{ $cat->id }})">
+                                    {{ $this->jsonName($cat->name) }}
+                                </div>
+                            @endforeach
+                        </div>
+
+                        {{-- شبكة المنتجات --}}
+                        <div class="products-grid {{ empty($warehouse_id) ? 'dim' : '' }}">
+                            @php $grid = collect($catalogProducts ?? $products); @endphp
+
+                            @forelse($grid as $p)
+                                @php
+                                    $passCat =
+                                        empty($activeCategoryId) ||
+                                        (int) ($p->department_id ?? 0) === (int) $activeCategoryId;
+
+                                    $txt   = trim((string) $filterProductText);
+                                    $pname = $this->productName($p);
+                                    $hay   = mb_strtolower($pname . ' ' . ($p->code ?? '') . ' ' . ($p->barcode ?? ''));
+                                    $match = !$txt || str_contains($hay, mb_strtolower($txt));
+                                    $img   = $p->image_path ? asset('attachments/' . ltrim($p->image_path, '/')) : null;
+
+                                    $availBase = (float) ($stockBalances[$p->id] ?? 0);
+                                @endphp
+
+                                @if ($passCat && $match)
+                                    <div class="product-card"
+                                         wire:click="addProductToCart({{ $p->id }})"
+                                         title="{{ __('pos.add_to_cart') }}">
+                                        <div class="product-thumb">
+                                            @if ($img)
+                                                <img src="{{ $img }}" alt="{{ $pname }}"
+                                                     style="width:100%;height:100%;object-fit:cover;border-radius:10px"
+                                                     onerror="this.style.display='none'">
+                                            @else
+                                                <i class="fa-solid fa-box-open"></i>
+                                            @endif
+                                        </div>
+
+                                        <div class="product-name">{{ $pname }}</div>
+
+                                        <div class="product-meta">
+                                            <span class="text-muted">
+                                                {{ __('pos.available_qty') }}:
+                                                <strong>{{ number_format($availBase, 2) }}</strong>
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endif
+                            @empty
+                                <div class="text-muted small">{{ __('pos.no_products') }}</div>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    {{-- تاب الخدمات --}}
+                    <div class="tab-pane fade"
+                         style="@if($browseTab!=='services')display:none!important;@else display:block!important;@endif">
+                        {{-- بحث عن خدمة بالاسم/الكود --}}
+                        <div class="mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                                <input type="text" class="form-control"
+                                       placeholder="{{ __('pos.service_search_ph') ?? 'بحث عن خدمة بالاسم أو الكود' }}"
+                                       wire:model.debounce.350ms="serviceSearch">
+                            </div>
+                            <div class="small-note">
+                                {{ __('pos.service_search_hint') ?? 'يمكنك إدخال اسم الخدمة أو كودها، أو استخدام الباركود أعلى الشاشة.' }}
+                            </div>
+                        </div>
+
+                        {{-- شبكة الخدمات (تختار الخدمة فقط) --}}
+                        <div class="services-grid">
+                            @forelse($services ?? [] as $srv)
+                                @php
+                                    $sname = $this->jsonName($srv->name ?? '');
+                                    $hay   = mb_strtolower($sname.' '.($srv->code ?? '').' '.($srv->barcode ?? ''));
+                                    $txt   = trim((string)$serviceSearch);
+                                    $match = !$txt || str_contains($hay, mb_strtolower($txt));
+                                @endphp
+
+                                @if($match)
+                                    <div class="service-card"
+                                         wire:click="$set('browseTab','services'); $set('service_id', {{ $srv->id }})"
+                                         title="{{ __('pos.choose_service_first') ?? 'اختيار الخدمة وإدخال السيريال يمين الشاشة' }}">
+                                        <div class="service-thumb">
+                                            <i class="fa-solid fa-stethoscope"></i>
+                                        </div>
+                                        <div class="service-name">{{ $sname }}</div>
+                                        <div class="service-meta">
+                                            <span>
+                                                @if(!empty($srv->code))
+                                                    {{ __('pos.code') }}: {{ $srv->code }}
+                                                @endif
+                                            </span>
+                                            <span>
+                                                @if(!empty($srv->default_price))
+                                                    {{ number_format($srv->default_price,2) }}
+                                                @endif
+                                            </span>
+                                        </div>
+                                    </div>
+                                @endif
+                            @empty
+                                <div class="text-muted small">
+                                    {{ __('pos.no_services_found') ?? 'لا توجد خدمات متاحة.' }}
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        {{-- RIGHT: Cart + Payments --}}
+        {{-- RIGHT: Cart + Service Form + Payments + Summary --}}
         <aside class="panel">
             <div class="panel-body">
                 <div class="row g-2 mb-3">
@@ -756,103 +883,210 @@
                     </div>
                 </div>
 
-                {{-- Cart --}}
+                {{-- Service Quick Form (اختيار الخدمة/السيريال) --}}
+                <div class="p-2 border rounded-3 mb-3">
+                    <div class="row g-1 align-items-end">
+                        <div class="col-12">
+                            <label class="small mb-1">
+                                <i class="fa-solid fa-stethoscope me-1"></i>
+                                {{ __('pos.service') ?? 'الخدمة' }}
+                            </label>
+                            <select class="form-select form-select-sm"
+                                    wire:model="service_id">
+                                <option value="">{{ __('pos.choose_service_first') ?? 'اختر خدمة' }}</option>
+                                @foreach ($services ?? [] as $srv)
+                                    <option value="{{ $srv->id }}">
+                                        {{ $this->jsonName($srv->name ?? '') }}
+                                        @if(!empty($srv->code))
+                                            — {{ $srv->code }}
+                                        @endif
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('service_id')
+                                <div class="small text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-6">
+                            <label class="small mb-1">{{ __('pos.service_serial') ?? 'سيريال الخدمة' }}</label>
+                            <input type="text"
+                                   id="service-serial-input"
+                                   class="form-control form-control-sm"
+                                   wire:model.defer="service_serial">
+                            @error('service_serial')
+                                <div class="small text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="col-3">
+                            <label class="small mb-1">{{ __('pos.qty') }}</label>
+                            <input type="number" min="0.01" step="0.01"
+                                   class="form-control form-control-sm"
+                                   wire:model.lazy="service_qty">
+                        </div>
+
+                        <div class="col-3">
+                            <label class="small mb-1">{{ __('pos.unit_price') }}</label>
+                            <input type="number" min="0" step="0.01"
+                                   class="form-control form-control-sm"
+                                   wire:model.lazy="service_price">
+                        </div>
+
+                        <div class="col-12 mt-1">
+                            <button type="button"
+                                    class="btn btn-outline w-100"
+                                    wire:click="addServiceToCart">
+                                <i class="fa-solid fa-plus me-1"></i>
+                                {{ __('pos.add_service_to_cart') ?? 'إضافة الخدمة للسلة' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Cart (منتجات + خدمات) --}}
                 <div class="cart-items">
                     @forelse($rows as $i => $r)
-                        @php
-                            $prodForRow = collect($products)->firstWhere('id', $r['product_id'] ?? null);
-                            $pnameRow = $r['preview']['name'] ?? ($prodForRow ? $this->productName($prodForRow) : null);
-                            if (trim((string) $pnameRow) === '') {
-                                $pnameRow =
-                                    $r['code'] ??
-                                    ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
-                            }
+                        @php $type = $r['type'] ?? 'product'; @endphp
 
-                            $availableRow = isset($r['product_id'])
-                                ? (float) ($stockBalances[$r['product_id']] ?? 0)
-                                : 0;
-                        @endphp
-
-                        <div class="cart-item" wire:key="row-{{ $i }}">
-                            <div class="cart-thumb">
-                                @php $rimg = $r['preview']['image'] ?? null; @endphp
-                                @if ($rimg)
-                                    <img src="{{ $rimg }}" alt=""
-                                         style="width:100%;height:100%;object-fit:cover;border-radius:10px"
-                                         onerror="this.style.display='none'">
-                                @else
-                                    <i class="fa-solid fa-box"></i>
-                                @endif
-                            </div>
-
-                            <div class="flex-fill">
-                                <div class="cart-name">{{ $pnameRow }}</div>
-                                <div class="small text-muted">
-                                    @php
-                                        $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
-                                        $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
-                                    @endphp
-                                    @if ($codeRow)
-                                        {{ __('pos.code') }}: {{ $codeRow }}
-                                    @endif
-                                    @if ($codeRow && $barRow)
-                                        &nbsp;•&nbsp;
-                                    @endif
-                                    @if ($barRow)
-                                        {{ __('pos.barcode') }}: {{ $barRow }}
-                                    @endif
+                        @if($type === 'service')
+                            {{-- سطر خدمة --}}
+                            <div class="cart-item" wire:key="row-service-{{ $i }}">
+                                <div class="cart-thumb">
+                                    <i class="fa-solid fa-stethoscope"></i>
                                 </div>
+                                <div class="flex-fill">
+                                    <div class="cart-name">
+                                        {{ $r['preview']['name'] ?? __('pos.service') }}
+                                    </div>
+                                    <div class="small text-muted">
+                                        {{ __('pos.service_serial') ?? 'سيريال الخدمة' }}:
+                                        {{ $r['serial'] ?? '—' }}
+                                    </div>
 
-                                <div class="small text-muted mt-1">
-                                    {{ __('pos.available_qty') }}:
-                                    <strong>{{ number_format($availableRow, 2) }}</strong>
+                                    <div class="small text-muted mt-1">
+                                        {{ __('pos.qty') }}:
+                                        <input type="number"
+                                               class="form-control form-control-sm d-inline-block"
+                                               style="width:90px;text-align:center"
+                                               min="0.01" step="0.01"
+                                               wire:model.lazy="rows.{{ $i }}.qty">
+                                        &nbsp;&nbsp;
+                                        {{ __('pos.unit_price') }}:
+                                        <input type="number"
+                                               class="form-control form-control-sm d-inline-block"
+                                               style="width:90px;text-align:center"
+                                               min="0" step="0.01"
+                                               wire:model.lazy="rows.{{ $i }}.unit_price">
+                                    </div>
+
+                                    <div class="small text-muted mt-1">
+                                        {{ __('pos.total') }}:
+                                        <strong>
+                                            {{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}
+                                        </strong>
+                                    </div>
                                 </div>
-
-                                <div class="d-flex align-items-center gap-2 mt-1">
-                                    <select class="form-select form-select-sm" style="width:auto"
-                                            wire:model="rows.{{ $i }}.unit_id"
-                                            wire:change="rowUnitChanged({{ $i }})">
-                                        @foreach ($r['unit_options'] ?? [] as $uid => $uname)
-                                            <option value="{{ $uid }}">{{ $uname }}</option>
-                                        @endforeach
-                                    </select>
-                                    <span class="price-badge">
-                                        {{ number_format((float) ($r['unit_price'] ?? 0), 2) }}
-                                    </span>
-                                </div>
-
-                                <div class="small text-muted mt-1">
-                                    {{ __('pos.total') }}:
-                                    <strong>
-                                        {{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}
-                                    </strong>
+                                <div class="d-flex align-items-center">
+                                    <button class="btn-outline btn btn-sm" type="button"
+                                            wire:click="removeRow({{ $i }})"
+                                            title="{{ __('pos.delete') }}">
+                                        <i class="mdi mdi-delete-outline text-danger"></i>
+                                    </button>
                                 </div>
                             </div>
+                        @else
+                            {{-- سطر منتج --}}
+                            @php
+                                $prodForRow = collect($products)->firstWhere('id', $r['product_id'] ?? null);
+                                $pnameRow = $r['preview']['name'] ?? ($prodForRow ? $this->productName($prodForRow) : null);
+                                if (trim((string) $pnameRow) === '') {
+                                    $pnameRow =
+                                        $r['code'] ?? ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
+                                }
 
-                            <div class="d-flex align-items-center gap-2">
-                                {{-- زرار إنقاص --}}
-                                <button type="button" class="qty-btn"
-                                        wire:click="decQty({{ $i }})">-</button>
+                                $availableRow = isset($r['product_id'])
+                                    ? (float) ($stockBalances[$r['product_id']] ?? 0)
+                                    : 0;
+                            @endphp
 
-                                {{-- إدخال يدوي للكمية --}}
-                                <input type="number"
-                                       class="form-control form-control-sm"
-                                       style="width: 90px; text-align:center"
-                                       step="0.01" min="0.01"
-                                       wire:model.lazy="rows.{{ $i }}.qty">
+                            <div class="cart-item" wire:key="row-{{ $i }}">
+                                <div class="cart-thumb">
+                                    @php $rimg = $r['preview']['image'] ?? null; @endphp
+                                    @if ($rimg)
+                                        <img src="{{ $rimg }}" alt=""
+                                             style="width:100%;height:100%;object-fit:cover;border-radius:10px"
+                                             onerror="this.style.display='none'">
+                                    @else
+                                        <i class="fa-solid fa-box"></i>
+                                    @endif
+                                </div>
 
-                                {{-- زرار زيادة --}}
-                                <button type="button" class="qty-btn"
-                                        wire:click="incQty({{ $i }})">+</button>
+                                <div class="flex-fill">
+                                    <div class="cart-name">{{ $pnameRow }}</div>
+                                    <div class="small text-muted">
+                                        @php
+                                            $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
+                                            $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
+                                        @endphp
+                                        @if ($codeRow)
+                                            {{ __('pos.code') }}: {{ $codeRow }}
+                                        @endif
+                                        @if ($codeRow && $barRow)
+                                            &nbsp;•&nbsp;
+                                        @endif
+                                        @if ($barRow)
+                                            {{ __('pos.barcode') }}: {{ $barRow }}
+                                        @endif
+                                    </div>
 
-                                {{-- حذف السطر --}}
-                                <button class="btn-outline btn btn-sm" type="button"
-                                        wire:click="removeRow({{ $i }})"
-                                        title="{{ __('pos.delete') }}">
-                                    <i class="mdi mdi-delete-outline text-danger"></i>
-                                </button>
+                                    <div class="small text-muted mt-1">
+                                        {{ __('pos.available_qty') }}:
+                                        <strong>{{ number_format($availableRow, 2) }}</strong>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2 mt-1">
+                                        <select class="form-select form-select-sm" style="width:auto"
+                                                wire:model="rows.{{ $i }}.unit_id"
+                                                wire:change="rowUnitChanged({{ $i }})">
+                                            @foreach ($r['unit_options'] ?? [] as $uid => $uname)
+                                                <option value="{{ $uid }}">{{ $uname }}</option>
+                                            @endforeach
+                                        </select>
+                                        <span class="price-badge">
+                                            {{ number_format((float) ($r['unit_price'] ?? 0), 2) }}
+                                        </span>
+                                    </div>
+
+                                    <div class="small text-muted mt-1">
+                                        {{ __('pos.total') }}:
+                                        <strong>
+                                            {{ number_format((float) ($r['qty'] ?? 0) * (float) ($r['unit_price'] ?? 0), 2) }}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="qty-btn"
+                                            wire:click="decQty({{ $i }})">-</button>
+
+                                    <input type="number"
+                                           class="form-control form-control-sm"
+                                           style="width: 90px; text-align:center"
+                                           step="0.01" min="0.01"
+                                           wire:model.lazy="rows.{{ $i }}.qty">
+
+                                    <button type="button" class="qty-btn"
+                                            wire:click="incQty({{ $i }})">+</button>
+
+                                    <button class="btn-outline btn btn-sm" type="button"
+                                            wire:click="removeRow({{ $i }})"
+                                            title="{{ __('pos.delete') }}">
+                                        <i class="mdi mdi-delete-outline text-danger"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        @endif
                     @empty
                         <div class="text-muted small text-center py-3">{{ __('pos.cart_empty') }}</div>
                     @endforelse
@@ -988,18 +1222,26 @@
                             <tbody>
                                 @foreach ($rows as $r)
                                     @php
-                                        $prodForRow = collect($products)->firstWhere('id', $r['product_id'] ?? null);
-                                        $pnameRow =
-                                            $r['preview']['name'] ??
-                                            ($prodForRow ? $this->productName($prodForRow) : null);
-                                        if (trim((string) $pnameRow) === '') {
+                                        if (($r['type'] ?? 'product') === 'service') {
+                                            $pnameRow = $r['preview']['name'] ?? __('pos.service');
+                                            $uomText = __('pos.service_uom') ?? 'خدمة';
+                                            $codeRow = $r['preview']['code'] ?? null;
+                                            $barRow  = null;
+                                        } else {
+                                            $prodForRow = collect($products)->firstWhere('id', $r['product_id'] ?? null);
                                             $pnameRow =
-                                                $r['code'] ??
-                                                ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
-                                        }
+                                                $r['preview']['name'] ??
+                                                ($prodForRow ? $this->productName($prodForRow) : null);
+                                            if (trim((string) $pnameRow) === '') {
+                                                $pnameRow =
+                                                    $r['code'] ??
+                                                    ($prodForRow->code ?? ($prodForRow->barcode ?? __('pos.product')));
+                                            }
 
-                                        $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
-                                        $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
+                                            $codeRow = $r['preview']['code'] ?? ($prodForRow->code ?? null);
+                                            $barRow  = $r['preview']['barcode'] ?? ($prodForRow->barcode ?? null);
+                                            $uomText = $r['preview']['uom'] ?? ($r['uom_text'] ?? '—');
+                                        }
                                     @endphp
                                     <tr>
                                         <td>
@@ -1019,7 +1261,7 @@
                                             @endif
                                         </td>
                                         <td class="text-center">
-                                            {{ $r['preview']['uom'] ?? ($r['uom_text'] ?? '—') }}
+                                            {{ $uomText }}
                                         </td>
                                         <td class="text-center">{{ (float) ($r['qty'] ?? 0) }}</td>
                                         <td class="text-center">
@@ -1047,7 +1289,7 @@
                                         <th colspan="4" class="text-end">{{ __('pos.offer_discount') }}</th>
                                         <th class="text-end">-{{ number_format((float) $offer_value, 2) }}</th>
                                     </tr>
-                                @endif
+                                @endif>
                                 <tr>
                                     <th colspan="4" class="text-end">{{ __('pos.discount') }}</th>
                                     <th class="text-end">{{ number_format((float) $discount, 2) }}</th>
@@ -1077,9 +1319,40 @@
 
     {{-- Scripts --}}
     <script>
+        function focusBarcodeInput() {
+            const bc = document.querySelector('input[wire\\:model\\.lazy="barcode"], input[wire\\:model="barcode"]');
+            if (bc) {
+                bc.focus();
+                bc.select();
+            }
+        }
+
+        function focusServiceSerial() {
+            const el = document.getElementById('service-serial-input');
+            if (el) {
+                el.focus();
+                el.select();
+            }
+        }
+
+        document.addEventListener('livewire:load', function () {
+            focusBarcodeInput();
+        });
+
+        window.addEventListener('focus-barcode', () => {
+            focusBarcodeInput();
+        });
+
+        window.addEventListener('focus-service-serial', () => {
+            focusServiceSerial();
+        });
+
         window.addEventListener('pos-saved', () => {
-            const modal = new bootstrap.Modal(document.getElementById('orderPreviewModal'));
-            modal.show();
+            const modalEl = document.getElementById('orderPreviewModal');
+            if (modalEl) {
+                const modal = new bootstrap.Modal(modalEl);
+                modal.show();
+            }
         });
 
         function printOrder() {
@@ -1090,25 +1363,7 @@
             document.body.innerHTML = originalContent;
             location.reload();
         }
-
-        document.addEventListener('DOMContentLoaded', function () {
-            const bc = document.querySelector('input[wire\\:model\\.defer="barcode"]');
-            if (bc) {
-                bc.focus();
-                setTimeout(() => bc.focus(), 300);
-            }
-        });
-
-        // بعد إضافة منتج للسلة – رجّع الفوكس للباركود
-        window.addEventListener('focus-barcode', () => {
-            const bc = document.querySelector('input[wire\\:model\\.defer="barcode"]');
-            if (bc) {
-                bc.focus();
-                setTimeout(() => bc.focus(), 150);
-            }
-        });
     </script>
-</div>
 
 @endcan
 
@@ -1120,3 +1375,4 @@
         </div>
     </div>
 @endcannot
+</div>

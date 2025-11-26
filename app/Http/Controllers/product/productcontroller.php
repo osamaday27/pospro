@@ -25,4 +25,8 @@ class productcontroller extends Controller
     {
         return view('product.edit', compact('id'));
     }
+     public function show($id)
+    {
+        return view('product.show', compact('id'));
+    }
 }

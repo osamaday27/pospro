@@ -2,6 +2,7 @@
 
 namespace App\models\supplier;
 
+use App\models\purchases\purchases as Purchase;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -72,6 +73,12 @@ class supplier extends Model
     public function contacts()
     {
         return $this->hasMany(suppliercontact::class);
+    }
+
+    public function purchases()
+    {
+        return $this->hasMany(Purchase::class, 'supplier_id')
+            ->orderByDesc('purchase_date');
     }
 
     public function qualityDocs()

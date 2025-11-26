@@ -31,7 +31,8 @@
                 border-radius:1rem; padding:1.25rem 1.25rem; color:#fff;
                 box-shadow:0 10px 30px rgba(13,110,253,.12); margin-bottom:1rem;
             }
-            .page-head .title{ font-weight:800; letter-spacing:.2px }
+            .page-head .title{ font-weight:800; letter-spacing:.2px ;                font-family: "Poppins", "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
             .page-head .subtitle{ opacity:.9; font-size:.9rem }
             .btn-glass{
                 backdrop-filter: blur(6px);
@@ -66,7 +67,7 @@
         <div class="page-head">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
-                    <div class="title h4 mb-1">
+                    <div class="title h4 mb-1 text-primary">
                         <i class="mdi mdi-ticket-percent-outline me-1"></i>
                         {{ $coupon ? __('pos.edit_coupon') : __('pos.create_coupon') }}
                     </div>

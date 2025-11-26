@@ -3364,6 +3364,134 @@ return [
     'mode_edit' => 'Edit',
     'total_paid' => 'Total Paid',
     'remaining' => 'Remaining',
-    
+
     'supplier_statement_btn' => 'Supplier Statement',
+    'services_title' => 'services Management',
+    'barcode_title' => 'barcode',
+    'view_barcode' => 'barcode',
+    // ----
+
+    'services_manage_title' => 'Services Data – Clinic Services Management',
+    'services_manage_subtitle' => 'A complete definition card for each service: code, barcode, name, description and status.',
+    'services_total' => 'Total services',
+    'services_active' => 'Active',
+    'services_inactive' => 'Inactive',
+    'services_btn_new' => 'New Service',
+
+    'services_form_edit' => 'Edit Service',
+    'services_form_create' => 'Create New Service',
+
+    'service_code' => 'Service Code',
+    'service_code_hint' => 'Unique internal code for each service.',
+    'service_barcode' => 'Barcode',
+    'service_barcode_hint' => 'Used for printing and scanning with barcode readers.',
+    'service_name_ar' => 'Name (Arabic)',
+    'service_name_ar_hint' => 'Name displayed in Arabic interfaces and invoices.',
+    'service_name_en' => 'Name (English)',
+    'service_name_en_hint' => 'Name displayed in English interfaces and reports.',
+    'service_description_ar' => 'Description (Arabic)',
+    'service_description_ar_hint' => 'Short description in Arabic (optional).',
+    'service_description_en' => 'Description (English)',
+    'service_description_en_hint' => 'Short description in English (optional).',
+    'service_status' => 'Service Status',
+    'service_status_hint' => 'Choose whether this service is available or inactive.',
+
+    'services_btn_reset_form' => 'Reset form',
+    'services_btn_save' => 'Save service',
+
+    'services_search_ph' => 'Search by name, code or barcode',
+    'btn_reset_filters' => 'Reset filters',
+
+    'services_confirm_delete' => 'Are you sure you want to delete this service? This action cannot be undone.',
+    'services_confirm_delete_short' => 'Delete this service?',
+
+    'service_name' => 'Service Name',
+
+    'pagination_showing' => 'Showing',
+    'pagination_of' => 'of',
+
+    // ...
+
+    // Product details
+    'product_details_title' => 'Product Details',
+    'product_details_subtitle' => 'A full product profile including code, barcode, classification, units, expiry settings, and status.',
+
+    // Status & generic labels
+    'status_active' => 'Active',
+    'status_inactive' => 'Inactive',
+    'yes' => 'Yes',
+    'no' => 'No',
+
+    // Common fields
+    'code' => 'Code',
+    'barcode' => 'Barcode',
+    'department' => 'Department',
+    'category' => 'Category',
+    'supplier' => 'Supplier',
+    'created_by' => 'Created by',
+    'created_at' => 'Created at',
+    'updated_at' => 'Last updated',
+
+    // Basic info
+    'product_basic_info' => 'Basic Product Information',
+    'product_name_ar' => 'Name (Arabic)',
+    'product_name_en' => 'Name (English)',
+    'product_description_ar' => 'Description (Arabic)',
+    'product_description_en' => 'Description (English)',
+    'no_value' => 'No data',
+
+    // Expiry info
+    'product_expiry_info' => 'Expiry Information',
+    'has_expiry' => 'Has expiry date?',
+    'expiry_date' => 'Expiry date',
+    'image_path' => 'Product image',
+    'view_image' => 'View image',
+
+    // Classification & parties
+    'product_classification' => 'Classification & Related Parties',
+
+    // Units
+    'product_units_info' => 'Default Units',
+    'default_unit' => 'Display unit',
+    'purchase_unit' => 'Purchase unit',
+    'sale_unit' => 'Sale unit',
+
+    // Barcode
+    'barcode_title' => 'Barcode',
+    'view_barcode' => 'View / Print barcode',
+    'no_barcode' => 'No barcode is registered for this product.',
+    'close' => 'Close',
+
+    // Stock balances
+    'product_stock_balances' => 'Stock balances by stores and batches',
+
+    'total_quantity' => 'Total base quantity',
+    'total_reserved' => 'Total reserved quantity',
+    'total_available_qty' => 'Total available quantity',
+
+    'store' => 'Store',
+    'base_unit' => 'Base unit',
+    'quantity_base' => 'Quantity (base unit)',
+    'reserved_quantity' => 'Reserved quantity',
+    'available_quantity' => 'Available quantity',
+    'average_cost' => 'Average cost',
+    'batch_no' => 'Batch / Lot number',
+    'expiry_date' => 'Expiry date',
+    'last_movement_at' => 'Last movement at',
+
+    // Units table
+    'unit_level' => 'Unit level',
+    'unit_name' => 'Unit name',
+    'conversion_factor' => 'Conversion factor',
+
+    'stores_count' => 'stores count ',
+
+    'barcode_not_found' => ' barcode not found ',
+    'offer_discount' => 'offer discount',
+
+    'cart_tab_products'=>'products',
+    'cart_tab_services'=>'services',
+    'customer_search_by_name_or_phone'=>'customer search by name or phone',
+    'msg_service_updated'=>'service updated',
+    'show_details'=>' show details',
 ];

@@ -3418,4 +3418,134 @@ return [
     'remaining' => 'إجمالي المتبقي',
 
     'supplier_statement_btn' => 'عرض كشف حساب المورد',
+    'services_title' => 'إادارة الخدمات',
+
+    // ...
+
+    'services_manage_title' => 'إدارة الخدمات ',
+    'services_manage_subtitle' => 'كارت تعريف شامل لكل خدمة: الكود، الباركود، الاسم والوصف، مع حالة التفعيل.',
+    'services_total' => 'عدد الخدمات',
+    'services_active' => 'نشطة',
+    'services_inactive' => 'موقوفة',
+    'services_btn_new' => 'خدمة جديدة',
+
+    'services_form_edit' => 'تعديل خدمة',
+    'services_form_create' => 'إضافة خدمة جديدة',
+
+    'service_code' => 'كود الخدمة',
+    'service_code_hint' => 'كود داخلي مميز لكل خدمة ولا يتكرر.',
+    'service_barcode' => 'الباركود',
+    'service_barcode_hint' => 'يمكن استخدامه للطباعة والمسح باستخدام قارئ الباركود.',
+    'service_name_ar' => 'الاسم (عربي)',
+    'service_name_ar_hint' => 'الاسم الذي يظهر في الواجهات العربية والفواتير.',
+    'service_name_en' => 'الاسم (إنجليزي)',
+    'service_name_en_hint' => 'الاسم الذي يظهر في الواجهات الإنجليزية أو التقارير الأجنبية.',
+    'service_description_ar' => 'الوصف (عربي)',
+    'service_description_ar_hint' => 'تفاصيل مختصرة عن الخدمة باللغة العربية (اختياري).',
+    'service_description_en' => 'الوصف (إنجليزي)',
+    'service_description_en_hint' => 'تفاصيل مختصرة عن الخدمة باللغة الإنجليزية (اختياري).',
+    'service_status' => 'حالة الخدمة',
+    'service_status_hint' => 'حدد ما إذا كانت الخدمة متاحة للاستخدام أم موقوفة.',
+
+    'services_btn_reset_form' => 'تفريغ النموذج',
+    'services_btn_save' => 'حفظ الخدمة',
+
+    'services_search_ph' => 'ابحث بالاسم أو الكود أو الباركود',
+    'btn_reset_filters' => 'إعادة تعيين الفلاتر',
+
+    'services_confirm_delete' => 'هل أنت متأكد من حذف هذه الخدمة؟ لا يمكن التراجع عن هذه العملية.',
+    'services_confirm_delete_short' => 'هل تريد حذف هذه الخدمة؟',
+
+    'service_name' => 'اسم الخدمة',
+
+    'pagination_showing' => 'عرض',
+    'pagination_of' => 'من',
+
+
+    'barcode_title' => 'الباركود',
+    'view_barcode' => 'عرض الباركود',
+    
+    // ...
+
+    
+    // تفاصيل المنتج
+    'product_details_title'      => 'تفاصيل المنتج',
+    'product_details_subtitle'   => 'عرض بطاقة تعريف كاملة للمنتج تشمل الكود، الباركود، التصنيف، الوحدات، الصلاحية، والحالة.',
+
+    // حالة وتأكيدات عامة
+    'status_active'              => 'نشط',
+    'status_inactive'            => 'موقوف',
+    'yes'                        => 'نعم',
+    'no'                         => 'لا',
+
+    // حقول عامة
+    'code'                       => 'الكود',
+    'barcode'                    => 'الباركود',
+    'department'                 => 'القسم',
+    'category'                   => 'التصنيف',
+    'supplier'                   => 'المورد',
+    'created_by'                 => 'مسجّل البيانات',
+    'created_at'                 => 'تاريخ الإنشاء',
+    'updated_at'                 => 'آخر تعديل',
+
+    // البيانات الأساسية
+    'product_basic_info'         => 'البيانات الأساسية للمنتج',
+    'product_name_ar'            => 'الاسم بالعربية',
+    'product_name_en'            => 'الاسم بالإنجليزية',
+    'product_description_ar'     => 'الوصف بالعربية',
+    'product_description_en'     => 'الوصف بالإنجليزية',
+    'no_value'                   => 'لا توجد بيانات',
+
+    // بيانات الصلاحية
+    'product_expiry_info'        => 'بيانات الصلاحية',
+    'has_expiry'                 => 'له تاريخ صلاحية؟',
+    'expiry_date'                => 'تاريخ انتهاء الصلاحية',
+    'image_path'                 => 'صورة المنتج',
+    'view_image'                 => 'عرض الصورة',
+
+    // التصنيف والجهات
+    'product_classification'     => 'التصنيف والجهات المرتبطة',
+
+    // الوحدات
+    'product_units_info'         => 'الوحدات الافتراضية للمنتج',
+    'default_unit'               => 'وحدة العرض',
+    'purchase_unit'              => 'وحدة الشراء',
+    'sale_unit'                  => 'وحدة البيع',
+
+    // الباركود
+    'barcode_title'              => 'الباركود',
+    'no_barcode'                 => 'لم يتم تسجيل باركود لهذا المنتج.',
+    'close'                      => 'إغلاق',
+
+    // أرصدة المخزون
+    'product_stock_balances' => 'أرصدة المخزون حسب المخازن والباتشات',
+
+    'total_quantity'        => 'إجمالي الرصيد الأساسي',
+    'total_reserved'        => 'إجمالي الكمية المحجوزة',
+    'total_available_qty'   => 'الرصيد المتاح',
+
+    'store'                 => 'المخزن',
+    'base_unit'             => 'الوحدة الأساسية',
+    'quantity_base'         => 'الرصيد (بالوحدة الأساسية)',
+    'reserved_quantity'     => 'الكمية المحجوزة',
+    'available_quantity'    => 'الكمية المتاحة',
+    'average_cost'          => 'متوسط التكلفة',
+    'batch_no'              => 'رقم التشغيلة/الدفعة',
+    'expiry_date'           => 'تاريخ انتهاء الصلاحية',
+    'last_movement_at'      => 'تاريخ/وقت آخر حركة',
+
+    // جدول الوحدات
+    'unit_level'            => 'مستوى الوحدة',
+    'unit_name'             => 'اسم الوحدة',
+    'conversion_factor'     => 'معامل التحويل',
+
+    'stores_count'=>'عدد المخازن ',
+    'barcode_not_found'=>'لا يوجد هذا الباركود',
+    'offer_discount'=>'عدد العروض ',
+
+    'cart_tab_products'=>'المنتجات',
+    'cart_tab_services'=>'الخدمات',
+    'customer_search_by_name_or_phone'=>'البحث بأسم العميل او رقم الهاتف',
+    'msg_service_updated'=>'تم تحديث الخدمه بنجاح',
+    'show_details'=>'تفاصيل المنتج',
 ];

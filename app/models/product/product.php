@@ -114,4 +114,14 @@ class product extends Model
     {
         return $q->where('status', 'active');
     }
+    public function user()
+{
+    return $this->belongsTo(\App\User::class, 'user_id');
+}
+
+
+
+
+
+
 }
