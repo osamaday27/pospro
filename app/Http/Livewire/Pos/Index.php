@@ -151,6 +151,7 @@ class Index extends Component
             ->when($this->customer_id,  fn($qq) => $qq->where('customer_id',  $this->customer_id))
             ->when($this->status,       fn($qq) => $qq->where('status', $this->status));
     }
+    
 
     public function render()
     {
