@@ -3,217 +3,181 @@
 namespace App\Http\Livewire\Pos;
 
 use Livewire\Component;
-use App\models\pos\pos as Pos;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use App\models\pos\Pos;
+use App\models\pos\PosLine;
 
 class Show extends Component
 {
-    public Pos $sale;
+    public int $posId;
 
-    public string  $paymentLabel   = '';
-    public ?string $currencyName   = null;
-    public ?string $currencySymbol = null;
-    public ?string $treasuryName   = null;
-    public ?int    $treasuryBranch = null;
+    public ?Pos $pos = null;
 
-    protected $listeners = ['deleteConfirmed' => 'deleteSale'];
+    /** @var array<int,array> */
+    public array $rows = [];
 
-    public function mount(int $id): void
+    public string $statusLabel = '';
+    public string $statusClass = '';
+
+    public string $invoiceDate = '';
+    public string $invoiceTime = '';
+
+    public function mount(int $posId): void
     {
-        // تحميل الفاتورة + العلاقات الموجودة فعلاً
-        $this->sale = Pos::with([
+        $this->posId = $posId;
+
+        $this->pos = Pos::with([
             'lines.product',
-            'lines.unit',
             'warehouse',
             'customer',
             'user',
-        ])->findOrFail($id);
+        ])->findOrFail($this->posId);
 
-        // تسمية طريقة الدفع
-        $this->paymentLabel = $this->mapPaymentMethod($this->sale->payment_method ?? null);
+        $this->invoiceDate = optional($this->pos->pos_date)->format('Y-m-d') ?? $this->pos->pos_date;
+        $this->invoiceTime = optional($this->pos->created_at)->format('H:i:s');
 
-        // =====================================================
-        //           جلب بيانات العملة والخزينة من الجداول
-        // =====================================================
+        $this->prepareStatusMeta();
+        $this->buildRowsForView();
+    }
 
-        // 1) قراءة finance_settings إن وجد
-        $fs = null;
-        if (Schema::hasTable('finance_settings')) {
-            $fs = DB::table('finance_settings')->first();
+    private function prepareStatusMeta(): void
+    {
+        $status = (string) $this->pos->status;
+
+        switch ($status) {
+            case Pos::STATUS_POSTED:
+                $this->statusLabel = __('pos.status_posted') ?? 'مُرحّلة';
+                $this->statusClass = 'badge bg-success-subtle text-success';
+                break;
+
+            case Pos::STATUS_APPROVED:
+                $this->statusLabel = __('pos.status_approved') ?? 'معتمدة';
+                $this->statusClass = 'badge bg-primary-subtle text-primary';
+                break;
+
+            case Pos::STATUS_CANCELLED:
+                $this->statusLabel = __('pos.status_cancelled') ?? 'ملغاة';
+                $this->statusClass = 'badge bg-danger-subtle text-danger';
+                break;
+
+            case Pos::STATUS_DRAFT:
+            default:
+                $this->statusLabel = __('pos.status_draft') ?? 'مسودة';
+                $this->statusClass = 'badge bg-warning-subtle text-warning';
+                break;
+        }
+    }
+
+    /**
+     * تجهيز صفوف العرض (منتجات + خدمات) في جدول واحد
+     */
+    private function buildRowsForView(): void
+    {
+        $this->rows = [];
+
+        if (! $this->pos) {
+            return;
         }
 
-        // ---------- العملة ----------
-        $currencyId = null;
+        foreach ($this->pos->lines as $line) {
 
-        if ($fs) {
-            if (Schema::hasColumn('finance_settings', 'default_currency_id')) {
-                $currencyId = $fs->default_currency_id;
-            } elseif (Schema::hasColumn('finance_settings', 'currency_id')) {
-                $currencyId = $fs->currency_id;
-            }
-        }
+            // 👈 سطر خدمة (نكتشفه من notes)
+            if (Str::startsWith((string) $line->notes, 'service_id:')) {
 
-        if ($currencyId && Schema::hasTable('currencies')) {
-            $cur = DB::table('currencies')->where('id', $currencyId)->first();
+                $serviceId = null;
+                $serial    = null;
+                $name      = __('pos.service') ?? 'الخدمة';
 
-            if ($cur) {
-                // نحاول نقرأ الاسم حسب اللغة (name / name_ar / name_en)
-                $name = null;
-                $locale = app()->getLocale();
-
-                if (property_exists($cur, 'name')) {
-                    $name = $this->localize($cur->name);
-                } elseif ($locale === 'ar' && property_exists($cur, 'name_ar')) {
-                    $name = $cur->name_ar;
-                } elseif ($locale === 'en' && property_exists($cur, 'name_en')) {
-                    $name = $cur->name_en;
+                if (preg_match('/service_id:(\d+);/u', (string) $line->notes, $m)) {
+                    $serviceId = (int) $m[1];
+                }
+                if (preg_match('/serial:([^;]+);/u', (string) $line->notes, $m)) {
+                    $serial = trim($m[1]);
+                }
+                if (preg_match('/name:([^;]+)$/u', (string) $line->notes, $m)) {
+                    $name = trim($m[1]) ?: $name;
                 }
 
-                $this->currencyName   = $name ?: (property_exists($cur, 'code') ? $cur->code : null);
-                $this->currencySymbol = property_exists($cur, 'symbol') ? $cur->symbol : null;
+                $qty   = (float) $line->qty;
+                $price = (float) $line->unit_price;
+
+                $this->rows[] = [
+                    'type'        => 'service',
+                    'name'        => $name,
+                    'code'        => $serial,                 // بنعرض السيريال في عمود الكود
+                    'barcode'     => null,
+                    'uom'         => __('pos.service_uom') ?? 'خدمة',
+                    'qty'         => $qty,
+                    'unit_price'  => $price,
+                    'line_total'  => $qty * $price,
+                    'serial'      => $serial,
+                    'service_id'  => $serviceId,
+                ];
+
+                continue;
             }
+
+            // 👈 سطر منتج
+            $p = $line->product;
+            $name = $p ? $this->productName($p) : ($line->code ?? __('pos.product'));
+
+            $this->rows[] = [
+                'type'        => 'product',
+                'name'        => $name,
+                'code'        => $p->code ?? $line->code ?? null,
+                'barcode'     => $p->barcode ?? null,
+                'uom'         => $line->uom_text ?? __('pos.unit'),
+                'qty'         => (float) $line->qty,
+                'unit_price'  => (float) $line->unit_price,
+                'line_total'  => (float) $line->line_total,
+                'serial'      => null,
+                'product_id'  => $line->product_id,
+            ];
+        }
+    }
+
+    private function productName($product): string
+    {
+        $locale = app()->getLocale() ?: 'ar';
+
+        $val = $locale === 'en'
+            ? (string) ($product->name_en ?? '')
+            : (string) ($product->name_ar ?? '');
+
+        if (trim($val) === '') {
+            $val = $locale === 'en'
+                ? (string) ($product->name_ar ?? '')
+                : (string) ($product->name_en ?? '');
         }
 
-        // ---------- الخزينة ----------
-        // نحاول نقرأ locker/cashbox من finance_settings -> locker_id أو default_locker_id
-        $lockerId = null;
-
-        if ($fs) {
-            if (Schema::hasColumn('finance_settings', 'default_locker_id')) {
-                $lockerId = $fs->default_locker_id;
-            } elseif (Schema::hasColumn('finance_settings', 'locker_id')) {
-                $lockerId = $fs->locker_id;
-            } elseif (Schema::hasColumn('finance_settings', 'default_cashbox_id')) {
-                $lockerId = $fs->default_cashbox_id;
-            }
+        if (trim($val) !== '') {
+            return $val;
         }
 
-        if ($lockerId) {
-            $lockerRow = null;
-
-            // نجرب أكثر من جدول محتمل بدون ما نكسر الكود
-            if (Schema::hasTable('lockers')) {
-                $lockerRow = DB::table('lockers')->where('id', $lockerId)->first();
-            } elseif (Schema::hasTable('s_lockers')) {
-                $lockerRow = DB::table('s_lockers')->where('id', $lockerId)->first();
-            } elseif (Schema::hasTable('cashboxes')) {
-                $lockerRow = DB::table('cashboxes')->where('id', $lockerId)->first();
-            }
-
-            if ($lockerRow) {
-                $lockerName = null;
-                if (property_exists($lockerRow, 'name')) {
-                    $lockerName = $this->localize($lockerRow->name);
-                } elseif (property_exists($lockerRow, 'locker_name')) {
-                    $lockerName = $this->localize($lockerRow->locker_name);
+        if (! empty($product->name)) {
+            $raw = $product->name;
+            if (is_string($raw) && (Str::startsWith($raw, '{') || Str::startsWith($raw, '['))) {
+                $arr = json_decode($raw, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($arr)) {
+                    foreach ([$locale, 'ar', 'en'] as $k) {
+                        if (! empty($arr[$k])) {
+                            return (string) $arr[$k];
+                        }
+                    }
+                    foreach ($arr as $v) {
+                        if (! empty($v)) {
+                            return (string) $v;
+                        }
+                    }
                 }
-
-                $this->treasuryName = $lockerName ?: ('#' . $lockerId);
-
-                // فرع الخزينة لو موجود
-                if (property_exists($lockerRow, 'branch_id')) {
-                    $this->treasuryBranch = $lockerRow->branch_id;
-                }
             }
         }
+
+        return (string) ($product->code ?? $product->barcode ?? __('pos.product'));
     }
 
     public function render()
     {
-        return view('livewire.pos.show', [
-            'sale'            => $this->sale,
-            'paymentLabel'    => $this->paymentLabel,
-            'currencyName'    => $this->currencyName,
-            'currencySymbol'  => $this->currencySymbol,
-            'treasuryName'    => $this->treasuryName,
-            'treasuryBranch'  => $this->treasuryBranch,
-        ]);
-    }
-
-    public function deleteSale(int $id): void
-    {
-        if ($this->sale->id !== $id) {
-            return;
-        }
-
-        $this->sale->lines()->delete();
-        $this->sale->delete();
-
-        session()->flash('success', __('pos.msg_sale_deleted') ?? 'تم حذف الفاتورة بنجاح');
-        redirect()->route('pos.index');
-    }
-
-    /* ================= Helpers ================= */
-
-    /** محليّة نص (array / JSON string / string عادي) */
-    public function localize($raw): string
-    {
-        if (is_array($raw)) {
-            return (string)($raw[app()->getLocale()] ?? ($raw['ar'] ?? (reset($raw) ?: '')));
-        }
-
-        if (is_string($raw)) {
-            $t = trim($raw);
-            if ($t !== '' && (Str::startsWith($t, '{') || Str::startsWith($t, '['))) {
-                $arr = json_decode($t, true);
-                if (is_array($arr)) {
-                    return (string)($arr[app()->getLocale()] ?? ($arr['ar'] ?? $t));
-                }
-            }
-            return $t;
-        }
-
-        return (string)$raw;
-    }
-
-    /** اسم المنتج بفول-باك للكود/الباركود */
-    public function productName($product): string
-    {
-        if (!$product) {
-            return __('pos.product');
-        }
-
-        $n = $this->localize($product->name ?? '');
-        if (trim($n) !== '') {
-            return $n;
-        }
-
-        return (string)($product->code ?? $product->barcode ?? __('pos.product'));
-    }
-
-    /** اسم المخزن (ID أو موديل أو null) */
-    public function warehouseLabel($warehouse): string
-    {
-        if (is_null($warehouse)) {
-            return '—';
-        }
-
-        if (is_int($warehouse)) {
-            $id   = $warehouse;
-            $name = optional(\App\models\inventory\warehouse::find($id))->name ?? null;
-            $lbl  = $name ? $this->localize($name) : null;
-
-            return $lbl && trim($lbl) !== '' ? $lbl : ('المخزن #' . $id);
-        }
-
-        $id   = $warehouse->id ?? null;
-        $lbl  = $this->localize($warehouse->name ?? '');
-
-        return trim($lbl) !== '' ? $lbl : ('المخزن #' . (string)$id);
-    }
-
-    /** خريطة طرق الدفع */
-    private function mapPaymentMethod(?string $method): string
-    {
-        $map = [
-            'cash'     => __('pos.pm_cash')     ?? 'نقدي',
-            'card'     => __('pos.pm_card')     ?? 'بطاقة',
-            'instapay' => __('pos.pm_instapay') ?? 'إنستاباي',
-            'wallet'   => __('pos.pm_wallet')   ?? 'محفظة إلكترونية',
-        ];
-
-        return $map[$method] ?? ($map['cash'] ?? 'نقدي');
+        return view('livewire.pos.show');
     }
 }

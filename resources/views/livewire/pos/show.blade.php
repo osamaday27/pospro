@@ -1,451 +1,531 @@
 @can('pos.sales.view')
-    <div class="container-fluid px-3" x-data>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.rtl.min.css" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+@endcan
+    {{-- ====== CSS خاص بالشاشة ====== --}}
+    <style>
+        :root {
+            --pos-blue: #0d8ddf;
+            --pos-blue-dark: #1976d2;
+            --pos-bg: #f5f7fb;
+            --pos-card: #ffffff;
+            --pos-border: #e2e8f0;
+            --pos-muted: #64748b;
+            --radius-lg: 18px;
+            --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.10);
+        }
 
-        <style>
-            :root {
-                --bg: #f7fafc;
-                --card: #fff;
-                --text: #0f172a;
-                --muted: #64748b;
-                --border: #e2e8f0;
-                --radius: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, .08);
-                --shadow-md: 0 6px 16px rgba(0, 0, 0, .08);
-                --sky: #0ea5e9;
-                --sky-600: #0284c7
+        body {
+            background: var(--pos-bg);
+        }
+
+        .invoice-hero {
+            background: radial-gradient(circle at 10% 20%, #42a5f5 0, #0d8ddf 25%, #1976d2 60%, #0f4fa8 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            color: #fff;
+            padding: 14px 18px;
+            margin-top: 12px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .invoice-hero::before,
+        .invoice-hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 999px;
+            opacity: .18;
+            pointer-events: none;
+        }
+
+        .invoice-hero::before {
+            width: 220px;
+            height: 220px;
+            background: #ffffff;
+            top: -80px;
+            left: -40px;
+        }
+
+        .invoice-hero::after {
+            width: 190px;
+            height: 190px;
+            background: rgba(255, 255, 255, 0.25);
+            bottom: -70px;
+            right: -30px;
+        }
+
+        .invoice-hero-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .invoice-hero-title {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .invoice-hero-title h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: white;
+            margin: 0;
+        }
+
+        .invoice-meta {
+            font-size: .82rem;
+            opacity: .95;
+        }
+
+        .invoice-meta span+span::before {
+            content: "•";
+            margin: 0 6px;
+            opacity: .7;
+        }
+
+        .invoice-hero-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .17);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-left: 10px;
+        }
+
+        .invoice-hero-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .invoice-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .invoice-actions .btn-hero {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: transparent;
+            color: #fff;
+            font-size: .85rem;
+            padding: .4rem 1rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .invoice-actions .btn-hero:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .badge-status {
+            font-size: .78rem;
+            padding: .2rem .75rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, .12);
+            color: #fff;
+        }
+
+        .badge-status span {
+            margin-inline-start: 6px;
+        }
+
+        .invoice-body-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1.3fr);
+            gap: 14px;
+        }
+
+        @media(max-width: 992px) {
+            .invoice-body-grid {
+                grid-template-columns: 1fr;
             }
 
-            body {
-                background: var(--bg);
-                color: var(--text)
+            .invoice-hero-inner {
+                flex-direction: column-reverse;
+                align-items: stretch;
             }
 
-            .hero {
-                position: relative;
-                border-radius: 16px;
-                overflow: hidden;
-                margin: 10px 0 14px;
-                border: 1px solid var(--border);
-                background:
-                    radial-gradient(800px 400px at 100% -20%, rgba(255, 255, 255, .35) 0%, transparent 70%),
-                    linear-gradient(135deg, var(--sky) 0%, var(--sky-600) 100%);
-                color: #fff;
-                box-shadow: var(--shadow-md)
+            .invoice-hero-title {
+                align-items: flex-start;
             }
+        }
 
-            .hero-inner {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 16px 18px
-            }
+        .invoice-card {
+            background: var(--pos-card);
+            border-radius: 16px;
+            border: 1px solid var(--pos-border);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+            padding: 14px 16px;
+        }
 
-            .hero-title {
-                display: flex;
-                align-items: center;
-                gap: 12px
-            }
+        .invoice-card h6 {
+            font-size: .9rem;
+            font-weight: 700;
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
 
-            .hero-title i {
-                background: rgba(255, 255, 255, .18);
-                border: 1px solid rgba(255, 255, 255, .25);
-                width: 40px;
-                height: 40px;
-                border-radius: 12px;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center
-            }
+        .invoice-card h6 i {
+            font-size: 1rem;
+            color: var(--pos-blue-dark);
+        }
 
-            .hero h1 {
-                margin: 0;
-                font-size: 1.15rem;
-                font-weight: 800
-            }
+        .definition-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: .86rem;
+            padding: 3px 0;
+        }
 
-            .hero-sub {
-                opacity: .95;
-                font-size: .85rem;
-                margin-top: 2px
-            }
+        .definition-row span:first-child {
+            color: var(--pos-muted);
+        }
 
-            .hero-actions {
-                display: flex;
-                gap: 8px;
-                align-items: center;
-                flex-wrap: wrap
-            }
+        .definition-row span:last-child {
+            font-weight: 600;
+        }
+.title h3{ 
+    color: white;
+}
+        .invoice-table-wrapper {
+            background: var(--pos-card);
+            border-radius: 16px;
+            border: 1px solid var(--pos-border);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+            padding: 12px 14px;
+            margin-top: 6px;
+        }
 
-            .btn-ghost {
-                background: rgba(255, 255, 255, .15);
-                color: #fff;
-                border: 1px solid rgba(255, 255, 255, .25);
-                padding: .45rem .8rem;
-                border-radius: 10px;
-                font-size: .85rem;
-                font-weight: 600;
-                display: inline-flex;
-                align-items: center;
-                gap: 6px
-            }
+        .invoice-table-wrapper table thead th {
+            font-size: .8rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #eef7ff, #e0f0ff);
+            border-bottom: 1px solid #d0e3ff;
+        }
 
-            .btn-ghost:hover {
-                background: rgba(255, 255, 255, .22)
-            }
+        .invoice-table-wrapper table tbody td {
+            font-size: .84rem;
+            vertical-align: middle;
+        }
 
-            .panel {
-                background: #fff;
-                border: 1px solid var(--border);
-                border-radius: var(--radius);
-                box-shadow: var(--shadow)
-            }
+        .invoice-summary-rows .definition-row {
+            border-top: 1px dashed #e2e8f0;
+            margin-top: 3px;
+            padding-top: 6px;
+        }
 
-            .panel-body {
-                padding: 14px
-            }
+        .amount-big {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #111827;
+        }
+    </style>
 
-            .summary {
-                background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-                border: 1px solid var(--border);
-                border-radius: 12px;
-                padding: 14px;
-                margin-top: 12px
-            }
+    @if (!$pos)
+        <div class="alert alert-danger mt-3">
+            {{ __('pos.invoice_not_found') ?? 'لم يتم العثور على الفاتورة.' }}
+        </div>
+        @php return; @endphp
+    @endif
+@can('pos.sales.manage')
+    {{-- ============ HERO (الهيدر العلوي) ============ --}}
+    <div class="invoice-hero">
+        <div class="invoice-hero-inner">
 
-            .summary-row {
-                display: flex;
-                justify-content: space-between;
-                font-size: .9rem;
-                margin-bottom: 8px;
-                padding-bottom: 6px;
-                border-bottom: 1px dashed var(--border)
-            }
 
-            .summary-row:last-child {
-                border-bottom: none
-            }
 
-            .table-sm td,
-            .table-sm th {
-                padding: .5rem .75rem;
-                font-size: .86rem
-            }
-        </style>
 
-        {{-- HERO --}}
-        <div class="hero">
-            <div class="hero-inner">
-                <div class="hero-title">
-                    <i class="mdi mdi-clipboard-list-outline"></i>
-                    <div>
-                        <h1>{{ __('pos.title_pos_show') }}</h1>
-                        <div class="hero-sub">
-                            {{ __('pos.sale_no') }}: {{ $sale->pos_no ?? '—' }} ·
-                            {{ __('pos.sale_date') }}: {{ $sale->pos_date ?? '—' }}
+            {{-- يمين: العنوان وبيانات الفاتورة --}}
+            <div class="invoice-hero-title">
+                <div class="d-flex align-items-center gap-2">
+                   
+                    <div class="title">
+                        <h1>{{ __('pos.invoice_show_title') ?? 'عرض فاتورة البيع' }}</h1>
+                        <div class="invoice-meta">
+                            <span>
+                                {{ __('pos.invoice_no') ?? 'رقم الفاتورة' }}:
+                                {{ $pos->pos_no ?? 'POS-' . $pos->id }}
+                            </span>
+                            <span>
+                                {{ __('pos.invoice_date') ?? 'تاريخ الفاتورة' }}:
+                                {{ $invoiceDate }}
+                            </span>
+                            <span>
+                                {{ __('pos.invoice_time') ?? 'وقت الفاتورة' }}:
+                                {{ $invoiceTime }}
+                            </span>
                         </div>
                     </div>
-                </div>
-                <div class="hero-actions">
-                    @php
-                        $status = $sale->status ?? 'draft';
-                        $badge =
-                            $status === 'posted'
-                                ? 'success'
-                                : ($status === 'approved'
-                                    ? 'primary'
-                                    : ($status === 'draft'
-                                        ? 'secondary'
-                                        : 'danger'));
-                    @endphp
-
-                    <div class="btn-ghost">
-                        <i class="fa-regular fa-rectangle-list"></i>
-                        <span class="small">
-                            {{ __('pos.status') }}:
-                            <span class="badge rounded-pill text-bg-{{ $badge }}">
-                                {{ __('pos.status_' . $status) ?? $status }}
-                            </span>
-                        </span>
-                    </div>
-                    @can('pos.sales.manage')
-                        <a href="{{ route('pos.index') }}" class="btn-ghost">
-                            <i class="fa-solid fa-arrow-left-long"></i> {{ __('pos.back_to_list') }}
-                        </a>
-
-
-                        <a href="{{ route('pos.edit', $sale->id) }}" class="btn-ghost">
-                            <i class="fa-regular fa-pen-to-square"></i> {{ __('pos.btn_edit') }}
-                        </a>
-                        <button type="button" class="btn-ghost" onclick="confirmDelete({{ $sale->id }})">
-                            <i class="fa-regular fa-trash-can"></i> {{ __('pos.btn_delete') }}
-                        </button>
-                    @endcan
-
-                    <button type="button" class="btn-ghost" onclick="printArea()">
-                        <i class="fa-solid fa-print"></i> {{ __('pos.print') }}
-                    </button>
                 </div>
             </div>
-        </div>
 
-        {{-- بطاقة التفاصيل --}}
-        <section class="panel" id="printArea">
-            <div class="panel-body">
-                <div class="row g-3 mb-3">
-                    {{-- بيانات الفاتورة --}}
-                    <div class="col-lg-6">
-                        <div class="p-3 border rounded-3 h-100">
-                            <div class="fw-bold mb-2">{{ __('pos.invoice_info') }}</div>
 
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.sale_no') }}:
-                                <strong>{{ $sale->pos_no ?? '—' }}</strong>
-                            </div>
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.sale_date') }}:
-                                <strong>{{ $sale->pos_date ?? '—' }}</strong>
-                            </div>
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.delivery_date') }}:
-                                <strong>{{ $sale->delivery_date ?? '—' }}</strong>
-                            </div>
+            {{-- يسار: الأزرار + الحالة --}}
+            <div class="invoice-hero-left">
 
-                            <hr class="my-2">
+                <div class="invoice-actions">
+                    {{-- طباعة --}}
+                    <a href="{{ route('pos.print', $pos->id ?? 0) }}"
+                        class="btn-hero">
+                        <i class="fa-solid fa-print"></i>
+                        {{ __('pos.print') }}
+                    </a>
 
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.payment_method') }}:
-                                <strong>{{ $paymentLabel ?: '—' }}</strong>
-                            </div>
+                    {{-- حذف --}}
+                    <form action="{{ route('pos.destroy', $pos->id ?? 0) }}" method="POST" class="d-inline">
+                        @csrf
+                        @method('DELETE')
 
-                            {{-- العملة من الجداول --}}
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.currency') }}:
-                                <strong>
-                                    {{ $currencyName ?? '—' }}
-                                    @if ($currencySymbol)
-                                        ({{ $currencySymbol }})
-                                    @endif
-                                </strong>
-                            </div>
+                        <button type="submit" class="btn-hero"
+                            onclick="return confirm('{{ __('pos.confirm_delete') ?? 'هل أنت متأكد من حذف الفاتورة؟' }}');">
+                            <i class="fa-solid fa-trash"></i>
+                            {{ __('pos.delete') }}
+                        </button>
+                    </form>
 
-                            {{-- الخزينة من الجداول --}}
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.treasury') }}:
-                                <strong>{{ $treasuryName ?? '—' }}</strong>
-                                @if ($treasuryBranch)
-                                    <span class="text-muted">— {{ __('pos.branch') }} #{{ $treasuryBranch }}</span>
-                                @endif
-                            </div>
 
-                            @if ($sale->coupon_code)
-                                <div class="small text-muted mb-1">
-                                    {{ __('pos.coupon_code') }}:
-                                    <strong>{{ $sale->coupon_code }}</strong>
-                                    @if ($sale->coupon_value)
-                                        — <span class="text-success">
-                                            {{ __('pos.coupon_discount') }}:
-                                            {{ number_format((float) $sale->coupon_value, 2) }}
-                                        </span>
-                                    @endif
-                                </div>
-                            @endif
+                    {{-- تعديل --}}
+                    <a href="{{ route('pos.edit', $pos->id ?? 0) }}" class="btn-hero">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                        {{ __('pos.edit') }}
+                    </a>
 
-                            @if ($sale->notes)
-                                <div class="small text-muted mt-1">
-                                    {{ __('pos.note') }}:
-                                    <strong>{{ $sale->notes }}</strong>
-                                </div>
-                            @endif
-
-                            <div class="small text-muted mt-1">
-                                ID: <strong>#{{ $sale->id }}</strong>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- بيانات الأطراف + الملخص --}}
-                    <div class="col-lg-6">
-                        @php
-                            $wName = $this->warehouseLabel($sale->warehouse ?? null);
-                            $cName = $sale->customer ? $this->localize($sale->customer->name ?? '') : '';
-                            if (trim($cName) === '') {
-                                $cName = '—';
-                            }
-                        @endphp
-
-                        <div class="p-3 border rounded-3 h-100">
-                            <div class="fw-bold mb-2">{{ __('pos.parties_info') }}</div>
-
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.warehouse') }}:
-                                <strong>{{ $wName }}</strong>
-                            </div>
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.customer') }}:
-                                <strong>{{ $cName }}</strong>
-                            </div>
-                            <div class="small text-muted mb-1">
-                                {{ __('pos.created_by') }}:
-                                <strong>{{ $sale->user->name ?? '—' }}</strong>
-                            </div>
-
-                            {{-- Summary --}}
-                            <div class="summary mt-2">
-                                <div class="summary-row">
-                                    <span>{{ __('pos.subtotal') }}</span>
-                                    <span>{{ number_format((float) ($sale->subtotal ?? 0), 2) }}</span>
-                                </div>
-
-                                @if ((float) ($sale->discount ?? 0) > 0)
-                                    <div class="summary-row">
-                                        <span>{{ __('pos.discount') }}</span>
-                                        <span>-{{ number_format((float) $sale->discount, 2) }}</span>
-                                    </div>
-                                @endif
-
-                                @if ((float) ($sale->coupon_value ?? 0) > 0)
-                                    <div class="summary-row">
-                                        <span>{{ __('pos.coupon_discount') }}</span>
-                                        <span>-{{ number_format((float) $sale->coupon_value, 2) }}</span>
-                                    </div>
-                                @endif
-
-                                @if ((float) ($sale->tax ?? 0) > 0)
-                                    <div class="summary-row">
-                                        <span>{{ __('pos.tax') }}</span>
-                                        <span>{{ number_format((float) $sale->tax, 2) }}</span>
-                                    </div>
-                                @endif
-
-                                <div class="summary-row">
-                                    <span>{{ __('pos.grand_total') }}</span>
-                                    <strong>{{ number_format((float) ($sale->grand_total ?? 0), 2) }}</strong>
-                                </div>
-
-                                @php $chg = (float)($sale->change_due ?? 0); @endphp
-                                @if ($chg !== 0.0)
-                                    <div class="summary-row">
-                                        <span>{{ __('pos.change_due') }}</span>
-                                        <span>{{ number_format($chg, 2) }}</span>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                    </div>
+                    {{-- رجوع للقائمة --}}
+                    <a href="{{ route('pos.index') }}" class="btn-hero">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                        {{ __('pos.back_to_list') ?? 'رجوع للقائمة' }}
+                    </a>
                 </div>
 
-                {{-- جدول البنود --}}
-                <div class="table-responsive mb-3">
-                    <table class="table table-sm table-bordered">
-                        <thead class="table-light">
+                {{-- شارة الحالة --}}
+                <div class="badge-status ms-2">
+                    {{ __('pos.status') }}:
+                    <span class="{{ $statusClass }}">
+                        {{ $statusLabel }}
+                    </span>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+    {{-- ============ جسم الصفحة (تفاصيل + جدول البنود) ============ --}}
+    <div class="invoice-body-grid">
+
+        {{-- العمود الأيسر: بيانات الفاتورة + العميل + المخزن --}}
+        <div>
+
+            {{-- بطاقة بيانات أساسية --}}
+            <div class="invoice-card mb-3">
+                <h6>
+                    <i class="fa-solid fa-circle-info"></i>
+                    {{ __('pos.invoice_basic_info') ?? 'البيانات الأساسية' }}
+                </h6>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.invoice_no') ?? 'رقم الفاتورة' }}</span>
+                    <span>#{{ $pos->id }} &mdash; {{ $pos->pos_no }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.invoice_date') ?? 'تاريخ الفاتورة' }}</span>
+                    <span>{{ $invoiceDate }} {{ $invoiceTime }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.created_by') ?? 'المستخدم' }}</span>
+                    <span>{{ $pos->user->name ?? '-' }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.note') ?? 'الملاحظة' }}</span>
+                    <span>{{ $pos->notes ?: '-' }}</span>
+                </div>
+            </div>
+
+            {{-- بطاقة العميل والمخزن --}}
+            <div class="invoice-card mb-3">
+                <h6>
+                    <i class="fa-regular fa-user"></i>
+                    {{ __('pos.customer_and_store') ?? 'العميل والمخزن' }}
+                </h6>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.customer') ?? 'العميل' }}</span>
+                    <span>
+                        @if ($pos->customer)
+                            {{ $pos->customer->name_ar ?? ($pos->customer->name_en ?? ($pos->customer->name ?? '')) }}
+                            @if (!empty($pos->customer->phone))
+                                &nbsp;&mdash; {{ $pos->customer->phone }}
+                            @endif
+                        @else
+                            {{ __('pos.walk_in_customer') ?? 'عميل نقدي' }}
+                        @endif
+                    </span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.warehouse') ?? 'المخزن' }}</span>
+                    <span>{{ $pos->warehouse->name_ar ?? ($pos->warehouse->name_en ?? ($pos->warehouse->name ?? '-')) }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.status') ?? 'الحالة' }}</span>
+                    <span class="{{ $statusClass }}">{{ $statusLabel }}</span>
+                </div>
+            </div>
+
+            {{-- جدول البنود (منتجات + خدمات) --}}
+            <div class="invoice-table-wrapper">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="mb-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-basket-shopping"></i>
+                        {{ __('pos.invoice_items') ?? 'بنود الفاتورة' }}
+                    </h6>
+                    <span class="small text-muted">
+                        {{ __('pos.items_count') ?? 'عدد البنود' }}:
+                        {{ count($rows) }}
+                    </span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
                             <tr>
-                                <th>#</th>
-                                <th>{{ __('pos.product') }}</th>
-                                <th class="text-center">{{ __('pos.unit') }}</th>
-                                <th class="text-center">{{ __('pos.qty') }}</th>
-                                <th class="text-center">{{ __('pos.unit_price') }}</th>
-                                <th class="text-end">{{ __('pos.total') }}</th>
+                                <th style="width: 4%;"></th>
+                                <th>{{ __('pos.item_name') ?? 'الصنف / الخدمة' }}</th>
+                                <th class="text-center">{{ __('pos.code') ?? 'الكود' }}</th>
+                                <th class="text-center">{{ __('pos.unit') ?? 'الوحدة' }}</th>
+                                <th class="text-center">{{ __('pos.qty') ?? 'الكمية' }}</th>
+                                <th class="text-center">{{ __('pos.unit_price') ?? 'سعر الوحدة' }}</th>
+                                <th class="text-end">{{ __('pos.total') ?? 'الإجمالي' }}</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($sale->lines as $i => $line)
-                                @php
-                                    $pName = $this->productName($line->product ?? null);
-
-                                    // الوحدة من جدول الوحدات / النص المخزن
-                                    $uomRaw = $line->uom_text ?? ($line->unit->name ?? ($line->unit_name ?? '—'));
-                                    $uom = $this->localize($uomRaw);
-
-                                    $qty = (float) ($line->qty ?? 0);
-                                    $price = (float) ($line->unit_price ?? 0);
-                                    $total = $qty * $price;
-                                    $code = $line->code ?? ($line->product->code ?? null);
-                                    $bar = $line->product->barcode ?? null;
-                                @endphp
+                            @forelse($rows as $row)
                                 <tr>
-                                    <td>{{ $i + 1 }}</td>
+                                    <td class="text-center">
+                                        @if ($row['type'] === 'service')
+                                            <i class="fa-solid fa-stethoscope text-primary"></i>
+                                        @else
+                                            <i class="fa-solid fa-box text-secondary"></i>
+                                        @endif
+                                    </td>
                                     <td>
-                                        <div class="fw-semibold">{{ $pName }}</div>
-                                        @if ($code || $bar)
-                                            <div class="text-muted small">
-                                                @if ($code)
-                                                    {{ __('pos.code') }}: {{ $code }}
-                                                @endif
-                                                @if ($code && $bar)
-                                                    &nbsp;•&nbsp;
-                                                @endif
-                                                @if ($bar)
-                                                    {{ __('pos.barcode') }}: {{ $bar }}
-                                                @endif
+                                        <div class="fw-semibold">{{ $row['name'] }}</div>
+                                        @if ($row['type'] === 'service' && !empty($row['serial']))
+                                            <div class="small text-muted">
+                                                {{ __('pos.service_serial') ?? 'سيريال الخدمة' }}:
+                                                {{ $row['serial'] }}
                                             </div>
                                         @endif
                                     </td>
-                                    <td class="text-center">{{ $uom }}</td>
-                                    <td class="text-center">{{ number_format($qty, 2) }}</td>
-                                    <td class="text-center">{{ number_format($price, 2) }}</td>
-                                    <td class="text-end">{{ number_format($total, 2) }}</td>
+                                    <td class="text-center">
+                                        {{ $row['code'] ?? '-' }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ $row['uom'] }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ number_format($row['qty'], 2) }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ number_format($row['unit_price'], 2) }}
+                                    </td>
+                                    <td class="text-end">
+                                        {{ number_format($row['line_total'], 2) }}
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted py-3">
-                                        {{ __('pos.no_items') ?? 'لا توجد بنود في الفاتورة.' }}
+                                    <td colspan="7" class="text-center text-muted small py-3">
+                                        {{ __('pos.no_items') ?? 'لا توجد بنود في هذه الفاتورة.' }}
                                     </td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
 
-                <div class="small text-muted">
-                    <i class="fa-regular fa-circle-question"></i>
-                    {{ __('pos.print_hint') ?? 'يمكنك طباعة هذه الفاتورة من زر الطباعة أعلى الشاشة.' }}
+        {{-- العمود الأيمن: ملخص مالي / إجماليات --}}
+        <div>
+
+            {{-- ملخص مالي --}}
+            <div class="invoice-card mb-3">
+                <h6>
+                    <i class="fa-solid fa-calculator"></i>
+                    {{ __('pos.financial_summary') ?? 'الملخص المالي' }}
+                </h6>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.subtotal') ?? 'الإجمالي قبل الخصم' }}</span>
+                    <span>{{ number_format((float) $pos->subtotal, 2) }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.discount') ?? 'الخصم' }}</span>
+                    <span>{{ number_format((float) $pos->discount, 2) }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.tax') ?? 'الضريبة' }}</span>
+                    <span>{{ number_format((float) $pos->tax, 2) }}</span>
+                </div>
+
+                <div class="definition-row invoice-summary-rows">
+                    <span>{{ __('pos.grand_total') ?? 'الإجمالي النهائي' }}</span>
+                    <span class="amount-big">{{ number_format((float) $pos->grand_total, 2) }}</span>
                 </div>
             </div>
-        </section>
 
-        {{-- طباعة --}}
-        <script>
-            function printArea() {
-                const el = document.getElementById('printArea').innerHTML;
-                const old = document.body.innerHTML;
-                document.body.innerHTML = el;
-                window.print();
-                document.body.innerHTML = old;
-                location.reload();
-            }
-        </script>
+            {{-- مساحة مستقبلية: معلومات السداد / العملة / الخزينة لو حاب تضيفها لاحقاً --}}
+            <div class="invoice-card">
+                <h6>
+                    <i class="fa-solid fa-wallet"></i>
+                    {{ __('pos.payment_info') ?? 'معلومات السداد' }}
+                </h6>
 
-        {{-- SweetAlert2 للحذف --}}
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <script>
-            function confirmDelete(id) {
-                Swal.fire({
-                    title: '{{ __('تحذير') }}',
-                    text: '⚠️ {{ __('هل أنت متأكد؟ هذا الإجراء لا يمكن التراجع عنه!') }}',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#198754',
-                    cancelButtonColor: '#0d6efd',
-                    confirmButtonText: '{{ __('نعم، احذف') }}',
-                    cancelButtonText: '{{ __('إلغاء') }}'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        Livewire.emit("deleteConfirmed", id);
-                        Swal.fire('{{ __('تم الحذف!') }}', '✅ {{ __('تم الحذف بنجاح.') }}', 'success');
-                    }
-                })
-            }
-        </script>
-    </div>
-@endcan
+                <div class="definition-row">
+                    <span>{{ __('pos.payment_method') ?? 'طريقة الدفع' }}</span>
+                    <span>{{ __('pos.pm_cash') ?? 'نقداً' }}</span>
+                </div>
 
-@cannot('pos.sales.view')
-    <div class="container mt-4">
-        <div class="alert alert-warning shadow-sm rounded-3">
-            <i class="mdi mdi-lock-outline me-2"></i>
-            {{ __('pos.no_permission_sales_view') ?? 'ليس لديك صلاحية لعرض فاتورة المبيعات.' }}
+                <div class="definition-row">
+                    <span>{{ __('pos.currency') ?? 'العملة' }}</span>
+                    <span>{{ __('pos.default_currency') ?? 'جنيه مصري' }}</span>
+                </div>
+
+                <div class="definition-row">
+                    <span>{{ __('pos.treasury') ?? 'الخزينة' }}</span>
+                    <span>{{ __('pos.treasury_default') ?? '-' }}</span>
+                </div>
+
+                {{-- لو حبيت فيما بعد تربط بحركة مالية حقيقية من جدول finance_movements
+                     عدّل هذه القيم لتقرأ من هناك --}}
+            </div>
+
         </div>
     </div>
-@endcannot
+</div>
+@endcan

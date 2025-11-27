@@ -27,7 +27,6 @@ use App\Http\Controllers\reports\systemdashboardcontroller;
 use App\Http\Controllers\Security\securitydashboardcontroller;
 use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\Security\securityusercontroller;
-
 use App\Http\Controllers\services\servicemanagecontroller;
 use App\Http\Controllers\supplier\ssupplier_statement_reportcontroller;
 use App\Http\Controllers\supplier\suppliercontroller;
@@ -196,15 +195,13 @@ Route::group(
         })->name('inventory.transactions.index');
 
         // ===== POS =====
-        Route::prefix('pos')
-            ->name('pos.')
-            ->controller(poscontroller::class)
-            ->group(function () {
-                Route::get('/', 'index')->name('index');
-                Route::get('/create', 'create')->name('create');
-                Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
-                Route::get('/{id}', 'show')->whereNumber('id')->name('show');
-            });
+
+        Route::get('pos', [poscontroller::class, 'index'])->name('pos.index');
+        Route::get('pos/create', [poscontroller::class, 'create'])->name('pos.create');
+        Route::get('pos/{id}/edit', [poscontroller::class, 'edit'])->name('pos.edit');
+        Route::get('pos/{id}', [poscontroller::class, 'show'])->name('pos.show');
+        Route::get('pos/{id}/print', [poscontroller::class, 'print'])->name('pos.print');
+        Route::delete('pos/{id}', [poscontroller::class, 'destroy'])->name('pos.destroy');
 
         // ===== Finance =====
         Route::get('/finance', [financecontroller::class, 'index'])->name('finance.index');

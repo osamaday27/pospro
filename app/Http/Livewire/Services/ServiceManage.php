@@ -20,6 +20,8 @@ class ServiceManage extends Component
     public $name_en;
     public $description_ar;
     public $description_en;
+    public $cost_price;   // ⭐ جديد
+    public $sale_price;   // ⭐ جديد
     public $status = 'active';
 
     // فلاتر / بحث
@@ -44,6 +46,8 @@ class ServiceManage extends Component
             'name_en'        => 'required|string|max:191',
             'description_ar' => 'nullable|string',
             'description_en' => 'nullable|string',
+            'cost_price'     => 'nullable|numeric|min:0', // ⭐ جديد
+            'sale_price'     => 'nullable|numeric|min:0', // ⭐ جديد
             'status'         => 'required|in:active,inactive',
         ];
     }
@@ -54,6 +58,8 @@ class ServiceManage extends Component
         'barcode.unique'   => 'الباركود مستخدم من قبل.',
         'name_ar.required' => 'الاسم العربي للخدمة مطلوب.',
         'name_en.required' => 'الاسم الإنجليزي للخدمة مطلوب.',
+        'cost_price.numeric' => 'سعر التكلفة يجب أن يكون رقمًا.',
+        'sale_price.numeric' => 'سعر البيع يجب أن يكون رقمًا.',
         'status.required'  => 'حالة الخدمة مطلوبة.',
         'status.in'        => 'قيمة حالة الخدمة غير صحيحة.',
     ];
@@ -89,6 +95,8 @@ class ServiceManage extends Component
         $this->name_en         = $service->name_en;
         $this->description_ar  = $service->description_ar;
         $this->description_en  = $service->description_en;
+        $this->cost_price      = $service->cost_price;   // ⭐ جديد
+        $this->sale_price      = $service->sale_price;   // ⭐ جديد
         $this->status          = $service->status;
     }
 
@@ -114,6 +122,8 @@ class ServiceManage extends Component
             'name_en'        => $this->name_en,
             'description_ar' => $this->description_ar ?: null,
             'description_en' => $this->description_en ?: null,
+            'cost_price'     => $this->cost_price !== '' ? $this->cost_price : null, // ⭐
+            'sale_price'     => $this->sale_price !== '' ? $this->sale_price : null, // ⭐
             'status'         => $this->status ?: 'active',
         ];
 
@@ -155,6 +165,8 @@ class ServiceManage extends Component
             'name_en',
             'description_ar',
             'description_en',
+            'cost_price',   // ⭐
+            'sale_price',   // ⭐
         ]);
 
         $this->status = 'active';

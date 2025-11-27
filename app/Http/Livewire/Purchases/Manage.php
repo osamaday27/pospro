@@ -436,20 +436,29 @@ class Manage extends Component
     }
 
     /** الرصيد بالوحدة الصغرى عبر StoreBalanceService */
-    protected function getOnHandSmall(int $warehouseId, int $productId, ?string $batchNo = null): float
-    {
-        if (! $warehouseId || ! $productId) {
-            return 0.0;
-        }
-
-        $this->initServices();
-
-        try {
-            return round((float) $this->store->getCurrentBalance($productId, $warehouseId, $batchNo), 4);
-        } catch (\Throwable $e) {
-            return 0.0;
-        }
+   /**
+ * الرصيد بالوحدة الصغرى "إجمالي" لكل المخازن وكل الباتشات
+ * يتم تجميع الكمية من جدول product_store_balances على مستوى المنتج فقط
+ */
+protected function getOnHandSmall(int $warehouseId, int $productId, ?string $batchNo = null): float
+{
+    if (! $productId) {
+        return 0.0;
     }
+
+    try {
+        return round(
+            (float) DB::table('product_store_balances')
+                ->where('product_id', $productId)
+                ->where('status', 'active')
+                ->sum('quantity'),
+            4
+        );
+    } catch (\Throwable $e) {
+        return 0.0;
+    }
+}
+
 
     /* ========================= Validation & Save ======================= */
 

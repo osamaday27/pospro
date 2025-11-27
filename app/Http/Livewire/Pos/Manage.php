@@ -13,10 +13,8 @@ use App\models\pos\Pos;
 use App\models\pos\PosLine;
 use App\models\product\category as Category;
 use App\models\product\product as Product;
-use App\models\unit\Unit;
-// ⚠️ عدّل الموديل ده حسب مسار جدول إدارة الخدمات عندك
 use App\models\service as Service;
-
+use App\models\unit\Unit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -27,45 +25,65 @@ class Manage extends Component
     /* ===================== خصائص عامة ===================== */
 
     public string $barcode = '';
+
     public string $filterProductText = '';
+
     public $activeCategoryId = null;
 
-    public $warehouse_id = null;        // المخزن المختار فعليًا
-    public string $warehouseSearch = ''; // الحقل الموحّد: "الاسم — (#ID)"
+    public $warehouse_id = null; // المخزن المختار فعليًا
+
+    public string $warehouseSearch = '';   // الحقل الموحّد: "الاسم — (#ID)"
 
     public $customer_id = null;
+
     public string $new_customer_name = '';
+
     public string $customerSearch = '';
 
     public string $categorySearch = '';
 
     public string $pos_date = '';
+
     public string $notes_ar = '';
 
     public float $discount = 0.0;
+
     public float $tax = 0.0;
+
     public float $subtotal = 0.0;
+
     public float $grand = 0.0;
 
     // كوبون
     public string $coupon_code = '';
+
     public float $coupon_value = 0.0;
+
     public bool $coupon_applied = false;
+
     public string $coupon_note = '';
+
     public string $coupon_error = '';
 
     // عرض (Offer)
     public $offer_id = null;
+
     public float $offer_value = 0.0;
+
     public bool $offer_applied = false;
+
     public string $offer_note = '';
+
     public string $offer_error = '';
 
     public string $payment_method = 'cash'; // cash|card|instapay|wallet
+
     public $currency_id = null;
+
     public $finance_settings_id = null;
 
     public float $amount_paid = 0.0;
+
     public float $change_due = 0.0;
 
     /** @var array<int,array> */
@@ -77,25 +95,37 @@ class Manage extends Component
     /* ===================== الخدمات ===================== */
 
     public $services;              // قائمة الخدمات النشطة
-    public $service_id = null;     // الخدمة المختارة
+
+    public $service_id = null;   // الخدمة المختارة
+
     public string $service_serial = '';
+
     public float $service_qty = 1.0;
-    public float $service_price = 0.0;
+
+    public float $service_price = 0.0; // يظهر للمستخدم ويمكن تعديله
+
+    public string $serviceQuickSearch = '';
 
     /* ===================== Lookups ===================== */
 
     public $products = [];
+
     public $categories = [];
+
     public $customers;
+
     public $warehouses;
+
     public $currencies;
+
     public $finSettings;
+
     public $offers;
 
     /** تبويب التصفّح في اليسار: products | services */
     public string $browseTab = 'products';
 
-    /** بحث نصي عن الخدمات في تاب الخدمات */
+    /** بحث نصي عن الخدمات في تاب الخدمات / قائمة الاختيار */
     public string $serviceSearch = '';
 
     // مخزون متاح لكل منتج بالمخزن الحالي
@@ -103,15 +133,18 @@ class Manage extends Component
 
     public $pos_id = null;
 
+    /**
+     * قواعد أساسية، وسيتم تعديلها ديناميكيًا في دالة rules()
+     */
     protected array $rules = [
-        'warehouse_id' => 'required|integer',
+        'warehouse_id' => 'nullable|integer',
         'customer_id' => 'nullable|integer',
         'new_customer_name' => 'nullable|string|max:255',
         'pos_date' => 'required|date',
         'discount' => 'nullable|numeric|min:0',
         'tax' => 'nullable|numeric|min:0',
         'rows' => 'array|min:1',
-        'rows.*.product_id' => 'required_without:rows.*.type|integer',
+        'rows.*.product_id' => 'nullable|integer',   // يسمح بصفوف الخدمات بدون product_id
         'rows.*.qty' => 'required|numeric|min:0.01',
         'rows.*.unit_price' => 'required|numeric|min:0',
         'payment_method' => 'required|in:cash,card,instapay,wallet',
@@ -121,13 +154,31 @@ class Manage extends Component
         'offer_id' => 'nullable|integer',
     ];
 
+    /**
+     * ✅ قواعد ديناميكية:
+     * - لو في منتج واحد على الأقل في السلة ⇒ المخزن إجباري
+     * - لو السلة خدمات فقط ⇒ المخزن اختياري
+     */
+    public function rules(): array
+    {
+        $rules = $this->rules;
+
+        if ($this->hasProductRow()) {
+            $rules['warehouse_id'] = 'required|integer';
+        } else {
+            $rules['warehouse_id'] = 'nullable|integer';
+        }
+
+        return $rules;
+    }
+
     public function mount($id = null, ?int $posId = null): void
     {
-        $this->pos_id   = $posId ?? (is_numeric($id) ? (int) $id : null);
+        $this->pos_id = $posId ?? (is_numeric($id) ? (int) $id : null);
         $this->pos_date = Carbon::today()->toDateString();
 
         // بداية التصفح على المنتجات
-        $this->browseTab    = 'products';
+        $this->browseTab = 'products';
         $this->serviceSearch = '';
 
         // Warehouses
@@ -137,14 +188,15 @@ class Manage extends Component
             ->get()
             ->map(function ($w) {
                 $w->label = $this->warehouseLabel($w);
+
                 return $w;
             });
 
         // Customers / currencies / treasury / offers
-        $this->customers    = Customer::query()->latest('id')->limit(500)->get();
-        $this->currencies   = Currency::query()->orderBy('id')->get();
-        $this->finSettings  = FinanceSettings::query()->where('is_available', 1)->orderBy('id')->get();
-        $this->offers       = Offer::query()->where('status', 'active')->orderBy('priority')->get();
+        $this->customers = Customer::query()->latest('id')->limit(500)->get();
+        $this->currencies = Currency::query()->orderBy('id')->get();
+        $this->finSettings = FinanceSettings::query()->where('is_available', 1)->orderBy('id')->get();
+        $this->offers = Offer::query()->where('status', 'active')->orderBy('priority')->get();
 
         // Services (إدارة الخدمات)
         $this->services = Service::query()
@@ -165,12 +217,12 @@ class Manage extends Component
         if ($this->pos_id) {
             $pos = Pos::with('lines.product')->find($this->pos_id);
             if ($pos) {
-                $this->warehouse_id   = (int) ($pos->warehouse_id ?? 0) ?: null;
-                $this->customer_id    = (int) ($pos->customer_id ?? 0) ?: null;
-                $this->pos_date       = (string) $pos->pos_date;
-                $this->notes_ar       = (string) ($pos->notes ?? '');
-                $this->discount       = (float) $pos->discount;
-                $this->tax            = (float) $pos->tax;
+                $this->warehouse_id = (int) ($pos->warehouse_id ?? 0) ?: null;
+                $this->customer_id = (int) ($pos->customer_id ?? 0) ?: null;
+                $this->pos_date = (string) $pos->pos_date;
+                $this->notes_ar = (string) ($pos->notes ?? '');
+                $this->discount = (float) $pos->discount;
+                $this->tax = (float) $pos->tax;
 
                 if ($this->warehouse_id) {
                     $this->reloadCatalogForWarehouse();
@@ -179,9 +231,9 @@ class Manage extends Component
 
                 if ($pos->lines->isNotEmpty()) {
                     $lineProductIds = $pos->lines->pluck('product_id')->filter()->all();
-                    $missingIds     = array_diff($lineProductIds, collect($this->products)->pluck('id')->all());
+                    $missingIds = array_diff($lineProductIds, collect($this->products)->pluck('id')->all());
                     if (! empty($missingIds)) {
-                        $extra          = Product::whereIn('id', $missingIds)->get();
+                        $extra = Product::whereIn('id', $missingIds)->get();
                         $this->products = collect($this->products)->merge($extra)->unique('id')->values()->all();
                     }
                 }
@@ -191,7 +243,7 @@ class Manage extends Component
                     // لو السطر خدمة (نكتشفها من النوتس)
                     if (Str::startsWith((string) $line->notes, 'service_id:')) {
                         $serviceId = null;
-                        $serial    = null;
+                        $serial = null;
 
                         // notes: service_id:XX;serial:YY;name:ZZ
                         if (preg_match('/service_id:(\d+);/u', (string) $line->notes, $m)) {
@@ -201,26 +253,26 @@ class Manage extends Component
                             $serial = $m[1];
                         }
 
-                        $srv   = $serviceId ? $this->services->firstWhere('id', $serviceId) : null;
-                        $sName = $srv ? $this->jsonName($srv->name ?? '') : null;
+                        $srv = $serviceId ? $this->services->firstWhere('id', $serviceId) : null;
+                        $sName = $srv ? $this->serviceName($srv) : null;
                         if (! $sName) {
                             $sName = __('pos.service');
                         }
 
                         $this->rows[] = [
-                            'type'        => 'service',
-                            'service_id'  => $serviceId,
-                            'serial'      => $serial,
-                            'product_id'  => null,
-                            'qty'         => (float) $line->qty,
-                            'unit_id'     => null,
-                            'unit_price'  => (float) $line->unit_price,
-                            'unit_options'=> [],
-                            'preview'     => [
-                                'name'    => $sName,
-                                'uom'     => __('pos.service_uom') ?? 'خدمة',
-                                'image'   => null,
-                                'code'    => $srv->code ?? null,
+                            'type' => 'service',
+                            'service_id' => $serviceId,
+                            'serial' => $serial,
+                            'product_id' => null,
+                            'qty' => (float) $line->qty,
+                            'unit_id' => null,
+                            'unit_price' => (float) $line->unit_price,
+                            'unit_options' => [],
+                            'preview' => [
+                                'name' => $sName,
+                                'uom' => __('pos.service_uom') ?? 'خدمة',
+                                'image' => null,
+                                'code' => $srv->code ?? null,
                                 'barcode' => null,
                             ],
                         ];
@@ -234,7 +286,7 @@ class Manage extends Component
                         continue;
                     }
 
-                    $units   = $this->loadUnitOptions($p);
+                    $units = $this->loadUnitOptions($p);
                     $unitKey = $units['defaultUnitId'];
 
                     if (! empty($line->uom_text)) {
@@ -254,17 +306,17 @@ class Manage extends Component
                     $pname = $this->productName($p);
 
                     $this->rows[] = [
-                        'type'        => 'product',
-                        'product_id'  => (int) $line->product_id,
-                        'qty'         => (float) $line->qty,
-                        'unit_id'     => $unitKey,
-                        'unit_price'  => $price,
-                        'unit_options'=> $units['options'],
-                        'preview'     => [
-                            'name'    => $pname,
-                            'uom'     => $units['map'][$unitKey]['uom'] ?? ($line->uom_text ?? __('pos.unit')),
-                            'image'   => $this->productThumbUrl($p),
-                            'code'    => $p->code ?? null,
+                        'type' => 'product',
+                        'product_id' => (int) $line->product_id,
+                        'qty' => (float) $line->qty,
+                        'unit_id' => $unitKey,
+                        'unit_price' => $price,
+                        'unit_options' => $units['options'],
+                        'preview' => [
+                            'name' => $pname,
+                            'uom' => $units['map'][$unitKey]['uom'] ?? ($line->uom_text ?? __('pos.unit')),
+                            'image' => $this->productThumbUrl($p),
+                            'code' => $p->code ?? null,
                             'barcode' => $p->barcode ?? null,
                         ],
                     ];
@@ -277,7 +329,8 @@ class Manage extends Component
 
     /* ================= Helpers: أسماء / JSON ================= */
 
-    private function productName(?Product $p): string
+    // اسم المنتج
+    protected function productName(?Product $p): string
     {
         if (! $p) {
             return '';
@@ -285,10 +338,16 @@ class Manage extends Component
 
         $locale = app()->getLocale() ?: 'ar';
 
-        $val = $locale === 'en' ? (string) ($p->name_en ?? '') : (string) ($p->name_ar ?? '');
+        $val = $locale === 'en'
+            ? (string) ($p->name_en ?? '')
+            : (string) ($p->name_ar ?? '');
+
         if (trim($val) === '') {
-            $val = $locale === 'en' ? (string) ($p->name_ar ?? '') : (string) ($p->name_en ?? '');
+            $val = $locale === 'en'
+                ? (string) ($p->name_ar ?? '')
+                : (string) ($p->name_en ?? '');
         }
+
         if (trim($val) !== '') {
             return $val;
         }
@@ -301,7 +360,33 @@ class Manage extends Component
         return (string) ($p->code ?? $p->barcode ?? __('pos.product'));
     }
 
-    private function warehouseLabel($w): string
+    // اسم الخدمة من name_ar / name_en
+    protected function serviceName($srv): string
+    {
+        if (! $srv) {
+            return '';
+        }
+
+        $locale = app()->getLocale() ?: 'ar';
+
+        $val = $locale === 'en'
+            ? (string) ($srv->name_en ?? '')
+            : (string) ($srv->name_ar ?? '');
+
+        if (trim($val) === '') {
+            $val = $locale === 'en'
+                ? (string) ($srv->name_ar ?? '')
+                : (string) ($srv->name_en ?? '');
+        }
+
+        if (trim($val) !== '') {
+            return $val;
+        }
+
+        return (string) ($srv->code ?? '');
+    }
+
+    protected function warehouseLabel($w): string
     {
         $label = $this->jsonName($w->name ?? '');
         if (trim($label) !== '') {
@@ -310,7 +395,9 @@ class Manage extends Component
 
         if (isset($w->name_ar) || isset($w->name_en)) {
             $locale = app()->getLocale() ?: 'ar';
-            $label  = $locale === 'en' ? (string) ($w->name_en ?? '') : (string) ($w->name_ar ?? '');
+            $label = $locale === 'en'
+                ? (string) ($w->name_en ?? '')
+                : (string) ($w->name_ar ?? '');
             if (trim($label) !== '') {
                 return $label;
             }
@@ -319,7 +406,7 @@ class Manage extends Component
         return 'المخزن #'.(string) ($w->id ?? '');
     }
 
-    private function jsonName($raw): string
+    protected function jsonName($raw): string
     {
         $locale = app()->getLocale() ?: 'ar';
 
@@ -368,10 +455,10 @@ class Manage extends Component
         return (string) $raw;
     }
 
-    private function setWarehouseSearchText(): void
+    protected function setWarehouseSearchText(): void
     {
         $wid = (int) ($this->warehouse_id ?? 0);
-        $w   = $this->warehouses->firstWhere('id', $wid);
+        $w = $this->warehouses->firstWhere('id', $wid);
 
         $label = $w ? $this->warehouseLabel($w) : '';
         if ($label === '' && $wid) {
@@ -391,11 +478,11 @@ class Manage extends Component
         $this->warehouse_id = (is_numeric($value) && (int) $value > 0) ? (int) $value : null;
 
         if ($this->warehouse_id === null) {
-            $this->products        = [];
-            $this->categories      = [];
-            $this->activeCategoryId= null;
+            $this->products = [];
+            $this->categories = [];
+            $this->activeCategoryId = null;
             $this->warehouseSearch = '';
-            $this->stockBalances   = [];
+            $this->stockBalances = [];
 
             return;
         }
@@ -424,10 +511,10 @@ class Manage extends Component
             $this->reloadCatalogForWarehouse();
             $this->setWarehouseSearchText();
         } else {
-            $this->products        = [];
-            $this->categories      = [];
-            $this->activeCategoryId= null;
-            $this->stockBalances   = [];
+            $this->products = [];
+            $this->categories = [];
+            $this->activeCategoryId = null;
+            $this->stockBalances = [];
         }
     }
 
@@ -456,6 +543,16 @@ class Manage extends Component
     public function updatedServiceId($value): void
     {
         $this->service_id = is_numeric($value) && (int) $value > 0 ? (int) $value : null;
+        $this->service_qty = 1.0;
+
+        if ($this->service_id) {
+            $srv = $this->services->firstWhere('id', $this->service_id);
+            if ($srv) {
+                // 👈 السعر الافتراضي من عمود sale_price ويمكن تعديله من input
+                $this->service_price = (float) ($srv->sale_price ?? 0);
+            }
+        }
+
         $this->loadLastServicePrice();
     }
 
@@ -519,25 +616,25 @@ class Manage extends Component
             ) {
                 $prod = collect($this->products)->firstWhere('id', $r['product_id']) ?? Product::find($r['product_id']);
                 if ($prod) {
-                    $this->rows[$i]['preview']['name']    = $this->productName($prod);
-                    $this->rows[$i]['preview']['image']   = $this->productThumbUrl($prod);
-                    $this->rows[$i]['preview']['code']    = $this->rows[$i]['preview']['code'] ?? ($prod->code ?? null);
+                    $this->rows[$i]['preview']['name'] = $this->productName($prod);
+                    $this->rows[$i]['preview']['image'] = $this->productThumbUrl($prod);
+                    $this->rows[$i]['preview']['code'] = $this->rows[$i]['preview']['code'] ?? ($prod->code ?? null);
                     $this->rows[$i]['preview']['barcode'] = $this->rows[$i]['preview']['barcode'] ?? ($prod->barcode ?? null);
                 }
             }
         }
 
         return view('livewire.pos.manage', [
-            'products'        => collect($this->products),
-            'categories'      => collect($this->categories),
-            'warehouses'      => $this->warehouses,
-            'customers'       => $this->customers,
-            'currencies'      => $this->currencies,
-            'finSettings'     => $this->finSettings,
-            'offers'          => $this->offers,
+            'products' => collect($this->products),
+            'categories' => collect($this->categories),
+            'warehouses' => $this->warehouses,
+            'customers' => $this->customers,
+            'currencies' => $this->currencies,
+            'finSettings' => $this->finSettings,
+            'offers' => $this->offers,
             'catalogProducts' => null,
-            'stockBalances'   => $this->stockBalances,
-            'services'        => $this->services,
+            'stockBalances' => $this->stockBalances,
+            'services' => $this->services,
         ]);
     }
 
@@ -555,7 +652,7 @@ class Manage extends Component
     private function loadUnitOptions(Product $product): array
     {
         $options = [];
-        $map     = [];
+        $map = [];
         $default = null;
 
         $pus = DB::table('product_units')
@@ -576,18 +673,18 @@ class Manage extends Component
             }
 
             $key = match ($pu->level) {
-                'small'  => 'minor',
+                'small' => 'minor',
                 'medium' => 'middle',
-                'large'  => 'major',
-                default  => strtolower($pu->level ?? 'minor'),
+                'large' => 'major',
+                default => strtolower($pu->level ?? 'minor'),
             };
 
             $options[$key] = $unitName;
             $map[$key] = [
-                'price'   => (float) ($pu->sale_price ?? 0),
-                'uom'     => $unitName,
+                'price' => (float) ($pu->sale_price ?? 0),
+                'uom' => $unitName,
                 'unit_id' => (int) ($pu->unit_id ?? 0),
-                'factor'  => (float) ($pu->conversion_rate ?? 1),
+                'factor' => (float) ($pu->conversion_rate ?? 1),
             ];
 
             if (! $default && ! empty($pu->is_default)) {
@@ -601,9 +698,9 @@ class Manage extends Component
 
         if (empty($options)) {
             $unitName = __('pos.unit');
-            $options  = ['base' => $unitName];
-            $map      = ['base' => ['price' => 0.0, 'uom' => $unitName, 'unit_id' => null, 'factor' => 1]];
-            $default  = 'base';
+            $options = ['base' => $unitName];
+            $map = ['base' => ['price' => 0.0, 'uom' => $unitName, 'unit_id' => null, 'factor' => 1]];
+            $default = 'base';
         }
 
         return ['options' => $options, 'map' => $map, 'defaultUnitId' => $default];
@@ -622,8 +719,9 @@ class Manage extends Component
         }
 
         $match = $this->customers->first(function ($c) use ($term) {
-            $name  = $this->jsonName($c->name);
+            $name = $this->jsonName($c->name);
             $phone = (string) ($c->phone ?? '');
+
             return Str::contains($name, $term) || ($phone !== '' && Str::contains($phone, $term));
         });
 
@@ -643,13 +741,30 @@ class Manage extends Component
         $this->activeCategoryId = $match ? (int) $match->id : null;
     }
 
+    public function selectServiceBySearch(): void
+    {
+        $term = trim($this->serviceQuickSearch);
+        if ($term === '' || empty($this->services)) {
+            return;
+        }
+
+        $match = collect($this->services)->first(function ($srv) use ($term) {
+            $name = $this->serviceName($srv);
+            $code = (string) ($srv->code ?? '');
+            $hay = mb_strtolower($name.' '.$code);
+            $txt = mb_strtolower($term);
+
+            return Str::contains($hay, $txt);
+        });
+
+        if ($match) {
+            $this->service_id = (int) $match->id;
+            // نعيد استخدام منطق ضبط السعر عند اختيار الخدمة
+            $this->updatedServiceId($this->service_id);
+        }
+    }
     /* ============== السلة: بالباركود / منتج / خدمة ============== */
 
-    /**
-     * البحث بالباركود:
-     *  - يحاول خدمة أولاً (بدون شرط مخزن) ⇒ يحدد الخدمة ويذهب لتاب الخدمات
-     *  - لو مش خدمة ⇒ يبحث عن منتج، يشترط مخزن ثم يضيفه للسلة
-     */
     public function addByBarcode(): void
     {
         $code = trim((string) $this->barcode);
@@ -660,7 +775,7 @@ class Manage extends Component
 
         // 1️⃣ جرّب الأول هل الباركود تابع لخدمة (بدون شرط مخزن)
         $service = collect($this->services ?? [])->first(function ($srv) use ($code) {
-            $srvCode    = $srv->code    ?? null;
+            $srvCode = $srv->code ?? null;
             $srvBarcode = $srv->barcode ?? null;
 
             return $srvCode === $code || $srvBarcode === $code;
@@ -668,13 +783,13 @@ class Manage extends Component
 
         if ($service) {
             // مجرد اختيار الخدمة في نموذج الخدمات
-            $this->service_id     = $service->id;
-            $this->service_qty    = 1.0;
-            $this->service_price  = (float) ($service->default_price ?? $service->price ?? 0);
+            $this->service_id = $service->id;
+            $this->service_qty = 1.0;
+            $this->service_price = (float) ($service->sale_price ?? 0); // 👈 من sale_price
             $this->service_serial = '';
 
             $this->browseTab = 'services';
-            $this->barcode   = '';
+            $this->barcode = '';
 
             // فوكس على حقل سيريال الخدمة لو موجود
             $this->dispatchBrowserEvent('focus-service-serial');
@@ -682,14 +797,7 @@ class Manage extends Component
             return;
         }
 
-        // 2️⃣ لو مش خدمة → نروح للمنتجات (وهنا لازم مخزن)
-        if (empty($this->warehouse_id)) {
-            session()->flash('error', __('pos.choose_warehouse_first'));
-            $this->dispatchBrowserEvent('focus-barcode');
-            return;
-        }
-
-        // ابحث عن المنتج بالباركود أو الكود
+        // 2️⃣ لو مش خدمة → نروح للمنتجات
         $product = Product::query()
             ->where('barcode', $code)
             ->orWhere('code', $code)
@@ -698,13 +806,14 @@ class Manage extends Component
         if (! $product) {
             session()->flash('error', __('pos.product_not_found_by_barcode') ?? 'لا يوجد منتج بهذا الباركود.');
             $this->dispatchBrowserEvent('focus-barcode');
+
             return;
         }
 
         $this->addProductToCart($product->id);
 
         $this->browseTab = 'products';
-        $this->barcode   = '';
+        $this->barcode = '';
         $this->dispatchBrowserEvent('focus-barcode');
     }
 
@@ -715,15 +824,19 @@ class Manage extends Component
             return;
         }
 
-        $available = (float) ($this->stockBalances[$product->id] ?? 0);
-        if ($available <= 0) {
-            session()->flash('error', __('pos.no_stock_for_product') ?? 'لا يوجد رصيد متاح لهذا المنتج في المخزن المختار.');
-            return;
+        // ✅ لو فيه مخزن مختار → نفحص الرصيد
+        if (! empty($this->warehouse_id)) {
+            $available = (float) ($this->stockBalances[$product->id] ?? 0);
+            if ($available <= 0) {
+                session()->flash('error', __('pos.no_stock_for_product') ?? 'لا يوجد رصيد متاح لهذا المنتج في المخزن المختار.');
+
+                return;
+            }
         }
 
-        $units  = $this->loadUnitOptions($product);
+        $units = $this->loadUnitOptions($product);
         $unitId = $units['defaultUnitId'];
-        $info   = $units['map'][$unitId];
+        $info = $units['map'][$unitId];
 
         $existingIndex = null;
         foreach ($this->rows as $i => $r) {
@@ -740,22 +853,23 @@ class Manage extends Component
         if ($existingIndex !== null) {
             $this->rows[$existingIndex]['qty'] = max(0.01, ((float) $this->rows[$existingIndex]['qty']) + 1);
             $this->recomputeTotals();
+
             return;
         }
 
         $pname = $this->productName($product);
         $this->rows[] = [
-            'type'        => 'product',
-            'product_id'  => (int) $product->id,
-            'qty'         => 1,
-            'unit_id'     => $unitId,
-            'unit_price'  => (float) $info['price'],
-            'unit_options'=> $units['options'],
-            'preview'     => [
-                'name'    => $pname,
-                'uom'     => $info['uom'],
-                'image'   => $this->productThumbUrl($product),
-                'code'    => $product->code ?? null,
+            'type' => 'product',
+            'product_id' => (int) $product->id,
+            'qty' => 1,
+            'unit_id' => $unitId,
+            'unit_price' => (float) $info['price'],
+            'unit_options' => $units['options'],
+            'preview' => [
+                'name' => $pname,
+                'uom' => $info['uom'],
+                'image' => $this->productThumbUrl($product),
+                'code' => $product->code ?? null,
                 'barcode' => $product->barcode ?? null,
             ],
         ];
@@ -769,22 +883,23 @@ class Manage extends Component
         $this->resetErrorBag('service_serial');
 
         $this->validate([
-            'service_id'     => 'required|integer',
-            'service_serial' => 'required|string|max:190',
-            'service_qty'    => 'required|numeric|min:0.01',
-            'service_price'  => 'required|numeric|min:0',
+            'service_id' => 'required|integer',
+            'service_serial' => 'nullable|string|max:190',
+            'service_qty' => 'required|numeric|min:0.01',
+            'service_price' => 'required|numeric|min:0',
         ]);
 
         // منع تكرار السيريال داخل نفس الفاتورة
         foreach ($this->rows as $r) {
             if (($r['type'] ?? 'product') === 'service' && ($r['serial'] ?? '') === $this->service_serial) {
                 $this->addError('service_serial', __('pos.service_serial_used_in_invoice') ?? 'تم استخدام هذا السيريال بالفعل في هذه الفاتورة.');
+
                 return;
             }
         }
 
         // منع تكرار السيريال في فواتير سابقة (باستخدام notes)
-        $tag    = 'serial:'.$this->service_serial.';';
+        $tag = 'serial:'.$this->service_serial.';';
         $exists = PosLine::query()
             ->whereNotNull('notes')
             ->where('notes', 'like', '%'.$tag.'%')
@@ -792,34 +907,36 @@ class Manage extends Component
 
         if ($exists) {
             $this->addError('service_serial', __('pos.service_serial_used_before') ?? 'تم استخدام هذا السيريال من قبل ولا يمكن استخدامه مرة أخرى.');
+
             return;
         }
 
         $srv = $this->services->firstWhere('id', (int) $this->service_id);
         if (! $srv) {
             $this->addError('service_id', __('pos.choose_service_first') ?? 'برجاء اختيار الخدمة.');
+
             return;
         }
 
-        $name = $this->jsonName($srv->name ?? '');
+        $name = $this->serviceName($srv);
         if ($name === '') {
             $name = __('pos.service');
         }
 
         $this->rows[] = [
-            'type'        => 'service',
-            'service_id'  => (int) $this->service_id,
-            'serial'      => $this->service_serial,
-            'product_id'  => null,
-            'qty'         => (float) $this->service_qty,
-            'unit_id'     => null,
-            'unit_price'  => (float) $this->service_price,
-            'unit_options'=> [],
-            'preview'     => [
-                'name'    => $name,
-                'uom'     => __('pos.service_uom') ?? 'خدمة',
-                'image'   => null,
-                'code'    => $srv->code ?? null,
+            'type' => 'service',
+            'service_id' => (int) $this->service_id,
+            'serial' => $this->service_serial,
+            'product_id' => null,
+            'qty' => (float) $this->service_qty,
+            'unit_id' => null,
+            'unit_price' => (float) $this->service_price,
+            'unit_options' => [],
+            'preview' => [
+                'name' => $name,
+                'uom' => __('pos.service_uom') ?? 'خدمة',
+                'image' => null,
+                'code' => $srv->code ?? null,
                 'barcode' => null,
             ],
         ];
@@ -829,7 +946,7 @@ class Manage extends Component
 
         // نفرّغ الحقول (ونترك السعر كآخر سعر)
         $this->service_serial = '';
-        $this->service_qty    = 1.0;
+        $this->service_qty = 1.0;
     }
 
     private function sanitizeQuantities(): void
@@ -841,6 +958,20 @@ class Manage extends Component
             }
             $this->rows[$i]['qty'] = round($q, 2);
         }
+    }
+
+    /**
+     * هل يوجد سطر واحد على الأقل من نوع "منتج" في السلة؟
+     */
+    private function hasProductRow(): bool
+    {
+        foreach ($this->rows as $r) {
+            if (($r['type'] ?? 'product') === 'product' && ! empty($r['product_id'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function rowUnitChanged(int $index): void
@@ -860,15 +991,15 @@ class Manage extends Component
             return;
         }
 
-        $units  = $this->loadUnitOptions($product);
+        $units = $this->loadUnitOptions($product);
         $unitId = $row['unit_id'] ?? $units['defaultUnitId'];
         if (! isset($units['map'][$unitId])) {
             $unitId = $units['defaultUnitId'];
         }
 
         $info = $units['map'][$unitId];
-        $this->rows[$index]['unit_id']        = $unitId;
-        $this->rows[$index]['unit_price']     = (float) $info['price'];
+        $this->rows[$index]['unit_id'] = $unitId;
+        $this->rows[$index]['unit_price'] = (float) $info['price'];
         $this->rows[$index]['preview']['uom'] = $info['uom'];
 
         $this->recomputeTotals();
@@ -904,17 +1035,17 @@ class Manage extends Component
 
     public function clearCart(): void
     {
-        $this->rows           = [];
+        $this->rows = [];
         $this->coupon_applied = false;
-        $this->coupon_value   = 0.0;
-        $this->coupon_note    = '';
-        $this->coupon_error   = '';
+        $this->coupon_value = 0.0;
+        $this->coupon_note = '';
+        $this->coupon_error = '';
 
-        $this->offer_id       = null;
-        $this->offer_applied  = false;
-        $this->offer_value    = 0.0;
-        $this->offer_note     = '';
-        $this->offer_error    = '';
+        $this->offer_id = null;
+        $this->offer_applied = false;
+        $this->offer_value = 0.0;
+        $this->offer_note = '';
+        $this->offer_error = '';
 
         $this->recomputeTotals();
     }
@@ -935,26 +1066,26 @@ class Manage extends Component
             - (float) $this->offer_value
             + (float) $this->tax;
 
-        $this->grand      = round(max(0, $gross), 2);
+        $this->grand = round(max(0, $gross), 2);
         $this->change_due = round(max(0, (float) $this->amount_paid - $this->grand), 2);
     }
 
-    public function updatedDiscount()
+    public function updatedDiscount($value): void
     {
         $this->recomputeTotals();
     }
 
-    public function updatedTax()
+    public function updatedTax($value): void
     {
         $this->recomputeTotals();
     }
 
-    public function updatedAmountPaid()
+    public function updatedAmountPaid($value): void
     {
         $this->recomputeTotals();
     }
 
-    public function updatedRows()
+    public function updatedRows($value): void
     {
         $this->sanitizeQuantities();
         $this->recomputeTotals();
@@ -964,18 +1095,19 @@ class Manage extends Component
 
     public function applyCoupon(): void
     {
-        $this->coupon_error   = '';
+        $this->coupon_error = '';
         $this->coupon_applied = false;
-        $this->coupon_value   = 0;
-        $this->coupon_note    = '';
+        $this->coupon_value = 0;
+        $this->coupon_note = '';
 
         $code = trim($this->coupon_code);
         if ($code === '') {
             $this->coupon_error = __('يرجى إدخال كود الكوبون');
+
             return;
         }
 
-        $now    = Carbon::now();
+        $now = Carbon::now();
         $coupon = Coupon::where('code', $code)
             ->where('status', 'active')
             ->where(function ($q) use ($now) {
@@ -988,11 +1120,13 @@ class Manage extends Component
 
         if (! $coupon) {
             $this->coupon_error = __('الكوبون غير صالح');
+
             return;
         }
 
         if (! is_null($coupon->max_total_uses) && $coupon->max_total_uses > 0 && $coupon->used_count >= $coupon->max_total_uses) {
             $this->coupon_error = __('تم الوصول للحد الأقصى لاستخدام هذا الكوبون');
+
             return;
         }
 
@@ -1004,30 +1138,32 @@ class Manage extends Component
             $value = min($value, (float) $coupon->max_discount_per_order);
         }
 
-        $this->coupon_value   = min($value, $this->subtotal);
+        $this->coupon_value = min($value, $this->subtotal);
         $this->coupon_applied = $this->coupon_value > 0;
-        $this->coupon_note    = $this->jsonName($coupon->name ?? '') ?: $coupon->code;
+        $this->coupon_note = $this->jsonName($coupon->name ?? '') ?: $coupon->code;
 
         $this->recomputeTotals();
     }
 
     private function applySelectedOffer(): void
     {
-        $this->offer_error   = '';
+        $this->offer_error = '';
         $this->offer_applied = false;
-        $this->offer_value   = 0;
-        $this->offer_note    = '';
+        $this->offer_value = 0;
+        $this->offer_note = '';
 
         if (! $this->offer_id) {
             $this->recomputeTotals();
+
             return;
         }
 
         $offer = $this->offers->firstWhere('id', $this->offer_id) ?? Offer::find($this->offer_id);
         if (! $offer || $offer->status !== 'active') {
             $this->offer_error = __('العرض غير صالح');
-            $this->offer_id    = null;
+            $this->offer_id = null;
             $this->recomputeTotals();
+
             return;
         }
 
@@ -1035,15 +1171,17 @@ class Manage extends Component
 
         if ($offer->start_at && $offer->start_at > $now) {
             $this->offer_error = __('العرض لم يبدأ بعد');
-            $this->offer_id    = null;
+            $this->offer_id = null;
             $this->recomputeTotals();
+
             return;
         }
 
         if ($offer->end_at && $offer->end_at < $now) {
             $this->offer_error = __('العرض منتهي');
-            $this->offer_id    = null;
+            $this->offer_id = null;
             $this->recomputeTotals();
+
             return;
         }
 
@@ -1056,8 +1194,9 @@ class Manage extends Component
                 $todayName = strtolower($now->format('D')); // mon,tue,...
                 if (! in_array($todayName, array_map('strtolower', $days), true)) {
                     $this->offer_error = __('العرض غير متاح اليوم');
-                    $this->offer_id    = null;
+                    $this->offer_id = null;
                     $this->recomputeTotals();
+
                     return;
                 }
             }
@@ -1082,9 +1221,9 @@ class Manage extends Component
             $value = min($value, (float) $offer->max_discount_per_order);
         }
 
-        $this->offer_value   = min($value, $this->subtotal);
+        $this->offer_value = min($value, $this->subtotal);
         $this->offer_applied = $this->offer_value > 0;
-        $this->offer_note    = $this->jsonName($offer->name ?? '') ?: $offer->code;
+        $this->offer_note = $this->jsonName($offer->name ?? '') ?: $offer->code;
 
         $this->recomputeTotals();
     }
@@ -1105,7 +1244,7 @@ class Manage extends Component
             }
 
             $productId = (int) ($r['product_id'] ?? 0);
-            $qty       = (float) ($r['qty'] ?? 0);
+            $qty = (float) ($r['qty'] ?? 0);
 
             if ($productId <= 0 || $qty <= 0) {
                 continue;
@@ -1116,14 +1255,14 @@ class Manage extends Component
                 continue;
             }
 
-            $units  = $this->loadUnitOptions($product);
+            $units = $this->loadUnitOptions($product);
             $unitId = $r['unit_id'] ?? $units['defaultUnitId'];
             if (! isset($units['map'][$unitId])) {
                 $unitId = $units['defaultUnitId'];
             }
 
-            $factor    = (float) ($units['map'][$unitId]['factor'] ?? 1);
-            $needBase  = $qty * $factor;
+            $factor = (float) ($units['map'][$unitId]['factor'] ?? 1);
+            $needBase = $qty * $factor;
             $remaining = $needBase;
 
             $batches = DB::table('product_store_balances')
@@ -1145,15 +1284,15 @@ class Manage extends Component
                     continue;
                 }
 
-                $take   = min($batchQty, $remaining);
+                $take = min($batchQty, $remaining);
                 $newQty = $batchQty - $take;
 
                 DB::table('product_store_balances')
                     ->where('id', $batch->id)
                     ->update([
-                        'quantity'        => $newQty,
-                        'last_movement_at'=> now(),
-                        'updated_at'      => now(),
+                        'quantity' => $newQty,
+                        'last_movement_at' => now(),
+                        'updated_at' => now(),
                     ]);
 
                 $remaining -= $take;
@@ -1194,7 +1333,7 @@ class Manage extends Component
     private function generateCustomerCode(): string
     {
         $lastId = (int) (Customer::max('id') ?? 0);
-        $next   = $lastId + 1;
+        $next = $lastId + 1;
 
         return 'CUST-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
     }
@@ -1202,14 +1341,14 @@ class Manage extends Component
     public function newInvoice()
     {
         $this->clearCart();
-        $this->pos_id        = null;
-        $this->amount_paid   = 0;
-        $this->change_due    = 0;
-        $this->notes_ar      = '';
-        $this->discount      = 0;
-        $this->tax           = 0;
-        $this->coupon_code   = '';
-        $this->offer_id      = null;
+        $this->pos_id = null;
+        $this->amount_paid = 0;
+        $this->change_due = 0;
+        $this->notes_ar = '';
+        $this->discount = 0;
+        $this->tax = 0;
+        $this->coupon_code = '';
+        $this->offer_id = null;
         $this->activeCartTab = 'products';
         $this->recomputeTotals();
     }
@@ -1218,45 +1357,57 @@ class Manage extends Component
 
     public function save()
     {
+        $this->sanitizeQuantities();
+
+        $hasProduct = $this->hasProductRow();
+
+        // ✅ لو فيه منتجات لازم مخزن
+        if ($hasProduct && empty($this->warehouse_id)) {
+            $this->addError('warehouse_id', __('برجاء اختيار المخزن للمنتجات في الفاتورة'));
+
+            return;
+        }
+
         $this->validate();
 
         if (empty($this->rows)) {
             $this->addError('rows', __('السلة فارغة'));
+
             return;
         }
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function () use ($hasProduct) {
                 // عميل جديد سريع
                 if (blank($this->customer_id) && trim($this->new_customer_name) !== '') {
                     $name = $this->new_customer_name;
 
                     $cust = Customer::create([
-                        'code'   => $this->generateCustomerCode(),
-                        'name'   => $name,
-                        'type'   => 'person',
+                        'code' => $this->generateCustomerCode(),
+                        'name' => $name,
+                        'type' => 'person',
                         'status' => 'active',
-                        'user_id'=> auth()->id(),
+                        'user_id' => auth()->id(),
                     ]);
 
                     $this->customer_id = (int) $cust->id;
                 }
 
                 $isUpdate = ! empty($this->pos_id);
-                $pos      = $isUpdate
+                $pos = $isUpdate
                     ? Pos::lockForUpdate()->find($this->pos_id)
                     : null;
 
                 $payload = [
-                    'pos_date'     => $this->pos_date,
-                    'warehouse_id' => (int) $this->warehouse_id,
-                    'customer_id'  => $this->customer_id ? (int) $this->customer_id : null,
-                    'user_id'      => auth()->id(),
-                    'subtotal'     => $this->subtotal,
-                    'discount'     => $this->discount + $this->coupon_value + $this->offer_value,
-                    'tax'          => $this->tax,
-                    'grand_total'  => $this->grand,
-                    'notes'        => $this->notes_ar,
+                    'pos_date' => $this->pos_date,
+                    'warehouse_id' => $hasProduct ? (int) $this->warehouse_id : null, // خدمات فقط ⇒ null
+                    'customer_id' => $this->customer_id ? (int) $this->customer_id : null,
+                    'user_id' => auth()->id(),
+                    'subtotal' => $this->subtotal,
+                    'discount' => $this->discount + $this->coupon_value + $this->offer_value,
+                    'tax' => $this->tax,
+                    'grand_total' => $this->grand,
+                    'notes' => $this->notes_ar,
                 ];
 
                 if ($pos) {
@@ -1264,7 +1415,7 @@ class Manage extends Component
                 } else {
                     $pos = Pos::create($payload + [
                         'pos_no' => $this->generatePosNo(),
-                        'status'=> 'draft',
+                        'status' => 'draft',
                     ]);
                 }
 
@@ -1275,91 +1426,94 @@ class Manage extends Component
                 foreach ($this->rows as $r) {
                     $type = $r['type'] ?? 'product';
 
-                    // سطر خدمة
+                    // 🔹 سطر خدمة
                     if ($type === 'service') {
-                        $qty   = (float) ($r['qty'] ?? 0);
+                        $qty = (float) ($r['qty'] ?? 0);
                         $price = (float) ($r['unit_price'] ?? 0);
                         if ($qty <= 0) {
                             continue;
                         }
 
-                        $name      = $r['preview']['name'] ?? __('pos.service');
-                        $serial    = $r['serial'] ?? null;
+                        $name = $r['preview']['name'] ?? __('pos.service');
+                        $serial = $r['serial'] ?? null;
                         $serviceId = $r['service_id'] ?? null;
-                        $code      = $serial ?: ($r['preview']['code'] ?? null);
+                        $code = $serial ?: ($r['preview']['code'] ?? null);
 
                         $notes = 'service_id:'.(int) $serviceId.';serial:'.(string) $serial.';name:'.$name;
 
                         PosLine::create([
-                            'pos_id'      => $pos->id,
-                            'product_id'  => null,
-                            'unit_id'     => null,
-                            'code'        => $code,
-                            'uom_text'    => __('pos.service_uom') ?? 'خدمة',
-                            'qty'         => $qty,
-                            'unit_price'  => $price,
-                            'line_total'  => $qty * $price,
+                            'pos_id' => $pos->id,
+                            'product_id' => null,
+                            'unit_id' => null,
+                            'code' => $code,
+                            'uom_text' => __('pos.service_uom') ?? 'خدمة',
+                            'qty' => $qty,
+                            'unit_price' => $price,
+                            'line_total' => $qty * $price,
                             'expiry_date' => null,
-                            'batch_no'    => null,
-                            'notes'       => $notes,
-                            'warehouse_id'=> (int) $this->warehouse_id,
+                            'batch_no' => null,
+                            'notes' => $notes,
+                            'warehouse_id' => $hasProduct ? (int) $this->warehouse_id : null,
                         ]);
 
                         continue;
                     }
 
-                    // سطر منتج
+                    // 🔹 سطر منتج
                     $product = collect($this->products)->firstWhere('id', $r['product_id'])
                         ?? Product::find($r['product_id']);
                     if (! $product) {
                         continue;
                     }
 
-                    $qty     = (float) ($r['qty'] ?? 0);
-                    $price   = (float) ($r['unit_price'] ?? 0);
+                    $qty = (float) ($r['qty'] ?? 0);
+                    $price = (float) ($r['unit_price'] ?? 0);
                     $uomText = $r['preview']['uom'] ?? ($r['uom_text'] ?? null);
-                    $code    = $product?->code ?: ($product?->barcode ?: null);
+                    $code = $product?->code ?: ($product?->barcode ?: null);
 
                     PosLine::create([
-                        'pos_id'      => $pos->id,
-                        'product_id'  => (int) $r['product_id'],
-                        'unit_id'     => null,
-                        'code'        => $code,
-                        'uom_text'    => $uomText,
-                        'qty'         => $qty,
-                        'unit_price'  => $price,
-                        'line_total'  => $qty * $price,
+                        'pos_id' => $pos->id,
+                        'product_id' => (int) $r['product_id'],
+                        'unit_id' => null,
+                        'code' => $code,
+                        'uom_text' => $uomText,
+                        'qty' => $qty,
+                        'unit_price' => $price,
+                        'line_total' => $qty * $price,
                         'expiry_date' => null,
-                        'batch_no'    => null,
-                        'notes'       => null,
-                        'warehouse_id'=> (int) $this->warehouse_id,
+                        'batch_no' => null,
+                        'notes' => null,
+                        'warehouse_id' => (int) $this->warehouse_id,
                     ]);
                 }
 
-                // خصم الكميات من المخزون (لمنتجات فقط)
-                $this->deductStockForCurrentRows();
+                // ✅ خصم الكميات من المخزون في حالة وجود منتجات فقط
+                if ($hasProduct) {
+                    $this->deductStockForCurrentRows();
+                }
 
                 // حركة مالية
                 FinanceMovement::create([
                     'finance_settings_id' => (int) $this->finance_settings_id,
-                    'movement_date'       => $this->pos_date,
-                    'direction'           => 'in',
-                    'amount'              => $this->grand,
-                    'currency_id'         => (int) $this->currency_id,
-                    'method'              => $this->payment_method === 'card'
+                    'movement_date' => $this->pos_date,
+                    'direction' => 'in',
+                    'amount' => $this->grand,
+                    'currency_id' => (int) $this->currency_id,
+                    'method' => $this->payment_method === 'card'
                         ? 'bank'
                         : ($this->payment_method === 'cash' ? 'cash' : 'pos'),
-                    'doc_no'              => $pos->pos_no,
-                    'reference'           => 'POS#'.$pos->id,
-                    'status'              => 'posted',
-                    'notes'               => 'POS sale',
-                    'created_by'          => auth()->id(),
-                    'updated_by'          => auth()->id(),
+                    'doc_no' => $pos->pos_no,
+                    'reference' => 'POS#'.$pos->id,
+                    'status' => 'posted',
+                    'notes' => 'POS sale',
+                    'created_by' => auth()->id(),
+                    'updated_by' => auth()->id(),
                 ]);
             });
         } catch (\RuntimeException $e) {
             if (strpos($e->getMessage(), 'INSUFFICIENT_STOCK_PRODUCT_') === 0) {
                 $this->addError('rows', __('لا توجد كمية كافية في المخزن لبعض الأصناف'));
+
                 return;
             }
 
@@ -1374,9 +1528,9 @@ class Manage extends Component
 
     private function generatePosNo(): string
     {
-        $date   = date('Ymd');
+        $date = date('Ymd');
         $nextId = (int) (Pos::max('id') + 1);
-        $seq    = str_pad((string) ($nextId % 100000), 5, '0', STR_PAD_LEFT);
+        $seq = str_pad((string) ($nextId % 100000), 5, '0', STR_PAD_LEFT);
 
         return "POS-{$date}-{$seq}";
     }

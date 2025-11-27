@@ -20,6 +20,13 @@ class service extends Model
         'description_ar',
         'description_en',
         'status',
+        'cost_price',
+        'sale_price',
+    ];
+
+    protected $casts = [
+        'cost_price' => 'decimal:2',
+        'sale_price' => 'decimal:2',
     ];
 
     /**

@@ -3548,4 +3548,80 @@ return [
     'customer_search_by_name_or_phone'=>'البحث بأسم العميل او رقم الهاتف',
     'msg_service_updated'=>'تم تحديث الخدمه بنجاح',
     'show_details'=>'تفاصيل المنتج',
+    'no_stock_for_product' => 'لا يوجد رصيد لهذا المنتج',
+
+
+    // ===== شاشة عرض الفاتورة POS Show =====
+    'invoice_not_found'   => 'لم يتم العثور على الفاتورة.',
+    'invoice_show_title'  => 'عرض فاتورة البيع',
+
+    'invoice_no'          => 'رقم الفاتورة',
+    'invoice_date'        => 'تاريخ الفاتورة',
+    'invoice_time'        => 'وقت الفاتورة',
+
+    'status'              => 'الحالة',
+    'created_by'          => 'المستخدم',
+    'note'                => 'الملاحظة',
+
+    'customer_and_store'  => 'العميل والمخزن',
+    'customer'            => 'العميل',
+    'walk_in_customer'    => 'عميل نقدي',
+    'warehouse'           => 'المخزن',
+
+    'invoice_basic_info'  => 'البيانات الأساسية',
+
+    'invoice_items'       => 'بنود الفاتورة',
+    'items_count'         => 'عدد البنود',
+    'item_name'           => 'الصنف / الخدمة',
+    'code'                => 'الكود',
+    'unit'                => 'الوحدة',
+    'qty'                 => 'الكمية',
+    'unit_price'          => 'سعر الوحدة',
+    'total'               => 'الإجمالي',
+    'service_serial'      => 'سيريال الخدمة',
+    'no_items'            => 'لا توجد بنود في هذه الفاتورة.',
+
+    'financial_summary'   => 'الملخص المالي',
+    'subtotal'            => 'الإجمالي قبل الخصم',
+    'discount'            => 'الخصم',
+    'tax'                 => 'الضريبة',
+    'grand_total'         => 'الإجمالي النهائي',
+
+    'payment_info'        => 'معلومات السداد',
+    'payment_method'      => 'طريقة الدفع',
+    'pm_cash'             => 'نقداً',
+    'currency'            => 'العملة',
+    'default_currency'    => 'جنيه مصري',
+    'treasury'            => 'الخزينة',
+    'treasury_default'    => 'الخزينة الرئيسية',
+
+    'print'               => 'طباعة',
+    'edit'                => 'تعديل',
+    'delete'              => 'حذف',
+    'back_to_list'        => 'رجوع للقائمة',
+    'confirm_delete'      => 'هل أنت متأكد من حذف الفاتورة؟',
+
+
+
+
+
+
+
+//-------------------------------------------------
+'service' =>'الخدمة',
+'service_serial'=> 'سيريال الخدمة',
+'choose_service_first'=>'اختر الخدمه اولا',
+    'add_service_to_cart'=>'اضافة الخدمة إلى السلة',
+    'cart_title'=>'سلة المشتريات',
+    'customer_search_hint'=>'ابحث بأسم العميل أو رقم الهاتف',
+    'service_uom'=>'سيريال',
+    'you_thank'=>'شكرا لك',
+    'service_cost_price'=>'سعر التكلفه',
+    'service_sale_price'=>'سعر البيع',
+'service_cost_price_hint' =>'ادخل هنا سعر التكلفه للخدمه ',
+'service_sale_price_hint' =>'ادخل هنا سعر البيع للخدمه ',
+'service_search_quick_ph'   => 'بحث سريع باسم الخدمة أو الكود',
+'service_search_quick_hint' => 'اكتب جزءًا من اسم الخدمة أو الكود ثم اختر من القائمة ليتم اختيارها تلقائيًا.',
+'service_serial_used_in_invoice'=>'تم استخدام هذا السيريال سابقا فى فاتوره ',
+
 ];
