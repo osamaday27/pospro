@@ -22,7 +22,7 @@ class RouteServiceProvider extends ServiceProvider
      * @var string
      */
     
-    public const HOME = '/settings';
+    public const HOME = '/pos/create';
 
     /**
      * Define your route model bindings, pattern filters, etc.

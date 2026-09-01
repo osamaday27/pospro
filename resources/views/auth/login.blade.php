@@ -126,7 +126,8 @@
                 <div class="col-lg-12">
                     <div class="text-center">
                         <p class="mb-0" style="color: #fff;font-weight: bold;">&copy;
-                            <script>document.write(new Date().getFullYear())</script>  Powered by RIS 
+                            <script>document.write(new Date().getFullYear())</script>  Powered by MousaTech
+ 
                         </p>
                     </div>
                 </div>

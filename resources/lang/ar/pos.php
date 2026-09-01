@@ -3418,7 +3418,7 @@ return [
     'remaining' => 'إجمالي المتبقي',
 
     'supplier_statement_btn' => 'عرض كشف حساب المورد',
-    'services_title' => 'إادارة الخدمات',
+    'services_title' => 'إدارة الخدمات',
 
     // ...
 
