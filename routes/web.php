@@ -22,6 +22,7 @@ use App\Http\Controllers\offers\offerscontroller;
 use App\Http\Controllers\placescontroller;
 use App\Http\Controllers\poscontroller;
 use App\Http\Controllers\product\categorycontroller;
+use App\Http\Controllers\product\printbarcodecontroller;
 use App\Http\Controllers\product\productcontroller;
 use App\Http\Controllers\reports\systemdashboardcontroller;
 use App\Http\Controllers\Security\securitydashboardcontroller;
@@ -29,8 +30,8 @@ use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\Security\securityusercontroller;
 use App\Http\Controllers\services\servicemanagecontroller;
 use App\Http\Controllers\supplier\ssupplier_statement_reportcontroller;
-use App\Http\Controllers\supplier\suppliercontroller;
 // ✅ استيراد كنترولر الأمان
+use App\Http\Controllers\supplier\suppliercontroller;
 use App\Http\Controllers\unitcontroller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -103,9 +104,9 @@ Route::group(
         });
 
         // طباعة الباركود
-        Route::get('/products/barcodes/print/{payload?}', \App\Http\Controllers\product\printbarcodecontroller::class.'@show')
+        Route::get('/products/barcodes/print/{payload?}', printbarcodecontroller::class.'@show')
             ->name('product.barcodes');
-        Route::post('/products/barcodes/print', \App\Http\Controllers\product\printbarcodecontroller::class.'@showPost')
+        Route::post('/products/barcodes/print', printbarcodecontroller::class.'@showPost')
             ->name('product.barcodes.post');
 
         // ===== Units =====
@@ -195,7 +196,6 @@ Route::group(
         })->name('inventory.transactions.index');
 
         // ===== POS =====
-
         Route::get('pos', [poscontroller::class, 'index'])->name('pos.index');
         Route::get('pos/create', [poscontroller::class, 'create'])->name('pos.create');
         Route::get('pos/{id}/edit', [poscontroller::class, 'edit'])->name('pos.edit');
@@ -243,7 +243,7 @@ Route::group(
             Route::get('/city', 'cities')->name('city.index');
             Route::get('/area', 'areas')->name('area.index');
         });
-        route::get('system-dashboard', [systemdashboardcontroller::class, 'index'])
+        Route::get('system-dashboard', [systemdashboardcontroller::class, 'index'])
             ->name('reports.system_dashboard');
 
         // ===== Security Management =====

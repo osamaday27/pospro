@@ -6,7 +6,7 @@
 <div class="page-wrap">
 
     {{-- Header --}}
-    {{-- <div class="d-flex align-items-center justify-content-between mb-3">
+    {{-web- <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
             <h3 class="mb-1 fw-bold">
                 <i class="mdi mdi-package-variant-closed me-2"></i> {{ __('pos.page_manage_products_title') }}
