@@ -11,11 +11,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // تقدر تستدعي Seeders أخرى هنا لو حابب
-        // $this->call(UsersTableSeeder::class);
-
-        $this->call([
-            SecuritySeeder::class,
-        ]);
+        // استدعاء ملف الصلاحيات والمستخدمين المطور
+        $this->call(SecuritySeeder::class);
     }
 }

@@ -4,13 +4,13 @@
 
 date_default_timezone_set("egypt");
 
-$host="127.0.0.1";
+$host="localhost";
 
-$user="mshendy";
+$user="root";
 
-$password="mshendy";
+$password="";
 
-$DB_name="vaccine_db";
+$DB_name="neopos";
 
 
 

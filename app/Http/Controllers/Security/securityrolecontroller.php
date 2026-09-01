@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Illuminate\Validation\Rule;
 
-class securityrolecontroller extends Controller
+class SecurityRoleController extends Controller
 {
     /**
-     * قائمة الأدوار (ممكن تعمل لها فيو منفصل security.roles.index)
+     * قائمة الأدوار
      */
     public function index()
     {
@@ -26,9 +27,13 @@ class securityrolecontroller extends Controller
      */
     public function create()
     {
+        // تجميع الصلاحيات حسب المجموعة لعرضها بشكل منظم في الفورم
         $permissions = Permission::orderBy('name')->get();
+        
+        // تجميع الصلاحيات حسب المجموعة (اختياري لمشروعك)
+        $permissionsGrouped = $this->groupPermissionsByModule($permissions);
 
-        return view('security.roles.create', compact('permissions'));
+        return view('security.roles.create', compact('permissions', 'permissionsGrouped'));
     }
 
     /**
@@ -37,29 +42,44 @@ class securityrolecontroller extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name'        => ['required', 'string', 'max:255', 'unique:roles,name'],
-            'guard_name'  => ['nullable', 'string', 'max:50'],
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['exists:permissions,name'],
-        ], [], [
-            'name' => __('security.col_role_name'),
+            'name' => [
+                'required', 
+                'string', 
+                'max:255', 
+                'unique:roles,name'
+            ],
+            'guard_name' => [
+                'nullable', 
+                'string', 
+                'max:50'
+            ],
+            'permissions' => [
+                'nullable', 
+                'array'
+            ],
+            'permissions.*' => [
+                'exists:permissions,name'
+            ],
+        ], [
+            'name.required' => 'اسم الدور مطلوب.',
+            'name.unique' => 'هذا الاسم مستخدم بالفعل.',
+            'permissions.*.exists' => 'الصلاحية المحددة غير موجودة.',
         ]);
 
         $guard = $request->input('guard_name') ?: config('auth.defaults.guard', 'web');
 
         $role = Role::create([
-            'name'       => $request->input('name'),
+            'name' => trim($request->input('name')),
             'guard_name' => $guard,
         ]);
 
-        $perms = $request->input('permissions', []);
-        if (!empty($perms)) {
-            $role->syncPermissions($perms);
+        if ($request->has('permissions') && is_array($request->permissions)) {
+            $role->syncPermissions($request->permissions);
         }
 
         return redirect()
             ->route('security.roles.index')
-            ->with('success', __('security.msg_role_created') ?? 'تم إنشاء الدور بنجاح.');
+            ->with('success', 'تم إنشاء الدور بنجاح.');
     }
 
     /**
@@ -77,10 +97,16 @@ class securityrolecontroller extends Controller
      */
     public function edit($id)
     {
-        $role        = Role::with('permissions')->findOrFail($id);
+        $role = Role::with('permissions')->findOrFail($id);
         $permissions = Permission::orderBy('name')->get();
+        
+        // تجميع الصلاحيات حسب المجموعة
+        $permissionsGrouped = $this->groupPermissionsByModule($permissions);
+        
+        // جلب الصلاحيات المرتبطة بالدور
+        $rolePermissions = $role->permissions->pluck('name')->toArray();
 
-        return view('security.roles.edit', compact('role', 'permissions'));
+        return view('security.roles.edit', compact('role', 'permissions', 'permissionsGrouped', 'rolePermissions'));
     }
 
     /**
@@ -91,20 +117,39 @@ class securityrolecontroller extends Controller
         $role = Role::with('permissions')->findOrFail($id);
 
         $request->validate([
-            'name'        => ['required', 'string', 'max:255', 'unique:roles,name,' . $role->id],
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['exists:permissions,name'],
+            'name' => [
+                'required', 
+                'string', 
+                'max:255',
+                Rule::unique('roles', 'name')->ignore($role->id),
+            ],
+            'permissions' => [
+                'nullable', 
+                'array'
+            ],
+            'permissions.*' => [
+                'exists:permissions,name'
+            ],
+        ], [
+            'name.required' => 'اسم الدور مطلوب.',
+            'name.unique' => 'هذا الاسم مستخدم بالفعل.',
+            'permissions.*.exists' => 'الصلاحية المحددة غير موجودة.',
         ]);
 
-        $role->name = $request->input('name');
-        $role->save();
+        $role->update([
+            'name' => trim($request->input('name')),
+        ]);
 
-        $perms = $request->input('permissions', []);
-        $role->syncPermissions($perms);
+        if ($request->has('permissions') && is_array($request->permissions)) {
+            $role->syncPermissions($request->permissions);
+        } else {
+            // إذا لم يتم اختيار أي صلاحيات، نقوم بإزالة كل الصلاحيات
+            $role->syncPermissions([]);
+        }
 
         return redirect()
             ->route('security.roles.index')
-            ->with('success', __('security.msg_role_updated') ?? 'تم تحديث الدور بنجاح.');
+            ->with('success', 'تم تحديث الدور بنجاح.');
     }
 
     /**
@@ -114,11 +159,19 @@ class securityrolecontroller extends Controller
     {
         $role = Role::withCount('users')->findOrFail($id);
 
-        // منع حذف دور له مستخدمين (اختياري)
+        // منع حذف الأدوار الأساسية
+        $protectedRoles = ['admin', 'super_admin'];
+        if (in_array($role->name, $protectedRoles)) {
+            return redirect()
+                ->route('security.roles.index')
+                ->with('error', 'لا يمكن حذف دور أساسي للنظام.');
+        }
+
+        // منع حذف دور له مستخدمين
         if ($role->users_count > 0) {
             return redirect()
                 ->route('security.roles.index')
-                ->with('error', __('security.msg_cannot_delete_role_with_users') ?? 'لا يمكن حذف دور مرتبط بمستخدمين.');
+                ->with('error', 'لا يمكن حذف دور مرتبط بمستخدمين. قم بنقل المستخدمين أولاً.');
         }
 
         $role->syncPermissions([]);
@@ -126,6 +179,30 @@ class securityrolecontroller extends Controller
 
         return redirect()
             ->route('security.roles.index')
-            ->with('success', __('security.msg_role_deleted') ?? 'تم حذف الدور بنجاح.');
+            ->with('success', 'تم حذف الدور بنجاح.');
+    }
+
+    /**
+     * دالة مساعدة لتجميع الصلاحيات حسب الموديول
+     */
+    private function groupPermissionsByModule($permissions)
+    {
+        $grouped = [];
+        
+        foreach ($permissions as $permission) {
+            // استخراج اسم الموديول من اسم الصلاحية (مثل: customers.view → customers)
+            $module = explode('.', $permission->name)[0] ?? 'other';
+            
+            if (!isset($grouped[$module])) {
+                $grouped[$module] = [];
+            }
+            
+            $grouped[$module][] = $permission;
+        }
+        
+        // ترتيب الموديولات
+        ksort($grouped);
+        
+        return $grouped;
     }
 }

@@ -2,11 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\User; // لو مشروعك جديد وفيه App\Models\User عدِّل ال namespace هنا
+use App\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class SecuritySeeder extends Seeder
 {
@@ -20,20 +22,46 @@ class SecuritySeeder extends Seeder
 
         /*
         |--------------------------------------------------------------------------
-        | تعريف الصلاحيات حسب الموديول (متوافقة مع الـ Sidebar)
+        | 1. تعريف الصلاحيات حسب الموديول
         |--------------------------------------------------------------------------
-        |
-        | كل عنصر رئيسي في الـ Sidebar له مجموعة صلاحيات هنا
-        | هتستخدم مثلاً:
-        |   @can('customers.view')   → عرض منيو العملاء
-        |   @can('suppliers.view')  → عرض منيو الموردين
-        |   @can('finance.dashboard.view') → عرض "الخزائن" وهكذا
-        |
         */
+        $permissionsByModule = $this->getPermissionsByModule();
 
-        $permissionsByModule = [
+        /*
+        |--------------------------------------------------------------------------
+        | 2. إنشاء الصلاحيات في الجدول
+        |--------------------------------------------------------------------------
+        */
+        $this->createPermissions($permissionsByModule);
 
-            // 🔐 أمان النظام العام
+        /*
+        |--------------------------------------------------------------------------
+        | 3. تعريف الأدوار (Roles)
+        |--------------------------------------------------------------------------
+        */
+        $roles = $this->createRoles();
+
+        /*
+        |--------------------------------------------------------------------------
+        | 4. ربط الصلاحيات بالأدوار
+        |--------------------------------------------------------------------------
+        */
+        $this->assignPermissionsToRoles($roles);
+
+        /*
+        |--------------------------------------------------------------------------
+        | 5. إنشاء مستخدمين افتراضيين
+        |--------------------------------------------------------------------------
+        */
+        $this->createDefaultUsers($roles);
+    }
+
+    /**
+     * تعريف الصلاحيات حسب الموديول
+     */
+    private function getPermissionsByModule(): array
+    {
+        return [
             'security' => [
                 'security.manage',
                 'security.roles.view',
@@ -43,33 +71,25 @@ class SecuritySeeder extends Seeder
                 'security.users.view',
                 'security.users.manage',
             ],
-
-            // 👤 المستخدمون (لو عندك شاشة مستقلة للمستخدمين)
             'users' => [
                 'users.view',
                 'users.create',
                 'users.edit',
                 'users.delete',
             ],
-
-            // 👥 العملاء
             'customers' => [
                 'customers.view',
                 'customers.create',
                 'customers.edit',
-                'customers.manage', // لتغيير حالة العميل (تفعيل/تعطيل)
+                'customers.manage',
                 'customers.delete',
             ],
-
-            // 🚚 الموردون
             'suppliers' => [
                 'suppliers.view',
                 'suppliers.create',
                 'suppliers.edit',
                 'suppliers.delete',
             ],
-
-            // 📦 إدارة المنتجات
             'products' => [
                 'products.view',
                 'products.create',
@@ -77,15 +97,12 @@ class SecuritySeeder extends Seeder
                 'products.edit',
                 'products.delete',
             ],
-            // 🏷️ التصنيفات
             'categories' => [
                 'categories.view',
                 'categories.create',
                 'categories.edit',
                 'categories.delete',
-            ],  
-
-            // 🧾 POS & مبيعات (إدارة المبيعات)
+            ],
             'pos' => [
                 'pos.reports.dashboard',
                 'pos.sales.view',
@@ -93,10 +110,7 @@ class SecuritySeeder extends Seeder
                 'pos.sales.edit',
                 'pos.sales.manage',
                 'pos.sales.cancel',
-                
             ],
-
-            // 🧾 إدارة المشتريات
             'purchases' => [
                 'purchases.view',
                 'purchases.create',
@@ -104,16 +118,12 @@ class SecuritySeeder extends Seeder
                 'purchases.cancel',
                 'purchases.delete',
             ],
-
-            // 🎟 عروض وكوبونات
             'offers' => [
                 'offers.offers.view',
                 'offers.offers.manage',
                 'offers.coupons.view',
                 'offers.coupons.manage',
             ],
-
-            // 📦 مخزون
             'inventory' => [
                 'inventory.warehouses.view',
                 'inventory.warehouses.manage',
@@ -121,231 +131,285 @@ class SecuritySeeder extends Seeder
                 'inventory.transactions.manage',
                 'inventory.balances.view',
                 'inventory.alerts.view',
-                
             ],
-
-            // 💰 مالية / خزائن (الخزائن)
             'finance' => [
-                // Dashboard الخزائن
                 'finance.dashboard.view',
-
-                // إعدادات الخزائن
                 'finance.settings.view',
                 'finance.settings.manage',
-
-                // الحركات
                 'finance.movements.view',
                 'finance.movements.manage',
-
-                // الأرصدة
                 'finance.balances.view',
                 'finance.balances.manage',
-
-                // استلام/تسليم الخزائن
                 'finance.handovers.view',
                 'finance.handovers.manage',
-
-                // إيصالات الخزائن
                 'finance.receipts.view',
                 'finance.receipts.manage',
             ],
-
-            // 📊 التقارير العامة
             'reports' => [
-                'reports.view',              // صلاحية عامة لعرض منيو التقارير
-                'reports.sales.view',        // تقارير المبيعات
-                'reports.purchases.view',    // تقارير المشتريات
-                'reports.inventory.view',    // تقارير المخزون
-                'reports.finance.view',      // تقارير الخزائن / البنوك
+                'reports.view',
+                'reports.sales.view',
+                'reports.purchases.view',
+                'reports.inventory.view',
+                'reports.finance.view',
             ],
-
-            // ⚙️ الإعدادات العامة للنظام
             'settings' => [
                 'settings.view',
                 'settings.manage',
             ],
         ];
+    }
 
-        /*
-        |--------------------------------------------------------------------------
-        | إنشاء الصلاحيات في الجدول
-        |--------------------------------------------------------------------------
-        */
-        foreach ($permissionsByModule as $group => $perms) {
-            foreach ($perms as $permName) {
-                Permission::firstOrCreate(
-                    ['name' => $permName, 'guard_name' => 'web']
-                );
+    /**
+     * إنشاء الصلاحيات
+     */
+    private function createPermissions(array $permissionsByModule): void
+    {
+        foreach ($permissionsByModule as $module => $permissions) {
+            foreach ($permissions as $permissionName) {
+                Permission::firstOrCreate([
+                    'name' => $permissionName,
+                    'guard_name' => 'web',
+                ]);
             }
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | تعريف الأدوار (Roles)
-        |--------------------------------------------------------------------------
-        */
+        $this->command->info('✅ تم إنشاء ' . Permission::count() . ' صلاحية.');
+    }
 
-        $adminRole = Role::firstOrCreate([
-            'name'       => 'admin',
-            'guard_name' => 'web',
+    /**
+     * تعريف الأدوار
+     */
+    private function createRoles(): array
+    {
+        $roles = [];
+
+        $roleDefinitions = [
+            'super_admin' => 'مدير النظام - لديه جميع الصلاحيات',
+            'admin' => 'مدير - لديه معظم الصلاحيات',
+            'manager' => 'مدير عام - صلاحيات قراءة فقط',
+            'cashier' => 'كاشير - صلاحيات POS والمبيعات',
+            'inventory_manager' => 'مدير مخزون - صلاحيات المخزون والمنتجات',
+            'finance_manager' => 'مدير مالي - صلاحيات الخزائن والمالية',
+            'accountant' => 'محاسب - صلاحيات مالية محدودة',
+            'sales_representative' => 'مندوب مبيعات - صلاحيات المبيعات والعملاء',
+            'purchasing_officer' => 'مسؤول مشتريات - صلاحيات المشتريات والموردين',
+            'warehouse_keeper' => 'أمين مخزن - صلاحيات المخزون الأساسية',
+        ];
+
+        foreach ($roleDefinitions as $roleName => $description) {
+            $role = Role::firstOrCreate([
+                'name' => $roleName,
+                'guard_name' => 'web',
+            ]);
+
+            $roles[$roleName] = $role;
+        }
+
+        $this->command->info('✅ تم إنشاء ' . count($roles) . ' دور.');
+        return $roles;
+    }
+
+    /**
+     * ربط الصلاحيات بالأدوار
+     */
+    private function assignPermissionsToRoles(array $roles): void
+    {
+        $roles['super_admin']->syncPermissions(Permission::all());
+        $roles['admin']->syncPermissions(Permission::all());
+
+        $roles['manager']->syncPermissions([
+            'pos.reports.dashboard',
+            'pos.sales.view',
+            'customers.view',
+            'suppliers.view',
+            'products.view',
+            'purchases.view',
+            'inventory.warehouses.view',
+            'inventory.balances.view',
+            'inventory.alerts.view',
+            'finance.dashboard.view',
+            'finance.settings.view',
+            'finance.receipts.view',
+            'finance.movements.view',
+            'finance.balances.view',
+            'finance.handovers.view',
+            'offers.offers.view',
+            'offers.coupons.view',
+            'reports.view',
+            'reports.sales.view',
+            'reports.purchases.view',
+            'reports.inventory.view',
+            'reports.finance.view',
+            'security.users.view',
+            'security.roles.view',
         ]);
 
-        $cashierRole = Role::firstOrCreate([
-            'name'       => 'cashier',
-            'guard_name' => 'web',
-        ]);
-
-        $inventoryManagerRole = Role::firstOrCreate([
-            'name'       => 'inventory_manager',
-            'guard_name' => 'web',
-        ]);
-
-        $financeManagerRole = Role::firstOrCreate([
-            'name'       => 'finance_manager',
-            'guard_name' => 'web',
-        ]);
-
-        $managerRole = Role::firstOrCreate([
-            'name'       => 'manager',
-            'guard_name' => 'web',
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | ربط الصلاحيات بالأدوار
-        |--------------------------------------------------------------------------
-        */
-
-        // 🛡 admin → كل الصلاحيات
-        $adminRole->syncPermissions(Permission::all());
-
-        // 💳 cashier → شغل الـ POS (مبيعات) + عملاء/موردين بسيط
-        $cashierRole->syncPermissions([
-            // POS
+        $roles['cashier']->syncPermissions([
             'pos.sales.view',
             'pos.sales.create',
             'pos.sales.edit',
             'pos.sales.cancel',
-
-            // عملاء (فرونت ديسك)
             'customers.view',
             'customers.create',
             'customers.edit',
-
-            // موردون لو محتاج يستعملهم في الفواتير
             'suppliers.view',
         ]);
 
-        // 📦 inventory_manager → صلاحيات المخزون / المنتجات
-        $inventoryManagerRole->syncPermissions([
-            // المنتجات
+        $roles['inventory_manager']->syncPermissions([
             'products.view',
             'products.create',
             'products.edit',
             'products.delete',
-
-            // مخزون
             'inventory.warehouses.view',
             'inventory.warehouses.manage',
             'inventory.transactions.view',
             'inventory.transactions.manage',
             'inventory.balances.view',
             'inventory.alerts.view',
-
-            // تقارير المخزون
             'reports.inventory.view',
         ]);
 
-        // 💰 finance_manager → صلاحيات المالية (الخزائن + تقاريرها)
-        $financeManagerRole->syncPermissions([
-            // Dashboard الخزائن
+        $roles['finance_manager']->syncPermissions([
             'finance.dashboard.view',
-
-            // إعدادات الخزائن
             'finance.settings.view',
             'finance.settings.manage',
-
-            // الحركات
             'finance.movements.view',
             'finance.movements.manage',
-
-            // الأرصدة
             'finance.balances.view',
             'finance.balances.manage',
-
-            // استلام/تسليم الخزائن
             'finance.handovers.view',
             'finance.handovers.manage',
-
-            // إيصالات الخزائن
             'finance.receipts.view',
             'finance.receipts.manage',
-
-            // تقارير مالية
             'reports.finance.view',
         ]);
 
-        // 👔 manager → صلاحيات مشاهدة أغلب الموديولات (قراءة فقط في معظمها)
-        $managerRole->syncPermissions([
-            // Dashboard POS & مبيعات
-            'pos.reports.dashboard',
-            'pos.sales.view',
-
-            // عملاء/موردون
-            'customers.view',
-            'suppliers.view',
-
-            // منتجات
-            'products.view',
-
-            // مشتريات
-            'purchases.view',
-
-            // مخزون (عرض فقط)
-            'inventory.warehouses.view',
-            'inventory.balances.view',
-            'inventory.alerts.view',
-
-            // خزائن (عرض)
+        $roles['accountant']->syncPermissions([
             'finance.dashboard.view',
-            'finance.settings.view',
-            'finance.receipts.view',
             'finance.movements.view',
             'finance.balances.view',
             'finance.handovers.view',
-
-            // عروض وكوبونات
-            'offers.offers.view',
-            'offers.coupons.view',
-
-            // تقارير عامة
-            'reports.view',
-            'reports.sales.view',
-            'reports.purchases.view',
-            'reports.inventory.view',
+            'finance.receipts.view',
             'reports.finance.view',
-
-            // إدارة المستخدمين (قراءة فقط)
-            'security.users.view',
-            'security.roles.view',
+            'reports.view',
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | ربط مستخدم بدور admin
-        |--------------------------------------------------------------------------
-        */
+        $roles['sales_representative']->syncPermissions([
+            'pos.sales.view',
+            'pos.sales.create',
+            'customers.view',
+            'customers.create',
+            'customers.edit',
+            'offers.offers.view',
+            'offers.coupons.view',
+            'reports.sales.view',
+        ]);
 
-        // أول مستخدم في الجدول
-        $firstUser = User::first();
-        if ($firstUser && ! $firstUser->hasRole('admin')) {
-            $firstUser->assignRole('admin');
+        $roles['purchasing_officer']->syncPermissions([
+            'purchases.view',
+            'purchases.create',
+            'purchases.edit',
+            'suppliers.view',
+            'suppliers.create',
+            'suppliers.edit',
+            'products.view',
+            'reports.purchases.view',
+        ]);
+
+        $roles['warehouse_keeper']->syncPermissions([
+            'products.view',
+            'inventory.warehouses.view',
+            'inventory.transactions.view',
+            'inventory.transactions.manage',
+            'inventory.balances.view',
+            'inventory.alerts.view',
+        ]);
+
+        $this->command->info('✅ تم ربط الصلاحيات بالأدوار.');
+    }
+
+    /**
+     * إنشاء مستخدمين افتراضيين
+     */
+    private function createDefaultUsers(array $roles): void
+    {
+        // تعريف المستخدمين مع roles_name
+        $usersData = [
+            [
+                'email' => 'superadmin@admin.com',
+                'name' => 'Super Admin',
+                'role' => 'super_admin',
+                'roles_name' => 'super_admin',
+                'Status' => 'active',
+            ],
+            [
+                'email' => 'admin@admin.com',
+                'name' => 'Admin User',
+                'role' => 'admin',
+                'roles_name' => 'admin',
+                'Status' => 'active',
+            ],
+            [
+                'email' => 'manager@admin.com',
+                'name' => 'Manager User',
+                'role' => 'manager',
+                'roles_name' => 'manager',
+                'Status' => 'active',
+            ],
+            [
+                'email' => 'cashier@admin.com',
+                'name' => 'Cashier User',
+                'role' => 'cashier',
+                'roles_name' => 'cashier',
+                'Status' => 'active',
+            ],
+            [
+                'email' => 'inventory@admin.com',
+                'name' => 'Inventory Manager',
+                'role' => 'inventory_manager',
+                'roles_name' => 'inventory_manager',
+                'Status' => 'active',
+            ],
+            [
+                'email' => 'finance@admin.com',
+                'name' => 'Finance Manager',
+                'role' => 'finance_manager',
+                'roles_name' => 'finance_manager',
+                'Status' => 'active',
+            ],
+        ];
+
+        foreach ($usersData as $userData) {
+            // البحث عن المستخدم
+            $user = User::where('email', $userData['email'])->first();
+
+            if (!$user) {
+                // إنشاء مستخدم جديد
+                $user = User::create([
+                    'name' => $userData['name'],
+                    'email' => $userData['email'],
+                    'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
+                    'remember_token' => Str::random(10),
+                    'roles_name' => $userData['roles_name'],
+                    'Status' => $userData['Status'],
+                ]);
+                
+                $this->command->info("✅ تم إنشاء المستخدم: {$userData['email']}");
+            } else {
+                $this->command->info("ℹ️ المستخدم موجود بالفعل: {$userData['email']}");
+            }
+
+            // تعيين الدور للمستخدم
+            if (!$user->hasRole($userData['role'])) {
+                $user->assignRole($userData['role']);
+                $this->command->info("✅ تم تعيين دور '{$userData['role']}' للمستخدم: {$userData['email']}");
+            }
         }
 
-        // مثال لو عندك مستخدم admin@admin.com
-        $adminUser = User::where('email', 'admin@admin.com')->first();
-        if ($adminUser && ! $adminUser->hasRole('admin')) {
-            $adminUser->assignRole('admin');
-        }
+        $this->command->info('✅ تم إنشاء ' . User::count() . ' مستخدم.');
+        $this->command->info('📝 كلمة المرور الافتراضية لجميع المستخدمين: password');
+        $this->command->info('📧 البريد الإلكتروني: [role]@admin.com');
+        $this->command->info('📋 مثال: admin@admin.com');
     }
 }
