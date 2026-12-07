@@ -1,22 +1,29 @@
+@php($isRtl = app()->getLocale() === 'ar')
 <!DOCTYPE html>
-<html lang="en">
-	<head>
-		<title>P O S</title>
-	    <link rel="icon" href="{{URL::asset('assets/images/logo.png')}}" type="image/x-icon" /> 
-		<!-- Layout config Js -->
-		<script src="{{URL::asset('assets/js/layout.js')}}"></script>
-		<!-- Bootstrap Css -->
-		<link href="{{URL::asset('assets/css/bootstrap.min.css')}}" rel="stylesheet"/>
-		<!-- Icons Css -->
-		<link href="{{URL::asset('assets/css/icons.min.css')}}" rel="stylesheet"/>
-		<!-- App Css-->
-		<link href="{{URL::asset('assets/css/app.min.css')}}" rel="stylesheet"/>  
-		<!-- custom Css-->
-		<link href="{{URL::asset('assets/css/custom.min.css')}}" rel="stylesheet" type="text/css" />
-	</head>
-	
-	<body class="main-body bg-primary-transparent">
-		@yield('content')		
-		@include('layouts.footer-scripts_login')	
-	</body>
+<html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', config('app.name'))</title>
+    <link rel="icon" href="{{ asset('assets/images/logo.png') }}" type="image/png">
+    <script src="{{ asset('assets/js/layout.js') }}"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link href="{{ asset($isRtl ? 'assets/css/bootstrap-rtl.min.css' : 'assets/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet">
+    <link href="{{ asset($isRtl ? 'assets/css/app-rtl.min.css' : 'assets/css/app.min.css') }}" rel="stylesheet">
+    <link href="{{ asset($isRtl ? 'assets/css/custom-rtl.min.css' : 'assets/css/custom.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('assets/css/pospro-theme.css') }}?v={{ filemtime(public_path('assets/css/pospro-theme.css')) }}" rel="stylesheet">
+    @yield('css')
+</head>
+
+<body class="main-body">
+    @yield('content')
+    @include('layouts.footer-scripts_login')
+</body>
+
 </html>

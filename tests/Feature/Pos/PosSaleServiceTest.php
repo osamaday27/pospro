@@ -107,6 +107,23 @@ class PosSaleServiceTest extends TestCase
         $this->assertSame(120.0, $this->stockOf($this->p['product'], $this->wh));
     }
 
+    public function test_component_recomputes_totals_ignoring_tampered_client_values(): void
+    {
+        \Livewire\Livewire::test(\App\Http\Livewire\Pos\Manage::class)
+            ->set('warehouse_id', $this->wh)
+            ->call('addProductToCart', $this->p['product'])
+            ->set('grand', 0)              // قيم يرسلها متصفح متلاعب
+            ->set('subtotal', 0)
+            ->set('coupon_value', 999)
+            ->set('coupon_applied', true)
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $pos = Pos::latest('id')->first();
+        $this->assertEquals(5, (float) $pos->grand_total); // سعر القطعة الافتراضي
+        $this->assertSame(119.0, $this->stockOf($this->p['product'], $this->wh));
+    }
+
     public function test_service_lines_do_not_touch_stock_and_quick_customer_is_created(): void
     {
         $header = $this->header(50);

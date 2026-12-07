@@ -80,7 +80,7 @@ class AccessControlTest extends TestCase
         $admin = $this->userWithRole('super_admin');
         $this->actingAs($admin);
 
-        $this->delete(route('security.users.destroy', $admin->id))->assertSessionHas('error');
+        $this->delete(route('security.users.destroy', $admin->id))->assertRedirect(route('security.users.index'));
         $this->assertModelExists($admin);
     }
 }

@@ -464,6 +464,26 @@ a:hover { color: var(--pp-primary-700); }
 
 #back-to-top { border-radius: 999px; box-shadow: var(--pp-shadow); }
 
+.navbar-brand-box .sidebar-logo {
+    max-height: 56px;
+    max-width: 100%;
+    width: auto;
+    object-fit: contain;
+    padding: var(--pp-space-2) 0;
+}
+
+.topbar-user .avatar-xs {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+}
+
+.dropdown-item.active,
+.dropdown-item:active {
+    background: var(--pp-primary-50);
+    color: var(--pp-primary);
+}
+
 /* =====================================================================
    Responsive
    ===================================================================== */
