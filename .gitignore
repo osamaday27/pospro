@@ -12,3 +12,8 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 
+
+# Generated at runtime (temporary export files, test artifacts)
+/storage/framework/laravel-excel/
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore

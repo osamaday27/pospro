@@ -43,11 +43,8 @@ return new class extends Migration {
             $table->foreign('category_id')->references('id')->on('categories')->onDelete('set null');
             $table->foreign('payment_term_id')->references('id')->on('payment_terms')->onDelete('set null');
 
-            // ربط الشجرة الجغرافية
-            $table->foreign('country_id')->references('id')->on('countries')->onDelete('set null');
-            $table->foreign('governorate_id')->references('id')->on('governorates')->onDelete('set null');
-            $table->foreign('city_id')->references('id')->on('cities')->onDelete('set null');
-            $table->foreign('area_id')->references('id')->on('areas')->onDelete('set null');
+            // روابط الشجرة الجغرافية تُضاف في 2025_10_27_200000_add_location_foreign_keys_to_suppliers
+            // لأن جداول country/governorate/city/area تُنشأ بعد هذا الملف.
         });
 
         // 3. إعادة تفعيل التحقق من العلاقات فوراً بعد نجاح ترحيل وبناء جدول الموردين

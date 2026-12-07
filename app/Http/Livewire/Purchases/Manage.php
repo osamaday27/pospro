@@ -249,7 +249,8 @@ class Manage extends Component
         $this->warehouse_id = $p->warehouse_id;
         $this->supplier_id = $p->supplier_id;
 
-        $notes = is_array($p->notes) ? $p->notes : (json_decode((string) $p->notes, true) ?: []);
+        // notes حقل مترجم (Spatie Translatable) ⇒ نقرأ كل الترجمات
+        $notes = $p->getTranslations('notes');
         $this->notes_ar = $notes['ar'] ?? null;
         $this->notes_en = $notes['en'] ?? null;
 
@@ -551,10 +552,10 @@ class Manage extends Component
         $p->supply_date = $this->delivery_date;
         $p->warehouse_id = (int) $this->warehouse_id;
         $p->supplier_id = (int) $this->supplier_id;
-        $p->notes = json_encode([
+        $p->setTranslations('notes', array_filter([
             'ar' => $this->notes_ar,
             'en' => $this->notes_en,
-        ], JSON_UNESCAPED_UNICODE);
+        ], fn ($v) => $v !== null && $v !== ''));
 
         $p->subtotal = $grand;
         $p->discount = 0;
