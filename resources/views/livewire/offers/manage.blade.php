@@ -21,17 +21,7 @@
     @can('offers.offers.manage')
 
         <style>
-            :root {
-                --accent: #0d6efd;
-                /* primary */
-                --accent-2: #20c997;
-                /* teal */
-                --muted: #6c757d;
-                --chip-bg: #f8f9fa;
-                --card-brd: rgba(0, 0, 0, .06);
-            }
-
-            .page-head {
+.page-head {
                 position: sticky;
                 top: 0;
                 z-index: 15;

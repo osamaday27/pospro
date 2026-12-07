@@ -24,10 +24,7 @@
     @endif
 
     <style>
-        :root{
-            --brand:#1a5490; --border:#e5e7eb; --radius:16px; --shadow:0 1px 3px rgba(0,0,0,.06); --shadow-md:0 12px 30px rgba(26,84,144,.12);
-        }
-        .hero{position:relative; overflow:hidden; border-radius:var(--radius); background:linear-gradient(135deg,#1a5490,#2c6fb8); color:#fff; padding:24px 22px; box-shadow:var(--shadow-md)}
+.hero{position:relative; overflow:hidden; border-radius:var(--radius); background:linear-gradient(135deg,#1a5490,#2c6fb8); color:#fff; padding:24px 22px; box-shadow:var(--shadow-md)}
         .hero .title{font-weight:800}
         .hero .shine{position:absolute; right:-60px; top:-60px; width:320px; height:320px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,255,255,.26), rgba(255,255,255,0)); filter: blur(8px)}
         .stylish-card{border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow)}

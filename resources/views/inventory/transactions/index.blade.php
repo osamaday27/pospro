@@ -6,18 +6,7 @@
 
     {{-- ====== عنوان الصفحة على شكل Hub Panel ====== --}}
     <style>
-        :root {
-            --panel-border: #eef2ff;
-            --panel-shadow: 0 12px 36px rgba(17, 24, 39, .06);
-            --tile-border: #eef2f7;
-            --tile-shadow: 0 10px 26px rgba(16, 24, 40, .06);
-            --tile-hover: 0 14px 40px rgba(16, 24, 39, .10);
-            --accent: #1971ff;
-            --accent-soft-1: #f0f6ff;
-            --accent-soft-2: #e3ecff;
-        }
-
-        .hub-panel {
+.hub-panel {
             background:#fff;
             border:1px solid var(--panel-border);
             border-radius:24px;

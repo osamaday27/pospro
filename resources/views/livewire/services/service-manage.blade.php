@@ -20,14 +20,7 @@
         /* (نفس كود الـ style الذي أرسلته بدون تغيير) */
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap');
 
-        :root {
-            --svc-blue-1: #0d6efd;
-            --svc-blue-2: #1a57c8;
-            --svc-chip-border: rgba(255, 255, 255, .45);
-            --svc-card-brd: rgba(0, 0, 0, .05);
-        }
-
-        .svc-hero {
+.svc-hero {
             border-radius: 1.5rem;
             overflow: hidden;
             border: none;

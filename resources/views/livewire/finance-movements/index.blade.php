@@ -16,11 +16,7 @@
     @endif
 
     <style>
-        :root{
-            --blue1:#0e9ffd; --blue2:#1a6dff; --soft:rgba(0,0,0,.08);
-            --muted:#6c757d; --chip:#f8f9fa;
-        }
-        /* Ribbon */
+/* Ribbon */
         .ribbon{background:linear-gradient(135deg,var(--blue1),var(--blue2)); color:#fff;
             border-radius:1.25rem; padding:.9rem 1rem; margin-bottom:1rem;
             display:flex; align-items:center; justify-content:space-between;

@@ -10,15 +10,7 @@
     @endif
 
     <style>
-        :root {
-            --blue1: #0e9ffd;
-            --blue2: #1a6dff;
-            --chip: #f8f9fa;
-            --soft: rgba(0, 0, 0, .06);
-            --muted: #6c757d
-        }
-
-        .pos-ribbon {
+.pos-ribbon {
             background: linear-gradient(135deg, var(--blue1), var(--blue2));
             border-radius: 1.25rem;
             padding: .9rem 1rem;

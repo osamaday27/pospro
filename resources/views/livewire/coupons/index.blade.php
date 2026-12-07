@@ -15,17 +15,7 @@
             /* 🆕 استدعاء خط حديث للعناوين */
             @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Poppins:wght@600;700;800&display=swap');
 
-            :root {
-                --accent: #0d6efd;
-                /* Bootstrap primary */
-                --accent-2: #20c997;
-                /* teal */
-                --muted: #6c757d;
-                --chip-bg: #f8f9fa;
-                --card-brd: rgba(0, 0, 0, .06);
-            }
-
-            .page-head {
+.page-head {
                 position: sticky;
                 top: 0;
                 z-index: 15;

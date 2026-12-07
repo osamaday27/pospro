@@ -10,22 +10,7 @@
     @php $locale = app()->getLocale() ?: 'ar'; @endphp
 
     <style>
-        :root {
-            --bg: #f7fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e5e7eb;
-            --radius: 16px;
-            --shadow: 0 1px 3px rgba(0, 0, 0, .06);
-            --shadow-md: 0 8px 24px rgba(15, 23, 42, .06);
-            --sky: #0ea5e9;
-            --sky-600: #0284c7;
-            --success: #16a34a;
-            --danger: #ef4444;
-        }
-
-        body { background: var(--bg); color: var(--text); }
+body { background: var(--bg); color: var(--text); }
 
         .page-wrap-wh {
             max-width: 100%;

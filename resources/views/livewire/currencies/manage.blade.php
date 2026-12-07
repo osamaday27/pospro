@@ -25,16 +25,7 @@
 
     {{-- 🎨 نفس تصميم الإعدادات --}}
     <style>
-        :root {
-            --panel-border: #eef2ff;
-            --panel-shadow: 0 12px 36px rgba(17, 24, 39, .06);
-            --accent: #1971ff;
-            --accent-soft-1: #f2f7ff;
-            --accent-soft-2: #e9f1ff;
-            --title-muted: #8a9ab5;
-        }
-
-        .hub-panel {
+.hub-panel {
             background:#fff;
             border:1px solid var(--panel-border);
             border-radius:24px;

@@ -3,18 +3,7 @@
 @endcan
     {{-- ====== CSS خاص بالشاشة ====== --}}
     <style>
-        :root {
-            --pos-blue: #0d8ddf;
-            --pos-blue-dark: #1976d2;
-            --pos-bg: #f5f7fb;
-            --pos-card: #ffffff;
-            --pos-border: #e2e8f0;
-            --pos-muted: #64748b;
-            --radius-lg: 18px;
-            --shadow-lg: 0 14px 30px rgba(15, 23, 42, 0.10);
-        }
-
-        body {
+body {
             background: var(--pos-bg);
         }
 

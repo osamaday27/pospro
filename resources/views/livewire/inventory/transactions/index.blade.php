@@ -16,11 +16,7 @@
     @endif
 
     <style>
-        :root{
-            --brand:#1a5490; --bg:#f7fafc; --card:#ffffff; --muted:#6b7280; --border:#e5e7eb;
-            --radius:16px; --radius-sm:12px; --shadow:0 1px 3px rgba(0,0,0,.06); --shadow-md:0 12px 30px rgba(26,84,144,.12);
-        }
-        /* ===== Hero Header ===== */
+/* ===== Hero Header ===== */
         .hero{
             position:relative; overflow:hidden; border-radius:var(--radius); background:linear-gradient(135deg, #1a5490, #2c6fb8);
             color:#fff; padding:26px 22px; box-shadow:var(--shadow-md);

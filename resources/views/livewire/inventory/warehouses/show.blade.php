@@ -20,12 +20,7 @@
 @endphp
 
 <style>
-    :root{
-        --bg:#f7fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e5e7eb;
-        --radius:16px;--shadow:0 1px 3px rgba(0,0,0,.06);--shadow-md:0 8px 24px rgba(15,23,42,.06);
-        --sky:#0ea5e9;--sky-600:#0284c7;--success:#16a34a;--danger:#ef4444
-    }
-    *{box-sizing:border-box}
+*{box-sizing:border-box}
     .hero{position:relative;border-radius:18px;overflow:hidden;margin:6px 0 12px;border:1px solid var(--border);
           background:radial-gradient(900px 420px at 120% -30%, rgba(255,255,255,.35) 0%, transparent 70%),
                      linear-gradient(135deg, var(--sky) 0%, var(--sky-600) 100%);color:#fff;box-shadow:var(--shadow-md)}

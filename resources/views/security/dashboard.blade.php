@@ -35,21 +35,7 @@
     @endphp
 
     <style>
-        :root {
-            --bg: #f5f7fb;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #6b7280;
-            --border: #e2e8f0;
-            --radius: 18px;
-            --shadow: 0 8px 20px rgba(15, 23, 42, .06);
-            --sky: #1a5490;
-            --sky-soft: #e0efff;
-            --accent: #0ea5e9;
-            --danger-soft: #fee2e2;
-        }
-
-        body { background-color: var(--bg); }
+body { background-color: var(--bg); }
 
         .hero-security {
             position: relative;

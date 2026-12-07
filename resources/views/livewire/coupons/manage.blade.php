@@ -18,14 +18,7 @@
     @can('offers.coupons.manage')
 
         <style>
-            :root{
-                --accent:#0d6efd;      /* primary */
-                --accent-2:#20c997;    /* teal */
-                --muted:#6c757d;
-                --chip-bg:#f8f9fa;
-                --card-brd:rgba(0,0,0,.06);
-            }
-            .page-head{
+.page-head{
                 position:sticky; top:0; z-index:15;
                 background: linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
                 border-radius:1rem; padding:1.25rem 1.25rem; color:#fff;

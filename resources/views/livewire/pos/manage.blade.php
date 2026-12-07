@@ -44,22 +44,7 @@
 
         {{-- ====== CSS ====== --}}
         <style>
-            :root {
-                --bg: #f7fafc;
-                --card: #fff;
-                --text: #0f172a;
-                --muted: #64748b;
-                --border: #e2e8f0;
-                --radius: 12px;
-                --shadow: 0 1px 3px rgba(0, 0, 0, .08);
-                --shadow-md: 0 6px 16px rgba(0, 0, 0, .08);
-                --sky: #0d6efd;
-                --sky-600: #1a5490;
-                --sky-300: #7dd3fc;
-                --accent: #8b5cf6;
-            }
-
-            body {
+body {
                 background: var(--bg);
                 color: var(--text);
             }

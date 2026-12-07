@@ -10,29 +10,7 @@
 
     <style>
         /* ====== Variables & Base ====== */
-        :root {
-            --bg: #f7fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --radius: 12px;
-            --radius-sm: 8px;
-            --shadow: 0 1px 3px rgba(0, 0, 0, .08);
-            --shadow-md: 0 6px 16px rgba(0, 0, 0, .08);
-            --sky: #0ea5e9;
-            --sky-600: #0284c7;
-            --sky-300: #7dd3fc;
-            --accent: #8b5cf6;
-
-            --indigo: #6366f1;
-            --emerald: #10b981;
-            --teal: #14b8a6;
-            --red: #ef4444;
-            --rose: #e11d48;
-        }
-
-        * { box-sizing: border-box }
+* { box-sizing: border-box }
 
         body {
             background: var(--bg);

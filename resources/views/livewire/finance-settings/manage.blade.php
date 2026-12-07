@@ -16,13 +16,7 @@
     @endif
 
     <style>
-        :root{
-            --blue1:#0e9ffd; --blue2:#1a6dff;
-            --soft-border:rgba(0,0,0,.08);
-            --muted:#6c757d; --chip:#f8f9fa;
-        }
-
-        /* Ribbon */
+/* Ribbon */
         .pos-ribbon{
             background:linear-gradient(135deg,var(--blue1),var(--blue2));
             border-radius:1.25rem; padding:.9rem 1rem; color:#fff;

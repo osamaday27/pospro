@@ -16,14 +16,7 @@
     @endif
 
     <style>
-        :root {
-            --blue1: #0e9ffd;
-            --blue2: #1a6dff;
-            --soft-border: rgba(0, 0, 0, .06);
-            --muted: #6c757d;
-            --chip: #f8f9fa;
-        }
-        .pos-ribbon{background:linear-gradient(135deg,var(--blue1),var(--blue2));border-radius:1.25rem;padding:.9rem 1rem;color:#fff;box-shadow:0 6px 18px rgba(26,109,255,.15);display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem}
+.pos-ribbon{background:linear-gradient(135deg,var(--blue1),var(--blue2));border-radius:1.25rem;padding:.9rem 1rem;color:#fff;box-shadow:0 6px 18px rgba(26,109,255,.15);display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:1rem}
         .pos-ribbon .title{font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:.5rem}
         .pill-btn{border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;padding:.45rem .9rem;font-weight:600;backdrop-filter:blur(2px)}
         .pill-btn:hover{background:rgba(255,255,255,.25);color:#fff}

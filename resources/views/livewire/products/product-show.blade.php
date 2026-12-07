@@ -60,14 +60,7 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap');
 
-        :root {
-            --prod-blue-1: #0d6efd;
-            --prod-blue-2: #1a57c8;
-            --prod-chip-border: rgba(255, 255, 255, .45);
-            --prod-card-brd: rgba(0, 0, 0, .05);
-        }
-
-        .prod-hero {
+.prod-hero {
             border-radius: 1.5rem;
             overflow: hidden;
             border: none;

@@ -3,17 +3,7 @@
 
 @section('content')
     <style>
-        :root {
-            --brand: #1a5490;
-            --brand-2: #165fac;
-            --soft: #f7fafc;
-            --card: #fff;
-            --text: #0f172a;
-            --muted: #6b7280;
-            --border: #e6eaee;
-        }
-
-        .hero {
+.hero {
             position: relative;
             overflow: hidden;
             border-radius: 16px;
