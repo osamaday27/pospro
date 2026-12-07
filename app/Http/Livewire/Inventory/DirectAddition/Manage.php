@@ -19,6 +19,12 @@ use App\Services\Inventory\StoreBalanceService;
 
 class Manage extends Component
 {
+    /* ====== قابلة للتخصيص في الشاشات المشتقة (مرتجع / تسوية زيادة) ====== */
+    protected string $movementType = 'direct_addition';
+    protected string $redirectRoute = 'inventory.transaction.directaddition.manage';
+    protected string $successMessage = 'تمت الإضافة المباشرة بنجاح.';
+    public ?string $pageTitle = null;
+
     /* ===================== Header ===================== */
     public string $movement_date;
     public ?int $warehouse_id = null;
@@ -543,14 +549,14 @@ class Manage extends Component
                     'batch_no'    => $r['batch_no'] ?: null,   // NEW أو موجود
                     'expiry_date' => $r['expiry_date'] ?: null,
                     'notes'       => $r['reason'] ?: $this->notes,
-                    'ref'         => $this->manual_ref,
-                    'movement_at' => $this->movement_date,
-                    // movement_type سيُحفظ تلقائيًا كـ direct_addition داخل السيرفس
+                    'reference_no'  => $this->manual_ref,
+                    'movement_at'   => $this->movement_date,
+                    'movement_type' => $this->movementType,
                 ]);
             }
         });
 
-        session()->flash('success', 'تمت الإضافة المباشرة بنجاح.');
-        return redirect()->route('inventory.transaction.directaddition.manage');
+        session()->flash('success', $this->successMessage);
+        return redirect()->route($this->redirectRoute);
     }
 }

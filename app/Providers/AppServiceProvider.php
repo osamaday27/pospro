@@ -30,5 +30,11 @@ class AppServiceProvider extends ServiceProvider
         Livewire::addPersistentMiddleware([
             PermissionMiddleware::class,
         ]);
+
+        // شاشات حركات مخزنية مبنية على الإضافة/الصرف المباشر بنوع حركة مختلف
+        Livewire::component('inventory.return.manage', \App\Http\Livewire\Inventory\Adjustments\StockReturn::class);
+        Livewire::component('inventory.adjustmentplus.manage', \App\Http\Livewire\Inventory\Adjustments\AdjustmentPlus::class);
+        Livewire::component('inventory.adjustmentminus.manage', \App\Http\Livewire\Inventory\Adjustments\AdjustmentMinus::class);
+        Livewire::component('inventory.writeoff.manage', \App\Http\Livewire\Inventory\Adjustments\Writeoff::class);
     }
 }

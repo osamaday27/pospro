@@ -20,6 +20,12 @@ use App\Exceptions\InsufficientStockException;
 
 class Manage extends Component
 {
+    /* ====== قابلة للتخصيص في الشاشات المشتقة (تسوية عجز / إتلاف) ====== */
+    protected string $movementType = 'withdrawal';
+    protected string $redirectRoute = 'inventory.transaction.withdrawal.manage';
+    protected ?string $successMessage = null;
+    public ?string $pageTitle = null;
+
     /* ===================== Header ===================== */
     public string $movement_date;
     public ?int $warehouse_id = null;
@@ -528,7 +534,7 @@ class Manage extends Component
                         'notes' => $r['reason'] ?: $this->notes,
                         'reference_no' => $this->manual_ref,
                         'movement_at' => $this->movement_date,
-                        'movement_type' => 'withdrawal',
+                        'movement_type' => $this->movementType,
                     ]);
                 }
             });
@@ -539,7 +545,7 @@ class Manage extends Component
             return;
         }
 
-        session()->flash('success', __('pos.direct_withdraw.saved'));
-        return redirect()->route('inventory.transaction.withdrawal.manage');
+        session()->flash('success', $this->successMessage ?? __('pos.direct_withdraw.saved'));
+        return redirect()->route($this->redirectRoute);
     }
 }

@@ -56,9 +56,11 @@
 
     <div class="header-brand mb-3">
         <h5 class="mb-0 text-white">
-            <i class="mdi mdi-database-plus me-1"></i> {{ __('pos.direct_add.title') }}
+            <i class="mdi mdi-database-plus me-1"></i> {{ $pageTitle ?: __('pos.direct_add.title') }}
         </h5>
-        <div class="small opacity-75">{{ __('pos.direct_add.subtitle') }}</div>
+        @unless ($pageTitle)
+            <div class="small opacity-75">{{ __('pos.direct_add.subtitle') }}</div>
+        @endunless
     </div>
 
     <div class="card rounded-4 shadow-sm stylish-card">

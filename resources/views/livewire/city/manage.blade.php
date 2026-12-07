@@ -127,8 +127,8 @@
         </div></div>
     </div>
     @if($showModal)<div class="modal-backdrop fade show"></div>@endif
-</div>
-{{-- ✅ SweetAlert2 --}}
+        @endcan
+
     <script>
         function confirmDelete(id) {
             Swal.fire({
@@ -148,6 +148,6 @@
             })
         }
     </script>
-        @can('settings.manage')
+</div>
 
 

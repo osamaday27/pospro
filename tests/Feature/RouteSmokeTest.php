@@ -32,7 +32,12 @@ class RouteSmokeTest extends TestCase
         $this->assertNotEmpty($routes);
 
         $failures = [];
+        $redirector = app('redirect');
         foreach ($routes as $route) {
+            // Livewire يستبدل الـ redirector أثناء الطلب؛ في الاختبار نعيده لأن الحاوية مشتركة بين الطلبات
+            app()->instance('redirect', $redirector);
+            \Livewire\Features\SupportRedirects::$redirectorCacheStack = [];
+
             $status = $this->get('/' . ltrim(str_replace('{locale}', 'ar', $route->uri()), '/'))->getStatusCode();
             if ($status >= 500) {
                 $failures[] = "{$route->getName()} ({$route->uri()}) => {$status}";
