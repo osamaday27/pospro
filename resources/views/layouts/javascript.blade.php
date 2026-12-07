@@ -10,14 +10,17 @@
 <script src="{{ asset('assets/libs/sweetalert2/sweetalert2.all.min.js') }}"></script>
 <script src="{{ asset('assets/js/app.js') }}"></script>
 
+@php
+    // رسائل الجلسة القديمة (add / error_system / warning_system)
+    $legacyFlashes = array_filter([
+        'success' => session('add'),
+        'error' => session('error_system'),
+        'warning' => session('warning_system'),
+    ]);
+@endphp
 <script>
     (function () {
-        // رسائل الجلسة القديمة (add / error_system / warning_system)
-        const flashes = @json(array_filter([
-            'success' => session('add'),
-            'error' => session('error_system'),
-            'warning' => session('warning_system'),
-        ]));
+        const flashes = @json($legacyFlashes);
         Object.entries(flashes).forEach(([type, msg]) => {
             if (window.notif) notif({ msg, type });
         });
