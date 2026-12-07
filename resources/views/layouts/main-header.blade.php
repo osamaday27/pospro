@@ -38,7 +38,7 @@
 
             </div>
 
-            <div class="d-flex align-products-center">
+            <div class="d-flex align-items-center">
 
                 <div class="dropdown d-md-none topbar-head-dropdown header-item">
                     <button type="button"
@@ -111,7 +111,7 @@
                 <div class="dropdown ms-sm-3 header-item topbar-user">
                     <button type="button" class="btn shadow-none" id="page-header-user-dropdown"
                         data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="d-flex align-products-center">
+                        <span class="d-flex align-items-center">
                             <img class="rounded-circle header-profile-user"
                                 src="{{ URL::asset('assets/images/users/avatar-1.jpg') }}" alt="Header Avatar">
                             <span class="text-start ms-xl-2">

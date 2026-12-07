@@ -6,7 +6,7 @@
 
 @section('content')
  <!-- auth-page wrapper -->
- <div class="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-products-center min-vh-100">
+ <div class="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-items-center min-vh-100">
     <div class="bg-overlay"></div>
     <!-- auth-page content -->
     <div class="auth-page-content overflow-hidden pt-lg-5">
