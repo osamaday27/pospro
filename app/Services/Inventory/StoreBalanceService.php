@@ -38,6 +38,35 @@ class StoreBalanceService
     }
 
     /**
+     * تحويل كمية بين مخزنين: كل دفعة تخرج من المصدر تدخل المستلم بنفس رقم الدفعة والصلاحية والتكلفة.
+     *
+     * @throws InsufficientStockException
+     */
+    public function transferStock(array $data, int $toStoreId): void
+    {
+        DB::transaction(function () use ($data, $toStoreId) {
+            $slices = $this->applyWithdrawal($data + [movement_type => StoreMovement::TYPE_TRANSFER], true);
+
+            foreach ($slices as $slice) {
+                $this->applyAddition([
+                    product_id => $data[product_id],
+                    store_id => $toStoreId,
+                    unit_id => $slice[unit_id],          // الوحدة الصغرى ⇒ لا تحويل إضافي
+                    quantity => $slice[quantity],
+                    unit_cost => $slice[unit_cost],
+                    batch_no => $slice[batch_no],
+                    expiry_date => $slice[expiry_date],
+                    movement_type => StoreMovement::TYPE_NORMAL_ADDITION,
+                    notes => $data[notes] ?? null,
+                    reference_type => $data[reference_type] ?? null,
+                    reference_id => $data[reference_id] ?? null,
+                    reference_no => $data[reference_no] ?? ($data[ref] ?? null),
+                ]);
+            }
+        });
+    }
+
+    /**
      * عكس كل الحركات المعتمدة المرتبطة بمستند (مثلاً عند تعديل أو إلغاء فاتورة بيع).
      * كل حركة تُعاد إلى نفس الدفعة (batch) التي خرجت منها، وتُعلَّم الأصلية بأنها reversed.
      */
@@ -171,15 +200,21 @@ class StoreBalanceService
             'user_id' => Auth::id(),
         ])->save();
 
-        $this->recordMovement($data + [
-            'movement_type' => StoreMovement::TYPE_DIRECT_ADDITION,
+        $this->recordMovement([
+            'quantity' => $qtySmallest,
+            'unit_id' => $baseUnitId,
+            'unit_cost' => round($unitCostSmallest, 4),
             'total_cost' => $cost * $qtyInput,
-        ], $before, $after);
+            'movement_type' => $data['movement_type'] ?? StoreMovement::TYPE_DIRECT_ADDITION,
+        ] + $data, $before, $after);
 
         return $balance;
     }
 
-    protected function applyWithdrawal(array $data): ProductStoreBalance
+    /**
+     * @return ProductStoreBalance|array<int,array> أول دفعة، أو تفاصيل الشرائح المسحوبة عند $returnSlices
+     */
+    protected function applyWithdrawal(array $data, bool $returnSlices = false): ProductStoreBalance|array
     {
         $productId = (int) $data['product_id'];
         $storeId = (int) $data['store_id'];
@@ -204,6 +239,7 @@ class StoreBalanceService
         }
 
         $first = $batches->first();
+        $slices = [];
 
         foreach ($batches as $balance) {
             if ($remaining <= 0.0000001) {
@@ -230,13 +266,22 @@ class StoreBalanceService
                 'notes' => $data['notes'] ?? null,
                 'reference_type' => $data['reference_type'] ?? null,
                 'reference_id' => $data['reference_id'] ?? null,
-                'reference_no' => $data['reference_no'] ?? null,
+                'reference_no' => $data['reference_no'] ?? ($data['ref'] ?? null),
+                'movement_at' => $data['movement_at'] ?? null,
             ], $before, $after);
+
+            $slices[] = [
+                unit_id => $balance->base_unit_id,
+                quantity => $take,
+                unit_cost => (float) $balance->average_cost,
+                batch_no => $balance->batch_no,
+                expiry_date => $balance->expiry_date?->toDateString(),
+            ];
 
             $remaining -= $take;
         }
 
-        return $first;
+        return $returnSlices ? $slices : $first;
     }
 
     protected function recordMovement(array $data, float $before, float $after): StoreMovement
@@ -259,13 +304,13 @@ class StoreBalanceService
             'movement_type' => $data['movement_type'],
             'reference_type' => $data['reference_type'] ?? null,
             'reference_id' => $data['reference_id'] ?? null,
-            'reference_no' => $data['reference_no'] ?? null,
+            'reference_no' => $data['reference_no'] ?? ($data['ref'] ?? null),
             'notes' => $data['notes'] ?? null,
             'ip_address' => $request?->ip(),
             'user_agent' => $request ? substr((string) $request->userAgent(), 0, 255) : null,
             'url' => $request ? substr($request->fullUrl(), 0, 255) : null,
             'status' => StoreMovement::STATUS_APPROVED,
-            'movement_at' => now(),
+            'movement_at' => $data['movement_at'] ?? now(),
         ]);
     }
 }

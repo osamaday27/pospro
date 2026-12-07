@@ -16,6 +16,7 @@ use App\models\inventory\productstorebalance as ProductStoreBalance;
 // Services
 use App\Services\Inventory\UnitConversionService;
 use App\Services\Inventory\StoreBalanceService;
+use App\Exceptions\InsufficientStockException;
 
 class Manage extends Component
 {
@@ -537,56 +538,37 @@ class Manage extends Component
     }
 
     /* ===================== Save (via Service) ===================== */
-   public function save()
-{
-    $this->validate();
+    public function save()
+    {
+        $this->hydrate();
+        $this->validate();
 
-    // منع تجاوز المتاح (بالوحدة المختارة)
-    foreach ($this->rows as $idx => $r) {
-        $pid    = (int) ($r['product_id'] ?? 0);
-        $uid    = (int) ($r['unit_id'] ?? 0);
-        $qty    = (float) ($r['qty'] ?? 0);
-        $base   = (float) ($this->rows[$idx]['onhand'] ?? 0); // رصيد صغرى
-        $factor = $uid ? (float) DB::table('product_units')
-            ->where('product_id', $pid)->where('unit_id', $uid)->value('conversion_factor') : 1.0;
-        $factor = $factor > 0 ? $factor : 1.0;
-        $maxByUnit = floor($base / $factor);
-        if ($qty > $maxByUnit) {
-            $this->addError("rows.$idx.qty", 'الكمية المطلوبة أكبر من المتاح.');
+        try {
+            DB::transaction(function () {
+                foreach ($this->rows as $r) {
+                    // الخدمة تتحقق من الرصيد بالوحدة الصغرى وتنقل كل دفعة بنفس الصلاحية والتكلفة
+                    $this->store->transferStock([
+                        'product_id' => (int) $r['product_id'],
+                        'store_id' => (int) $this->from_warehouse_id,
+                        'unit_id' => (int) $r['unit_id'],
+                        'quantity' => (float) $r['qty'],
+                        'batch_no' => $r['batch_select'] ?: null,
+                        'notes' => $r['reason'] ?? null,
+                        'reference_no' => $this->manual_ref,
+                        'movement_at' => $this->movement_date,
+                    ], (int) $this->to_warehouse_id);
+                }
+            });
+        } catch (InsufficientStockException $e) {
+            $idx = collect($this->rows)->search(fn ($r) => (int) ($r['product_id'] ?? 0) === $e->productId);
+            $this->addError('rows.' . ($idx === false ? 0 : $idx) . '.qty', 'الكمية المطلوبة أكبر من المتاح.');
+
+            return null;
         }
+
+        session()->flash('success', 'تم التحويل بين المخازن بنجاح.');
+
+        return redirect()->route('inventory.transaction.transfer.manage');
     }
-    if ($this->getErrorBag()->isNotEmpty()) return;
-
-    DB::transaction(function () {
-        foreach ($this->rows as $r) {
-            $payload = [
-                'product_id'   => (int) $r['product_id'],
-                'unit_id'      => (int) $r['unit_id'],
-                'quantity'     => (float) $r['qty'],        // قيمة إدخال المستخدم
-                'batch_no'     => $r['batch_select'] ?: null,
-                'expiry_date'  => $r['expiry_date'] ?? null,
-                'notes'        => $r['reason'] ?? null,
-                'ref'          => $this->manual_ref,
-                'movement_at'  => $this->movement_date,
-                // supplier_id غير مطلوب في التحويل عادة
-            ];
-
-            // 1) خصم من مخزن المصدر كـ withdrawal
-            $this->store->withdrawStock($payload + [
-                'store_id'      => (int) $this->from_warehouse_id,
-                'movement_type' => 'withdrawal',        // ✅ قيمة مسموحة
-            ]);
-
-            // 2) إضافة إلى مخزن المستلم كـ normal_addition
-            $this->store->addStock($payload + [
-                'store_id'      => (int) $this->to_warehouse_id,
-                'movement_type' => 'normal_addition',   // ✅ قيمة مسموحة
-            ]);
-        }
-    });
-
-    session()->flash('success', 'تم التحويل بين المخازن بنجاح.');
-    return redirect()->route('inventory.transaction.transfer.manage');
-}
 
 }
