@@ -80,6 +80,7 @@ class Show extends Component
 
     public function toggleStatus(): void
     {
+        abort_unless(auth()->user()?->can('customers.edit'), 403);
         $this->row->status = $this->row->status === 'active' ? 'inactive' : 'active';
         $this->row->save();
         session()->flash('success', __('pos.status_changed'));
@@ -88,6 +89,7 @@ class Show extends Component
 
     public function delete()
     {
+        abort_unless(auth()->user()?->can('customers.delete'), 403);
         $this->row->delete();
         session()->flash('success', __('pos.deleted_ok'));
         return redirect()->route('customers.index');

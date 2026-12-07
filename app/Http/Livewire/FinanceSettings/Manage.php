@@ -186,75 +186,77 @@ class Manage extends Component
 
     public function save()
     {
-        $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->validate();
 
-        $payload = [
-            'name'                   => $this->name,
-            'cashbox_type'           => $this->cashbox_type,
-            'currency_id'            => $this->currency_id,
-            'is_available'           => (bool) $this->is_available,
-            'allow_negative_stock'   => (bool) $this->allow_negative_stock,
-            'return_window_days'     => (int) $this->return_window_days,
-            'require_return_approval'=> (bool) $this->require_return_approval,
-            'approval_over_amount'   => $this->approval_over_amount,
-            'receipt_prefix'         => $this->receipt_prefix,
-            'next_return_number'     => (int) $this->next_return_number,
-            'notes'                  => $this->notes,
-            'updated_by'             => Auth::id(),
-        ];
+            $payload = [
+                'name'                   => $this->name,
+                'cashbox_type'           => $this->cashbox_type,
+                'currency_id'            => $this->currency_id,
+                'is_available'           => (bool) $this->is_available,
+                'allow_negative_stock'   => (bool) $this->allow_negative_stock,
+                'return_window_days'     => (int) $this->return_window_days,
+                'require_return_approval'=> (bool) $this->require_return_approval,
+                'approval_over_amount'   => $this->approval_over_amount,
+                'receipt_prefix'         => $this->receipt_prefix,
+                'next_return_number'     => (int) $this->next_return_number,
+                'notes'                  => $this->notes,
+                'updated_by'             => Auth::id(),
+            ];
 
-        if ($this->settings_id) {
-            $row = Settings::findOrFail($this->settings_id);
-            $row->update($payload);
-        } else {
-            $payload['created_by'] = Auth::id();
-            $row = Settings::create($payload);
-            $this->settings_id = $row->id;
-        }
-
-        // مزامنة حدود المستخدمين
-        $existing = UserLimit::where('finance_settings_id', $this->settings_id)->get()->keyBy('id');
-
-        foreach ($this->userLimits as $item) {
-            $isBlank = empty($item['user_id'])
-                && empty($item['daily_count_limit'])
-                && empty($item['daily_amount_limit']);
-
-            if ($isBlank) {
-                if (!empty($item['id']) && $existing->has($item['id'])) {
-                    $existing[$item['id']]->delete();
-                    $existing->forget($item['id']);
-                }
-                continue;
-            }
-
-            if (!empty($item['id']) && $existing->has($item['id'])) {
-                $existing[$item['id']]->update([
-                    'user_id'             => $item['user_id'],
-                    'daily_count_limit'   => $item['daily_count_limit'],
-                    'daily_amount_limit'  => $item['daily_amount_limit'],
-                    'require_supervisor'  => (bool) ($item['require_supervisor'] ?? false),
-                    'active'              => (bool) ($item['active'] ?? true),
-                ]);
-                $existing->forget($item['id']);
+            if ($this->settings_id) {
+                $row = Settings::findOrFail($this->settings_id);
+                $row->update($payload);
             } else {
-                UserLimit::create([
-                    'finance_settings_id' => $this->settings_id,
-                    'user_id'             => $item['user_id'],
-                    'daily_count_limit'   => $item['daily_count_limit'],
-                    'daily_amount_limit'  => $item['daily_amount_limit'],
-                    'require_supervisor'  => (bool) ($item['require_supervisor'] ?? false),
-                    'active'              => (bool) ($item['active'] ?? true),
-                ]);
+                $payload['created_by'] = Auth::id();
+                $row = Settings::create($payload);
+                $this->settings_id = $row->id;
             }
-        }
 
-        foreach ($existing as $left) {
-            $left->delete();
-        }
+            // مزامنة حدود المستخدمين
+            $existing = UserLimit::where('finance_settings_id', $this->settings_id)->get()->keyBy('id');
 
-        session()->flash('success', __('pos.msg_saved_finset'));
-        return redirect()->route('finance_settings.index');
+            foreach ($this->userLimits as $item) {
+                $isBlank = empty($item['user_id'])
+                    && empty($item['daily_count_limit'])
+                    && empty($item['daily_amount_limit']);
+
+                if ($isBlank) {
+                    if (!empty($item['id']) && $existing->has($item['id'])) {
+                        $existing[$item['id']]->delete();
+                        $existing->forget($item['id']);
+                    }
+                    continue;
+                }
+
+                if (!empty($item['id']) && $existing->has($item['id'])) {
+                    $existing[$item['id']]->update([
+                        'user_id'             => $item['user_id'],
+                        'daily_count_limit'   => $item['daily_count_limit'],
+                        'daily_amount_limit'  => $item['daily_amount_limit'],
+                        'require_supervisor'  => (bool) ($item['require_supervisor'] ?? false),
+                        'active'              => (bool) ($item['active'] ?? true),
+                    ]);
+                    $existing->forget($item['id']);
+                } else {
+                    UserLimit::create([
+                        'finance_settings_id' => $this->settings_id,
+                        'user_id'             => $item['user_id'],
+                        'daily_count_limit'   => $item['daily_count_limit'],
+                        'daily_amount_limit'  => $item['daily_amount_limit'],
+                        'require_supervisor'  => (bool) ($item['require_supervisor'] ?? false),
+                        'active'              => (bool) ($item['active'] ?? true),
+                    ]);
+                }
+            }
+
+            foreach ($existing as $left) {
+                $left->delete();
+            }
+
+            session()->flash('success', __('pos.msg_saved_finset'));
+            return redirect()->route('finance_settings.index');
+        });
     }
 
     public function render()

@@ -10,10 +10,13 @@ use Illuminate\Support\Carbon;
 use App\models\pos\Pos as Pos;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\customer\customer as Customer;
+use App\Services\Pos\PosSaleService;
 
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     // 🔔 اسمع حدث الحذف القادم من SweetAlert
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -117,19 +120,16 @@ class Index extends Component
         $this->resetPage();
     }
 
-    // 🔥 الحذف (يسمع للـ deleteConfirmed)
-    public function delete(int $id): void
+    /** إلغاء الفاتورة (يعيد المخزون ويبطل الحركة المالية) ثم حذفها حذفاً ناعماً */
+    public function delete(int $id, PosSaleService $sales): void
     {
-        $pos = Pos::with('lines')->find($id);
-        if ($pos) {
-            // لو مش عامل cascade في DB
-            if (method_exists($pos, 'lines')) {
-                $pos->lines()->delete();
-            }
-            $pos->delete();
+        abort_unless(auth()->user()->can('pos.sales.cancel'), 403);
 
+        if (Pos::whereKey($id)->exists()) {
+            $sales->cancel($id)->delete();
             session()->flash('success', __('pos.deleted_ok'));
         }
+
         $this->resetPage();
     }
 
@@ -153,11 +153,19 @@ class Index extends Component
     }
     
 
+    private const SORTABLE = ['pos_date', 'pos_no', 'grand_total', 'status', 'id'];
+
     public function render()
     {
+        // القيم تأتي من رابط الصفحة ⇒ نقيّدها بقائمة مسموحة
+        $sortBy = in_array($this->sortBy, self::SORTABLE, true) ? $this->sortBy : 'pos_date';
+        $sortDir = $this->sortDir === 'asc' ? 'asc' : 'desc';
+        $perPage = in_array((int) $this->perPage, [10, 25, 50, 100], true) ? (int) $this->perPage : 10;
+
         $rows = $this->baseQuery()
-            ->orderBy($this->sortBy, $this->sortDir)
-            ->paginate($this->perPage);
+            ->orderBy($sortBy, $sortDir)
+            ->orderByDesc('id')
+            ->paginate($perPage);
 
         return view('livewire.pos.index', [
             'rows'       => $rows,

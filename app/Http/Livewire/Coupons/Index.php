@@ -9,6 +9,8 @@ use App\models\offers\coupons as Coupon;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners       = ['deleteConfirmed' => 'delete'];
@@ -47,6 +49,7 @@ class Index extends Component
      */
     public function delete($id = null)
     {
+        abort_unless(auth()->user()?->can('offers.coupons.manage'), 403);
         $id = $id ?? $this->toDeleteId;
 
         if (!$id) {
@@ -65,6 +68,7 @@ class Index extends Component
      */
     public function toggleStatus($id)
     {
+        abort_unless(auth()->user()?->can('offers.coupons.manage'), 403);
         $coupon = Coupon::findOrFail($id);
 
         if ($coupon->status === 'active') {

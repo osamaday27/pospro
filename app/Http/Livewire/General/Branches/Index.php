@@ -9,6 +9,8 @@ use App\models\general\branch;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     public $search = '';
     public $status = ''; // '' الكل، 1 فعّال، 0 غير فعّال

@@ -229,38 +229,40 @@ class Manage extends Component
 
     public function save()
     {
-        $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->validate();
 
-        // هنحفظ على عمود واحد بس: finance_settings_id
-        $cashboxId = $this->to_finance_settings_id ?: $this->from_finance_settings_id;
+            // هنحفظ على عمود واحد بس: finance_settings_id
+            $cashboxId = $this->to_finance_settings_id ?: $this->from_finance_settings_id;
 
-        // payload أبيض بالكامل - نفس أعمدة جدول finance_handovers عندك
-        $payload = [
-            'finance_settings_id' => $cashboxId,
-            'handover_date' => $this->handover_date ? \Carbon\Carbon::parse($this->handover_date)->startOfDay() : null,
-            'doc_no' => $this->doc_no,
-            'amount_expected' => $this->amount_expected ?: 0,
-            'amount_counted' => $this->amount_counted ?: 0,
-            'difference' => $this->difference,   // خاصية محسوبة
-            'status' => $this->status,
-            'notes' => $this->notes,
-            'delivered_by' => $this->delivered_by, // موجودة في الجدول
-            'received_by' => $this->received_by,  // موجودة في الجدول
-            'updated_by' => \Illuminate\Support\Facades\Auth::id(),
-        ];
+            // payload أبيض بالكامل - نفس أعمدة جدول finance_handovers عندك
+            $payload = [
+                'finance_settings_id' => $cashboxId,
+                'handover_date' => $this->handover_date ? \Carbon\Carbon::parse($this->handover_date)->startOfDay() : null,
+                'doc_no' => $this->doc_no,
+                'amount_expected' => $this->amount_expected ?: 0,
+                'amount_counted' => $this->amount_counted ?: 0,
+                'difference' => $this->difference,   // خاصية محسوبة
+                'status' => $this->status,
+                'notes' => $this->notes,
+                'delivered_by' => $this->delivered_by, // موجودة في الجدول
+                'received_by' => $this->received_by,  // موجودة في الجدول
+                'updated_by' => \Illuminate\Support\Facades\Auth::id(),
+            ];
 
-        // لو تعديل ولا إنشاء؟
-        if ($this->handover_id) {
-            \App\models\finance\finance_handover::whereKey($this->handover_id)->update($payload);
-        } else {
-            $payload['created_by'] = \Illuminate\Support\Facades\Auth::id();
-            $row = \App\models\finance\finance_handover::create($payload);
-            $this->handover_id = $row->id;
-        }
+            // لو تعديل ولا إنشاء؟
+            if ($this->handover_id) {
+                \App\models\finance\finance_handover::whereKey($this->handover_id)->update($payload);
+            } else {
+                $payload['created_by'] = \Illuminate\Support\Facades\Auth::id();
+                $row = \App\models\finance\finance_handover::create($payload);
+                $this->handover_id = $row->id;
+            }
 
-        session()->flash('success', __('pos.msg_saved') ?? 'تم الحفظ بنجاح.');
+            session()->flash('success', __('pos.msg_saved') ?? 'تم الحفظ بنجاح.');
 
-        return redirect()->route('finance.handovers');
+            return redirect()->route('finance.handovers');
+        });
     }
 
     public function render()

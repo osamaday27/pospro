@@ -109,33 +109,35 @@ class Manage extends Component
 
     public function save()
     {
-        $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->validate();
 
-        $payload = [
-            'finance_settings_id' => $this->finance_settings_id,
-            'movement_date'       => $this->movement_date,
-            'direction'           => $this->direction,
-            'amount'              => $this->amount,
-            'currency_id'         => $this->currency_id,
-            'method'              => $this->method,
-            'doc_no'              => $this->doc_no,
-            'reference'           => $this->reference,
-            'status'              => $this->status,
-            'notes'               => $this->notes,
-            'updated_by'          => Auth::id(),
-        ];
+            $payload = [
+                'finance_settings_id' => $this->finance_settings_id,
+                'movement_date'       => $this->movement_date,
+                'direction'           => $this->direction,
+                'amount'              => $this->amount,
+                'currency_id'         => $this->currency_id,
+                'method'              => $this->method,
+                'doc_no'              => $this->doc_no,
+                'reference'           => $this->reference,
+                'status'              => $this->status,
+                'notes'               => $this->notes,
+                'updated_by'          => Auth::id(),
+            ];
 
-        if ($this->movement_id) {
-            $row = Movement::findOrFail($this->movement_id);
-            $row->update($payload);
-        } else {
-            $payload['created_by'] = Auth::id();
-            $row = Movement::create($payload);
-            $this->movement_id = $row->id;
-        }
+            if ($this->movement_id) {
+                $row = Movement::findOrFail($this->movement_id);
+                $row->update($payload);
+            } else {
+                $payload['created_by'] = Auth::id();
+                $row = Movement::create($payload);
+                $this->movement_id = $row->id;
+            }
 
-        session()->flash('success', __('pos.msg_updated_success'));
-        return redirect()->route('finance.movements');
+            session()->flash('success', __('pos.msg_updated_success'));
+            return redirect()->route('finance.movements');
+        });
     }
 
     public function render()

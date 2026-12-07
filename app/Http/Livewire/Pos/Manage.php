@@ -2,9 +2,9 @@
 
 namespace App\Http\Livewire\Pos;
 
+use App\Exceptions\InsufficientStockException;
 use App\models\currencies\currencies as Currency;
 use App\models\customer\customer as Customer;
-use App\models\finance\finance_movement as FinanceMovement;
 use App\models\finance\finance_settings as FinanceSettings;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\offers\coupons as Coupon;
@@ -14,7 +14,7 @@ use App\models\pos\PosLine;
 use App\models\product\category as Category;
 use App\models\product\product as Product;
 use App\models\service as Service;
-use App\models\unit\unit;
+use App\Services\Pos\PosSaleService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -60,6 +60,11 @@ class Manage extends Component
     public float $coupon_value = 0.0;
 
     public bool $coupon_applied = false;
+
+    public $coupon_id = null;
+
+    /** كاش داخلي لوحدات الأصناف (غير public ⇒ لا يُرسل للمتصفح) */
+    protected array $unitOptionsCache = [];
 
     public string $coupon_note = '';
 
@@ -219,7 +224,7 @@ class Manage extends Component
             if ($pos) {
                 $this->warehouse_id = (int) ($pos->warehouse_id ?? 0) ?: null;
                 $this->customer_id = (int) ($pos->customer_id ?? 0) ?: null;
-                $this->pos_date = (string) $pos->pos_date;
+                $this->pos_date = $pos->pos_date?->toDateString() ?? Carbon::today()->toDateString();
                 $this->notes_ar = (string) ($pos->notes ?? '');
                 $this->discount = (float) $pos->discount;
                 $this->tax = (float) $pos->tax;
@@ -289,12 +294,12 @@ class Manage extends Component
                     $units = $this->loadUnitOptions($p);
                     $unitKey = $units['defaultUnitId'];
 
-                    if (! empty($line->uom_text)) {
-                        foreach ($units['map'] as $k => $info) {
-                            if (trim((string) $info['uom']) === trim((string) $line->uom_text)) {
-                                $unitKey = $k;
-                                break;
-                            }
+                    foreach ($units['map'] as $k => $info) {
+                        $sameUnit = $line->unit_id && (int) $info['unit_id'] === (int) $line->unit_id;
+                        $sameText = ! $line->unit_id && trim((string) $info['uom']) === trim((string) $line->uom_text);
+                        if ($sameUnit || $sameText) {
+                            $unitKey = $k;
+                            break;
                         }
                     }
 
@@ -649,26 +654,27 @@ class Manage extends Component
         return asset('attachments/'.ltrim($p->image_path, '/'));
     }
 
+    /** وحدات الصنف (صغرى/وسطى/كبرى) بأسعار البيع — استعلام واحد ومخزّن لكل طلب */
     private function loadUnitOptions(Product $product): array
     {
+        if (isset($this->unitOptionsCache[$product->id])) {
+            return $this->unitOptionsCache[$product->id];
+        }
+
         $options = [];
         $map = [];
         $default = null;
 
-        $pus = DB::table('product_units')
-            ->where('product_id', $product->id)
-            ->orderByRaw("FIELD(level,'small','medium','large')")
-            ->get();
+        $pus = DB::table('product_units as pu')
+            ->leftJoin('unit as u', 'u.id', '=', 'pu.unit_id')
+            ->where('pu.product_id', $product->id)
+            ->whereNull('pu.deleted_at')
+            ->orderByRaw("FIELD(pu.level,'small','medium','large')")
+            ->get(['pu.level', 'pu.unit_id', 'pu.sale_price', 'pu.is_default', 'u.name as unit_name']);
 
         foreach ($pus as $pu) {
-            $unitName = null;
-            if ($pu->unit_id) {
-                $unit = Unit::find($pu->unit_id);
-                if ($unit) {
-                    $unitName = $this->jsonName($unit->name ?? '');
-                }
-            }
-            if (! $unitName) {
+            $unitName = $this->jsonName($pu->unit_name ?? '');
+            if ($unitName === '') {
                 $unitName = ucfirst((string) $pu->level);
             }
 
@@ -684,7 +690,6 @@ class Manage extends Component
                 'price' => (float) ($pu->sale_price ?? 0),
                 'uom' => $unitName,
                 'unit_id' => (int) ($pu->unit_id ?? 0),
-                'factor' => (float) ($pu->conversion_rate ?? 1),
             ];
 
             if (! $default && ! empty($pu->is_default)) {
@@ -699,11 +704,11 @@ class Manage extends Component
         if (empty($options)) {
             $unitName = __('pos.unit');
             $options = ['base' => $unitName];
-            $map = ['base' => ['price' => 0.0, 'uom' => $unitName, 'unit_id' => null, 'factor' => 1]];
+            $map = ['base' => ['price' => 0.0, 'uom' => $unitName, 'unit_id' => null]];
             $default = 'base';
         }
 
-        return ['options' => $options, 'map' => $map, 'defaultUnitId' => $default];
+        return $this->unitOptionsCache[$product->id] = ['options' => $options, 'map' => $map, 'defaultUnitId' => $default];
     }
 
     public function selectCategory($categoryId): void
@@ -889,26 +894,32 @@ class Manage extends Component
             'service_price' => 'required|numeric|min:0',
         ]);
 
-        // منع تكرار السيريال داخل نفس الفاتورة
-        foreach ($this->rows as $r) {
-            if (($r['type'] ?? 'product') === 'service' && ($r['serial'] ?? '') === $this->service_serial) {
-                $this->addError('service_serial', __('pos.service_serial_used_in_invoice') ?? 'تم استخدام هذا السيريال بالفعل في هذه الفاتورة.');
+        $serial = trim($this->service_serial);
+        $this->service_serial = $serial;
+
+        // التحقق من تكرار السيريال فقط لو تم إدخاله (الخدمات بدون سيريال مسموح تكرارها)
+        if ($serial !== '') {
+            foreach ($this->rows as $r) {
+                if (($r['type'] ?? 'product') === 'service' && ($r['serial'] ?? '') === $serial) {
+                    $this->addError('service_serial', 'تم استخدام هذا السيريال بالفعل في هذه الفاتورة.');
+
+                    return;
+                }
+            }
+
+            // في فواتير سابقة غير ملغاة (عدا الفاتورة الجاري تعديلها)
+            $tag = '%serial:' . addcslashes($serial, '%_\\') . ';%';
+            $exists = PosLine::query()
+                ->where('notes', 'like', $tag)
+                ->when($this->pos_id, fn ($q) => $q->where('pos_id', '!=', $this->pos_id))
+                ->whereHas('pos', fn ($q) => $q->where('status', '!=', Pos::STATUS_CANCELLED))
+                ->exists();
+
+            if ($exists) {
+                $this->addError('service_serial', 'تم استخدام هذا السيريال من قبل ولا يمكن استخدامه مرة أخرى.');
 
                 return;
             }
-        }
-
-        // منع تكرار السيريال في فواتير سابقة (باستخدام notes)
-        $tag = 'serial:'.$this->service_serial.';';
-        $exists = PosLine::query()
-            ->whereNotNull('notes')
-            ->where('notes', 'like', '%'.$tag.'%')
-            ->exists();
-
-        if ($exists) {
-            $this->addError('service_serial', __('pos.service_serial_used_before') ?? 'تم استخدام هذا السيريال من قبل ولا يمكن استخدامه مرة أخرى.');
-
-            return;
         }
 
         $srv = $this->services->firstWhere('id', (int) $this->service_id);
@@ -1037,6 +1048,7 @@ class Manage extends Component
     {
         $this->rows = [];
         $this->coupon_applied = false;
+        $this->coupon_id = null;
         $this->coupon_value = 0.0;
         $this->coupon_note = '';
         $this->coupon_error = '';
@@ -1099,6 +1111,7 @@ class Manage extends Component
         $this->coupon_applied = false;
         $this->coupon_value = 0;
         $this->coupon_note = '';
+        $this->coupon_id = null;
 
         $code = trim($this->coupon_code);
         if ($code === '') {
@@ -1140,6 +1153,7 @@ class Manage extends Component
 
         $this->coupon_value = min($value, $this->subtotal);
         $this->coupon_applied = $this->coupon_value > 0;
+        $this->coupon_id = $this->coupon_applied ? (int) $coupon->id : null;
         $this->coupon_note = $this->jsonName($coupon->name ?? '') ?: $coupon->code;
 
         $this->recomputeTotals();
@@ -1228,82 +1242,6 @@ class Manage extends Component
         $this->recomputeTotals();
     }
 
-    /* ============== خصم المخزون من product_store_balances ============== */
-
-    private function deductStockForCurrentRows(): void
-    {
-        $wid = (int) ($this->warehouse_id ?? 0);
-        if ($wid <= 0) {
-            return;
-        }
-
-        foreach ($this->rows as $r) {
-            if (($r['type'] ?? 'product') === 'service') {
-                // الخدمات لا تخصم من المخزون
-                continue;
-            }
-
-            $productId = (int) ($r['product_id'] ?? 0);
-            $qty = (float) ($r['qty'] ?? 0);
-
-            if ($productId <= 0 || $qty <= 0) {
-                continue;
-            }
-
-            $product = collect($this->products)->firstWhere('id', $productId) ?? Product::find($productId);
-            if (! $product) {
-                continue;
-            }
-
-            $units = $this->loadUnitOptions($product);
-            $unitId = $r['unit_id'] ?? $units['defaultUnitId'];
-            if (! isset($units['map'][$unitId])) {
-                $unitId = $units['defaultUnitId'];
-            }
-
-            $factor = (float) ($units['map'][$unitId]['factor'] ?? 1);
-            $needBase = $qty * $factor;
-            $remaining = $needBase;
-
-            $batches = DB::table('product_store_balances')
-                ->where('store_id', $wid)
-                ->where('product_id', $productId)
-                ->where('status', 'active')
-                ->orderBy('expiry_date')
-                ->orderBy('id')
-                ->lockForUpdate()
-                ->get();
-
-            foreach ($batches as $batch) {
-                if ($remaining <= 0) {
-                    break;
-                }
-
-                $batchQty = (float) $batch->quantity;
-                if ($batchQty <= 0) {
-                    continue;
-                }
-
-                $take = min($batchQty, $remaining);
-                $newQty = $batchQty - $take;
-
-                DB::table('product_store_balances')
-                    ->where('id', $batch->id)
-                    ->update([
-                        'quantity' => $newQty,
-                        'last_movement_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-
-                $remaining -= $take;
-            }
-
-            if ($remaining > 0.000001) {
-                throw new \RuntimeException('INSUFFICIENT_STOCK_PRODUCT_'.$productId);
-            }
-        }
-    }
-
     /* ============== آخر سعر خدمة لنفس العميل ============== */
 
     private function loadLastServicePrice(): void
@@ -1328,16 +1266,6 @@ class Manage extends Component
         }
     }
 
-    /* ============== أكواد مساعدة أخرى ============== */
-
-    private function generateCustomerCode(): string
-    {
-        $lastId = (int) (Customer::max('id') ?? 0);
-        $next = $lastId + 1;
-
-        return 'CUST-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
-    }
-
     public function newInvoice()
     {
         $this->clearCart();
@@ -1359,16 +1287,16 @@ class Manage extends Component
     {
         $this->sanitizeQuantities();
 
+        // لا نثق بأي قيمة محسوبة قادمة من المتصفح: نعيد حساب الكوبون والعرض والإجماليات على الخادم
+        $this->refreshDiscountsFromServer();
+
         $hasProduct = $this->hasProductRow();
 
-        // ✅ لو فيه منتجات لازم مخزن
         if ($hasProduct && empty($this->warehouse_id)) {
             $this->addError('warehouse_id', __('برجاء اختيار المخزن للمنتجات في الفاتورة'));
 
             return;
         }
-
-        $this->validate();
 
         if (empty($this->rows)) {
             $this->addError('rows', __('السلة فارغة'));
@@ -1376,162 +1304,108 @@ class Manage extends Component
             return;
         }
 
+        $this->validate();
+
+        $header = [
+            'pos_date' => $this->pos_date,
+            'warehouse_id' => $hasProduct ? (int) $this->warehouse_id : null,
+            'customer_id' => $this->customer_id ? (int) $this->customer_id : null,
+            'new_customer_name' => $this->new_customer_name,
+            'notes' => $this->notes_ar,
+            'subtotal' => $this->subtotal,
+            'discount' => round((float) $this->discount + $this->coupon_value + $this->offer_value, 2),
+            'tax' => (float) $this->tax,
+            'grand_total' => $this->grand,
+            'finance_settings_id' => (int) $this->finance_settings_id,
+            'currency_id' => (int) $this->currency_id,
+            'payment_method' => $this->payment_method,
+            'coupon_id' => $this->coupon_applied ? $this->coupon_id : null,
+            'coupon_value' => $this->coupon_value,
+        ];
+
         try {
-            DB::transaction(function () use ($hasProduct) {
-                // عميل جديد سريع
-                if (blank($this->customer_id) && trim($this->new_customer_name) !== '') {
-                    $name = $this->new_customer_name;
+            $pos = app(PosSaleService::class)->save($header, $this->buildLinesPayload(), $this->pos_id);
+        } catch (InsufficientStockException $e) {
+            $this->addError('rows', __('لا توجد كمية كافية في المخزن لبعض الأصناف'));
 
-                    $cust = Customer::create([
-                        'code' => $this->generateCustomerCode(),
-                        'name' => $name,
-                        'type' => 'person',
-                        'status' => 'active',
-                        'user_id' => auth()->id(),
-                    ]);
+            return;
+        } catch (\DomainException $e) {
+            $this->addError('rows', $e->getMessage());
 
-                    $this->customer_id = (int) $cust->id;
-                }
-
-                $isUpdate = ! empty($this->pos_id);
-                $pos = $isUpdate
-                    ? Pos::lockForUpdate()->find($this->pos_id)
-                    : null;
-
-                $payload = [
-                    'pos_date' => $this->pos_date,
-                    'warehouse_id' => $hasProduct ? (int) $this->warehouse_id : null, // خدمات فقط ⇒ null
-                    'customer_id' => $this->customer_id ? (int) $this->customer_id : null,
-                    'user_id' => auth()->id(),
-                    'subtotal' => $this->subtotal,
-                    'discount' => $this->discount + $this->coupon_value + $this->offer_value,
-                    'tax' => $this->tax,
-                    'grand_total' => $this->grand,
-                    'notes' => $this->notes_ar,
-                ];
-
-                if ($pos) {
-                    $pos->update($payload + ['status' => $pos->status ?? 'draft']);
-                } else {
-                    $pos = Pos::create($payload + [
-                        'pos_no' => $this->generatePosNo(),
-                        'status' => 'draft',
-                    ]);
-                }
-
-                $this->pos_id = (int) $pos->id;
-
-                PosLine::where('pos_id', $pos->id)->delete();
-
-                foreach ($this->rows as $r) {
-                    $type = $r['type'] ?? 'product';
-
-                    // 🔹 سطر خدمة
-                    if ($type === 'service') {
-                        $qty = (float) ($r['qty'] ?? 0);
-                        $price = (float) ($r['unit_price'] ?? 0);
-                        if ($qty <= 0) {
-                            continue;
-                        }
-
-                        $name = $r['preview']['name'] ?? __('pos.service');
-                        $serial = $r['serial'] ?? null;
-                        $serviceId = $r['service_id'] ?? null;
-                        $code = $serial ?: ($r['preview']['code'] ?? null);
-
-                        $notes = 'service_id:'.(int) $serviceId.';serial:'.(string) $serial.';name:'.$name;
-
-                        PosLine::create([
-                            'pos_id' => $pos->id,
-                            'product_id' => null,
-                            'unit_id' => null,
-                            'code' => $code,
-                            'uom_text' => __('pos.service_uom') ?? 'خدمة',
-                            'qty' => $qty,
-                            'unit_price' => $price,
-                            'line_total' => $qty * $price,
-                            'expiry_date' => null,
-                            'batch_no' => null,
-                            'notes' => $notes,
-                            'warehouse_id' => $hasProduct ? (int) $this->warehouse_id : null,
-                        ]);
-
-                        continue;
-                    }
-
-                    // 🔹 سطر منتج
-                    $product = collect($this->products)->firstWhere('id', $r['product_id'])
-                        ?? Product::find($r['product_id']);
-                    if (! $product) {
-                        continue;
-                    }
-
-                    $qty = (float) ($r['qty'] ?? 0);
-                    $price = (float) ($r['unit_price'] ?? 0);
-                    $uomText = $r['preview']['uom'] ?? ($r['uom_text'] ?? null);
-                    $code = $product?->code ?: ($product?->barcode ?: null);
-
-                    PosLine::create([
-                        'pos_id' => $pos->id,
-                        'product_id' => (int) $r['product_id'],
-                        'unit_id' => null,
-                        'code' => $code,
-                        'uom_text' => $uomText,
-                        'qty' => $qty,
-                        'unit_price' => $price,
-                        'line_total' => $qty * $price,
-                        'expiry_date' => null,
-                        'batch_no' => null,
-                        'notes' => null,
-                        'warehouse_id' => (int) $this->warehouse_id,
-                    ]);
-                }
-
-                // ✅ خصم الكميات من المخزون في حالة وجود منتجات فقط
-                if ($hasProduct) {
-                    $this->deductStockForCurrentRows();
-                }
-
-                // حركة مالية
-                FinanceMovement::create([
-                    'finance_settings_id' => (int) $this->finance_settings_id,
-                    'movement_date' => $this->pos_date,
-                    'direction' => 'in',
-                    'amount' => $this->grand,
-                    'currency_id' => (int) $this->currency_id,
-                    'method' => $this->payment_method === 'card'
-                        ? 'bank'
-                        : ($this->payment_method === 'cash' ? 'cash' : 'pos'),
-                    'doc_no' => $pos->pos_no,
-                    'reference' => 'POS#'.$pos->id,
-                    'status' => 'posted',
-                    'notes' => 'POS sale',
-                    'created_by' => auth()->id(),
-                    'updated_by' => auth()->id(),
-                ]);
-            });
-        } catch (\RuntimeException $e) {
-            if (strpos($e->getMessage(), 'INSUFFICIENT_STOCK_PRODUCT_') === 0) {
-                $this->addError('rows', __('لا توجد كمية كافية في المخزن لبعض الأصناف'));
-
-                return;
-            }
-
-            throw $e;
+            return;
         }
 
+        $this->pos_id = (int) $pos->id;
+        $this->customer_id = $pos->customer_id;
+        $this->new_customer_name = '';
         $this->reloadStockBalances();
 
         $this->dispatchBrowserEvent('pos-saved', ['pos_id' => $this->pos_id]);
         session()->flash('success', __('تم حفظ/تحديث الفاتورة بنجاح'));
     }
 
-    private function generatePosNo(): string
+    /** إعادة حساب الخصومات من قاعدة البيانات قبل الحفظ */
+    private function refreshDiscountsFromServer(): void
     {
-        $date = date('Ymd');
-        $nextId = (int) (Pos::max('id') + 1);
-        $seq = str_pad((string) ($nextId % 100000), 5, '0', STR_PAD_LEFT);
+        if ($this->coupon_applied || $this->coupon_value > 0) {
+            $this->recomputeTotals();
+            $this->applyCoupon();
+        } else {
+            $this->coupon_value = 0.0;
+            $this->coupon_id = null;
+        }
 
-        return "POS-{$date}-{$seq}";
+        $this->recomputeTotals();
+        $this->applySelectedOffer();
+        $this->recomputeTotals();
+    }
+
+    /** تحويل صفوف السلة إلى سطور جاهزة للحفظ (بوحدة حقيقية من product_units) */
+    private function buildLinesPayload(): array
+    {
+        $lines = [];
+
+        foreach ($this->rows as $r) {
+            $qty = (float) ($r['qty'] ?? 0);
+            if ($qty <= 0) {
+                continue;
+            }
+
+            if (($r['type'] ?? 'product') === 'service') {
+                $name = $r['preview']['name'] ?? __('pos.service');
+                $serial = (string) ($r['serial'] ?? '');
+
+                $lines[] = [
+                    'type' => 'service',
+                    'qty' => $qty,
+                    'unit_price' => (float) ($r['unit_price'] ?? 0),
+                    'code' => $serial !== '' ? $serial : ($r['preview']['code'] ?? null),
+                    'uom_text' => __('pos.service_uom'),
+                    'notes' => 'service_id:' . (int) ($r['service_id'] ?? 0) . ';serial:' . $serial . ';name:' . $name,
+                ];
+
+                continue;
+            }
+
+            $product = collect($this->products)->firstWhere('id', $r['product_id']) ?? Product::find($r['product_id']);
+            if (! $product) {
+                continue;
+            }
+
+            $units = $this->loadUnitOptions($product);
+            $key = isset($units['map'][$r['unit_id'] ?? '']) ? $r['unit_id'] : $units['defaultUnitId'];
+
+            $lines[] = [
+                'type' => 'product',
+                'product_id' => (int) $product->id,
+                'unit_id' => $units['map'][$key]['unit_id'] ?: null,
+                'qty' => $qty,
+                'unit_price' => (float) ($r['unit_price'] ?? 0),
+                'uom_text' => $units['map'][$key]['uom'] ?? null,
+                'code' => $product->code ?: ($product->barcode ?: null),
+            ];
+        }
+
+        return $lines;
     }
 }

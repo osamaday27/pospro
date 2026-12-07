@@ -7,10 +7,15 @@ use Livewire\WithPagination;
 use App\models\purchases\purchases as Purchase;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\supplier\supplier as Supplier;
+use App\Exceptions\InsufficientStockException;
+use App\Services\Inventory\StoreBalanceService;
+use Illuminate\Support\Facades\DB;
 
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     public $search = '';
     public $status = '';
@@ -40,12 +45,25 @@ class Index extends Component
 
     public function destroy($id)
     {
-        $p = Purchase::find($id);
-        if (!$p) {
-            session()->flash('error', __('pos.not_found') ?? 'Not found');
+        abort_unless(auth()->user()?->can('purchases.delete'), 403);
+
+        try {
+            DB::transaction(function () use ($id) {
+                $p = Purchase::lockForUpdate()->findOrFail($id);
+
+                // أخرج كميات الفاتورة من المخزون أولاً؛ يفشل لو جزء منها تم بيعه أو صرفه
+                app(StoreBalanceService::class)->reverseReference(Purchase::class, (int) $p->id);
+
+                $p->status = 'cancelled';
+                $p->save();
+                $p->delete();
+            });
+        } catch (InsufficientStockException $e) {
+            session()->flash('error', __('لا يمكن حذف الفاتورة: جزء من كميتها تم صرفه أو بيعه بالفعل.'));
+
             return;
         }
-        $p->delete(); // Soft delete
+
         session()->flash('success', __('pos.deleted_ok'));
     }
 

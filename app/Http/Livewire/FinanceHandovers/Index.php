@@ -10,6 +10,8 @@ use App\models\finance\finance_settings as Settings;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -63,6 +65,7 @@ class Index extends Component
 
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.handovers.manage'), 403);
         $row = Handover::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.msg_deleted_success'));
@@ -71,6 +74,7 @@ class Index extends Component
 
     public function restore(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.handovers.manage'), 403);
         $row = Handover::onlyTrashed()->findOrFail($id);
         $row->restore();
         session()->flash('success', __('pos.msg_updated_success'));
@@ -78,6 +82,7 @@ class Index extends Component
 
     public function setStatus(int $id, string $status): void
     {
+        abort_unless(auth()->user()?->can('finance.handovers.manage'), 403);
         if (!in_array($status, ['draft','submitted','received','rejected'])) return;
 
         $row = Handover::withTrashed()->findOrFail($id);

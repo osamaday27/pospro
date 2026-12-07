@@ -9,6 +9,8 @@ use App\models\customer\customer as Customer;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     public string $search = '';
     public string $status = '';
@@ -26,6 +28,7 @@ class Index extends Component
 
     public function toggle(int $id)
     {
+        abort_unless(auth()->user()?->can('customers.edit'), 403);
         $c = Customer::find($id);
         if (!$c) return;
 
@@ -37,6 +40,7 @@ class Index extends Component
 
     public function delete(int $id)
     {
+        abort_unless(auth()->user()?->can('customers.delete'), 403);
         $c = Customer::find($id);
         if (!$c) { session()->flash('error', __('pos.not_found') ?? 'غير موجود'); return; }
 

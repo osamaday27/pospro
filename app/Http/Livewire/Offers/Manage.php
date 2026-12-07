@@ -200,40 +200,42 @@ class Manage extends Component
     /* ==================== حفظ ==================== */
     public function save()
     {
-        $data = $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $data = $this->validate();
 
-        // تحقق إضافي لساعات اليوم
-        if ($this->hours_from && $this->hours_to && $this->hours_to < $this->hours_from) {
-            $this->addError('hours_to', 'وقت النهاية يجب أن يكون بعد وقت البداية.');
-            return;
-        }
+            // تحقق إضافي لساعات اليوم
+            if ($this->hours_from && $this->hours_to && $this->hours_to < $this->hours_from) {
+                $this->addError('hours_to', 'وقت النهاية يجب أن يكون بعد وقت البداية.');
+                return;
+            }
 
-        $attrs = array_merge($data, [
-            'name'        => $this->name,
-            'description' => $this->description,
-        ]);
+            $attrs = array_merge($data, [
+                'name'        => $this->name,
+                'description' => $this->description,
+            ]);
 
-        if ($this->offer) {
-            $this->offer->update($attrs);
-            $offer = $this->offer->refresh();
-        } else {
-            $offer = Offer::create($attrs);
-            $this->offer = $offer;
-        }
+            if ($this->offer) {
+                $this->offer->update($attrs);
+                $offer = $this->offer->refresh();
+            } else {
+                $offer = Offer::create($attrs);
+                $this->offer = $offer;
+            }
 
-        // مزامنة العلاقات
-        $offer->branches()->sync($this->branch_ids);
+            // مزامنة العلاقات
+            $offer->branches()->sync($this->branch_ids);
 
-        $offer->products()->sync(
-            collect($this->product_ids)
-                ->mapWithKeys(fn ($id) => [(int) $id => ['min_qty' => 1]])
-                ->all()
-        );
+            $offer->products()->sync(
+                collect($this->product_ids)
+                    ->mapWithKeys(fn ($id) => [(int) $id => ['min_qty' => 1]])
+                    ->all()
+            );
 
-        $offer->categories()->sync($this->category_ids);
+            $offer->categories()->sync($this->category_ids);
 
-        session()->flash('success', __('pos.msg_saved_ok'));
-        return redirect()->route('offers.index');
+            session()->flash('success', __('pos.msg_saved_ok'));
+            return redirect()->route('offers.index');
+        });
     }
 
     /* ==================== تحذيرات ديناميكية ==================== */

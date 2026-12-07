@@ -11,6 +11,8 @@ use App\models\unit\unit;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -39,6 +41,7 @@ class Index extends Component
 
     public function delete($id)
     {
+        abort_unless(auth()->user()?->can('products.delete'), 403);
         $row = product::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.deleted_success') ?: 'تم الحذف بنجاح');
@@ -46,6 +49,7 @@ class Index extends Component
 
     public function toggleStatus($id)
     {
+        abort_unless(auth()->user()?->can('products.edit'), 403);
         $row = product::findOrFail($id);
         $row->status = $row->status === 'active' ? 'inactive' : 'active';
         $row->save();

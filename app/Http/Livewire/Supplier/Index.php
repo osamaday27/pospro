@@ -12,6 +12,8 @@ use App\models\city;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -28,6 +30,7 @@ class Index extends Component
     public function updatingFilterStatus(){ $this->resetPage(); }
 
     public function toggleStatus($id){
+        abort_unless(auth()->user()?->can('suppliers.edit'), 403);
         $s = supplier::findOrFail($id);
         $s->status = $s->status === 'active' ? 'inactive' : 'active';
         $s->save();
@@ -35,6 +38,7 @@ class Index extends Component
     }
 
     public function delete($id){
+        abort_unless(auth()->user()?->can('suppliers.delete'), 403);
         $s = supplier::findOrFail($id);
         $s->delete();
         session()->flash('success', __('pos.deleted_success'));

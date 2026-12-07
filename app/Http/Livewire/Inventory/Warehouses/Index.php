@@ -11,6 +11,8 @@ use App\models\general\branch as Branch;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     // لو كنت تستخدم Bootstrap للباجينيشن
     protected $paginationTheme = 'bootstrap';
@@ -58,6 +60,7 @@ class Index extends Component
 
     public function delete($id): void
     {
+        abort_unless(auth()->user()?->can('inventory.warehouses.manage'), 403);
         $wh = Warehouse::find($id);
         if ($wh) {
             $wh->delete();

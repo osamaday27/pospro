@@ -9,6 +9,8 @@ use App\models\offers\offers as Offer;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -37,6 +39,7 @@ class Index extends Component
 
     public function delete($id)
     {
+        abort_unless(auth()->user()?->can('offers.offers.manage'), 403);
         if ($off = Offer::find($id)) {
             $off->delete();
             session()->flash('success', trans('pos.msg_deleted_ok'));
@@ -45,6 +48,7 @@ class Index extends Component
 
     public function toggleStatus($id)
     {
+        abort_unless(auth()->user()?->can('offers.offers.manage'), 403);
         $offer = Offer::findOrFail($id);
         $offer->status = $offer->status === 'active' ? 'paused' : 'active';
         $offer->save();

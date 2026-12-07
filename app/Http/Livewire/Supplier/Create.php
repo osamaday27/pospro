@@ -165,30 +165,32 @@ class Create extends Component
 
     public function save()
     {
-        $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->validate();
 
-        $supplier = supplier::create([
-            'code'               => $this->code,
-            'name'               => $this->name,
-            'commercial_register'=> $this->commercial_register,
-            'tax_number'         => $this->tax_number,
-            'category_id'        => $this->category_id,
-            'payment_term_id'    => $this->payment_term_id,
-            'country_id'         => $this->country_id,
-            'governorate_id'     => $this->governorate_id,
-            'city_id'            => $this->city_id,
-            'area_id'            => $this->area_id,
-            'status'             => $this->status,
-        ]);
+            $supplier = supplier::create([
+                'code'               => $this->code,
+                'name'               => $this->name,
+                'commercial_register'=> $this->commercial_register,
+                'tax_number'         => $this->tax_number,
+                'category_id'        => $this->category_id,
+                'payment_term_id'    => $this->payment_term_id,
+                'country_id'         => $this->country_id,
+                'governorate_id'     => $this->governorate_id,
+                'city_id'            => $this->city_id,
+                'area_id'            => $this->area_id,
+                'status'             => $this->status,
+            ]);
 
-        // 🆕 حفظ العناوين إن وُجدت العلاقة والجدول
-        $this->syncAddresses($supplier);
+            // 🆕 حفظ العناوين إن وُجدت العلاقة والجدول
+            $this->syncAddresses($supplier);
 
-        // 🆕 حفظ جهات الاتصال إن وُجدت العلاقة والجدول
-        $this->syncContacts($supplier);
+            // 🆕 حفظ جهات الاتصال إن وُجدت العلاقة والجدول
+            $this->syncContacts($supplier);
 
-        session()->flash('success', __('pos.created_success'));
-        return redirect()->route('suppliers.index');
+            session()->flash('success', __('pos.created_success'));
+            return redirect()->route('suppliers.index');
+        });
     }
 
     /** 🆕 مزامنة العناوين مع علاقة supplier->addresses() إن وُجدت */

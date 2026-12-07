@@ -10,6 +10,8 @@ use App\models\finance\finance_settings as Settings;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -73,6 +75,7 @@ class Index extends Component
     /** الحذف (Soft Delete) — يُستدعى عبر listener deleteConfirmed */
     public function delete(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.movements.manage'), 403);
         $row = Movement::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.msg_deleted_success'));
@@ -81,6 +84,7 @@ class Index extends Component
 
     public function restore(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.movements.manage'), 403);
         $row = Movement::onlyTrashed()->findOrFail($id);
         $row->restore();
         session()->flash('success', __('pos.msg_updated_success'));
@@ -88,6 +92,7 @@ class Index extends Component
 
     public function togglePost(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.movements.manage'), 403);
         $row = Movement::withTrashed()->findOrFail($id);
         if ($row->status === 'draft') {
             $row->status = 'posted';
@@ -100,6 +105,7 @@ class Index extends Component
 
     public function void(int $id): void
     {
+        abort_unless(auth()->user()?->can('finance.movements.manage'), 403);
         $row = Movement::withTrashed()->findOrFail($id);
         $row->status = 'void';
         $row->save();

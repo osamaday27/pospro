@@ -12,6 +12,8 @@ use App\models\currencies\currencies as Currency;
 class Manage extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
 

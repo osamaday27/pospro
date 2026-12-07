@@ -224,29 +224,31 @@ class Manage extends Component
 
     public function save()
     {
-        $data = $this->validate();
-        $userId = Auth::id();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $data = $this->validate();
+            $userId = Auth::id();
 
-        if ($this->receipt_id) {
-            $receipt = FinanceReceipt::findOrFail($this->receipt_id);
-            $data['updated_by'] = $userId;
-            $receipt->update($data);
-        } else {
-            $data['created_by'] = $userId;
-            $data['updated_by'] = $userId;
+            if ($this->receipt_id) {
+                $receipt = FinanceReceipt::findOrFail($this->receipt_id);
+                $data['updated_by'] = $userId;
+                $receipt->update($data);
+            } else {
+                $data['created_by'] = $userId;
+                $data['updated_by'] = $userId;
 
-            if (empty($data['doc_no'])) {
-                $data['doc_no'] = $this->generateDocNo();
+                if (empty($data['doc_no'])) {
+                    $data['doc_no'] = $this->generateDocNo();
+                }
+
+                $receipt = FinanceReceipt::create($data);
+                $this->receipt_id = $receipt->id;
             }
 
-            $receipt = FinanceReceipt::create($data);
-            $this->receipt_id = $receipt->id;
-        }
+            $this->syncMovement($receipt);
 
-        $this->syncMovement($receipt);
-
-        session()->flash('success', __('pos.locker_receipt_saved'));
-        $this->resetForm();
+            session()->flash('success', __('pos.locker_receipt_saved'));
+            $this->resetForm();
+        });
     }
 
     protected function generateDocNo(): string
@@ -259,14 +261,16 @@ class Manage extends Component
 
     public function postReceipt($id)
     {
-        $receipt = FinanceReceipt::findOrFail($id);
-        $receipt->status = FinanceReceipt::STATUS_POSTED;
-        $receipt->updated_by = Auth::id();
-        $receipt->save();
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($id) {
+            $receipt = FinanceReceipt::findOrFail($id);
+            $receipt->status = FinanceReceipt::STATUS_POSTED;
+            $receipt->updated_by = Auth::id();
+            $receipt->save();
 
-        $this->syncMovement($receipt);
+            $this->syncMovement($receipt);
 
-        session()->flash('success', __('pos.locker_receipt_posted'));
+            session()->flash('success', __('pos.locker_receipt_posted'));
+        });
     }
 
     public function draftReceipt($id)

@@ -23,6 +23,7 @@ class Index extends Component
 
     public function toggleStatus($id)
     {
+        abort_unless(auth()->user()?->can('categories.edit'), 403);
         $row = category::findOrFail($id);
         $row->status = $row->status === 'active' ? 'inactive' : 'active';
         $row->save();
@@ -31,6 +32,7 @@ class Index extends Component
 
     public function delete($id)
     {
+        abort_unless(auth()->user()?->can('categories.delete'), 403);
         $row = category::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.msg_deleted_ok'));

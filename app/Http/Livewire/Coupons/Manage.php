@@ -155,40 +155,42 @@ class Manage extends Component
     /* ==================== حفظ ==================== */
     public function save()
     {
-        $data = $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $data = $this->validate();
 
-        // لا يجوز أن يكون حد العميل أكبر من الإجمالي (إن كان محددًا)
-        if (!is_null($this->max_total_uses) && $this->max_uses_per_customer > $this->max_total_uses) {
-            $this->addError('max_uses_per_customer', 'لا يمكن أن يتجاوز حد استخدام العميل إجمالي مرات الاستخدام.');
-            return;
-        }
+            // لا يجوز أن يكون حد العميل أكبر من الإجمالي (إن كان محددًا)
+            if (!is_null($this->max_total_uses) && $this->max_uses_per_customer > $this->max_total_uses) {
+                $this->addError('max_uses_per_customer', 'لا يمكن أن يتجاوز حد استخدام العميل إجمالي مرات الاستخدام.');
+                return;
+            }
 
-        $attrs = array_merge($data, [
-            'name'        => $this->name,
-            'description' => $this->description,
-        ]);
+            $attrs = array_merge($data, [
+                'name'        => $this->name,
+                'description' => $this->description,
+            ]);
 
-        $attrs['is_stackable'] = (bool) $this->is_stackable;
+            $attrs['is_stackable'] = (bool) $this->is_stackable;
 
-        if ($this->coupon) {
-            $this->coupon->update($attrs);
-            $coupon = $this->coupon->refresh();
-        } else {
-            $coupon       = Coupon::create($attrs);
-            $this->coupon = $coupon;
-        }
+            if ($this->coupon) {
+                $this->coupon->update($attrs);
+                $coupon = $this->coupon->refresh();
+            } else {
+                $coupon       = Coupon::create($attrs);
+                $this->coupon = $coupon;
+            }
 
-        // نفلتر IDs الموجودة فعلاً في قاعدة البيانات علشان ما يعملش FK error
-        $validBranchIds = Branch::whereIn('id', (array) $this->branch_ids)->pluck('id')->all();
-        $validCustomerIds = Customer::whereIn('id', (array) $this->customer_ids)->pluck('id')->all();
+            // نفلتر IDs الموجودة فعلاً في قاعدة البيانات علشان ما يعملش FK error
+            $validBranchIds = Branch::whereIn('id', (array) $this->branch_ids)->pluck('id')->all();
+            $validCustomerIds = Customer::whereIn('id', (array) $this->customer_ids)->pluck('id')->all();
 
-        // مزامنة Pivot
-        $coupon->branches()->sync($validBranchIds);
-        $coupon->customers()->sync($validCustomerIds);
+            // مزامنة Pivot
+            $coupon->branches()->sync($validBranchIds);
+            $coupon->customers()->sync($validCustomerIds);
 
-        session()->flash('success', __('pos.msg_saved_ok'));
+            session()->flash('success', __('pos.msg_saved_ok'));
 
-        return redirect()->route('coupons.index');
+            return redirect()->route('coupons.index');
+        });
     }
 
     public function getWarningsProperty(): array

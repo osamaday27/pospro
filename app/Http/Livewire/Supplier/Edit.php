@@ -223,28 +223,30 @@ class Edit extends Component
 
     public function update()
     {
-        $this->validate();
+        return \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->validate();
 
-        $this->supplier->update([
-            'code'               => $this->code,
-            'name'               => $this->name,
-            'commercial_register'=> $this->commercial_register,
-            'tax_number'         => $this->tax_number,
-            'category_id'        => $this->category_id,
-            'payment_term_id'    => $this->payment_term_id,
-            'country_id'         => $this->country_id,
-            'governorate_id'     => $this->governorate_id,
-            'city_id'            => $this->city_id,
-            'area_id'            => $this->area_id,
-            'status'             => $this->status,
-        ]);
+            $this->supplier->update([
+                'code'               => $this->code,
+                'name'               => $this->name,
+                'commercial_register'=> $this->commercial_register,
+                'tax_number'         => $this->tax_number,
+                'category_id'        => $this->category_id,
+                'payment_term_id'    => $this->payment_term_id,
+                'country_id'         => $this->country_id,
+                'governorate_id'     => $this->governorate_id,
+                'city_id'            => $this->city_id,
+                'area_id'            => $this->area_id,
+                'status'             => $this->status,
+            ]);
 
-        // 🆕 نحدّث العناوين/جهات الاتصال
-        $this->resyncAddresses($this->supplier);
-        $this->resyncContacts($this->supplier);
+            // 🆕 نحدّث العناوين/جهات الاتصال
+            $this->resyncAddresses($this->supplier);
+            $this->resyncContacts($this->supplier);
 
-        session()->flash('success', __('pos.updated_success'));
-        return redirect()->route('suppliers.index');
+            session()->flash('success', __('pos.updated_success'));
+            return redirect()->route('suppliers.index');
+        });
     }
 
     protected function resyncAddresses(supplier $supplier)

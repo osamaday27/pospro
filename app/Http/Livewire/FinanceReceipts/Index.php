@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\DB;
 class Index extends Component
 {
     use WithPagination;
+    use \App\Http\Livewire\Concerns\SanitizesListing;
+    use AppHttpivewireconcernssanitizeslisting;
 
     protected $paginationTheme = 'bootstrap';
     protected $listeners = ['deleteConfirmed' => 'delete'];
@@ -62,6 +64,7 @@ class Index extends Component
     }
 
     public function delete($id){
+        abort_unless(auth()->user()?->can('finance.receipts.manage'), 403);
         $row = Receipt::findOrFail($id);
         $row->delete();
         session()->flash('success', __('pos.msg_deleted_success') ?? 'تم الحذف.');
@@ -69,12 +72,14 @@ class Index extends Component
     }
 
     public function restore($id){
+        abort_unless(auth()->user()?->can('finance.receipts.manage'), 403);
         $row = Receipt::onlyTrashed()->findOrFail($id);
         $row->restore();
         session()->flash('success', __('pos.msg_updated_success') ?? 'تم الاستعادة.');
     }
 
     public function setStatus($id, $status){
+        abort_unless(auth()->user()?->can('finance.receipts.manage'), 403);
         if(!in_array($status, ['draft','posted','returned','canceled'])) return;
         $row = Receipt::withTrashed()->findOrFail($id);
         $row->status = $status;

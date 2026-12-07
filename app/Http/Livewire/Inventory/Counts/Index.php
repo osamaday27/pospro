@@ -106,6 +106,7 @@ class Index extends Component
     /* اعتماد الجرد (mark approved + timestamp) */
     public function approve($id)
     {
+        abort_unless(auth()->user()?->can('inventory.transactions.manage'), 403);
         $row = stock_count::find($id);
         if (!$row) { session()->flash('error','السجل غير موجود'); return; }
         if (!in_array($row->status, ['open','closed'])) {
@@ -124,6 +125,7 @@ class Index extends Component
     /* حذف (للجرد غير المعتمد فقط) */
     public function delete($id)
     {
+        abort_unless(auth()->user()?->can('inventory.transactions.manage'), 403);
         $row = stock_count::find($id);
         if (!$row) { session()->flash('error','السجل غير موجود'); return; }
         if ($row->status === 'approved') {
