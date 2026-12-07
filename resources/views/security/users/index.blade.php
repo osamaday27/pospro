@@ -260,6 +260,10 @@
         </div>
     </div>
 
+    @if ($users instanceof \Illuminate\Contracts\Pagination\Paginator)
+        <div class="mt-3">{{ $users->links() }}</div>
+    @endif
+
 </div>
 @endcan
 @endsection

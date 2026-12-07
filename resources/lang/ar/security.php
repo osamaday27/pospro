@@ -148,4 +148,8 @@ return [
     'role_show_users_empty'    => 'لا يوجد مستخدمون مرتبطون بهذا الدور.',
     'role_show_permissions'    => 'الصلاحيات المرتبطة بالدور',
 
+    'msg_user_created' => 'تم إنشاء المستخدم بنجاح.',
+    'msg_user_updated' => 'تم تحديث بيانات المستخدم بنجاح.',
+    'msg_user_deleted' => 'تم حذف المستخدم بنجاح.',
+    'msg_cannot_delete_self' => 'لا يمكنك حذف حسابك الحالي.',
 ];

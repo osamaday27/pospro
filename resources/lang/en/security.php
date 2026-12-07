@@ -148,4 +148,8 @@ return [
     'role_show_users_empty'    => 'No users are assigned to this role.',
     'role_show_permissions'    => 'Permissions attached to this role',
 
+    'msg_user_created' => 'User created successfully.',
+    'msg_user_updated' => 'User updated successfully.',
+    'msg_user_deleted' => 'User deleted successfully.',
+    'msg_cannot_delete_self' => 'You cannot delete your own account.',
 ];

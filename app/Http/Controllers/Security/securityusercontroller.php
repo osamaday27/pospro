@@ -3,186 +3,147 @@
 namespace App\Http\Controllers\Security;
 
 use App\Http\Controllers\Controller;
-use App\User; // لمشروعك الحالي (لو عندك App\Models\User عدل هنا)
+use App\Http\Requests\Security\UserRequest;
+use App\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Role;
 
 class securityusercontroller extends Controller
 {
-    /**
-     * عرض قائمة المستخدمين + الأدوار
-     */
+    /** قائمة المستخدمين مع فلترة بالاسم/البريد والدور */
     public function index(Request $request)
     {
-        $query = User::query()->with('roles');
+        $search = trim((string) $request->get('q'));
+        $roleName = $request->get('role');
 
-        // فلتر بحث بالاسم / البريد
-        if ($search = $request->get('q')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
+        $users = User::query()
+            ->with('roles:id,name')
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")))
+            ->when($roleName, fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('name', $roleName)))
+            ->orderByDesc('id')
+            ->paginate(25)
+            ->withQueryString();
 
-        // فلتر بالدور
-        if ($roleName = $request->get('role')) {
-            $query->whereHas('roles', function ($q) use ($roleName) {
-                $q->where('name', $roleName);
-            });
-        }
-
-        $users = $query->orderByDesc('id')->get();
         $roles = Role::withCount(['users', 'permissions'])->orderBy('name')->get();
 
         return view('security.users.index', compact('users', 'roles'));
     }
 
-    /**
-     * فورم إنشاء مستخدم جديد
-     */
-    public function create()
+    public function create(Request $request)
     {
-        $roles = Role::orderBy('name')->get();
-        $hasStatusColumn = Schema::hasColumn('users', 'status');
-
-        return view('security.users.create', compact('roles', 'hasStatusColumn'));
+        return view('security.users.create', [
+            'roles' => $this->assignableRoles($request),
+            'hasStatusColumn' => true,
+        ]);
     }
 
-    /**
-     * حفظ مستخدم جديد
-     */
-    public function store(Request $request)
+    public function store(UserRequest $request)
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6', 'confirmed'],
-            'status' => ['nullable', 'in:active,inactive,blocked,locked'],
-            'roles' => ['nullable', 'array'],
-            'roles.*' => ['exists:roles,name'],
-        ], [], [
-            'name' => __('security.col_user_name'),
-            'email' => __('security.col_user_email'),
-            'password' => __('security.col_user_password'),
-        ]);
+        $data = $request->validated();
+        $roles = $data['roles'] ?? [];
 
-        $roles = $request->input('roles', []);   // ✅ هنستخدمها أكثر من مرة
+        DB::transaction(function () use ($data, $roles) {
+            $user = new User();
+            $user->name = $data['name'];
+            $user->email = $data['email'];
+            $user->password = Hash::make($data['password']);
+            $user->Status = $data['status'] ?? 'active';
+            $user->roles_name = $roles;
+            $user->email_verified_at = now();
+            $user->save();
 
-        $user = new User;
-        $user->name = $request->input('name');
-        $user->email = $request->input('email');
-        $user->password = Hash::make($request->input('password'));
-
-        // ✅ حالة المستخدم (لو العمود موجود)
-        if (\Schema::hasColumn('users', 'status') || \Schema::hasColumn('users', 'Status')) {
-            $user->status = $request->input('status', 'active');
-        }
-
-        // ✅ تعبئة roles_name حتى لا يعطي خطأ NOT NULL
-        if (\Schema::hasColumn('users', 'roles_name')) {
-            // ممكن تخزنها كـ JSON أو نص مفصول بفواصل
-            $user->roles_name = ! empty($roles)
-                ? implode(',', $roles)    // مثال: "Admin,Finance,POS"
-                : '';                     // قيمة فاضية لكن ليست NULL
-        }
-
-        $user->save();
-
-        // ✅ ربط الأدوار في جدول Spatie
-        if (! empty($roles)) {
             $user->syncRoles($roles);
-        }
+        });
 
         return redirect()
             ->route('security.users.index')
-            ->with('success', __('security.msg_user_created') ?? 'تم إنشاء المستخدم بنجاح.');
+            ->with('success', __('security.msg_user_created'));
     }
 
-    /**
-     * عرض تفاصيل مستخدم
-     */
-    public function show($id)
+    public function show(int $user)
     {
-        $user = User::with('roles', 'permissions')->findOrFail($id);
+        $user = User::with('roles', 'permissions')->findOrFail($user);
 
         return view('security.users.show', compact('user'));
     }
 
-    /**
-     * فورم تعديل مستخدم
-     */
-    public function edit($id)
+    public function edit(Request $request, int $user)
     {
-        $user = User::with('roles')->findOrFail($id);
-        $roles = Role::orderBy('name')->get();
-        $hasStatusColumn = Schema::hasColumn('users', 'status');
+        $user = User::with('roles')->findOrFail($user);
+        $this->guardSuperAdminTarget($request, $user);
 
-        return view('security.users.edit', compact('user', 'roles', 'hasStatusColumn'));
+        return view('security.users.edit', [
+            'user' => $user,
+            'roles' => $this->assignableRoles($request),
+            'hasStatusColumn' => true,
+        ]);
     }
 
-    /**
-     * تحديث بيانات المستخدم
-     */
-    public function update(Request $request, $id)
+    public function update(UserRequest $request, int $user)
     {
-        $user = User::with('roles')->findOrFail($id);
+        $user = User::findOrFail($user);
+        $this->guardSuperAdminTarget($request, $user);
 
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
-            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
-            'status' => ['nullable', 'in:active,inactive,blocked,locked'],
-            'roles' => ['nullable', 'array'],
-            'roles.*' => ['exists:roles,name'],
-        ]);
+        $data = $request->validated();
+        $roles = $data['roles'] ?? [];
 
-        $roles = $request->input('roles', []);
+        DB::transaction(function () use ($user, $data, $roles) {
+            $user->name = $data['name'];
+            $user->email = $data['email'];
+            if (! empty($data['password'])) {
+                $user->password = Hash::make($data['password']);
+            }
+            $user->Status = $data['status'] ?? ($user->Status ?: 'active');
+            $user->roles_name = $roles;
+            $user->save();
 
-        $user->name = $request->input('name');
-        $user->email = $request->input('email');
-
-        if ($request->filled('password')) {
-            $user->password = Hash::make($request->input('password'));
-        }
-
-        if (\Schema::hasColumn('users', 'status') || \Schema::hasColumn('users', 'Status')) {
-            $user->status = $request->input('status', $user->status ?? 'active');
-        }
-
-        if (\Schema::hasColumn('users', 'roles_name')) {
-            $user->roles_name = ! empty($roles) ? implode(',', $roles) : ($user->roles_name ?? '');
-        }
-
-        $user->save();
-
-        $user->syncRoles($roles);
+            $user->syncRoles($roles);
+        });
 
         return redirect()
             ->route('security.users.index')
-            ->with('success', __('security.msg_user_updated') ?? 'تم تحديث بيانات المستخدم بنجاح.');
+            ->with('success', __('security.msg_user_updated'));
     }
 
-    /**
-     * حذف مستخدم
-     */
-    public function destroy($id)
+    public function destroy(Request $request, int $user)
     {
-        $user = User::findOrFail($id);
+        $user = User::findOrFail($user);
 
-        // منع حذف المستخدم الحالي
-        if (auth()->id() === $user->id) {
+        if ($request->user()->is($user)) {
             return redirect()
                 ->route('security.users.index')
-                ->with('error', __('security.msg_cannot_delete_self') ?? 'لا يمكن حذف المستخدم الحالي.');
+                ->with('error', __('security.msg_cannot_delete_self'));
         }
 
-        $user->syncRoles([]);
-        $user->delete();
+        $this->guardSuperAdminTarget($request, $user);
+
+        DB::transaction(function () use ($user) {
+            $user->syncRoles([]);
+            $user->delete();
+        });
 
         return redirect()
             ->route('security.users.index')
-            ->with('success', __('security.msg_user_deleted') ?? 'تم حذف المستخدم بنجاح.');
+            ->with('success', __('security.msg_user_deleted'));
+    }
+
+    /* ===================================================================== */
+
+    private function assignableRoles(Request $request)
+    {
+        return Role::query()
+            ->whereIn('name', UserRequest::assignableRoleNames($request->user()))
+            ->orderBy('name')
+            ->get();
+    }
+
+    /** لا يُسمح بتعديل/حذف حساب مدير نظام إلا من مدير نظام */
+    private function guardSuperAdminTarget(Request $request, User $target): void
+    {
+        abort_if($target->hasRole('super_admin') && ! $request->user()->hasRole('super_admin'), 403);
     }
 }

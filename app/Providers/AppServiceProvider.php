@@ -17,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        Paginator::useBootstrap();
+        Paginator::useBootstrapFive();
 
         // في بيئة التطوير: اكشف مشاكل N+1 والوصول لأعمدة غير محمّلة مبكراً
         Model::preventLazyLoading(! $this->app->isProduction());

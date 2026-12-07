@@ -4,12 +4,16 @@ namespace App\Http\Controllers\Security;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class securityrolecontroller extends Controller
 {
+    /** أدوار أساسية يعتمد عليها النظام: لا تُحذف ولا يُغيّر اسمها */
+    private const PROTECTED_ROLES = ['admin', 'super_admin'];
+
     /**
      * قائمة الأدوار
      */
@@ -48,34 +52,27 @@ class securityrolecontroller extends Controller
                 'max:255', 
                 'unique:roles,name'
             ],
-            'guard_name' => [
-                'nullable', 
-                'string', 
-                'max:50'
-            ],
             'permissions' => [
-                'nullable', 
+                'nullable',
                 'array'
             ],
             'permissions.*' => [
-                'exists:permissions,name'
+                Rule::in($this->grantablePermissions($request)),
             ],
         ], [
             'name.required' => 'اسم الدور مطلوب.',
             'name.unique' => 'هذا الاسم مستخدم بالفعل.',
-            'permissions.*.exists' => 'الصلاحية المحددة غير موجودة.',
+            'permissions.*.in' => 'لا يمكنك منح صلاحية لا تملكها.',
         ]);
 
-        $guard = $request->input('guard_name') ?: config('auth.defaults.guard', 'web');
+        DB::transaction(function () use ($request) {
+            $role = Role::create([
+                'name' => trim($request->input('name')),
+                'guard_name' => 'web',
+            ]);
 
-        $role = Role::create([
-            'name' => trim($request->input('name')),
-            'guard_name' => $guard,
-        ]);
-
-        if ($request->has('permissions') && is_array($request->permissions)) {
-            $role->syncPermissions($request->permissions);
-        }
+            $role->syncPermissions($request->input('permissions', []));
+        });
 
         return redirect()
             ->route('security.roles.index')
@@ -95,9 +92,10 @@ class securityrolecontroller extends Controller
     /**
      * فورم تعديل دور
      */
-    public function edit($id)
+    public function edit(Request $request, $id)
     {
         $role = Role::with('permissions')->findOrFail($id);
+        $this->guardProtectedRole($request, $role);
         $permissions = Permission::orderBy('name')->get();
         
         // تجميع الصلاحيات حسب المجموعة
@@ -115,37 +113,38 @@ class securityrolecontroller extends Controller
     public function update(Request $request, $id)
     {
         $role = Role::with('permissions')->findOrFail($id);
+        $this->guardProtectedRole($request, $role);
 
         $request->validate([
             'name' => [
-                'required', 
-                'string', 
+                'required',
+                'string',
                 'max:255',
                 Rule::unique('roles', 'name')->ignore($role->id),
             ],
             'permissions' => [
-                'nullable', 
+                'nullable',
                 'array'
             ],
             'permissions.*' => [
-                'exists:permissions,name'
+                Rule::in($this->grantablePermissions($request)),
             ],
         ], [
             'name.required' => 'اسم الدور مطلوب.',
             'name.unique' => 'هذا الاسم مستخدم بالفعل.',
-            'permissions.*.exists' => 'الصلاحية المحددة غير موجودة.',
+            'permissions.*.in' => 'لا يمكنك منح صلاحية لا تملكها.',
         ]);
 
-        $role->update([
-            'name' => trim($request->input('name')),
-        ]);
+        DB::transaction(function () use ($request, $role) {
+            // أسماء الأدوار الأساسية ثابتة لأن الكود يعتمد عليها
+            if (! in_array($role->name, self::PROTECTED_ROLES, true)) {
+                $role->update(['name' => trim($request->input('name'))]);
+            }
 
-        if ($request->has('permissions') && is_array($request->permissions)) {
-            $role->syncPermissions($request->permissions);
-        } else {
-            // إذا لم يتم اختيار أي صلاحيات، نقوم بإزالة كل الصلاحيات
-            $role->syncPermissions([]);
-        }
+            // لا تُسقط صلاحيات يملكها الدور ولا يملكها المُعدِّل (لا يستطيع رؤيتها أصلاً)
+            $untouchable = $role->permissions->pluck('name')->diff($this->grantablePermissions($request));
+            $role->syncPermissions($untouchable->merge($request->input('permissions', []))->unique()->values()->all());
+        });
 
         return redirect()
             ->route('security.roles.index')
@@ -160,8 +159,7 @@ class securityrolecontroller extends Controller
         $role = Role::withCount('users')->findOrFail($id);
 
         // منع حذف الأدوار الأساسية
-        $protectedRoles = ['admin', 'super_admin'];
-        if (in_array($role->name, $protectedRoles)) {
+        if (in_array($role->name, self::PROTECTED_ROLES, true)) {
             return redirect()
                 ->route('security.roles.index')
                 ->with('error', 'لا يمكن حذف دور أساسي للنظام.');
@@ -180,6 +178,22 @@ class securityrolecontroller extends Controller
         return redirect()
             ->route('security.roles.index')
             ->with('success', 'تم حذف الدور بنجاح.');
+    }
+
+    /** الصلاحيات التي يحق للمستخدم الحالي منحها: مدير النظام = الكل، غيره = ما يملكه فقط */
+    private function grantablePermissions(Request $request): array
+    {
+        $actor = $request->user();
+
+        return $actor->hasRole('super_admin')
+            ? Permission::pluck('name')->all()
+            : $actor->getAllPermissions()->pluck('name')->all();
+    }
+
+    /** دور مدير النظام لا يعدّله إلا مدير نظام */
+    private function guardProtectedRole(Request $request, Role $role): void
+    {
+        abort_if($role->name === 'super_admin' && ! $request->user()->hasRole('super_admin'), 403);
     }
 
     /**

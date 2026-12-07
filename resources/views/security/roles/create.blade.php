@@ -80,8 +80,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label fw-semibold small">{{ __('security.col_guard_name') ?? 'الحارس (guard)' }}</label>
-                    <input type="text" name="guard_name" value="{{ old('guard_name', config('auth.defaults.guard','web')) }}"
-                           class="form-control form-control-sm">
+                    <input type="text" value="web" class="form-control form-control-sm" disabled>
                     <div class="small text-muted mt-1">
                         {{ __('security.guard_hint') ?? 'اتركها Web في أغلب الحالات.' }}
                     </div>
