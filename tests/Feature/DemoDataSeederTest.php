@@ -70,9 +70,10 @@ class DemoDataSeederTest extends TestCase
             app()->instance('redirect', $redirector);
             \Livewire\Features\SupportRedirects::$redirectorCacheStack = [];
 
-            $status = $this->get('/'.trim($uri, '/'))->getStatusCode();
+            $resp = $this->get('/'.trim($uri, '/'));
+            $status = $resp->getStatusCode();
             if ($status >= 500) {
-                $failures[] = "{$route->getName()} (/{$uri}) => {$status}";
+                $failures[] = "{$route->getName()} (/{$uri}) => {$status} ".substr((string) $resp->exception?->getMessage(), 0, 200);
             }
         }
 

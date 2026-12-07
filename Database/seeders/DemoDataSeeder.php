@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\models\finance\finance_movement as FinanceMovement;
 use App\models\finance\finance_receipt as FinanceReceipt;
 use App\models\purchases\purchase_line as PurchaseLine;
 use App\models\purchases\purchases as Purchase;
@@ -687,7 +688,7 @@ class DemoDataSeeder extends Seeder
             ]);
 
             // نفس ما تفعله شاشة السندات: كل سند مرحّل له حركة خزينة
-            $this->insert('finance_movements', [
+            FinanceMovement::create([
                 'finance_settings_id' => $receipt->finance_settings_id,
                 'receipt_id' => $receipt->id,
                 'movement_date' => $date->toDateString(),

@@ -56,6 +56,9 @@ class finance_receipt extends Model
         'amount' => 'decimal:2',
         'return_amount' => 'decimal:2',
         'print_count' => 'integer',
+        // أعمدة JSON في قاعدة البيانات: النص العادي يُحفظ كـ JSON صالح ويُقرأ نصاً كما هو
+        'notes' => 'json',
+        'cancel_reason' => 'json',
     ];
 
     // ثوابت للحالات
