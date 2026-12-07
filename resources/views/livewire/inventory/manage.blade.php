@@ -14,31 +14,7 @@
         </div>
     @endif
 
-    @php
-        $stockBalanceCard = [
-            'key'   => 'stock_balance',
-            'icon'  => 'mdi-clipboard-list-outline',
-            'route' => 'inv.balance',
-        ];
-
-        if (!isset($modules) || !is_array($modules)) {
-            $modules = [];
-        }
-
-        // ض�
-ّن بطاقة الرصيد إن ل�
- تكن �
-وجودة
-        $keys = collect($modules)->pluck('key')->all();
-        if (!in_array('stock_balance', $keys, true)) {
-            $modules[] = $stockBalanceCard;
-        }
-
-        $totalModules  = count($modules);
-        $activeModules = collect($modules)->filter(function ($m) {
-            return \Illuminate\Support\Facades\Route::has($m['route'] ?? '');
-        })->count();
-    @endphp
+    @php($totalModules = count($modules))
 
     {{-- ===== Page Title / Header ===== --}}
     <div class="inv-page-title-wrap d-flex align-items-center justify-content-between mb-3">
@@ -64,11 +40,6 @@
                 <span class="text-muted small">{{ trans_or('inventory.modules_count', 'Modules') }}</span>
             </span>
 
-            <span class="inv-preview-chip">
-                <i class="mdi mdi-check-circle-outline"></i>
-                <span>{{ $activeModules }}</span>
-                <span class="text-muted small">{{ trans_or('inventory.modules_ready', 'Ready') }}</span>
-            </span>
         </div>
     </div>
 
@@ -77,23 +48,16 @@
         <div class="card-body">
             <div class="row g-4">
                 @foreach($modules as $m)
-                    @php
-                        $exists = \Illuminate\Support\Facades\Route::has($m['route'] ?? '');
-                        $href   = $exists ? route($m['route']) : 'javascript:void(0)';
-                    @endphp
-
                     <div class="col-12 col-md-6 col-xl-3">
-                        <a href="{{ $href }}"
-                           class="hub-card {{ $exists ? '' : 'is-disabled' }}"
-                           @unless($exists) aria-disabled="true" tabindex="-1" title="{{ __('inventory.route_missing') }}" @endunless>
+                        <a href="{{ route($m['route']) }}" class="hub-card">
                             <div class="hub-card__icon">
-                                <i class="mdi {{ $m['icon'] ?? 'mdi-view-grid-outline' }}"></i>
+                                <i class="mdi {{ $m['icon'] }}"></i>
                             </div>
                             <div class="hub-card__title">
-                                {{ __('inventory.module_'.($m['key'] ?? 'unknown')) }}
+                                {{ __('inventory.module_'.$m['key']) }}
                             </div>
                             <div class="hub-card__subtitle">
-                                {{ $exists ? __('inventory.open') : __('inventory.soon') }}
+                                {{ __('inventory.open') }}
                             </div>
                         </a>
                     </div>
@@ -101,7 +65,6 @@
             </div>
         </div>
     </div>
-</div>
 
 {{-- Styles --}}
 <style>
@@ -180,28 +143,17 @@
         color:#98a2b3; font-size:.92rem;
     }
 
-    /* الحالة ال�
-عطلة */
+    /* الحالة المعطلة */
     .hub-card.is-disabled{
         opacity:.60; pointer-events:none;
         filter:grayscale(.1);
     }
 
-    /* تحسين الوصول عبر لوحة ال�
-فاتيح */
+    /* تحسين الوصول عبر لوحة المفاتيح */
     .hub-card:focus-visible{
         outline:3px solid rgba(13,110,253,.35);
         outline-offset:3px;
         border-color:#bcd2ff;
     }
 </style>
-
-@cannot('inventory.warehouses.manage')
-    <div class="container mt-4">
-        <div class="alert alert-warning shadow-sm rounded-3">
-            <i class="mdi mdi-lock-outline me-2"></i>
-            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض شاشة إدارة ال�
-خزون.') }}
-        </div>
-    </div>
-@endcannot
+</div>

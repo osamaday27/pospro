@@ -23,9 +23,7 @@
 
     <div class="pos-ribbon">
         <div class="fw-bold">
-            <i class="mdi mdi-handshake-outline me-1"></i>{{ trans_or('pos.handover_title_index', 'استلا�
-/تسلي�
- الخزينة') }}
+            <i class="mdi mdi-handshake-outline me-1"></i>{{ trans_or('pos.handover_title_index', 'استلام/تسليم الخزينة') }}
         </div>
         <div class="d-flex gap-2">
             @can('finance.handovers.manage')
@@ -74,15 +72,10 @@
                     <label class="form-label">{{ trans_or('pos.status', 'الحالة') }}</label>
                     <select class="form-select soft-select" wire:model="status">
                         <option value="all">{{ __('pos.all') }}</option>
-                        <option value="draft">{{ trans_or('pos.draft', '�
-سودة') }}</option>
-                        <option value="submitted">{{ trans_or('pos.submitted', '�
-ُرسلة') }}</option>
-                        <option value="received">{{ trans_or('pos.received', '�
-ستل�
-ة') }}</option>
-                        <option value="rejected">{{ trans_or('pos.rejected', '�
-رفوضة') }}</option>
+                        <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
+                        <option value="submitted">{{ trans_or('pos.submitted', 'مُرسلة') }}</option>
+                        <option value="received">{{ trans_or('pos.received', 'مستلمة') }}</option>
+                        <option value="rejected">{{ trans_or('pos.rejected', 'مرفوضة') }}</option>
                     </select>
                 </div>
 
@@ -119,14 +112,11 @@
                                     @if($sortField==='handover_date')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th style="width:130px">{{ trans_or('pos.amount_expected', 'ال�
-توقّع') }}</th>
-                            <th style="width:130px">{{ trans_or('pos.amount_counted', 'ال�
-حصّل') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.amount_expected', 'المتوقّع') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.amount_counted', 'المحصّل') }}</th>
                             <th style="width:130px">{{ trans_or('pos.difference', 'الفرق') }}</th>
                             <th style="width:130px">{{ trans_or('pos.status', 'الحالة') }}</th>
-                            <th style="width:140px">{{ trans_or('pos.doc_no', 'رق�
-') }}</th>
+                            <th style="width:140px">{{ trans_or('pos.doc_no', 'رقم') }}</th>
                             <th class="text-end" style="width:220px">{{ __('pos.col_actions') }}</th>
                         </tr>
                     </thead>
@@ -208,38 +198,23 @@
         </div>
     </div>
 
-    {{-- �
- SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت �
-تأكد أنك تريد حذف هذا الإجراء لا ي�
-كن التراجع عنه!',
+                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نع�
-، احذفها',
+                confirmButtonText: 'نعم، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('ت�
- الحذف!', '�
- ت�
- الحذف  بنجاح.', 'success');
                 }
             })
         }
     </script>
 </div>
-@else
-    <div class="alert alert-danger rounded-4 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض استلا�
-/تسلي�
- الخزائن.') }}
-    </div>

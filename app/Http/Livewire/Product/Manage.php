@@ -10,7 +10,8 @@ class Manage extends Component
     public string $unitsRoute       = 'units.index';
     public string $categoriesRoute  = 'categories.index';
     public string $productsRoute    = 'product.index';
-    public string $settingsRoute    = 'settings.general'; // هنفحص وجوده بـ Route::has
+    public string $settingsRoute    = 'inventory.settings.index';
+    public string $servicesRoute    = 'services.manage.index';
 
     /** إظهار/إخفاء أي كارت لو حبيت */
     public bool $showUnitsCard      = true;

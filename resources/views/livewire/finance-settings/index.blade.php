@@ -80,15 +80,11 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ trans_or('pos.trashed', 'ال�
-حذوف') }}</label>
+                    <label class="form-label">{{ trans_or('pos.trashed', 'المحذوف') }}</label>
                     <select class="form-select soft-select" wire:model="trashed">
                         <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
-                        <option value="with">{{ trans_or('pos.with_trashed', '�
-ع ال�
-حذوف') }}</option>
-                        <option value="only">{{ trans_or('pos.only_trashed', 'ال�
-حذوف فقط') }}</option>
+                        <option value="with">{{ trans_or('pos.with_trashed', 'مع المحذوف') }}</option>
+                        <option value="only">{{ trans_or('pos.only_trashed', 'المحذوف فقط') }}</option>
                     </select>
                 </div>
 
@@ -237,36 +233,23 @@
         </div>
     </div>
 
-    {{-- �
- SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت �
-تأكد أنك تريد حذف هذا الإجراء لا ي�
-كن التراجع عنه!',
+                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نع�
-، احذفها',
+                confirmButtonText: 'نعم، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('ت�
- الحذف!', '�
- ت�
- الحذف  بنجاح.', 'success');
                 }
             })
         }
     </script>
 </div>
-@else
-    <div class="alert alert-danger rounded-4 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض إعدادات الخزائن.') }}
-    </div>

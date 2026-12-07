@@ -12,9 +12,7 @@
     @php
         $loc = app()->getLocale();
 
-        // تجهيز الاس�
- للعرض (يدع�
- JSON أو نص عادي)
+        // تجهيز الاسم للعرض (يدعم JSON أو نص عادي)
         $displayName = $row->name;
         if (is_string($displayName) && \Illuminate\Support\Str::startsWith(trim($displayName), '{')) {
             $a = json_decode($displayName, true) ?: [];
@@ -38,11 +36,7 @@
         .kpi .val{font-weight:800;font-size:1.1rem}
         .table thead th{background:#f8f9fc;white-space:nowrap;position:sticky;top:0;z-index:1}
 
-        /* 🎯 هيدر أزرق احترافي (نفس تص�
-ي�
- الع�
-لاء/ال�
-وردين) */
+        /* 🎯 هيدر أزرق احترافي (نفس تصميم العملاء/الموردين) */
         .customers-hero {overflow:hidden;border-radius:1.25rem}
         .customers-hero-bg{
             position:relative;
@@ -87,8 +81,7 @@
         }
     </style>
 
-    {{-- 🎯 الهيدر الأزرق لعرض الع�
-يل --}}
+    {{-- 🎯 الهيدر الأزرق لعرض العميل --}}
     <div class="card border-0 shadow-lg mb-4 customers-hero">
         <div class="card-body customers-hero-bg p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
@@ -106,10 +99,7 @@
                             @endif
                         </h3>
                         <div class="customers-hero-sub small">
-                            بطاقة ع�
-يل نقطة البيع – بيانات التواصل، العنوان، النشاط وال�
-بيعات في �
-كان واحد.
+                            بطاقة عميل نقطة البيع – بيانات التواصل، العنوان، النشاط والمبيعات في مكان واحد.
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mt-3">

@@ -245,7 +245,7 @@
                                 <div class="tile-icon mb-2">
                                     <i class="mdi mdi-clipboard-text-outline"></i>
                                 </div>
-                                <a href="{{ route('finance.receipts.manage') }}" class="tile-title stretched-link">
+                                <a href="{{ route('finance.receipts') }}" class="tile-title stretched-link">
                                     {{ __('pos.cashboxes_receipts') }}
                                 </a>
                                 <div class="tile-open">{{ __('pos.open') }}</div>
@@ -255,12 +255,4 @@
                 </div>
             </div>
         </div>
-    @else
-        <div class="container py-5">
-            <div class="alert alert-danger text-center rounded-4 shadow-sm">
-                <i class="mdi mdi-lock-alert-outline me-2"></i>
-                {{ trans_or('pos.no_finance_permission', 'لا تملك أي صلاحيات للوصول إلى موديول الخزائن.') }}
-            </div>
-        </div>
-
 @endsection

@@ -385,9 +385,3 @@
         })
     }
 </script>
-@else
-    <div class="alert alert-warning rounded-3 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_purchases_create_edit', 'ليس لديك صلاحية لإنشاء أو تعديل أوامر الشراء.') }}
-    </div>
-

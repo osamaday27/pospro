@@ -24,9 +24,7 @@
 
     <div class="pos-ribbon">
         <div class="fw-bold">
-            <i class="mdi mdi-handshake-outline me-1"></i>{{ trans_or('pos.handover_title_manage', 'إدارة استلا�
-/تسلي�
- الخزينة') }}
+            <i class="mdi mdi-handshake-outline me-1"></i>{{ trans_or('pos.handover_title_manage', 'إدارة استلام/تسليم الخزينة') }}
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('finance.handovers') }}" class="pill-btn">
@@ -47,13 +45,11 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- �
-ن ← إلى + التاريخ --}}
+                    {{-- من ← إلى + التاريخ --}}
                     <div class="row g-3 align-items-end">
                         <div class="col-lg-5">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-safe me-1"></i>{{ trans_or('pos.from_cashbox', '�
-ن خزنة') }}</label>
+                                <label class="form-label"><i class="mdi mdi-safe me-1"></i>{{ trans_or('pos.from_cashbox', 'من خزنة') }}</label>
                                 <select class="form-select soft-select" wire:model="from_finance_settings_id">
                                     <option value="">{{ trans_or('pos.choose', 'اختر...') }}</option>
                                     @foreach($cashboxes as $cb)
@@ -64,8 +60,7 @@
                                         <option value="{{ $cb->id }}" @if($cb->id==$to_finance_settings_id) disabled @endif>{{ $n ?: ('#'.$cb->id) }} ({{ $cb->id }})</option>
                                     @endforeach
                                 </select>
-                                <small class="help">{{ trans_or('pos.help_from_cashbox', 'اختر الخزينة ال�
-رسِلة.') }}</small>
+                                <small class="help">{{ trans_or('pos.help_from_cashbox', 'اختر الخزينة المرسِلة.') }}</small>
                                 @error('from_finance_settings_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
@@ -89,20 +84,16 @@
                                         <option value="{{ $cb->id }}" @if($cb->id==$from_finance_settings_id) disabled @endif>{{ $n ?: ('#'.$cb->id) }} ({{ $cb->id }})</option>
                                     @endforeach
                                 </select>
-                                <small class="help">{{ trans_or('pos.help_to_cashbox', 'اختر الخزينة ال�
-ستلِ�
-ة.') }}</small>
+                                <small class="help">{{ trans_or('pos.help_to_cashbox', 'اختر الخزينة المستلِمة.') }}</small>
                                 @error('to_finance_settings_id')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
 
                         <div class="col-lg-4 mt-2">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-calendar-check-outline me-1"></i>{{ trans_or('pos.handover_date', 'تاريخ التسلي�
-') }}</label>
+                                <label class="form-label"><i class="mdi mdi-calendar-check-outline me-1"></i>{{ trans_or('pos.handover_date', 'تاريخ التسليم') }}</label>
                                 <input type="date" class="form-control soft-input" wire:model.defer="handover_date">
-                                <small class="help">{{ trans_or('pos.help_handover_date', 'تاريخ فقط (الافتراضي: اليو�
-).') }}</small>
+                                <small class="help">{{ trans_or('pos.help_handover_date', 'تاريخ فقط (الافتراضي: اليوم).') }}</small>
                                 @error('handover_date')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
@@ -110,46 +101,30 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- الرصيد/ال�
-توقع/ال�
-حصّل/الفرق --}}
+                    {{-- الرصيد/المتوقع/المحصّل/الفرق --}}
                     <div class="row g-3">
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-safe-square me-1"></i>{{ trans_or('pos.cashbox_balance', 'رصيد الخزينة الحالي (حسب "�
-ن")') }}</label>
+                                <label class="form-label"><i class="mdi mdi-safe-square me-1"></i>{{ trans_or('pos.cashbox_balance', 'رصيد الخزينة الحالي (حسب "من")') }}</label>
                                 <input type="text" class="form-control soft-input" value="{{ number_format($ownBalance ?? 0,2) }}" readonly>
-                                <small class="help">{{ trans_or('pos.handover_help_balance', 'الرق�
- �
-حسوب �
-ن الإيصالات والتحويلات.') }}</small>
+                                <small class="help">{{ trans_or('pos.handover_help_balance', 'الرقم محسوب من الإيصالات والتحويلات.') }}</small>
                             </div>
                         </div>
 
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.amount_expected', 'ال�
-بلغ ال�
-توقَّع') }}</label>
+                                <label class="form-label"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.amount_expected', 'المبلغ المتوقَّع') }}</label>
                                 <input type="number" step="0.01" min="0" class="form-control soft-input" wire:model.debounce.300ms="amount_expected">
-                                <small class="help">{{ trans_or('pos.handover_help_expected', 'ي�
-كن تعديله يدوياً—يُ�
-لأ تلقائيًا �
-ن رصيد الخزنة.') }}</small>
+                                <small class="help">{{ trans_or('pos.handover_help_expected', 'يمكن تعديله يدوياً—يُملأ تلقائيًا من رصيد الخزنة.') }}</small>
                                 @error('amount_expected')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
 
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-cash me-1"></i>{{ trans_or('pos.amount_counted', 'ال�
-بلغ ال�
-ُحصّل') }}</label>
+                                <label class="form-label"><i class="mdi mdi-cash me-1"></i>{{ trans_or('pos.amount_counted', 'المبلغ المُحصّل') }}</label>
                                 <input type="number" step="0.01" min="0" class="form-control soft-input" wire:model.debounce.300ms="amount_counted" placeholder="0.00">
-                                <small class="help">{{ trans_or('pos.handover_help_counted', 'ال�
-بلغ الفعلي ال�
-ُسلّ�
-.') }}</small>
+                                <small class="help">{{ trans_or('pos.handover_help_counted', 'المبلغ الفعلي المُسلّم.') }}</small>
                                 @error('amount_counted')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
@@ -168,23 +143,16 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- الحالة + ال�
-ستخد�
-ون --}}
+                    {{-- الحالة + المستخدمون --}}
                     <div class="row g-3">
                         <div class="col-lg-4">
                             <div class="field-block">
                                 <label class="form-label"><i class="mdi mdi-shield-check-outline me-1"></i>{{ trans_or('pos.status', 'الحالة') }}</label>
                                 <select class="form-select soft-select" wire:model.defer="status">
-                                    <option value="draft">{{ trans_or('pos.draft', '�
-سودة') }}</option>
-                                    <option value="submitted">{{ trans_or('pos.submitted', '�
-ُرسلة') }}</option>
-                                    <option value="received">{{ trans_or('pos.received', '�
-ستل�
-ة') }}</option>
-                                    <option value="rejected">{{ trans_or('pos.rejected', '�
-رفوضة') }}</option>
+                                    <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
+                                    <option value="submitted">{{ trans_or('pos.submitted', 'مُرسلة') }}</option>
+                                    <option value="received">{{ trans_or('pos.received', 'مستلمة') }}</option>
+                                    <option value="rejected">{{ trans_or('pos.rejected', 'مرفوضة') }}</option>
                                 </select>
                                 @error('status')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
@@ -192,9 +160,7 @@
 
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-account-arrow-right-outline me-1"></i>{{ trans_or('pos.delivered_by', 'قا�
- بالتسلي�
-') }}</label>
+                                <label class="form-label"><i class="mdi mdi-account-arrow-right-outline me-1"></i>{{ trans_or('pos.delivered_by', 'قام بالتسليم') }}</label>
                                 <select class="form-select soft-select" wire:model.defer="delivered_by">
                                     <option value="">{{ trans_or('pos.choose', 'اختر...') }}</option>
                                     @foreach($users as $u)
@@ -206,9 +172,7 @@
 
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-account-arrow-left-outline me-1"></i>{{ trans_or('pos.received_by', 'ال�
-ُستل�
-') }}</label>
+                                <label class="form-label"><i class="mdi mdi-account-arrow-left-outline me-1"></i>{{ trans_or('pos.received_by', 'المُستلم') }}</label>
                                 <select class="form-select soft-select" wire:model.defer="received_by">
                                     <option value="">{{ trans_or('pos.choose', 'اختر...') }}</option>
                                     @foreach($users as $u)
@@ -221,14 +185,11 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- رق�
- + �
-لاحظات --}}
+                    {{-- رقم + ملاحظات --}}
                     <div class="row g-3">
                         <div class="col-lg-4">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-numeric me-1"></i>{{ trans_or('pos.doc_no', 'رق�
-') }}</label>
+                                <label class="form-label"><i class="mdi mdi-numeric me-1"></i>{{ trans_or('pos.doc_no', 'رقم') }}</label>
                                 <input type="text" class="form-control soft-input" wire:model.defer="doc_no" placeholder="HND-00001">
                                 @error('doc_no')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
@@ -236,8 +197,7 @@
 
                         <div class="col-12">
                             <div class="field-block">
-                                <label class="form-label"><i class="mdi mdi-note-text-outline me-1"></i>{{ trans_or('pos.notes_ar', '�
-لاحظات (عربي)') }}</label>
+                                <label class="form-label"><i class="mdi mdi-note-text-outline me-1"></i>{{ trans_or('pos.notes_ar', 'ملاحظات (عربي)') }}</label>
                                 <textarea rows="2" class="form-control soft-textarea" wire:model.defer="notes.ar"></textarea>
                                 @error('notes.ar')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>

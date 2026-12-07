@@ -950,9 +950,4 @@ body {
     </div>
 
 </div>
-@else
-<div class="alert alert-danger mt-3">
-    {{ trans_or('pos.permission_denied_reports_view', 'لا تملك صلاحية عرض داشبورد التقارير.') }}
-</div>
-
 @endsection

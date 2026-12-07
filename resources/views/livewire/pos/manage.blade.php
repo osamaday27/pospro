@@ -1,8 +1,7 @@
 <div x-data>
 
         @php
-            // هل يوجد أي �
-نتج في السلة؟
+            // هل يوجد أي منتج في السلة؟
             $hasProductInCart = false;
             foreach ($rows as $r) {
                 if (($r['type'] ?? 'product') === 'product' && !empty($r['product_id'] ?? null)) {
@@ -10,9 +9,7 @@
                     break;
                 }
             }
-            // تعطيل الأزرار إذا: السلة فاضية || في �
-نتجات بدون �
-خزن
+            // تعطيل الأزرار إذا: السلة فاضية || في منتجات بدون مخزن
             $disableActions = empty($rows) || ($hasProductInCart && empty($warehouse_id));
         @endphp
 
@@ -498,9 +495,7 @@ body {
         {{-- TOP BAR: Barcode + Customer --}}
         <div class="toolbar">
             <div class="row g-3 align-items-end">
-                {{-- باركود (�
-نتج أو خد�
-ة) --}}
+                {{-- باركود (منتج أو خدمة) --}}
                 <div class="col-lg-4 col-md-5">
                     <label class="small mb-1">
                         <i class="fa-solid fa-barcode me-1"></i>{{ __('pos.barcode') }}
@@ -515,10 +510,7 @@ body {
                     <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
                 </div>
 
-                {{-- اختيار ع�
-يل �
-سجل + إدخال ع�
-يل جديد --}}
+                {{-- اختيار عميل مسجل + إدخال عميل جديد --}}
                 <div class="col-lg-4 col-md-4">
                     <label class="small mb-1">
                         <i class="fa-regular fa-user me-1"></i>{{ __('pos.customer') }}
@@ -540,25 +532,17 @@ body {
                     <input type="text" class="form-control form-control-sm"
                         placeholder="{{ __('pos.new_customer_now') }}" wire:model.defer="new_customer_name">
                     <div class="small-note">
-                        {{ trans_or('pos.new_customer_hint', 'ي�
-كنك تسجيل اس�
- ع�
-يل جديد سريعاً إذا ل�
- يكن �
-وجوداً.') }}
+                        {{ trans_or('pos.new_customer_hint', 'يمكنك تسجيل اسم عميل جديد سريعاً إذا لم يكن موجوداً.') }}
                     </div>
                 </div>
 
-                {{-- بحث عن ع�
-يل بالاس�
- أو الهاتف --}}
+                {{-- بحث عن عميل بالاسم أو الهاتف --}}
                 <div class="col-lg-4 col-md-3">
                     <label class="small mb-1">
                         <i class="fa-solid fa-search me-1"></i>{{ __('pos.customer_search_by_name_or_phone') }}
                     </label>
                     <input type="text" class="form-control"
-                        placeholder="{{ trans_or('pos.customer_search_by_name_or_phone', 'بحث بالاس�
- أو الهاتف') }}"
+                        placeholder="{{ trans_or('pos.customer_search_by_name_or_phone', 'بحث بالاسم أو الهاتف') }}"
                         list="dl-customers" wire:model.defer="customerSearch"
                         wire:change="selectCustomerBySearch">
                     <datalist id="dl-customers">
@@ -573,11 +557,7 @@ body {
                         @endforeach
                     </datalist>
                     <div class="small-note">
-                        {{ trans_or('pos.customer_search_hint', 'اكتب جزء �
-ن الاس�
- أو رق�
- الهاتف لاختيار الع�
-يل.') }}</div>
+                        {{ trans_or('pos.customer_search_hint', 'اكتب جزء من الاسم أو رقم الهاتف لاختيار العميل.') }}</div>
                 </div>
             </div>
         </div>
@@ -594,23 +574,18 @@ body {
                             <button type="button" class="nav-link @if ($browseTab === 'products') active @endif"
                                 wire:click="$set('browseTab','products')">
                                 <i class="fa-solid fa-box-open me-1"></i>
-                                {{ trans_or('pos.cart_tab_products', 'ال�
-نتجات') }}
+                                {{ trans_or('pos.cart_tab_products', 'المنتجات') }}
                             </button>
                         </li>
                         
                     </ul>
 
                     <div class="tab-content">
-                        {{-- تاب ال�
-نتجات --}}
+                        {{-- تاب المنتجات --}}
                         <div class="tab-pane fade show active"
                             style="@if ($browseTab !== 'products') display:none!important; @endif">
 
-                            {{-- ال�
-خزن + بحث ال�
-نتج بالاس�
-/الكود --}}
+                            {{-- المخزن + بحث المنتج بالاسم/الكود --}}
                             <div class="row g-2 align-items-end mb-2">
                                 <div class="col-md-5">
                                     <label class="small mb-1">
@@ -650,9 +625,7 @@ body {
                                         @endif
                                     @enderror
 
-                                                                        <div class="small-note">{{ 'اختر اس�
- ال�
-خزن'}}</div>
+                                                                        <div class="small-note">{{ 'اختر اسم المخزن'}}</div>
 
                                 </div>
 
@@ -679,8 +652,7 @@ body {
                                 </div>
                             @endif
 
-                            {{-- فلاتر الأقسا�
- --}}
+                            {{-- فلاتر الأقسام --}}
                             <div class="chips {{ empty($warehouse_id) ? 'dim' : '' }}">
                                 <div class="chip {{ empty($activeCategoryId) ? 'active' : '' }}"
                                     wire:click="selectCategory(null)">
@@ -695,8 +667,7 @@ body {
                                 @endforeach
                             </div>
 
-                            {{-- شبكة ال�
-نتجات --}}
+                            {{-- شبكة المنتجات --}}
                             <div class="products-grid {{ empty($warehouse_id) ? 'dim' : '' }}">
                                 @php $grid = collect($catalogProducts ?? $products); @endphp
 
@@ -748,41 +719,29 @@ body {
                             </div>
                         </div>
 
-                        {{-- تاب الخد�
-ات --}}
+                        {{-- تاب الخدمات --}}
                         <div class="tab-pane fade"
                             style="@if ($browseTab !== 'services') display:none!important;@else display:block!important; @endif">
-                            {{-- بحث عن خد�
-ة بالاس�
-/الكود --}}
+                            {{-- بحث عن خدمة بالاسم/الكود --}}
                             <div class="mb-2">
                                 <label class="small mb-1">
                                     <i class="fa-solid fa-magnifying-glass me-1"></i>
-                                    {{ trans_or('pos.service_search_ph', 'بحث عن خد�
-ة بالاس�
- أو الكود') }}
+                                    {{ trans_or('pos.service_search_ph', 'بحث عن خدمة بالاسم أو الكود') }}
                                 </label>
                                 <div class="input-group">
                                     <span class="input-group-text">
                                         <i class="fa-solid fa-magnifying-glass"></i>
                                     </span>
                                     <input type="text" class="form-control"
-                                        placeholder="{{ trans_or('pos.service_search_ph', 'بحث عن خد�
-ة بالاس�
- أو الكود') }}"
+                                        placeholder="{{ trans_or('pos.service_search_ph', 'بحث عن خدمة بالاسم أو الكود') }}"
                                         wire:model.debounce.350ms="serviceSearch">
                                 </div>
                                 <div class="small-note">
-                                    {{ trans_or('pos.service_search_hint', 'ي�
-كنك إدخال اس�
- الخد�
-ة أو كودها، أو استخدا�
- الباركود أعلى الشاشة.') }}
+                                    {{ trans_or('pos.service_search_hint', 'يمكنك إدخال اسم الخدمة أو كودها، أو استخدام الباركود أعلى الشاشة.') }}
                                 </div>
                             </div>
 
-                            {{-- شبكة الخد�
-ات --}}
+                            {{-- شبكة الخدمات --}}
                             <div class="services-grid">
                                 @forelse($services ?? [] as $srv)
                                     @php
@@ -797,9 +756,7 @@ body {
                                     @if ($match)
                                         <div class="service-card"
                                             wire:click="$set('browseTab','services'); $set('service_id', {{ $srv->id }})"
-                                            title="{{ trans_or('pos.choose_service_first', 'اختيار الخد�
-ة وإدخال السيريال ي�
-ين الشاشة') }}">
+                                            title="{{ trans_or('pos.choose_service_first', 'اختيار الخدمة وإدخال السيريال يمين الشاشة') }}">
                                             <div class="service-thumb">
                                                 <i class="fa-solid fa-stethoscope"></i>
                                             </div>
@@ -820,9 +777,7 @@ body {
                                     @endif
                                 @empty
                                     <div class="text-muted small">
-                                        {{ trans_or('pos.no_services_found', 'لا توجد خد�
-ات �
-تاحة.') }}
+                                        {{ trans_or('pos.no_services_found', 'لا توجد خدمات متاحة.') }}
                                     </div>
                                 @endforelse
                             </div>
@@ -901,10 +856,7 @@ body {
 
             {{-- RIGHT: Payments + Service Form + Cart --}}
             <aside class="panel">
-                {{-- تاريخ + �
-لاحظة + الدفع/الع�
-لة/الخزينة/كوبون/عرض/خد�
-ة --}}
+                {{-- تاريخ + ملاحظة + الدفع/العملة/الخزينة/كوبون/عرض/خدمة --}}
                 <div class="panel-body">
                     <div class="row g-2 mb-3">
                         <div class="col-6">
@@ -1013,12 +965,10 @@ body {
                             <div class="col-12">
                                 <label class="small mb-1">
                                     <i class="fa-solid fa-stethoscope me-1"></i>
-                                    {{ trans_or('pos.service', 'الخد�
-ة') }}
+                                    {{ trans_or('pos.service', 'الخدمة') }}
                                 </label>
                                 <select class="form-select form-select-sm" wire:model="service_id">
-                                    <option value="">{{ trans_or('pos.choose_service_first', 'اختر خد�
-ة') }}</option>
+                                    <option value="">{{ trans_or('pos.choose_service_first', 'اختر خدمة') }}</option>
                                     @foreach ($services ?? [] as $srv)
                                         <option value="{{ $srv->id }}">
                                             {{ $this->serviceName($srv) }}
@@ -1033,15 +983,11 @@ body {
                                 @enderror
                             </div>
 
-                            {{-- بحث سريع عن الخد�
-ة بالاس�
-/الكود �
-ع datalist --}}
+                            {{-- بحث سريع عن الخدمة بالاسم/الكود مع datalist --}}
                            
 
                             <div class="col-6">
-                                <label class="small mb-1">{{ trans_or('pos.service_serial', 'سيريال الخد�
-ة') }}</label>
+                                <label class="small mb-1">{{ trans_or('pos.service_serial', 'سيريال الخدمة') }}</label>
                                 <input type="text" id="service-serial-input" class="form-control form-control-sm"
                                     wire:model.defer="service_serial">
                                 @error('service_serial')
@@ -1065,8 +1011,7 @@ body {
                                 <button type="button" class="btn btn-outline w-100"
                                     wire:click="addServiceToCart">
                                     <i class="fa-solid fa-plus me-1"></i>
-                                  <p class="text-secondary">  {{ trans_or('pos.add_service_to_cart', 'إضافة الخد�
-ة للسلة') }}</p>
+                                  <p class="text-secondary">  {{ trans_or('pos.add_service_to_cart', 'إضافة الخدمة للسلة') }}</p>
                                 </button>
                             </div>
                         </div>
@@ -1077,9 +1022,7 @@ body {
                 <div class="panel-body">
                     <div class="cart-panel-title">
                         <i class="fa-solid fa-cart-shopping me-1"></i>
-                        {{ trans_or('pos.cart_title', 'سلة ال�
-نتجات والخد�
-ات') }}
+                        {{ trans_or('pos.cart_title', 'سلة المنتجات والخدمات') }}
                     </div>
 
                     <div class="cart-items">
@@ -1087,8 +1030,7 @@ body {
                             @php $type = $r['type'] ?? 'product'; @endphp
 
                             @if ($type === 'service')
-                                {{-- سطر خد�
-ة --}}
+                                {{-- سطر خدمة --}}
                                 <div class="cart-item" wire:key="row-service-{{ $i }}">
                                     <div class="cart-thumb">
                                         <i class="fa-solid fa-wrench"></i>
@@ -1098,8 +1040,7 @@ body {
                                             {{ $r['preview']['name'] ?? __('pos.service') }}
                                         </div>
                                         <div class="small text-muted">
-                                            {{ trans_or('pos.service_serial', 'سيريال الخد�
-ة') }}:
+                                            {{ trans_or('pos.service_serial', 'سيريال الخدمة') }}:
                                             {{ $r['serial'] ?? '—' }}
                                         </div>
 
@@ -1131,8 +1072,7 @@ body {
                                     </div>
                                 </div>
                             @else
-                                {{-- سطر �
-نتج --}}
+                                {{-- سطر منتج --}}
                                 @php
                                     $prodForRow = collect($products)->firstWhere('id', $r['product_id'] ?? null);
                                     $pnameRow =
@@ -1261,9 +1201,7 @@ body {
                                     @if ($warehouse_id)
                                         {{ $wLabel !== '' ? $wLabel . ' — (#' . $warehouse_id . ')' : '(#' . $warehouse_id . ')' }}
                                     @else
-                                        {{ trans_or('pos.services_only_invoice', 'فاتورة خد�
-ات فقط (بدون �
-خزن)') }}
+                                        {{ trans_or('pos.services_only_invoice', 'فاتورة خدمات فقط (بدون مخزن)') }}
                                     @endif
                                 </div>
                             </div>
@@ -1293,8 +1231,7 @@ body {
                                         @php
                                             if (($r['type'] ?? 'product') === 'service') {
                                                 $pnameRow = $r['preview']['name'] ?? __('pos.service');
-                                                $uomText = trans_or('pos.service_uom', 'خد�
-ة');
+                                                $uomText = trans_or('pos.service_uom', 'خدمة');
                                                 $codeRow = $r['preview']['code'] ?? null;
                                                 $barRow = null;
                                             } else {
@@ -1441,9 +1378,7 @@ body {
         <div class="container mt-4">
             <div class="alert alert-warning shadow-sm rounded-3">
                 <i class="mdi mdi-lock-outline me-2"></i>
-                {{ trans_or('pos.no_permission_sales_manage', 'ليس لديك صلاحية لإجراء ع�
-ليات البيع �
-ن شاشة الكاشير.') }}
+                {{ trans_or('pos.no_permission_sales_manage', 'ليس لديك صلاحية لإجراء عمليات البيع من شاشة الكاشير.') }}
             </div>
         </div>
     @endcannot

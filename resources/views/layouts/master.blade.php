@@ -35,6 +35,7 @@
 
     @include('layouts.javascript')
     @livewireScripts
+    <script src="{{ asset('assets/js/pospro-ui.js') }}?v={{ filemtime(public_path('assets/js/pospro-ui.js')) }}"></script>
     @stack('scripts')
 </body>
 

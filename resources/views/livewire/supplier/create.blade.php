@@ -373,9 +373,3 @@
         </div>
     </div>
 </div>
-@else
-    <div class="alert alert-warning rounded-3 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_suppliers_create', 'ليس لديك صلاحية لإنشاء مورد جديد.') }}
-    </div>
-

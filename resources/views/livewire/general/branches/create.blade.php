@@ -1,6 +1,5 @@
 <div class="container-fluid px-3">
-    {{-- Inline style بسيط لعنصر ال�
-عاينة --}}
+    {{-- Inline style بسيط لعنصر المعاينة --}}
     <style>
         .preview-chip {
             display: inline-flex;
@@ -40,8 +39,7 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- الاس�
- --}}
+                    {{-- الاسم --}}
                     <div class="mb-3 field-block">
                         <label class="form-label">
                             {{ __('branches.field_name') }} <span class="text-danger">*</span>

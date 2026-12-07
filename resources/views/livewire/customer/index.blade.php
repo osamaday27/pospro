@@ -1,8 +1,7 @@
 <div class="container-fluid">
 
 
-    {{-- �
- Alerts --}}
+    {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -33,10 +32,7 @@
         .metric .k{color:#6b7280}
         .table thead th{background:#f8f9fc;position:sticky;top:0;z-index:1}
 
-        /* 🎯 هيدر أزرق احترافي (نفس تص�
-ي�
- ال�
-وردين) */
+        /* 🎯 هيدر أزرق احترافي (نفس تصميم الموردين) */
         .customers-hero {overflow:hidden;border-radius:1.25rem}
         .customers-hero-bg{
             position:relative;
@@ -92,8 +88,7 @@
         }
     </style>
 
-    {{-- 🎯 الهيدر الأزرق للع�
-لاء --}}
+    {{-- 🎯 الهيدر الأزرق للعملاء --}}
     <div class="card border-0 shadow-lg mb-4 customers-hero">
         <div class="card-body customers-hero-bg p-3 p-md-4">
             <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
@@ -107,10 +102,7 @@
                             {{ __('pos.customers_index_title') }}
                         </h3>
                         <div class="customers-hero-sub small">
-                            لوحة تحك�
- ع�
-لاء نقطة البيع – كود الع�
-يل، بيانات الاتصال، الدولة والحالة، في شاشة واحدة أنيقة.
+                            لوحة تحكم عملاء نقطة البيع – كود العميل، بيانات الاتصال، الدولة والحالة، في شاشة واحدة أنيقة.
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mt-3">
@@ -158,8 +150,7 @@
         </div>
     </div>
 
-    {{-- 🔹 الكارت الرئيسي: ال�
-يتريكس + الفلاتر + الجدول --}}
+    {{-- 🔹 الكارت الرئيسي: الميتريكس + الفلاتر + الجدول --}}
     <div class="card shadow-sm rounded-4 stylish-card mb-4">
         <div class="card-body">
 
@@ -263,8 +254,7 @@
                                     <div class="btn-group">
 
                                         @can('customers.view')
-                                            {{-- 👁 عرض بيانات الع�
-يل --}}
+                                            {{-- 👁 عرض بيانات العميل --}}
                                             <a href="{{ route('customers.show', $r->id) }}"
                                                class="btn btn-sm btn-outline-info"
                                                title="{{ __('pos.show') }}">
@@ -273,8 +263,7 @@
                                         @endcan
 
                                         @can('customers.view')
-                                            {{-- �
- جدول الزيارات --}}
+                                            {{-- 📅 جدول الزيارات --}}
                                             <a href="{{ route('customer_visits.index', $r->id) }}"
                                                class="btn btn-sm btn-outline-warning"
                                                title="جدول الزيارات">

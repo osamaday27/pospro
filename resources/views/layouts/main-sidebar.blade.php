@@ -27,6 +27,17 @@
                     <ul class="navbar-nav" id="navbar-nav">
                         <li class="menu-title"><span data-key="t-menu">{{ __('القائمة') }}</span></li>
 
+                        {{-- لوحة التحكم --}}
+                        @can('pos.reports.dashboard')
+                            <li class="nav-item">
+                                <a class="nav-link menu-link font @if (request()->routeIs('dashbord.*')) active @endif"
+                                    href="{{ route('dashbord.index') }}">
+                                    <i class="mdi mdi-view-dashboard-outline"></i>
+                                    <span>{{ trans_or('pos.dashboard', 'لوحة التحكم') }}</span>
+                                </a>
+                            </li>
+                        @endcan
+
                         {{-- العملاء --}}
                         @can('customers.view')
                             <li class="nav-item">

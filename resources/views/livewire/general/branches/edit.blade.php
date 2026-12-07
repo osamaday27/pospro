@@ -20,8 +20,7 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- الاس�
- --}}
+                    {{-- الاسم --}}
                     <div class="mb-3 field-block">
                         <label class="form-label">
                             {{ __('branches.field_name') }} <span class="text-danger">*</span>

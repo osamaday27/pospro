@@ -228,9 +228,7 @@ body {
 
     @if (!$pos)
         <div class="alert alert-danger mt-3">
-            {{ trans_or('pos.invoice_not_found', 'ل�
- يت�
- العثور على الفاتورة.') }}
+            {{ trans_or('pos.invoice_not_found', 'لم يتم العثور على الفاتورة.') }}
         </div>
         @php return; @endphp
     @endif
@@ -242,8 +240,7 @@ body {
 
 
 
-            {{-- ي�
-ين: العنوان وبيانات الفاتورة --}}
+            {{-- يمين: العنوان وبيانات الفاتورة --}}
             <div class="invoice-hero-title">
                 <div class="d-flex align-items-center gap-2">
                    
@@ -251,8 +248,7 @@ body {
                         <h1>{{ trans_or('pos.invoice_show_title', 'عرض فاتورة البيع') }}</h1>
                         <div class="invoice-meta">
                             <span>
-                                {{ trans_or('pos.invoice_no', 'رق�
- الفاتورة') }}:
+                                {{ trans_or('pos.invoice_no', 'رقم الفاتورة') }}:
                                 {{ $pos->pos_no ?? 'POS-' . $pos->id }}
                             </span>
                             <span>
@@ -286,9 +282,7 @@ body {
                         @method('DELETE')
 
                         <button type="submit" class="btn-hero"
-                            onclick="return confirm('{{ trans_or('pos.confirm_delete', 'هل أنت �
-تأكد �
-ن حذف الفاتورة؟') }}');">
+                            onclick="return confirm('{{ trans_or('pos.confirm_delete', 'هل أنت متأكد من حذف الفاتورة؟') }}');">
                             <i class="fa-solid fa-trash"></i>
                             {{ __('pos.delete') }}
                         </button>
@@ -301,12 +295,10 @@ body {
                         {{ __('pos.edit') }}
                     </a>
 
-                    {{-- رجوع للقائ�
-ة --}}
+                    {{-- رجوع للقائمة --}}
                     <a href="{{ route('pos.index') }}" class="btn-hero">
                         <i class="fa-solid fa-arrow-rotate-left"></i>
-                        {{ trans_or('pos.back_to_list', 'رجوع للقائ�
-ة') }}
+                        {{ trans_or('pos.back_to_list', 'رجوع للقائمة') }}
                     </a>
                 </div>
 
@@ -323,14 +315,10 @@ body {
         </div>
     </div>
 
-    {{-- ============ جس�
- الصفحة (تفاصيل + جدول البنود) ============ --}}
+    {{-- ============ جسم الصفحة (تفاصيل + جدول البنود) ============ --}}
     <div class="invoice-body-grid">
 
-        {{-- الع�
-ود الأيسر: بيانات الفاتورة + الع�
-يل + ال�
-خزن --}}
+        {{-- العمود الأيسر: بيانات الفاتورة + العميل + المخزن --}}
         <div>
 
             {{-- بطاقة بيانات أساسية --}}
@@ -341,8 +329,7 @@ body {
                 </h6>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.invoice_no', 'رق�
- الفاتورة') }}</span>
+                    <span>{{ trans_or('pos.invoice_no', 'رقم الفاتورة') }}</span>
                     <span>#{{ $pos->id }} &mdash; {{ $pos->pos_no }}</span>
                 </div>
 
@@ -352,33 +339,25 @@ body {
                 </div>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.created_by', 'ال�
-ستخد�
-') }}</span>
+                    <span>{{ trans_or('pos.created_by', 'المستخدم') }}</span>
                     <span>{{ $pos->user->name ?? '-' }}</span>
                 </div>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.note', 'ال�
-لاحظة') }}</span>
+                    <span>{{ trans_or('pos.note', 'الملاحظة') }}</span>
                     <span>{{ $pos->notes ?: '-' }}</span>
                 </div>
             </div>
 
-            {{-- بطاقة الع�
-يل وال�
-خزن --}}
+            {{-- بطاقة العميل والمخزن --}}
             <div class="invoice-card mb-3">
                 <h6>
                     <i class="fa-regular fa-user"></i>
-                    {{ trans_or('pos.customer_and_store', 'الع�
-يل وال�
-خزن') }}
+                    {{ trans_or('pos.customer_and_store', 'العميل والمخزن') }}
                 </h6>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.customer', 'الع�
-يل') }}</span>
+                    <span>{{ trans_or('pos.customer', 'العميل') }}</span>
                     <span>
                         @if ($pos->customer)
                             {{ $pos->customer->name_ar ?? ($pos->customer->name_en ?? ($pos->customer->name ?? '')) }}
@@ -386,15 +365,13 @@ body {
                                 &nbsp;&mdash; {{ $pos->customer->phone }}
                             @endif
                         @else
-                            {{ trans_or('pos.walk_in_customer', 'ع�
-يل نقدي') }}
+                            {{ trans_or('pos.walk_in_customer', 'عميل نقدي') }}
                         @endif
                     </span>
                 </div>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.warehouse', 'ال�
-خزن') }}</span>
+                    <span>{{ trans_or('pos.warehouse', 'المخزن') }}</span>
                     <span>{{ $pos->warehouse->name_ar ?? ($pos->warehouse->name_en ?? ($pos->warehouse->name ?? '-')) }}</span>
                 </div>
 
@@ -404,9 +381,7 @@ body {
                 </div>
             </div>
 
-            {{-- جدول البنود (�
-نتجات + خد�
-ات) --}}
+            {{-- جدول البنود (منتجات + خدمات) --}}
             <div class="invoice-table-wrapper">
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <h6 class="mb-0 d-flex align-items-center gap-2">
@@ -424,15 +399,12 @@ body {
                         <thead>
                             <tr>
                                 <th style="width: 4%;"></th>
-                                <th>{{ trans_or('pos.item_name', 'الصنف / الخد�
-ة') }}</th>
+                                <th>{{ trans_or('pos.item_name', 'الصنف / الخدمة') }}</th>
                                 <th class="text-center">{{ trans_or('pos.code', 'الكود') }}</th>
                                 <th class="text-center">{{ trans_or('pos.unit', 'الوحدة') }}</th>
-                                <th class="text-center">{{ trans_or('pos.qty', 'الك�
-ية') }}</th>
+                                <th class="text-center">{{ trans_or('pos.qty', 'الكمية') }}</th>
                                 <th class="text-center">{{ trans_or('pos.unit_price', 'سعر الوحدة') }}</th>
-                                <th class="text-end">{{ trans_or('pos.total', 'الإج�
-الي') }}</th>
+                                <th class="text-end">{{ trans_or('pos.total', 'الإجمالي') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -449,8 +421,7 @@ body {
                                         <div class="fw-semibold">{{ $row['name'] }}</div>
                                         @if ($row['type'] === 'service' && !empty($row['serial']))
                                             <div class="small text-muted">
-                                                {{ trans_or('pos.service_serial', 'سيريال الخد�
-ة') }}:
+                                                {{ trans_or('pos.service_serial', 'سيريال الخدمة') }}:
                                                 {{ $row['serial'] }}
                                             </div>
                                         @endif
@@ -484,35 +455,23 @@ body {
             </div>
         </div>
 
-        {{-- الع�
-ود الأي�
-ن: �
-لخص �
-الي / إج�
-اليات --}}
+        {{-- العمود الأيمن: ملخص مالي / إجماليات --}}
         <div>
 
-            {{-- �
-لخص �
-الي --}}
+            {{-- ملخص مالي --}}
             <div class="invoice-card mb-3">
                 <h6>
                     <i class="fa-solid fa-calculator"></i>
-                    {{ trans_or('pos.financial_summary', 'ال�
-لخص ال�
-الي') }}
+                    {{ trans_or('pos.financial_summary', 'الملخص المالي') }}
                 </h6>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.subtotal', 'الإج�
-الي قبل الخص�
-') }}</span>
+                    <span>{{ trans_or('pos.subtotal', 'الإجمالي قبل الخصم') }}</span>
                     <span>{{ number_format((float) $pos->subtotal, 2) }}</span>
                 </div>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.discount', 'الخص�
-') }}</span>
+                    <span>{{ trans_or('pos.discount', 'الخصم') }}</span>
                     <span>{{ number_format((float) $pos->discount, 2) }}</span>
                 </div>
 
@@ -522,24 +481,16 @@ body {
                 </div>
 
                 <div class="definition-row invoice-summary-rows">
-                    <span>{{ trans_or('pos.grand_total', 'الإج�
-الي النهائي') }}</span>
+                    <span>{{ trans_or('pos.grand_total', 'الإجمالي النهائي') }}</span>
                     <span class="amount-big">{{ number_format((float) $pos->grand_total, 2) }}</span>
                 </div>
             </div>
 
-            {{-- �
-ساحة �
-ستقبلية: �
-علو�
-ات السداد / الع�
-لة / الخزينة لو حاب تضيفها لاحقاً --}}
+            {{-- مساحة مستقبلية: معلومات السداد / العملة / الخزينة لو حاب تضيفها لاحقاً --}}
             <div class="invoice-card">
                 <h6>
                     <i class="fa-solid fa-wallet"></i>
-                    {{ trans_or('pos.payment_info', '�
-علو�
-ات السداد') }}
+                    {{ trans_or('pos.payment_info', 'معلومات السداد') }}
                 </h6>
 
                 <div class="definition-row">
@@ -548,10 +499,8 @@ body {
                 </div>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.currency', 'الع�
-لة') }}</span>
-                    <span>{{ trans_or('pos.default_currency', 'جنيه �
-صري') }}</span>
+                    <span>{{ trans_or('pos.currency', 'العملة') }}</span>
+                    <span>{{ trans_or('pos.default_currency', 'جنيه مصري') }}</span>
                 </div>
 
                 <div class="definition-row">
@@ -559,13 +508,8 @@ body {
                     <span>{{ trans_or('pos.treasury_default', '-') }}</span>
                 </div>
 
-                {{-- لو حبيت في�
-ا بعد تربط بحركة �
-الية حقيقية �
-ن جدول finance_movements
-                     عدّل هذه القي�
- لتقرأ �
-ن هناك --}}
+                {{-- لو حبيت فيما بعد تربط بحركة مالية حقيقية من جدول finance_movements
+                     عدّل هذه القيم لتقرأ من هناك --}}
             </div>
 
         </div>

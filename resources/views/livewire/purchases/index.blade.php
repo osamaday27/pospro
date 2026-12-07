@@ -494,7 +494,6 @@
             }).then((r)=>{
                 if(r.isConfirmed){
                     Livewire.emit('statusChangeRequested', {id, to});
-                    Swal.fire('{{ __("pos.done") }}','{{ __("pos.status_changed_ok") }}','success');
                 }
             });
         }

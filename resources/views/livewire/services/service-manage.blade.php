@@ -14,10 +14,7 @@
         </div>
     @endif
 
-    {{-- *********** نفس الستايلات ك�
-ا أرسلت ت�
-ا�
-اً *********** --}}
+    {{-- *********** نفس الستايلات كما أرسلت تماماً *********** --}}
     <style>
         /* (نفس كود الـ style الذي أرسلته بدون تغيير) */
         @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap');
@@ -194,8 +191,7 @@
         }
     </style>
 
-    {{-- 🟦 هيدر أنيق لإدارة الخد�
-ات --}}
+    {{-- 🟦 هيدر أنيق لإدارة الخدمات --}}
     <div class="card svc-hero">
         <div class="card-body svc-hero-bg">
             <div
@@ -245,8 +241,7 @@
 
     <div class="row g-3">
 
-        {{-- 🎯 ن�
-وذج الإضافة / التعديل --}}
+        {{-- 🎯 نموذج الإضافة / التعديل --}}
         <div class="col-lg-4">
             <div class="card svc-card shadow-sm h-100">
                 <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
@@ -263,8 +258,7 @@
 
                 <div class="card-body">
 
-                    {{-- كود الخد�
-ة --}}
+                    {{-- كود الخدمة --}}
                     <div class="mb-2">
                         <label class="form-label">
                             {{ __('pos.service_code') }}
@@ -295,8 +289,7 @@
                         </small>
                     </div>
 
-                    {{-- الاس�
- عربي --}}
+                    {{-- الاسم عربي --}}
                     <div class="mb-2">
                         <label class="form-label">
                             {{ __('pos.service_name_ar') }} <span class="text-danger">*</span>
@@ -311,8 +304,7 @@
                         </small>
                     </div>
 
-                    {{-- الاس�
- إنجليزي --}}
+                    {{-- الاسم إنجليزي --}}
                     <div class="mb-2">
                         <label class="form-label">
                             {{ __('pos.service_name_en') }} <span class="text-danger">*</span>
@@ -369,9 +361,7 @@
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                         <small class="text-muted d-block mt-1">
-                            {{ trans_or('pos.service_cost_price_hint', 'تكلفة تقدي�
- الخد�
-ة (اختياري).') }}
+                            {{ trans_or('pos.service_cost_price_hint', 'تكلفة تقديم الخدمة (اختياري).') }}
                         </small>
                     </div>
 
@@ -387,8 +377,7 @@
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                         <small class="text-muted d-block mt-1">
-                            {{ trans_or('pos.service_sale_price_hint', 'سعر بيع الخد�
-ة الافتراضي.') }}
+                            {{ trans_or('pos.service_sale_price_hint', 'سعر بيع الخدمة الافتراضي.') }}
                         </small>
                     </div>
 
@@ -426,8 +415,7 @@
             </div>
         </div>
 
-        {{-- 📋 جدول الخد�
-ات --}}
+        {{-- 📋 جدول الخدمات --}}
         <div class="col-lg-8">
             <div class="card svc-card shadow-sm">
                 <div class="card-header bg-white">
@@ -580,48 +568,39 @@
 
     </div>
 
-    {{-- ال�
-ودال والـ JS نفس اللي عندك بالضبط بدون تغيير --}}
+    {{-- المودال والـ JS نفس اللي عندك بالضبط بدون تغيير --}}
     {{-- ... (Modal + Scripts confirmDelete/renderTableBarcodes/viewBarcode/livewire hooks) ... --}}
 
 
 
 
-{{-- �
- SweetAlert2 + JsBarcode + Tooltips --}}
+{{-- ✅ SweetAlert2 + JsBarcode + Tooltips --}}
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
     // تأكيد الحذف
     function confirmDelete(id) {
         Swal.fire({
             title: '{{ trans_or('pos.alert_title', 'تحذير') }}',
-            text: '{{ trans_or('pos.alert_text', 'هل أنت �
-تأكد �
-ن الحذف؟ لا ي�
-كن التراجع!') }}',
+            text: '{{ trans_or('pos.alert_text', 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!') }}',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
             cancelButtonColor: '#0d6efd',
-            confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نع�
-، احذف') }}',
+            confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نعم، احذف') }}',
             cancelButtonText: '{{ trans_or('pos.alert_cancel', 'إلغاء') }}'
         }).then((r) => {
             if (r.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
                 Swal.fire(
-                    '{{ trans_or('pos.deleted', 'ت�
- الحذف') }}',
-                    '{{ trans_or('pos.deleted_success', 'ت�
- الحذف بنجاح') }}',
+                    '{{ trans_or('pos.deleted', 'تم الحذف') }}',
+                    '{{ trans_or('pos.deleted_success', 'تم الحذف بنجاح') }}',
                     'success'
                 );
             }
         })
     }
 
-    // رس�
- الباركود داخل الجدول
+    // رسم الباركود داخل الجدول
     function renderTableBarcodes() {
         document.querySelectorAll('svg.js-svc-barcode').forEach(function (el) {
             const code = el.getAttribute('data-code');
@@ -642,8 +621,7 @@
         });
     }
 
-    // عرض الباركود فى ال�
-ودال
+    // عرض الباركود فى المودال
     function viewBarcode(code, label) {
         document.getElementById('barcodeLabel').textContent = label || '';
         document.getElementById('barcodeCode').textContent = code || '';
@@ -671,9 +649,7 @@
         }
     }
 
-    // تفعيل الـ Tooltips + رس�
- الباركود أول �
-رة
+    // تفعيل الـ Tooltips + رسم الباركود أول مرة
     document.addEventListener('DOMContentLoaded', () => {
         renderTableBarcodes();
 
@@ -684,9 +660,7 @@
         }
     });
 
-    // ض�
-ان ع�
-ل الباركود والـ Tooltips بعد كل تحديث Livewire
+    // ضمان عمل الباركود والـ Tooltips بعد كل تحديث Livewire
     document.addEventListener('livewire:load', () => {
         Livewire.hook('message.processed', () => {
             renderTableBarcodes();

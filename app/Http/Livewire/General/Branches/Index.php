@@ -17,7 +17,8 @@ class Index extends Component
 
     protected $queryString = ['search', 'status', 'page'];
 
-    protected $listeners = ['confirmDelete' => 'delete'];
+    // الواجهة ترسل deleteConfirmed من نافذة التأكيد
+    protected $listeners = ['deleteConfirmed' => 'delete', 'confirmDelete' => 'delete'];
 
     public function updatingSearch() { $this->resetPage(); }
     public function updatingStatus() { $this->resetPage(); }
@@ -40,8 +41,9 @@ class Index extends Component
                        ->orWhere('address', 'like', $s);
                 });
             })
+            // الفلتر يرسل 1 / 0 والعمود يخزن active / inactive
             ->when($this->status !== '' && $this->status !== null, function ($q) {
-                $q->where('status', (int)$this->status);
+                $q->where('status', (string) $this->status === '1' ? 'active' : 'inactive');
             })
             ->orderByDesc('id');
 

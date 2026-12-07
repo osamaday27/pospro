@@ -353,7 +353,6 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         Livewire.emit('deleteConfirmed', id);
-                        Swal.fire('تم الحذف!', '✅ تم الحذف بنجاح.', 'success');
                     }
                 })
             }
@@ -361,9 +360,3 @@
     @endcan
 
 </div>
-@else
-    <div class="alert alert-warning rounded-3 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_suppliers_view', 'ليس لديك صلاحية لعرض قائمة الموردين.') }}
-    </div>
-

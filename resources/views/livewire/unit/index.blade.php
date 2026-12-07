@@ -1,6 +1,5 @@
 <div class="page-wrap">
-    {{-- �
- Alerts --}}
+    {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show mb-3 soft-alert">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -73,21 +72,18 @@
                     </small>
                 </div>
 
-                {{-- زر �
-سح الفلاتر --}}
+                {{-- زر مسح الفلاتر --}}
                 <div class="col-md-4 text-md-end">
                     <button type="button"
                             class="btn btn-outline-secondary rounded-pill px-4 shadow-sm btn-clear-filters"
                             wire:click="resetFilters">
                         <i class="mdi mdi-filter-remove-outline"></i>
-                        {{ trans_or('units.clear_filters', '�
-سح الفلاتر') }}
+                        {{ trans_or('units.clear_filters', 'مسح الفلاتر') }}
                     </button>
                 </div>
             </div>
 
-            {{-- �
-لخص الفلاتر --}}
+            {{-- ملخص الفلاتر --}}
             <div class="d-flex flex-wrap align-items-center gap-2 mt-3  text-muted filters-summary">
                 <div class="d-flex align-items-center gap-2">
                     <span class="chip-label">
@@ -122,8 +118,7 @@
                 <thead class="table-light sticky-header">
                     <tr>
                         <th class="w-1 text-muted small">#</th>
-                        <th class="small">{{ trans_or('units.col_name', 'الاس�
-') }}</th>
+                        <th class="small">{{ trans_or('units.col_name', 'الاسم') }}</th>
                         <th class="small">{{ trans_or('units.col_status', 'الحالة') }}</th>
                         <th class="text-end w-1 small">{{ trans_or('units.col_actions', 'إجراءات') }}</th>
                     </tr>
@@ -140,8 +135,7 @@
                         <tr class="row-unit">
                             <td class="text-muted small fw-600">{{ $u->id }}</td>
 
-                            {{-- الاس�
- --}}
+                            {{-- الاسم --}}
                             <td class="text-truncate" style="max-width: 260px;" title="{{ $name }}">
                                 <span class="fw-semibold">{{ $name }}</span>
                             </td>
@@ -190,8 +184,7 @@
                             <td colspan="4">
                                 <div class="py-5 text-center text-muted">
                                     <i class="mdi mdi-ruler-square fs-1 d-block mb-2"></i>
-                                    {{ trans_or('units.no_data', 'لا توجد وحدات �
-سجلة حالياً') }}
+                                    {{ trans_or('units.no_data', 'لا توجد وحدات مسجلة حالياً') }}
                                 </div>
                             </td>
                         </tr>
@@ -215,31 +208,24 @@
     </div>
 </div>
 
-{{-- �
- SweetAlert2 --}}
+{{-- ✅ SweetAlert2 --}}
 <script>
     function confirmUnitDelete(id) {
         Swal.fire({
             title: '{{ __("units.alert_title") ?? "تحذير" }}',
-            text: '{{ __("units.alert_text") ?? "هل أنت �
-تأكد �
-ن حذف هذه الوحدة؟ لا ي�
-كن التراجع عن هذا الإجراء" }}',
+            text: '{{ __("units.alert_text") ?? "هل أنت متأكد من حذف هذه الوحدة؟ لا يمكن التراجع عن هذا الإجراء" }}',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
             cancelButtonColor: '#0d6efd',
-            confirmButtonText: '{{ __("units.alert_confirm") ?? "نع�
-، احذف" }}',
+            confirmButtonText: '{{ __("units.alert_confirm") ?? "نعم، احذف" }}',
             cancelButtonText: '{{ __("units.alert_cancel") ?? "إلغاء" }}'
         }).then((result) => {
             if (result.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
                 Swal.fire(
-                    '{{ __("units.deleted") ?? "ت�
- الحذف" }}',
-                    '{{ __("units.msg_deleted_ok") ?? "ت�
- حذف الوحدة بنجاح" }}',
+                    '{{ __("units.deleted") ?? "تم الحذف" }}',
+                    '{{ __("units.msg_deleted_ok") ?? "تم حذف الوحدة بنجاح" }}',
                     'success'
                 );
             }

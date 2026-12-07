@@ -34,7 +34,10 @@ class Index extends Component
         'search', 'status', 'date_from', 'date_to', 'warehouse_id', 'supplier_id', 'perPage',
     ];
 
-    protected $listeners = ['deleteConfirmed' => 'destroy'];
+    protected $listeners = [
+        'deleteConfirmed' => 'destroy',
+        'statusChangeRequested' => 'changeStatus',
+    ];
 
     // خلى الباجيناشن بتصميم البوتستراب (لو عامل publish للـ views)
     protected $paginationTheme = 'bootstrap';
@@ -97,6 +100,47 @@ class Index extends Component
         }
 
         session()->flash('success', __('pos.deleted_ok'));
+    }
+
+    /**
+     * تغيير حالة فاتورة الشراء من قائمة الإجراءات.
+     * - الإلغاء يُخرج كميات الفاتورة من المخزون (ويُرفض لو جزء منها تم بيعه).
+     * - الفاتورة الملغاة لا يُعاد تفعيلها من هنا (يلزم إنشاء فاتورة جديدة).
+     */
+    public function changeStatus($payload): void
+    {
+        $id = (int) ($payload['id'] ?? 0);
+        $to = (string) ($payload['to'] ?? '');
+
+        abort_unless(in_array($to, ['approved', 'posted', 'cancelled'], true), 422);
+        abort_unless(auth()->user()?->can($to === 'cancelled' ? 'purchases.cancel' : 'purchases.edit'), 403);
+
+        try {
+            DB::transaction(function () use ($id, $to) {
+                $p = Purchase::lockForUpdate()->findOrFail($id);
+
+                if ($p->status === 'cancelled') {
+                    throw new \DomainException(__('لا يمكن تغيير حالة فاتورة ملغاة.'));
+                }
+
+                if ($to === 'cancelled') {
+                    app(StoreBalanceService::class)->reverseReference(Purchase::class, (int) $p->id);
+                }
+
+                $p->status = $to;
+                $p->save();
+            });
+        } catch (InsufficientStockException $e) {
+            session()->flash('error', __('لا يمكن إلغاء الفاتورة: جزء من كميتها تم صرفه أو بيعه بالفعل.'));
+
+            return;
+        } catch (\DomainException $e) {
+            session()->flash('error', $e->getMessage());
+
+            return;
+        }
+
+        session()->flash('success', __('pos.status_changed_ok'));
     }
 
     public function render()

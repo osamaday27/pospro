@@ -1,6 +1,5 @@
 <div class="page-wrap container-fluid px-3" x-data>
-    {{-- �
- Alerts --}}
+    {{-- ✅ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -23,9 +22,7 @@
         </div>
     @endif
 
-    {{-- 🎨 نفس تص�
-ي�
- الإعدادات --}}
+    {{-- 🎨 نفس تصميم الإعدادات --}}
     <style>
 .hub-panel {
             background:#fff;
@@ -207,9 +204,7 @@
             </div>
         </div>
 
-        {{-- �
-حتوى الصفحة: فور�
- + جدول --}}
+        {{-- محتوى الصفحة: فورم + جدول --}}
         <div class="row g-3">
             {{-- ======= Form ======= --}}
             <div class="col-lg-4">
@@ -395,29 +390,21 @@
         </div> {{-- /row --}}
     </div> {{-- /hub-panel --}}
 
-    {{-- �
- SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت �
-تأكد أنك تريد حذف هذا الإجراء لا ي�
-كن التراجع عنه!',
+                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نع�
-، احذفها',
+                confirmButtonText: 'نعم، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('ت�
- الحذف!', '�
- ت�
- الحذف  بنجاح.', 'success');
                 }
             })
         }

@@ -18,9 +18,7 @@
 
         a { text-decoration: none }
 
-        /* ====== HERO RIBBON (ستايل شبيه بقائ�
-ة ال�
-ورّدين) ====== */
+        /* ====== HERO RIBBON (ستايل شبيه بقائمة المورّدين) ====== */
         .pos-hero{
             position:relative;
             margin:10px 0 18px;
@@ -209,9 +207,7 @@
         .panel-body { padding: 14px }
         .stylish-card { border: 1px solid rgba(0, 0, 0, .06); border-radius: 16px }
 
-        /* ====== POS Grid (يسار ال�
-نتجات / ي�
-ين السلة) ====== */
+        /* ====== POS Grid (يسار المنتجات / يمين السلة) ====== */
         .pos-grid {
             display: grid;
             grid-template-columns: 1fr 420px;
@@ -490,9 +486,7 @@
         .cursor-pointer { cursor: pointer }
     </style>
 
-    {{-- ====== HERO RIBBON (قائ�
-ة ال�
-بيعات) ====== --}}
+    {{-- ====== HERO RIBBON (قائمة المبيعات) ====== --}}
     <div class="pos-hero">
         <div class="pos-hero-inner">
 
@@ -508,8 +502,7 @@
                 @endcan
             </div>
 
-            {{-- الي�
-ين: العنوان + الوصف + الشرائح --}}
+            {{-- اليمين: العنوان + الوصف + الشرائح --}}
             <div class="pos-hero-right">
                 <div class="d-flex align-items-center justify-content-end gap-2 mb-2">
                     <div class="pos-hero-title mb-0">
@@ -525,26 +518,21 @@
                 </div>
 
                 <div class="pos-hero-chips">
-                    {{-- إج�
-الي الفواتير --}}
+                    {{-- إجمالي الفواتير --}}
                     <div class="pos-hero-chip">
                         <i class="mdi mdi-database-outline"></i>
-                        {{ trans_or('pos.records_total', 'إج�
-الي الفواتير') }}:
+                        {{ trans_or('pos.records_total', 'إجمالي الفواتير') }}:
                         <strong>{{ $rows->total() }}</strong>
                     </div>
 
-                    {{-- عدد ال�
-عروض حالياً --}}
+                    {{-- عدد المعروض حالياً --}}
                     <div class="pos-hero-chip">
                         <i class="mdi mdi-eye-outline"></i>
-                        {{ trans_or('pos.records_showing', 'ال�
-عروض الآن') }}:
+                        {{ trans_or('pos.records_showing', 'المعروض الآن') }}:
                         <strong>{{ $rows->count() }}</strong>
                     </div>
 
-                    {{-- الفترة الز�
-نية --}}
+                    {{-- الفترة الزمنية --}}
                     <div class="pos-hero-chip">
                         <i class="fa-regular fa-calendar"></i>
                         {{ __('pos.date_from') }}: {{ $date_from ?? '—' }} &nbsp;|&nbsp;
@@ -559,8 +547,7 @@
                         {{ __('pos.filter_status') ?? __('pos.filters') }}
                     </button>
 
-                    {{-- زر �
-سح الفلاتر --}}
+                    {{-- زر مسح الفلاتر --}}
                     <button type="button"
                             class="pos-hero-chip pos-hero-chip--action d-none d-md-inline-flex"
                             wire:click="clearFilters">
@@ -691,9 +678,7 @@
                                 <td class="text-end">
                                     <div class="action-buttons">
 
-                                        {{-- عرض �
-تاح �
-ع صلاحية view --}}
+                                        {{-- عرض متاح مع صلاحية view --}}
                                         <a href="{{ route('pos.show', $r->id) }}"
                                            class="btn btn-sm shadow-sm btn-neo btn-neo-view"
                                            title="{{ __('pos.btn_show') }}">
@@ -756,23 +741,17 @@
     function confirmDelete(id) {
         Swal.fire({
             title: '{{ __('تحذير') }}',
-            text: '⚠️ {{ __('هل أنت �
-تأكد؟ هذا الإجراء لا ي�
-كن التراجع عنه!') }}',
+            text: '⚠️ {{ __('هل أنت متأكد؟ هذا الإجراء لا يمكن التراجع عنه!') }}',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
             cancelButtonColor: '#0d6efd',
-            confirmButtonText: '{{ __('نع�
-، احذف') }}',
+            confirmButtonText: '{{ __('نعم، احذف') }}',
             cancelButtonText: '{{ __('إلغاء') }}'
         }).then((result) => {
             if (result.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
-                Swal.fire('{{ __('ت�
- الحذف!') }}', '�
- {{ __('ت�
- الحذف بنجاح.') }}', 'success');
+                Swal.fire('{{ __('تم الحذف!') }}', '✅ {{ __('تم الحذف بنجاح.') }}', 'success');
             }
         });
     }
@@ -782,8 +761,7 @@
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ trans_or('pos.no_permission_sales', 'ليس لديك صلاحية لعرض فواتير ال�
-بيعات.') }}
+            {{ trans_or('pos.no_permission_sales', 'ليس لديك صلاحية لعرض فواتير المبيعات.') }}
         </div>
     </div>
 @endcannot

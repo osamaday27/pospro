@@ -111,12 +111,9 @@
                         <i class="mdi mdi-check-decagram leading"></i>
                         <select class="form-select neo-field" wire:model="status">
                             <option value="all">{{ __('pos.all') }}</option>
-                            <option value="draft">{{ trans_or('pos.draft', '�
-سودة') }}</option>
-                            <option value="posted">{{ trans_or('pos.posted', '�
-ُرحّلة') }}</option>
-                            <option value="void">{{ trans_or('pos.void', '�
-لغاة') }}</option>
+                            <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
+                            <option value="posted">{{ trans_or('pos.posted', 'مُرحّلة') }}</option>
+                            <option value="void">{{ trans_or('pos.void', 'ملغاة') }}</option>
                         </select>
                     </div>
                 </div>
@@ -141,8 +138,7 @@
                 </div>
 
                 <div class="col-lg-3">
-                    <label class="form-label fw-bold">{{ trans_or('pos.amount_range', 'نطاق ال�
-بلغ') }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.amount_range', 'نطاق المبلغ') }}</label>
                     <div class="d-flex gap-2">
                         <div class="input-wrap flex-fill">
                             <i class="mdi mdi-cash leading"></i>
@@ -161,17 +157,13 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ trans_or('pos.trashed', 'ال�
-حذوف') }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.trashed', 'المحذوف') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-delete-outline leading"></i>
                         <select class="form-select neo-field" wire:model="trashed">
                             <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
-                            <option value="with">{{ trans_or('pos.with_trashed', '�
-ع ال�
-حذوف') }}</option>
-                            <option value="only">{{ trans_or('pos.only_trashed', 'ال�
-حذوف فقط') }}</option>
+                            <option value="with">{{ trans_or('pos.with_trashed', 'مع المحذوف') }}</option>
+                            <option value="only">{{ trans_or('pos.only_trashed', 'المحذوف فقط') }}</option>
                         </select>
                     </div>
                 </div>
@@ -198,8 +190,7 @@
     {{-- Table --}}
     <div class="card card-soft">
         <div class="card-header d-flex align-items-center justify-content-between">
-            <span><i class="mdi mdi-format-list-bulleted me-1"></i> {{ trans_or('pos.listing', 'القائ�
-ة') }}</span>
+            <span><i class="mdi mdi-format-list-bulleted me-1"></i> {{ trans_or('pos.listing', 'القائمة') }}</span>
             <div class="text-muted small">{{ $rows->firstItem() }}–{{ $rows->lastItem() }} / {{ $rows->total() }}</div>
         </div>
         <div class="card-body">
@@ -222,17 +213,13 @@
                             <th style="width:100px">{{ trans_or('pos.direction', 'النوع') }}</th>
                             <th style="width:130px">
                                 <a href="#" class="text-decoration-none" wire:click.prevent="setSort('amount')">
-                                    {{ trans_or('pos.amount', 'ال�
-بلغ') }}
+                                    {{ trans_or('pos.amount', 'المبلغ') }}
                                     @if($sortField==='amount')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th style="width:130px">{{ trans_or('pos.currency', 'الع�
-لة') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.currency', 'العملة') }}</th>
                             <th style="width:120px">{{ trans_or('pos.status', 'الحالة') }}</th>
-                            <th>{{ trans_or('pos.doc_no', 'رق�
- ال�
-ستند') }}</th>
+                            <th>{{ trans_or('pos.doc_no', 'رقم المستند') }}</th>
                             <th class="text-end" style="width:180px">{{ __('pos.col_actions') }}</th>
                         </tr>
                     </thead>
@@ -244,10 +231,7 @@
                                 $cur = optional($row->currency);
                                 $curLabel = $cur?->code ? ($cur->code . ($cur->symbol ? " ({$cur->symbol})" : '')) : '—';
                                 $statusMap = ['draft'=>'secondary','posted'=>'primary','void'=>'dark'];
-                                $statusTxt = ['draft'=>trans_or('pos.draft', '�
-سودة'),'posted'=>trans_or('pos.posted', '�
-ُرحّلة'),'void'=>trans_or('pos.void', '�
-لغاة')];
+                                $statusTxt = ['draft'=>trans_or('pos.draft', 'مسودة'),'posted'=>trans_or('pos.posted', 'مُرحّلة'),'void'=>trans_or('pos.void', 'ملغاة')];
                             @endphp
                             <tr @if($row->trashed()) class="table-danger" @endif>
                                 <td>{{ $row->id }}</td>
@@ -304,36 +288,23 @@
         </div>
     </div>
 
-    {{-- �
- SweetAlert2 --}}
+    {{-- ✅ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت �
-تأكد أنك تريد حذف هذا الإجراء لا ي�
-كن التراجع عنه!',
+                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نع�
-، احذفها',
+                confirmButtonText: 'نعم، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('ت�
- الحذف!', '�
- ت�
- الحذف  بنجاح.', 'success');
                 }
             })
         }
     </script>
 </div>
-@else
-    <div class="alert alert-danger rounded-4 shadow-sm">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض حركات الخزائن.') }}
-    </div>

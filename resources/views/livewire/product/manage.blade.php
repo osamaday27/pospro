@@ -1,9 +1,7 @@
-{{-- resources/views/pos/master_data_hub.blade.php �
-ثلاً --}}
+{{-- resources/views/pos/master_data_hub.blade.php مثلاً --}}
 
 
-    {{-- 🔹 هيدر أزرق أنيق للقس�
- --}}
+    {{-- 🔹 هيدر أزرق أنيق للقسم --}}
     <div class="hub-hero mb-4 rounded-4">
         <div class="hub-hero-inner">
             <div class="hub-hero-text">
@@ -12,18 +10,10 @@
                     <span>Master Data</span>
                 </div>
                 <h2 class="hub-hero-title text-white">
-                    إدارة ال�
-نتجات
+                    إدارة المنتجات
                 </h2>
                 <p class="hub-hero-sub">
-                    إدارة بيانات ال�
-نتجات، الأقسا�
-، الوحدات، والإعدادات العا�
-ة �
-ن �
-كان واحد بشكل �
-نظ�
- وسريع.
+                    إدارة بيانات المنتجات، الأقسام، الوحدات، والإعدادات العامة من مكان واحد بشكل منظم وسريع.
                 </p>
             </div>
             <div class="hub-hero-meta">
@@ -61,8 +51,7 @@
             </div>
         @endcan
 
-        {{-- الأقسا�
- --}}
+        {{-- الأقسام --}}
         @can('categories.view')
             <div class="col-12 col-sm-6 col-xl-3">
                 @php
@@ -108,8 +97,7 @@
             </div>
         @endcan
 
-        {{-- إعدادات عا�
-ة --}}
+        {{-- إعدادات عامة --}}
         @can('products.manage')
             <div class="col-12 col-sm-6 col-xl-3">
                 @php
@@ -131,11 +119,28 @@
                 </a>
             </div>
         @endcan
+
+        {{-- الخدمات (صيانة / تسطيب / ضمان) --}}
+        @can('products.manage')
+            <div class="col-12 col-sm-6 col-xl-3">
+                <a href="{{ route($servicesRoute) }}" class="sq-link" aria-label="{{ trans_or('pos.services_title', 'الخدمات') }}"
+                   style="--accent:#f59f00">
+                    <div class="sq-card rounded-4">
+                        <div class="sq-card-body">
+                            <div class="sq-icon-wrap">
+                                <i class="mdi mdi-tools"></i>
+                            </div>
+                            <div class="sq-title mt-2">{{ trans_or('pos.services_title', 'الخدمات') }}</div>
+                            <div class="xsmall">{{ trans_or('pos.services_hub_sub', 'خدمات الصيانة والتسطيب والضمان') }}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        @endcan
     </div>
 
     <style>
-        /* 🌊 هيدر أزرق �
-وحّد للـ Hub */
+        /* 🌊 هيدر أزرق موحّد للـ Hub */
         .hub-hero{
             position:relative;
             border-radius:1.5rem;
@@ -352,7 +357,6 @@
 @cannot('products.view')
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة ال�
-نتجات.') }}
+        {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة المنتجات.') }}
     </div>
 @endcannot

@@ -87,8 +87,7 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- الاس�
- AR/EN --}}
+                    {{-- الاسم AR/EN --}}
                     <div class="row g-3">
                         <div class="col-lg-6 field-block">
                             <label class="form-label"><i class="mdi mdi-alphabetical-variant me-1"></i> {{ __('pos.finset_name_ar') }}</label>
@@ -96,8 +95,7 @@
                                 <i class="mdi mdi-form-textbox leading"></i>
                                 <input type="text" class="form-control neo-field" wire:model.defer="name.ar" placeholder="{{ __('pos.finset_ph_name_ar') }}">
                             </div>
-                            {{-- يظهر البوكس فقط لو في قي�
-ة --}}
+                            {{-- يظهر البوكس فقط لو في قيمة --}}
                             @if(!empty($name['ar']))
                                 <div class="preview-chip mt-1">
                                     <i class="mdi mdi-eye-outline"></i> {{ $name['ar'] }}
@@ -145,8 +143,7 @@
                             <small class="help d-block mt-1">{{ __('pos.finset_help_cashbox_type') }}</small>
                         </div>
 
-                        {{-- الع�
-لة --}}
+                        {{-- العملة --}}
                         <div class="col-lg-4 field-block">
                             <label class="form-label"><i class="mdi mdi-cash-multiple me-1"></i> {{ __('pos.finset_currency') }}</label>
                             <div class="input-wrap">
@@ -168,9 +165,7 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- �
-فاتيح التحك�
- --}}
+                    {{-- مفاتيح التحكم --}}
                     <div class="row g-3">
                         <div class="col-lg-3 field-block">
                             <label class="form-label d-block"><i class="mdi mdi-toggle-switch me-1"></i> {{ __('pos.finset_is_available') }}</label>
@@ -237,8 +232,7 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- ترقي�
- الارتجاع --}}
+                    {{-- ترقيم الارتجاع --}}
                     <div class="row g-3">
                         <div class="col-lg-4 field-block">
                             <label class="form-label"><i class="mdi mdi-format-letter-matches me-1"></i> {{ __('pos.finset_receipt_prefix') }}</label>
@@ -269,8 +263,7 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- �
-لاحظات --}}
+                    {{-- ملاحظات --}}
                     <div class="row g-3">
                         <div class="col-12 field-block">
                             <label class="form-label"><i class="mdi mdi-note-text-outline me-1"></i> {{ __('pos.finset_notes_ar') }}</label>
@@ -300,9 +293,7 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- حدود ال�
-ستخد�
-ين --}}
+                    {{-- حدود المستخدمين --}}
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <div class="section-title"><i class="mdi mdi-account-cog-outline me-1"></i> {{ __('pos.finset_user_limits_section') }}</div>
                         <button type="button" class="btn btn-success rounded-pill px-4 shadow-sm" wire:click="addUserLimit">
@@ -416,9 +407,7 @@
         </div>
     </form>
 
-    {{-- SweetAlert2: حذف صف حد ال�
-ستخد�
- --}}
+    {{-- SweetAlert2: حذف صف حد المستخدم --}}
     <script>
         function confirmRemoveLimit(idx) {
             Swal.fire({

@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Support\Facades\Blade;
+use Livewire\Component;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
+use Tests\TestCase;
+
+/**
+ * فحوص ثابتة للواجهات (بدون قاعدة بيانات):
+ * - كل قالب Blade يتحول إلى PHP صالح (يلتقط @if/@can/@else غير المغلقة التي لا تظهر إلا وقت التشغيل).
+ * - كل زر wire:click وكل حقل wire:model في مكوّنات Livewire مربوط بدالة/خاصية موجودة فعلاً.
+ */
+class TemplatesIntegrityTest extends TestCase
+{
+    private const LIVEWIRE_BUILTINS = ['$refresh', '$set', '$toggle', '$emit', '$emitSelf', '$emitUp', '$emitTo', '$event',
+        'gotoPage', 'nextPage', 'previousPage', 'setPage', 'resetPage'];
+
+    public function test_every_blade_template_compiles_to_valid_php(): void
+    {
+        $broken = [];
+
+        foreach ($this->bladeFiles() as $path) {
+            $source = file_get_contents($path);
+            $this->assertTrue(mb_check_encoding($source, 'UTF-8'), "Invalid UTF-8 in {$path}");
+
+            try {
+                token_get_all(Blade::compileString($source), TOKEN_PARSE);
+            } catch (\ParseError $e) {
+                $broken[] = $this->relative($path).': '.$e->getMessage();
+            }
+        }
+
+        $this->assertSame([], $broken, "Templates with invalid PHP:\n".implode("\n", $broken));
+    }
+
+    public function test_livewire_actions_and_models_are_wired(): void
+    {
+        $problems = [];
+
+        foreach ($this->livewireComponents() as $class) {
+            $view = $this->componentView($class);
+            if ($view === null) {
+                continue;
+            }
+
+            $rc = new ReflectionClass($class);
+            $methods = array_map(fn ($m) => $m->getName(), $rc->getMethods(ReflectionMethod::IS_PUBLIC));
+            $props = array_map(fn ($p) => $p->getName(), $rc->getProperties(ReflectionProperty::IS_PUBLIC));
+
+            preg_match_all('/wire:(?:click|submit|change|keydown|keyup|blur)(?:\.[a-z.]+)?="\s*([A-Za-z_$][\w$]*)/', $view, $actions);
+            foreach (array_unique($actions[1]) as $action) {
+                if (! in_array($action, self::LIVEWIRE_BUILTINS, true) && ! in_array($action, $methods, true)) {
+                    $problems[] = class_basename($class)." → missing method {$action}()";
+                }
+            }
+
+            preg_match_all('/wire:model(?:\.[a-z0-9.]+)?="\s*([A-Za-z_]\w*)/', $view, $models);
+            foreach (array_unique($models[1]) as $prop) {
+                if (! in_array($prop, $props, true)) {
+                    $problems[] = class_basename($class)." → missing property \${$prop}";
+                }
+            }
+        }
+
+        $this->assertSame([], $problems, "Broken Livewire wiring:\n".implode("\n", $problems));
+    }
+
+    /* ===================================================================== */
+
+    private function bladeFiles(): iterable
+    {
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'), \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $file) {
+            if (str_ends_with($file->getFilename(), '.blade.php')) {
+                yield $file->getPathname();
+            }
+        }
+    }
+
+    private function livewireComponents(): iterable
+    {
+        $base = app_path('Http/Livewire');
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base, \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $file) {
+            $class = 'App\\Http\\Livewire\\'.str_replace(['/', '.php'], ['\\', ''], str_replace('\\', '/', substr($file->getPathname(), strlen($base) + 1)));
+            if (class_exists($class) && is_subclass_of($class, Component::class) && ! (new ReflectionClass($class))->isAbstract()) {
+                yield $class;
+            }
+        }
+    }
+
+    /** محتوى الـ view الذي يعرضه المكوّن (من render() في الكلاس أو الكلاس الأب) */
+    private function componentView(string $class): ?string
+    {
+        for ($rc = new ReflectionClass($class); $rc && $rc->getName() !== Component::class; $rc = $rc->getParentClass()) {
+            if (preg_match("/view\(\s*'([^']+)'/", file_get_contents($rc->getFileName()), $m)) {
+                $path = resource_path('views/'.str_replace('.', '/', $m[1]).'.blade.php');
+
+                return is_file($path) ? file_get_contents($path) : null;
+            }
+        }
+
+        return null;
+    }
+
+    private function relative(string $path): string
+    {
+        return str_replace([base_path().DIRECTORY_SEPARATOR, '\\'], ['', '/'], $path);
+    }
+}

@@ -144,7 +144,26 @@
                 'icon'  => 'mdi-swap-horizontal',
                 'route' => route('inventory.transaction.transfer.manage'),
             ],
-            // باقي الأنواع ممكن تفتحها لاحقاً
+            [
+                'key'   => 'return',
+                'icon'  => 'mdi-backup-restore',
+                'route' => route('inventory.transaction.return.manage'),
+            ],
+            [
+                'key'   => 'adjustment_plus',
+                'icon'  => 'mdi-plus-circle-outline',
+                'route' => route('inventory.transaction.adjustmentplus.manage'),
+            ],
+            [
+                'key'   => 'adjustment_minus',
+                'icon'  => 'mdi-minus-circle-outline',
+                'route' => route('inventory.transaction.adjustmentminus.manage'),
+            ],
+            [
+                'key'   => 'writeoff',
+                'icon'  => 'mdi-delete-alert-outline',
+                'route' => route('inventory.transaction.writeoff.manage'),
+            ],
         ];
         $cardsCount = count($cards);
     @endphp

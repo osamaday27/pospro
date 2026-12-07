@@ -11,8 +11,7 @@
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
             <i class="mdi mdi-alert-outline me-2"></i>
-            <strong>{{ trans_or('pos.form_errors_title', 'تحقق �
-ن الإدخالات:') }}</strong>
+            <strong>{{ trans_or('pos.form_errors_title', 'تحقق من الإدخالات:') }}</strong>
             <ul class="mb-0 mt-2 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>
@@ -26,8 +25,7 @@
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div>
             <h4 class="mb-1 fw-bold"><i class="mdi mdi-pencil-outline me-2"></i>
-                {{ trans_or('pos.product_edit_title', 'تعديل ال�
-نتج') }}</h4>
+                {{ trans_or('pos.product_edit_title', 'تعديل المنتج') }}</h4>
             <div class="text-muted small">
                 {{ trans_or('pos.product_edit_sub', 'حدّث البيانات الأساسية، الوحدات، والإعدادات') }}</div>
         </div>
@@ -46,11 +44,7 @@
             <div class="flex-grow-1">
                 <h5 class="mb-1 fw-bold">{{ trans_or('pos.basic_info_title', 'البيانات الأساسية') }}</h5>
                 <div class="text-muted small">
-                    {{ trans_or('pos.product_create_sub', 'أدخل اس�
- ال�
-نتج، الكود، الباركود، والوصف — �
-ع دع�
- عربي/إنجليزي') }}
+                    {{ trans_or('pos.product_create_sub', 'أدخل اسم المنتج، الكود، الباركود، والوصف — مع دعم عربي/إنجليزي') }}
                 </div>
             </div>
 
@@ -83,16 +77,12 @@
     </div>
 
     @php
-        // قي�
- �
-ختارة للوحدات
+        // قيم مختارة للوحدات
         $selLarge = $units_matrix['large']['unit_id'] ?? null;
         $selMedium = $units_matrix['medium']['unit_id'] ?? null;
         $selSmall = $units_matrix['small']['unit_id'] ?? null;
 
-        // التصفية: الكبيرة = الكل، ال�
-توسطة تستبعد الكبيرة، الصغيرة تستبعد الكبيرة وال�
-توسطة
+        // التصفية: الكبيرة = الكل، المتوسطة تستبعد الكبيرة، الصغيرة تستبعد الكبيرة والمتوسطة
         $optsLarge = $units;
         $optsMedium = $units->when($selLarge, fn($q) => $q->where('id', '!=', $selLarge));
         $optsSmall = $units
@@ -102,8 +92,7 @@
 
     <form wire:submit.prevent="save" class="row g-3">
 
-        {{-- صورة ال�
-نتج --}}
+        {{-- صورة المنتج --}}
         <div class="col-12">
             <div class="card shadow-sm rounded-4">
                 <div class="card-body d-flex align-items-center gap-3">
@@ -122,8 +111,7 @@
                         @endif
                     </div>
                     <div class="flex-grow-1">
-                        <label class="form-label mb-1">{{ trans_or('pos.product_image', 'صورة ال�
-نتج') }}</label>
+                        <label class="form-label mb-1">{{ trans_or('pos.product_image', 'صورة المنتج') }}</label>
                         <input type="file" class="form-control" wire:model="image" accept="image/*">
                         <small
                             class="text-muted d-block mb-1">{{ trans_or('pos.hint_product_image', 'PNG/JPG/WEBP حتى 2MB') }}</small>
@@ -133,13 +121,9 @@
                                 <i class="mdi mdi-image-outline"></i>
                                 <span>
                                     @if ($image)
-                                        {{ trans_or('pos.preview_selected_file', 'ت�
- تحديد �
-لف للصورة') }}
+                                        {{ trans_or('pos.preview_selected_file', 'تم تحديد ملف للصورة') }}
                                     @elseif($image_path)
-                                        {{ trans_or('pos.preview_existing_image', 'صورة �
-حفوظة �
-سبقًا') }}
+                                        {{ trans_or('pos.preview_existing_image', 'صورة محفوظة مسبقًا') }}
                                     @endif
                                 </span>
                             </div>
@@ -155,8 +139,7 @@
             </div>
         </div>
 
-        {{-- البيانات الأساسية (4 أع�
-دة) --}}
+        {{-- البيانات الأساسية (4 أعمدة) --}}
         <div class="col-12">
             <div class="card shadow-sm rounded-4">
                 <div class="card-body">
@@ -167,12 +150,9 @@
                             <label class="form-label">{{ trans_or('pos.code', 'كود الصنف') }}</label>
                             <input type="text" class="form-control @error('code') is-invalid @enderror"
                                 wire:model.debounce.400ms="code"
-                                placeholder="{{ trans_or('pos.ph_code', '�
-ثال: PRD-0001') }}">
+                                placeholder="{{ trans_or('pos.ph_code', 'مثال: PRD-0001') }}">
                             <small
-                                class="text-muted d-block mb-1">{{ trans_or('pos.hint_code', 'يُستخد�
- ك�
-عرّف داخلي فريد') }}</small>
+                                class="text-muted d-block mb-1">{{ trans_or('pos.hint_code', 'يُستخدم كمعرّف داخلي فريد') }}</small>
                             @error('code')
                                 <div class="text-danger small mb-1">{{ $message }}</div>
                             @enderror
@@ -187,11 +167,9 @@
                             <label class="form-label">{{ trans_or('pos.barcode', 'الباركود') }}</label>
                             <input type="text" class="form-control @error('barcode') is-invalid @enderror"
                                 wire:model.debounce.400ms="barcode"
-                                placeholder="{{ trans_or('pos.ph_barcode', '�
-ثال: 6221234567890') }}">
+                                placeholder="{{ trans_or('pos.ph_barcode', 'مثال: 6221234567890') }}">
                             <small
-                                class="text-muted d-block mb-1">{{ trans_or('pos.hint_barcode', 'اختياري — لو �
-تاح على الصنف') }}</small>
+                                class="text-muted d-block mb-1">{{ trans_or('pos.hint_barcode', 'اختياري — لو متاح على الصنف') }}</small>
                             @error('barcode')
                                 <div class="text-danger small mb-1">{{ $message }}</div>
                             @enderror
@@ -203,12 +181,10 @@
 
                         {{-- name ar --}}
                         <div class="col">
-                            <label class="form-label">{{ trans_or('pos.name_ar', 'الاس�
- (عربي)') }}</label>
+                            <label class="form-label">{{ trans_or('pos.name_ar', 'الاسم (عربي)') }}</label>
                             <input type="text" class="form-control @error('name_ar') is-invalid @enderror"
                                 wire:model.debounce.400ms="name_ar"
-                                placeholder="{{ trans_or('pos.ph_name_ar', 'ادخل الاس�
- بالعربية') }}">
+                                placeholder="{{ trans_or('pos.ph_name_ar', 'ادخل الاسم بالعربية') }}">
                             @error('name_ar')
                                 <div class="text-danger small mb-1">{{ $message }}</div>
                             @enderror
@@ -220,8 +196,7 @@
 
                         {{-- name en --}}
                         <div class="col">
-                            <label class="form-label">{{ trans_or('pos.name_en', 'الاس�
- (إنجليزي)') }}</label>
+                            <label class="form-label">{{ trans_or('pos.name_en', 'الاسم (إنجليزي)') }}</label>
                             <input type="text" class="form-control @error('name_en') is-invalid @enderror"
                                 wire:model.debounce.400ms="name_en"
                                 placeholder="{{ trans_or('pos.ph_name_en', 'Enter English name') }}">
@@ -240,8 +215,7 @@
                         <div class="col">
                             <label class="form-label">{{ trans_or('pos.description_ar', 'الوصف (عربي)') }}</label>
                             <textarea class="form-control" rows="2" wire:model.debounce.400ms="description_ar"
-                                placeholder="{{ trans_or('pos.ph_description_ar', 'وصف �
-ختصر بالعربية') }}"></textarea>
+                                placeholder="{{ trans_or('pos.ph_description_ar', 'وصف مختصر بالعربية') }}"></textarea>
                         </div>
 
                         {{-- description en --}}
@@ -253,8 +227,7 @@
 
                         {{-- category --}}
                         <div class="col">
-                            <label class="form-label">{{ trans_or('pos.category', 'القس�
-') }}</label>
+                            <label class="form-label">{{ trans_or('pos.category', 'القسم') }}</label>
                             <select class="form-select @error('category_id') is-invalid @enderror"
                                 wire:model="category_id">
                                 <option value="">{{ trans_or('pos.choose', 'اختر') }}</option>
@@ -270,8 +243,7 @@
 
                         {{-- supplier --}}
                         <div class="col">
-                            <label class="form-label">{{ trans_or('pos.supplier', 'ال�
-ورّد') }}</label>
+                            <label class="form-label">{{ trans_or('pos.supplier', 'المورّد') }}</label>
                             <select class="form-select @error('supplier_id') is-invalid @enderror"
                                 wire:model="supplier_id">
                                 <option value="">{{ trans_or('pos.choose', 'اختر') }}</option>
@@ -302,8 +274,7 @@
             </div>
         </div>
 
-        {{-- جدول الوحدات (كبيرة/�
-توسطة/صغيرة) --}}
+        {{-- جدول الوحدات (كبيرة/متوسطة/صغيرة) --}}
         <div class="col-12">
             <div class="card shadow-sm rounded-4">
                 <div class="card-body">
@@ -316,8 +287,7 @@
                                 <tr>
                                     <th>{{ trans_or('pos.field', 'الحقل') }}</th>
                                     <th>{{ trans_or('pos.large', 'الوحدة الكبيرة') }}</th>
-                                    <th>{{ trans_or('pos.medium', 'الوحدة ال�
-توسطة') }}</th>
+                                    <th>{{ trans_or('pos.medium', 'الوحدة المتوسطة') }}</th>
                                     <th>{{ trans_or('pos.small', 'الوحدة الصغيرة') }}</th>
                                 </tr>
                             </thead>
@@ -399,9 +369,7 @@
 
                                 {{-- conversion_factor --}}
                                 <tr>
-                                    <td class="text-muted">{{ trans_or('pos.conv_factor', '�
-عا�
-ل التحويل') }}</td>
+                                    <td class="text-muted">{{ trans_or('pos.conv_factor', 'معامل التحويل') }}</td>
                                     @foreach (['large', 'medium', 'small'] as $lvl)
                                         <td>
                                             <input type="number" step="0.0001"
@@ -440,8 +408,7 @@
                                 <option value="large" @disabled(empty($selLarge))>{{ trans_or('pos.large', 'الكبيرة') }}
                                 </option>
                                 <option value="medium" @disabled(empty($selMedium))>
-                                    {{ trans_or('pos.medium', 'ال�
-توسطة') }}</option>
+                                    {{ trans_or('pos.medium', 'المتوسطة') }}</option>
                                 <option value="small" @disabled(empty($selSmall))>{{ trans_or('pos.small', 'الصغيرة') }}
                                 </option>
                             </select>
@@ -457,8 +424,7 @@
                                 <option value="large" @disabled(empty($selLarge))>{{ trans_or('pos.large', 'الكبيرة') }}
                                 </option>
                                 <option value="medium" @disabled(empty($selMedium))>
-                                    {{ trans_or('pos.medium', 'ال�
-توسطة') }}</option>
+                                    {{ trans_or('pos.medium', 'المتوسطة') }}</option>
                                 <option value="small" @disabled(empty($selSmall))>{{ trans_or('pos.small', 'الصغيرة') }}
                                 </option>
                             </select>

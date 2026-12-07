@@ -19,8 +19,7 @@
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 px-4 mb-3">
             <i class="mdi mdi-alert-circle-outline me-2"></i>
-            <strong>{{ __('pos.form_errors_title', [], app()->getLocale()) ?? 'برجاء �
-راجعة الأخطاء التالية:' }}</strong>
+            <strong>{{ __('pos.form_errors_title', [], app()->getLocale()) ?? 'برجاء مراجعة الأخطاء التالية:' }}</strong>
             <ul class="mt-2 mb-0 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>
@@ -57,9 +56,7 @@
 
     <div class="row g-3">
 
-        {{-- 🧾 ن�
-وذج السند (ي�
-ين) --}}
+        {{-- 🧾 نموذج السند (يمين) --}}
         <div class="col-lg-4">
             <div class="card stylish-card shadow-sm rounded-4 h-100">
                 <div class="card-header border-0 rounded-top-4 py-2"
@@ -127,11 +124,7 @@
                         </div>
                     </div>
 
-                    {{-- 🔹 ال�
-سلِّ�
- وال�
-ستل�
- --}}
+                    {{-- 🔹 المسلِّم والمستلم --}}
                     <div class="row g-2 mt-3">
                         <div class="col-6">
                             <label class="form-label small fw-bold">{{ __('pos.locker_delivered_by') }}</label>
@@ -155,9 +148,7 @@
 
                     <hr class="my-3">
 
-                    {{-- 🔹 أرقا�
- ال�
-ستند --}}
+                    {{-- 🔹 أرقام المستند --}}
                     <div class="row g-2">
                         <div class="col-6">
                             <label class="form-label small fw-bold">{{ __('pos.locker_doc_no') }}</label>
@@ -169,8 +160,7 @@
                         </div>
                     </div>
 
-                    {{-- 🔹 بيانات �
-الية --}}
+                    {{-- 🔹 بيانات مالية --}}
                     <div class="row g-2 mt-2">
                         <div class="col-6">
                             <label class="form-label small fw-bold">{{ __('pos.locker_payment_method') }}</label>
@@ -209,9 +199,7 @@
                         </div>
                     </div>
 
-                    {{-- 🔹 الع�
-يل وال�
-لاحظات --}}
+                    {{-- 🔹 العميل والملاحظات --}}
                     <div class="mt-3">
                         <label class="form-label small fw-bold">{{ __('pos.locker_customer') }}</label>
                         <select class="form-select form-select-sm" wire:model="customer_id">
@@ -227,13 +215,11 @@
                         <textarea rows="2" class="form-control form-control-sm" wire:model="notes"></textarea>
                     </div>
 
-                    {{-- 🔍 �
-لخص سريع للسند --}}
+                    {{-- 🔍 ملخص سريع للسند --}}
                     <div class="mt-3 p-2 rounded-3 small" style="background:#f1f5f9;">
                         <div class="fw-bold mb-1">
                             <i class="mdi mdi-information-outline me-1 text-primary"></i>
-                            {{ trans_or('pos.locker_quick_summary', '�
-لخص سريع') }}
+                            {{ trans_or('pos.locker_quick_summary', 'ملخص سريع') }}
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             <span class="badge {{ $doc_type === 'out' ? 'bg-danger' : 'bg-primary' }}">
@@ -301,8 +287,7 @@
                         </div>
                     </div>
 
-                    {{-- أزرار التحك�
- --}}
+                    {{-- أزرار التحكم --}}
                     <div class="mt-3 d-flex justify-content-between">
                         <button type="button" wire:click="save" class="btn btn-success rounded-pill px-4 shadow-sm">
                             <i class="mdi mdi-content-save-outline me-1"></i>

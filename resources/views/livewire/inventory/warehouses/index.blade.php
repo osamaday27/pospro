@@ -418,8 +418,7 @@ body { background: var(--bg); color: var(--text); }
                     <thead>
                         <tr>
                             <th style="width:60px">#</th>
-                            <th>{{ trans_or('pos.wh_name', 'الاس�
-') }}</th>
+                            <th>{{ trans_or('pos.wh_name', 'الاسم') }}</th>
                             <th style="width:110px">{{ trans_or('pos.code', 'الكود') }}</th>
                             <th>{{ __('pos.branch') }}</th>
                             <th style="width:120px">{{ __('pos.warehouse_type') }}</th>
@@ -543,8 +542,7 @@ body { background: var(--bg); color: var(--text); }
                         <strong>{{ $warehouses->firstItem() }}</strong>
                         {{ __('إلى') }}
                         <strong>{{ $warehouses->lastItem() }}</strong>
-                        {{ __('�
-ن') }}
+                        {{ __('من') }}
                         <strong>{{ $warehouses->total() }}</strong>
                     @else
                         {{ __('pos.no_data') }}
@@ -562,23 +560,17 @@ body { background: var(--bg); color: var(--text); }
         function confirmDelete(id) {
             Swal.fire({
                 title: '{{ __('تحذير') }}',
-                text: '⚠️ {{ __('هل أنت �
-تأكد أنك تريد حذف هذا الإجراء لا ي�
-كن التراجع عنه!') }}',
+                text: '⚠️ {{ __('هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!') }}',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: '{{ __('نع�
-، احذفها') }}',
+                confirmButtonText: '{{ __('نعم، احذفها') }}',
                 cancelButtonText: '{{ __('إلغاء') }}'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit("deleteConfirmed", id);
-                    Swal.fire('{{ __('ت�
- الحذف!') }}', '�
- {{ __('ت�
- الحذف  بنجاح.') }}', 'success');
+                    Swal.fire('{{ __('تم الحذف!') }}', '✅ {{ __('تم الحذف  بنجاح.') }}', 'success');
                 }
             })
         }
@@ -599,9 +591,7 @@ body { background: var(--bg); color: var(--text); }
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض قائ�
-ة ال�
-خازن.') }}
+            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض قائمة المخازن.') }}
         </div>
     </div>
 @endcannot

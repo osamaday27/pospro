@@ -12,10 +12,7 @@
                             {{ __('pos.inventory_alerts_title') }}
                         </h5>
                         <div class="small opacity-75">
-                            {{ trans_or('pos.inventory_alerts_sub', '�
-تابعة تنبيهات �
-ستويات إعادة الطلب والصلاحية قبل نفاد ال�
-خزون.') }}
+                            {{ trans_or('pos.inventory_alerts_sub', 'متابعة تنبيهات مستويات إعادة الطلب والصلاحية قبل نفاد المخزون.') }}
                         </div>
                     </div>
                 </div>
@@ -53,8 +50,7 @@
 
                 <div class="col-md-8 d-flex justify-content-md-end justify-content-start gap-2 small">
                     <div class="kpi-chip">
-                        <span class="kpi-label">{{ trans_or('pos.total_alerts', 'إج�
-الي التنبيهات') }}</span>
+                        <span class="kpi-label">{{ trans_or('pos.total_alerts', 'إجمالي التنبيهات') }}</span>
                         <span class="kpi-value">{{ number_format($alerts?->count() ?? 0) }}</span>
                     </div>
                     <div class="kpi-chip d-none d-md-flex">
@@ -114,8 +110,7 @@
                                     </div>
                                 </td>
 
-                                {{-- ال�
-خزن --}}
+                                {{-- المخزن --}}
                                 <td>
                                     <span class="badge bg-soft-primary text-primary rounded-pill px-3">
                                         <i class="mdi mdi-warehouse me-1"></i>
@@ -123,8 +118,7 @@
                                     </span>
                                 </td>
 
-                                {{-- الك�
-ية --}}
+                                {{-- الكمية --}}
                                 <td class="text-center">
                                     <span class="fw-bold font-monospace">
                                         {{ $a->qty ?? '-' }}

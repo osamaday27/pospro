@@ -1,6 +1,5 @@
 <div class="page-wrap">
-        {{-- �
- Alerts --}}
+        {{-- ✅ Alerts --}}
         @if (session()->has('success'))
             <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3 rounded-pill px-4">
                 <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -32,9 +31,7 @@
                     <div class="d-none d-md-flex align-items-center gap-2 text-muted small">
                         <i class="mdi mdi-shield-check-outline fs-4 text-success"></i>
                         <div>
-                            <div class="fw-semibold">{{ trans_or('inventory.security_focus', 'ضبط سياسات ال�
-خزون بأ�
-ان') }}
+                            <div class="fw-semibold">{{ trans_or('inventory.security_focus', 'ضبط سياسات المخزون بأمان') }}
                             </div>
                             <div class="small">
                                 {{ trans_or('inventory.security_sub', 'تطبيق سياسة السالب والتنبيهات بدقة على كل الحركات') }}
@@ -44,8 +41,7 @@
                 </div>
             </div>
 
-            {{-- 🧾 الفور�
- --}}
+            {{-- 🧾 الفورم --}}
             <div class="col-lg-8">
                 <form wire:submit.prevent="save" class="card border-0 shadow-sm rounded-4 overflow-hidden">
 
@@ -58,18 +54,13 @@
                                     {{ __('inventory.settings_title') }}
                                 </div>
                                 <div class="small opacity-75">
-                                    {{ trans_or('inventory.settings_header_help', 'ق�
- بضبط سياسات ال�
-خزون والتنبيهات قبل بدء الاستخدا�
- الفعلي للنظا�
-') }}
+                                    {{ trans_or('inventory.settings_header_help', 'قم بضبط سياسات المخزون والتنبيهات قبل بدء الاستخدام الفعلي للنظام') }}
                                 </div>
                             </div>
                             <div class="text-end small">
                                 <span class="badge bg-light text-dark rounded-pill px-3">
                                     <i class="mdi mdi-database-cog-outline me-1"></i>
-                                    {{ trans_or('inventory.live_effect', 'التغييرات تؤثر فوراً على حركات ال�
-خزون') }}
+                                    {{ trans_or('inventory.live_effect', 'التغييرات تؤثر فوراً على حركات المخزون') }}
                                 </span>
                             </div>
                         </div>
@@ -106,23 +97,17 @@
                                     <ul class="small text-muted mt-2 mb-0 list-unstyled">
                                         <li>
                                             <i class="mdi mdi-circle-small text-danger"></i>
-                                            {{ trans_or('inventory.negative_block_hint', 'إيقاف الحركة نهائياً إذا أصبحت الك�
-ية بالسالب.') }}
+                                            {{ trans_or('inventory.negative_block_hint', 'إيقاف الحركة نهائياً إذا أصبحت الكمية بالسالب.') }}
                                         </li>
                                         <li>
                                             <i class="mdi mdi-circle-small text-warning"></i>
-                                            {{ trans_or('inventory.negative_warn_hint', 'إظهار تحذير والس�
-اح لل�
-ستخد�
- ذي الصلاحية بالاست�
-رار.') }}
+                                            {{ trans_or('inventory.negative_warn_hint', 'إظهار تحذير والسماح للمستخدم ذي الصلاحية بالاستمرار.') }}
                                         </li>
                                     </ul>
                                 </div>
                             </div>
 
-                            {{-- ⏰ أيا�
- تنبيه الصلاحية --}}
+                            {{-- ⏰ أيام تنبيه الصلاحية --}}
                             <div class="col-md-6">
                                 <div class="setting-item h-100">
                                     <div class="d-flex align-items-center mb-2">
@@ -141,11 +126,9 @@
 
                                     <div class="input-group">
                                         <input type="number" min="0" max="3650" class="form-control"
-                                            wire:model.defer="expiry_alert_days" placeholder="�
-ثال: 30">
+                                            wire:model.defer="expiry_alert_days" placeholder="مثال: 30">
                                         <span class="input-group-text">
-                                            {{ trans_or('inventory.days_label', 'يو�
-') }}
+                                            {{ trans_or('inventory.days_label', 'يوم') }}
                                         </span>
                                     </div>
 
@@ -155,17 +138,12 @@
 
                                     <div class="small mt-2 text-muted">
                                         <i class="mdi mdi-information-outline me-1"></i>
-                                        {{ trans_or('inventory.expiry_hint', 'سيت�
- إظهار تنبيه بالأصناف التي تقترب صلاحيتها �
-ن الانتهاء في هذه ال�
-دة.') }}
+                                        {{ trans_or('inventory.expiry_hint', 'سيتم إظهار تنبيه بالأصناف التي تقترب صلاحيتها من الانتهاء في هذه المدة.') }}
                                     </div>
                                 </div>
                             </div>
 
-                            {{-- 🔢 ن�
-ط ترقي�
- الحركة --}}
+                            {{-- 🔢 نمط ترقيم الحركة --}}
                             <div class="col-12">
                                 <div class="setting-item">
                                     <div class="d-flex align-items-center mb-2">
@@ -225,12 +203,7 @@
                     <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
                         <div class="small text-muted">
                             <i class="mdi mdi-alert-decagram-outline me-1 text-warning"></i>
-                            {{ trans_or('inventory.save_hint', 'تأكد �
-ن �
-راجعة الإعدادات قبل الحفظ، فستؤثر على ج�
-يع ع�
-ليات ال�
-خزون.') }}
+                            {{ trans_or('inventory.save_hint', 'تأكد من مراجعة الإعدادات قبل الحفظ، فستؤثر على جميع عمليات المخزون.') }}
                         </div>
                         <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm">
                             <i class="mdi mdi-content-save-outline me-1"></i>
@@ -240,8 +213,7 @@
                 </form>
             </div>
 
-            {{-- ℹ️ كارت جانبي لل�
-لاحظات / الارشادات --}}
+            {{-- ℹ️ كارت جانبي للملاحظات / الارشادات --}}
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4 h-100">
                     <div class="card-body">
@@ -254,8 +226,7 @@
                                     {{ trans_or('inventory.side_tips_title', 'إرشادات سريعة') }}
                                 </div>
                                 <div class="small text-muted">
-                                    {{ trans_or('inventory.side_tips_sub', 'هذه الإعدادات تؤثر بشكل �
-باشر على دقة الجرد والتقارير.') }}
+                                    {{ trans_or('inventory.side_tips_sub', 'هذه الإعدادات تؤثر بشكل مباشر على دقة الجرد والتقارير.') }}
                                 </div>
                             </div>
                         </div>
@@ -263,33 +234,19 @@
                         <ul class="list-unstyled small mb-0 text-muted">
                             <li class="mb-2">
                                 <i class="mdi mdi-check-circle-outline text-success me-1"></i>
-                                {{ trans_or('inventory.tip_1', 'اختر سياسة السالب ب�
-ا يتوافق �
-ع سياسة الجهة الرقابية / الإدارة ال�
-الية.') }}
+                                {{ trans_or('inventory.tip_1', 'اختر سياسة السالب بما يتوافق مع سياسة الجهة الرقابية / الإدارة المالية.') }}
                             </li>
                             <li class="mb-2">
                                 <i class="mdi mdi-bell-outline text-warning me-1"></i>
-                                {{ trans_or('inventory.tip_2', 'اضبط �
-دة تنبيه الصلاحية ب�
-ا يتناسب �
-ع دورة التوريد لل�
-خزن.') }}
+                                {{ trans_or('inventory.tip_2', 'اضبط مدة تنبيه الصلاحية بما يتناسب مع دورة التوريد للمخزن.') }}
                             </li>
                             <li class="mb-2">
                                 <i class="mdi mdi-format-list-numbered text-primary me-1"></i>
-                                {{ trans_or('inventory.tip_3', 'حافظ على ن�
-ط ثابت لترقي�
- الحركات لتسهيل تتبعها في التقارير وال�
-راجعة.') }}
+                                {{ trans_or('inventory.tip_3', 'حافظ على نمط ثابت لترقيم الحركات لتسهيل تتبعها في التقارير والمراجعة.') }}
                             </li>
                             <li>
                                 <i class="mdi mdi-account-check-outline text-info me-1"></i>
-                                {{ trans_or('inventory.tip_4', 'يُفضّل حصر تعديل هذه الإعدادات على �
-دير النظا�
- أو �
-دير ال�
-خزون فقط.') }}
+                                {{ trans_or('inventory.tip_4', 'يُفضّل حصر تعديل هذه الإعدادات على مدير النظام أو مدير المخزون فقط.') }}
                             </li>
                         </ul>
                     </div>

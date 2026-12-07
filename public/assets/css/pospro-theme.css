@@ -138,10 +138,23 @@ body {
     line-height: 1.6;
 }
 
+/* العناوين ترث لون الحاوية: داكنة على الخلفيات الفاتحة، وبيضاء داخل الهيدرات الملوّنة
+   (الهيدرات تضبط color:#fff على الحاوية). pospro-ui.js يصحح أي عنوان تباينه غير كافٍ. */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6 {
-    color: var(--pp-text);
+    color: inherit;
     font-weight: 700;
+}
+
+.page-content {
+    color: var(--pp-text-2);
+}
+
+.page-title-box h4,
+.card-header h1, .card-header h2, .card-header h3,
+.card-header h4, .card-header h5, .card-header h6,
+.modal-title {
+    color: var(--pp-text);
 }
 
 a { color: var(--pp-primary); }
