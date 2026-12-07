@@ -1,5 +1,4 @@
 {{-- resources/views/livewire/finance-receipts/index.blade.php --}}
-@canany(['finance.receipts.view','finance.receipts.manage'])
 <div>
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -129,10 +128,14 @@
                     <label class="form-label">{{ trans_or('pos.status', 'الحالة') }}</label>
                     <select class="form-select" wire:model="status">
                         <option value="all">{{ trans_or('pos.all', 'الكل') }}</option>
-                        <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
-                        <option value="posted">{{ trans_or('pos.posted', 'مُثبت') }}</option>
-                        <option value="returned">{{ trans_or('pos.returned', 'مرتجع') }}</option>
-                        <option value="canceled">{{ trans_or('pos.canceled', 'ملغي') }}</option>
+                        <option value="draft">{{ trans_or('pos.draft', '�
+سودة') }}</option>
+                        <option value="posted">{{ trans_or('pos.posted', '�
+ُثبت') }}</option>
+                        <option value="returned">{{ trans_or('pos.returned', '�
+رتجع') }}</option>
+                        <option value="canceled">{{ trans_or('pos.canceled', '�
+لغي') }}</option>
                     </select>
                 </div>
 
@@ -145,11 +148,13 @@
                 </div>
 
                 <div class="col-xl-2 col-lg-3">
-                    <label class="form-label">{{ trans_or('pos.min_amount', 'أقل مبلغ') }}</label>
+                    <label class="form-label">{{ trans_or('pos.min_amount', 'أقل �
+بلغ') }}</label>
                     <input type="number" class="form-control" step="0.01" wire:model="min_amount">
                 </div>
                 <div class="col-xl-2 col-lg-3">
-                    <label class="form-label">{{ trans_or('pos.max_amount', 'أقصى مبلغ') }}</label>
+                    <label class="form-label">{{ trans_or('pos.max_amount', 'أقصى �
+بلغ') }}</label>
                     <input type="number" class="form-control" step="0.01" wire:model="max_amount">
                 </div>
 
@@ -164,11 +169,15 @@
                 </div>
 
                 <div class="col-xl-2 col-lg-3">
-                    <label class="form-label">{{ trans_or('pos.trash', 'المحذوف') }}</label>
+                    <label class="form-label">{{ trans_or('pos.trash', 'ال�
+حذوف') }}</label>
                     <select class="form-select" wire:model="trashed">
                         <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
-                        <option value="with">{{ trans_or('pos.with_deleted', 'مع المحذوف') }}</option>
-                        <option value="only">{{ trans_or('pos.deleted_only', 'المحذوف فقط') }}</option>
+                        <option value="with">{{ trans_or('pos.with_deleted', '�
+ع ال�
+حذوف') }}</option>
+                        <option value="only">{{ trans_or('pos.deleted_only', 'ال�
+حذوف فقط') }}</option>
                     </select>
                 </div>
 
@@ -190,7 +199,8 @@
                                     @endif
                                 </a>
                             </th>
-                            <th>{{ trans_or('pos.doc_no', 'رقم') }}</th>
+                            <th>{{ trans_or('pos.doc_no', 'رق�
+') }}</th>
                             <th style="width:160px">
                                 <a href="#" class="text-decoration-none"
                                    wire:click.prevent="setSort('receipt_date')">{{ trans_or('pos.date', 'التاريخ') }}
@@ -201,8 +211,10 @@
                             </th>
                             <th>{{ trans_or('pos.cashbox', 'الخزينة') }}</th>
                             <th>{{ trans_or('pos.method', 'الطريقة') }}</th>
-                            <th class="text-end" style="width:140px">{{ trans_or('pos.amount_total', 'الإجمالي') }}</th>
-                            <th class="text-end" style="width:140px">{{ trans_or('pos.return_amount', 'المرتجع') }}</th>
+                            <th class="text-end" style="width:140px">{{ trans_or('pos.amount_total', 'الإج�
+الي') }}</th>
+                            <th class="text-end" style="width:140px">{{ trans_or('pos.return_amount', 'ال�
+رتجع') }}</th>
                             <th class="text-end" style="width:140px">{{ trans_or('pos.net_amount', 'الصافي') }}</th>
                             <th style="width:130px">{{ trans_or('pos.status', 'الحالة') }}</th>
                             <th class="text-end" style="width:220px">{{ trans_or('pos.col_actions', 'إجراءات') }}</th>
@@ -297,22 +309,29 @@
         </div>
     </div>
 
-    {{-- ✅ SweetAlert2 --}}
+    {{-- �
+ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
+                text: '⚠️ هل أنت �
+تأكد أنك تريد حذف هذا الإجراء لا ي�
+كن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نعم، احذفها',
+                confirmButtonText: 'نع�
+، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('تم الحذف!', '✅ تم الحذف  بنجاح.', 'success');
+                    Swal.fire('ت�
+ الحذف!', '�
+ ت�
+ الحذف  بنجاح.', 'success');
                 }
             })
         }
@@ -323,4 +342,3 @@
         <i class="mdi mdi-lock-outline me-1"></i>
         {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض إيصالات الخزائن.') }}
     </div>
-@endcanany

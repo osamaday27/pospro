@@ -1,4 +1,3 @@
-@can('suppliers.view')
 <div class="supplier-index">
 
     {{-- ===== تنسيقات الصفحة ===== --}}
@@ -367,4 +366,4 @@
         <i class="mdi mdi-lock-outline me-1"></i>
         {{ trans_or('pos.no_permission_suppliers_view', 'ليس لديك صلاحية لعرض قائمة الموردين.') }}
     </div>
-@endcan
+

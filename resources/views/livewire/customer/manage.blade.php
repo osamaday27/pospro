@@ -1,6 +1,5 @@
 <div class="page-wrap">
 
-    @can('customers.manage')
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -33,7 +32,8 @@
         .toolbar .btn{border-radius:9999px}
         .badge-soft{background:#f8fafc;border:1px solid rgba(0,0,0,.05);color:#334155}
 
-        /* 🎯 Hero الأزرق مثل باقي الصفحات */
+        /* 🎯 Hero الأزرق �
+ثل باقي الصفحات */
         .customers-hero {overflow:hidden;border-radius:1.25rem}
         .customers-hero-bg{
             position:relative;
@@ -103,7 +103,9 @@
                             @endif
                         </h3>
                         <div class="customers-hero-sub small">
-                            إدارة بيانات عميل نقطة البيع: النوع، الحالة، البيانات الأساسية، العنوان وبيانات الفاتورة في نموذج واحد.
+                            إدارة بيانات ع�
+يل نقطة البيع: النوع، الحالة، البيانات الأساسية، العنوان وبيانات الفاتورة في ن�
+وذج واحد.
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mt-3">
@@ -146,7 +148,8 @@
         </div>
     </div>
 
-    {{-- 🧾 كارت الفورم --}}
+    {{-- 🧾 كارت الفور�
+ --}}
     <div class="card shadow-sm rounded-4 stylish-card mb-4">
         <div class="card-header bg-light fw-bold d-flex align-items-center justify-content-between">
             <div>
@@ -219,7 +222,8 @@
                 {{-- Row 2 (Names) --}}
                 <div class="col-lg-6">
                     <label class="form-label mb-1">{{ __('pos.name_ar') }}</label>
-                    <input type="text" class="form-control" wire:model.lazy="name_ar" placeholder="الاسم بالعربية">
+                    <input type="text" class="form-control" wire:model.lazy="name_ar" placeholder="الاس�
+ بالعربية">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $name_ar ?: '—' }}</span></div>
                     <div class="form-hint">{{ trans_or('pos.hint_name_ar', '') }}</div>
                     @error('name_ar') <small class="text-danger">{{ $message }}</small> @enderror
@@ -334,5 +338,4 @@
         </div>
     </div>
 
-    @endcan
 </div>

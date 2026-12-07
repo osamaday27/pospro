@@ -1,5 +1,4 @@
 <div class="container-fluid px-3">
-    @can('inventory.warehouses.manage')
     {{-- Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -79,7 +78,9 @@
                     @enderror
                 </div>
 
-                {{-- المخزن: حقل بحث + قائمة --}}
+                {{-- ال�
+خزن: حقل بحث + قائ�
+ة --}}
                 <div class="col-lg-5">
                     <label class="form-label mb-1">
                         <i class="mdi mdi-warehouse"></i> {{ __('pos.direct_add.warehouse') }}
@@ -100,7 +101,8 @@
                     @enderror
                 </div>
 
-                {{-- المورد --}}
+                {{-- ال�
+ورد --}}
                 <div class="col-lg-4">
                     <label class="form-label mb-1">
                         <i class="mdi mdi-truck"></i> {{ __('pos.direct_add.supplier') }}
@@ -114,7 +116,8 @@
                     </select>
                 </div>
 
-                {{-- مرجع يدوي --}}
+                {{-- �
+رجع يدوي --}}
                 <div class="col-lg-3">
                     <label class="form-label mb-1">{{ __('pos.direct_add.manual_ref') }}</label>
                     <input type="text" class="form-control" wire:model="manual_ref"
@@ -122,7 +125,8 @@
                         aria-label="{{ __('pos.direct_add.manual_ref') }}">
                 </div>
 
-                {{-- ملاحظات --}}
+                {{-- �
+لاحظات --}}
                 <div class="col-12">
                     <label class="form-label mb-1">
                         <i class="mdi mdi-note-text-outline"></i> {{ __('pos.direct_add.notes') }}
@@ -170,7 +174,9 @@
                                         </button>
                                     </td>
 
-                                    {{-- المنتج: بحث + قائمة --}}
+                                    {{-- ال�
+نتج: بحث + قائ�
+ة --}}
                                     <td>
                                         <input type="text" class="form-control mb-2"
                                             placeholder="{{ $warehouse_id ? __('pos.direct_add.search_product_placeholder') : __('pos.direct_add.select_warehouse_first') }}"
@@ -215,7 +221,8 @@
                                         </span>
                                     </td>
 
-                                    {{-- الكمية --}}
+                                    {{-- الك�
+ية --}}
                                     <td>
                                         <input type="number" step="0.0001" class="form-control text-center"
                                             wire:model.lazy="rows.{{ $i }}.qty"
@@ -247,7 +254,9 @@
 
                                     {{-- الباتش --}}
                                     @php
-                                        $selectedKey = $rows[$i]['batch_select'] ?? null; // __NEW__ أو قيمة باتش موجود
+                                        $selectedKey = $rows[$i]['batch_select'] ?? null; // __NEW__ أو قي�
+ة باتش �
+وجود
                                         $knownBatch =
                                             $selectedKey && $selectedKey !== '__NEW__'
                                                 ? collect($batchOptions[$i] ?? [])->firstWhere('value', $selectedKey)
@@ -315,5 +324,4 @@
             </form>
         </div>
     </div>
-    @endcan
 </div>

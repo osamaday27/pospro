@@ -1,4 +1,3 @@
-@can('inventory.warehouses.manage')
 <div class="inventory-manage container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -26,7 +25,10 @@
             $modules = [];
         }
 
-        // ضمّن بطاقة الرصيد إن لم تكن موجودة
+        // ض�
+ّن بطاقة الرصيد إن ل�
+ تكن �
+وجودة
         $keys = collect($modules)->pluck('key')->all();
         if (!in_array('stock_balance', $keys, true)) {
             $modules[] = $stockBalanceCard;
@@ -178,26 +180,28 @@
         color:#98a2b3; font-size:.92rem;
     }
 
-    /* الحالة المعطلة */
+    /* الحالة ال�
+عطلة */
     .hub-card.is-disabled{
         opacity:.60; pointer-events:none;
         filter:grayscale(.1);
     }
 
-    /* تحسين الوصول عبر لوحة المفاتيح */
+    /* تحسين الوصول عبر لوحة ال�
+فاتيح */
     .hub-card:focus-visible{
         outline:3px solid rgba(13,110,253,.35);
         outline-offset:3px;
         border-color:#bcd2ff;
     }
 </style>
-@endcan
 
 @cannot('inventory.warehouses.manage')
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض شاشة إدارة المخزون.') }}
+            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض شاشة إدارة ال�
+خزون.') }}
         </div>
     </div>
 @endcannot

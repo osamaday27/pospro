@@ -1,5 +1,4 @@
 <div>
-        @can('settings.manage')
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0">{{ trans('settings_trans.country') }}</h4>
@@ -105,24 +104,30 @@
         <div class="modal-backdrop fade show"></div>
     @endif
 </div>
-{{-- ✅ SweetAlert2 --}}
+{{-- �
+ SweetAlert2 --}}
 <script>
     function confirmDelete(id) {
         Swal.fire({
             title: 'تحذير',
-            text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
+            text: '⚠️ هل أنت �
+تأكد أنك تريد حذف هذا الإجراء لا ي�
+كن التراجع عنه!',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
             cancelButtonColor: '#0d6efd',
-            confirmButtonText: 'نعم، احذفها',
+            confirmButtonText: 'نع�
+، احذفها',
             cancelButtonText: 'إلغاء'
         }).then((result) => {
             if (result.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
-                Swal.fire('تم الحذف!', '✅ تم الحذف  بنجاح.', 'success');
+                Swal.fire('ت�
+ الحذف!', '�
+ ت�
+ الحذف  بنجاح.', 'success');
             }
         })
     }
 </script>
-        @endcan

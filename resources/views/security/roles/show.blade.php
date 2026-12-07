@@ -3,7 +3,6 @@
 @section('title', trans_or('security.role_show_title', 'تفاصيل الدور'))
 
 @section('content')
-@can('security.roles.view')
 <div class="container-fluid px-3" dir="rtl">
 
     <style>
@@ -110,5 +109,5 @@
     </div>
 
 </div>
-@endcan
+
 @endsection

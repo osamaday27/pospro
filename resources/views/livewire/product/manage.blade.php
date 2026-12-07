@@ -1,8 +1,9 @@
-{{-- resources/views/pos/master_data_hub.blade.php مثلاً --}}
+{{-- resources/views/pos/master_data_hub.blade.php �
+ثلاً --}}
 
-@can('products.view')
 
-    {{-- 🔹 هيدر أزرق أنيق للقسم --}}
+    {{-- 🔹 هيدر أزرق أنيق للقس�
+ --}}
     <div class="hub-hero mb-4 rounded-4">
         <div class="hub-hero-inner">
             <div class="hub-hero-text">
@@ -11,10 +12,18 @@
                     <span>Master Data</span>
                 </div>
                 <h2 class="hub-hero-title text-white">
-                    إدارة المنتجات
+                    إدارة ال�
+نتجات
                 </h2>
                 <p class="hub-hero-sub">
-                    إدارة بيانات المنتجات، الأقسام، الوحدات، والإعدادات العامة من مكان واحد بشكل منظم وسريع.
+                    إدارة بيانات ال�
+نتجات، الأقسا�
+، الوحدات، والإعدادات العا�
+ة �
+ن �
+كان واحد بشكل �
+نظ�
+ وسريع.
                 </p>
             </div>
             <div class="hub-hero-meta">
@@ -52,7 +61,8 @@
             </div>
         @endcan
 
-        {{-- الأقسام --}}
+        {{-- الأقسا�
+ --}}
         @can('categories.view')
             <div class="col-12 col-sm-6 col-xl-3">
                 @php
@@ -98,7 +108,8 @@
             </div>
         @endcan
 
-        {{-- إعدادات عامة --}}
+        {{-- إعدادات عا�
+ة --}}
         @can('products.manage')
             <div class="col-12 col-sm-6 col-xl-3">
                 @php
@@ -123,7 +134,8 @@
     </div>
 
     <style>
-        /* 🌊 هيدر أزرق موحّد للـ Hub */
+        /* 🌊 هيدر أزرق �
+وحّد للـ Hub */
         .hub-hero{
             position:relative;
             border-radius:1.5rem;
@@ -336,11 +348,11 @@
         }
     </style>
 
-@endcan
 
 @cannot('products.view')
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة المنتجات.') }}
+        {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة ال�
+نتجات.') }}
     </div>
 @endcannot

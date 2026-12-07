@@ -1,5 +1,4 @@
 <div class="page-wrap container-fluid px-3" dir="rtl">
-        @can('settings.view')
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -221,7 +220,8 @@
 
         <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div class="small text-muted">
-                {{-- تقدر تسيبها فاضية أو تضيف ملخص لاحقاً --}}
+                {{-- تقدر تسيبها فاضية أو تضيف �
+لخص لاحقاً --}}
             </div>
             <div>
                 {{ $rows->links() }}
@@ -229,7 +229,8 @@
         </div>
     </div>
 
-    {{-- ✅ SweetAlert2 --}}
+    {{-- �
+ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
@@ -243,12 +244,15 @@
                 cancelButtonText: @json(__('branches.sa_cancel'))
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // ملاحظة: لازم الليسنر في الكومبوننت يكون اسمه 'deleteConfirmed'
+                    // �
+لاحظة: لاز�
+ الليسنر في الكو�
+بوننت يكون اس�
+ه 'deleteConfirmed'
                     Livewire.emit('deleteConfirmed', id);
                     Swal.fire(@json(__('branches.sa_done')), @json(__('branches.sa_done_text')), 'success');
                 }
             });
         }
     </script>
-    @endcan
 </div>

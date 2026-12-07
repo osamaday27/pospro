@@ -1,5 +1,4 @@
 <div class="container-fluid px-3">
-        @can('settings.manage')
 
     <style>
         .preview-chip{
@@ -21,7 +20,8 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- الاسم --}}
+                    {{-- الاس�
+ --}}
                     <div class="mb-3 field-block">
                         <label class="form-label">
                             {{ __('branches.field_name') }} <span class="text-danger">*</span>
@@ -87,5 +87,4 @@
             </div>
         </div>
     </form>
-    @endcan
 </div>

@@ -3,7 +3,6 @@
 @section('title', trans_or('security.users_index_title', 'إدارة المستخدمين'))
 
 @section('content')
-@can('security.users.view')
 <div class="container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -265,5 +264,5 @@
     @endif
 
 </div>
-@endcan
+
 @endsection

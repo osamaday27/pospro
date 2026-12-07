@@ -1,4 +1,3 @@
-@canany(['purchases.create','purchases.edit'])
 <div class="page-wrap">
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -391,4 +390,4 @@
         <i class="mdi mdi-lock-outline me-1"></i>
         {{ trans_or('pos.no_permission_purchases_create_edit', 'ليس لديك صلاحية لإنشاء أو تعديل أوامر الشراء.') }}
     </div>
-@endcanany
+

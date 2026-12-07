@@ -1,5 +1,4 @@
 <div class="page-wrap">
-                @can('categories.create')
 
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -62,5 +61,4 @@
             </div>
         </div>
     </div>
-                @endcan
 </div>

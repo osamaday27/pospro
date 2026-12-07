@@ -1,9 +1,10 @@
-{{-- resources/views/livewire/products/index.blade.php مثلاً --}}
+{{-- resources/views/livewire/products/index.blade.php �
+ثلاً --}}
 
-@can('products.view')
     <div class="page-wrap">
 
-        {{-- ✅ Alerts --}}
+        {{-- �
+ Alerts --}}
         @if (session()->has('success'))
             <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
                 <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -15,24 +16,30 @@
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
                 <h3 class="mb-1 fw-bold">
-                    <i class="mdi mdi-package-variant-closed me-2"></i> {{ trans_or('pos.products_title', 'إدارة المنتجات') }}
+                    <i class="mdi mdi-package-variant-closed me-2"></i> {{ trans_or('pos.products_title', 'إدارة ال�
+نتجات') }}
                 </h3>
-                <div class="text-muted small">{{ trans_or('pos.products_management_sub', 'بحث، تصفية، تعديل، وحذف المنتجات') }}
+                <div class="text-muted small">{{ trans_or('pos.products_management_sub', 'بحث، تصفية، تعديل، وحذف ال�
+نتجات') }}
                 </div>
             </div>
             <div class="d-flex gap-2">
 
-                {{-- زر الأقسام بالصلاحية --}}
+                {{-- زر الأقسا�
+ بالصلاحية --}}
                 @can('categories.view')
                     <a href="{{ route('categories.index') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
-                        <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.category_title', 'الأقسام') }}
+                        <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.category_title', 'الأقسا�
+') }}
                     </a>
                 @endcan
 
-                {{-- زر منتج جديد بالصلاحية --}}
+                {{-- زر �
+نتج جديد بالصلاحية --}}
                 @can('products.manage')
                     <a href="{{ route('product.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-plus"></i> {{ trans_or('pos.btn_new_product', 'منتج جديد') }}
+                        <i class="mdi mdi-plus"></i> {{ trans_or('pos.btn_new_product', '�
+نتج جديد') }}
                     </a>
                 @endcan
             </div>
@@ -47,14 +54,18 @@
                             <i class="mdi mdi-magnify"></i> {{ trans_or('pos.search', 'بحث') }}
                         </label>
                         <input type="text" class="form-control" wire:model.debounce.400ms="search"
-                            placeholder="{{ trans_or('pos.ph_search_code_barcode_name', 'ابحث بـ الكود/الباركود/الاسم') }}">
+                            placeholder="{{ trans_or('pos.ph_search_code_barcode_name', 'ابحث بـ الكود/الباركود/الاس�
+') }}">
                         <small
-                            class="text-muted">{{ trans_or('pos.hint_search_products', 'اكتب جزء من الكود أو الاسم') }}</small>
+                            class="text-muted">{{ trans_or('pos.hint_search_products', 'اكتب جزء �
+ن الكود أو الاس�
+') }}</small>
                     </div>
 
                     <div class="col-lg-3">
                         <label class="form-label mb-1">
-                            <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.filter_category', 'القسم') }}
+                            <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.filter_category', 'القس�
+') }}
                         </label>
                         <select class="form-select" wire:model="category_id">
                             <option value="">{{ trans_or('pos.all', 'الكل') }}</option>
@@ -64,7 +75,10 @@
                                 </option>
                             @endforeach
                         </select>
-                        <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب القسم' }}</small>
+                        <small class="text-muted">{{ 'يقو�
+ بتصفية ال�
+نتجات حسب القس�
+' }}</small>
 
                     </div>
 
@@ -80,7 +94,9 @@
                                 </option>
                             @endforeach
                         </select>
-                        <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الوحدة' }}</small>
+                        <small class="text-muted">{{ 'يقو�
+ بتصفية ال�
+نتجات حسب الوحدة' }}</small>
 
                     </div>
 
@@ -93,14 +109,17 @@
                             <option value="active">{{ trans_or('pos.status_active', 'نشط') }}</option>
                             <option value="inactive">{{ trans_or('pos.status_inactive', 'غير نشط') }}</option>
                         </select>
-                        <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الحالة' }}</small>
+                        <small class="text-muted">{{ 'يقو�
+ بتصفية ال�
+نتجات حسب الحالة' }}</small>
 
                     </div>
 
                     <div class="col-lg-2 text-end">
                         <button class="btn btn-light rounded-pill px-3 shadow-sm"
                             wire:click="$set('search','');$set('status','');$set('category_id','');$set('unit_id','')">
-                            <i class="mdi mdi-filter-remove-outline"></i> {{ trans_or('pos.clear_filters', 'مسح الفلاتر') }}
+                            <i class="mdi mdi-filter-remove-outline"></i> {{ trans_or('pos.clear_filters', '�
+سح الفلاتر') }}
                         </button>
                     </div>
                 </div>
@@ -123,12 +142,14 @@
             </div>
         </div>
 
-        {{-- ✅ Bulk actions bar: زر طباعة الباركود --}}
+        {{-- �
+ Bulk actions bar: زر طباعة الباركود --}}
         <div class="d-flex justify-content-between align-items-center mb-2 bulk-bar">
             <div class="small text-muted">
                 @if (!empty($selected))
                     <i class="mdi mdi-check-all me-1"></i>
-                    <strong>{{ count($selected) }}</strong> {{ trans_or('pos.selected_rows', 'سجل/سجلات محددة') }}
+                    <strong>{{ count($selected) }}</strong> {{ trans_or('pos.selected_rows', 'سجل/سجلات �
+حددة') }}
                 @endif
             </div>
             <div class="d-flex gap-2">
@@ -139,7 +160,8 @@
                     </button>
                 @endif
 
-                {{-- زر الطباعة (بصلاحية منفصلة) --}}
+                {{-- زر الطباعة (بصلاحية �
+نفصلة) --}}
                 @can('products.manage')
                     <button class="btn btn-primary rounded-pill px-3" wire:click="goPrintSelected"
                         {{ empty($selected) ? 'disabled' : '' }}>
@@ -167,8 +189,10 @@
                             <th>{{ trans_or('pos.image', 'الصورة') }}</th>
                             <th>{{ trans_or('pos.code', 'الكود') }}</th>
                             <th>{{ trans_or('pos.barcode', 'الباركود') }}</th>
-                            <th>{{ trans_or('pos.name', 'الاسم') }}</th>
-                            <th>{{ trans_or('pos.category', 'القسم') }}</th>
+                            <th>{{ trans_or('pos.name', 'الاس�
+') }}</th>
+                            <th>{{ trans_or('pos.category', 'القس�
+') }}</th>
                             <th>{{ trans_or('pos.status', 'الحالة') }}</th>
                             <th class="text-end">{{ trans_or('pos.actions', 'إجراءات') }}</th>
                         </tr>
@@ -194,7 +218,8 @@
                                         @if (in_array($row->id, $selected))
                                             <input type="number" min="1" class="form-control form-control-sm"
                                                 style="width:80px" wire:model.lazy="qty.{{ $row->id }}"
-                                                placeholder="1" title="{{ trans_or('pos.print_qty', 'كمية الطباعة') }}">
+                                                placeholder="1" title="{{ trans_or('pos.print_qty', 'ك�
+ية الطباعة') }}">
                                         @endif
                                     </div>
                                 </td>
@@ -235,12 +260,14 @@
                                     @endif
                                 </td>
 
-                                {{-- الاسم --}}
+                                {{-- الاس�
+ --}}
                                 <td class="text-truncate" style="max-width: 260px;" title="{{ $prodName }}">
                                     {{ $prodName }}
                                 </td>
 
-                                {{-- القسم --}}
+                                {{-- القس�
+ --}}
                                 <td class="text-truncate" style="max-width: 220px;">
                                     {{ optional($row->department)->getTranslation('name', $locale) ?? (optional($row->department)->name ?? (optional($row->department)->name_ar ?? (optional($row->department)->name_en ?? '—'))) }}
                                 </td>
@@ -307,7 +334,8 @@
         </div>
     </div>
 
-    {{-- ✅ Modal لعرض الباركود --}}
+    {{-- �
+ Modal لعرض الباركود --}}
     <div class="modal fade" id="barcodeModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 shadow-sm">
@@ -331,24 +359,31 @@
         </div>
     </div>
 
-    {{-- ✅ SweetAlert2 + JsBarcode + Tooltips --}}
+    {{-- �
+ SweetAlert2 + JsBarcode + Tooltips --}}
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: '{{ trans_or('pos.alert_title', 'تحذير') }}',
-                text: '{{ trans_or('pos.alert_text', 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!') }}',
+                text: '{{ trans_or('pos.alert_text', 'هل أنت �
+تأكد �
+ن الحذف؟ لا ي�
+كن التراجع!') }}',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نعم، احذف') }}',
+                confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نع�
+، احذف') }}',
                 cancelButtonText: '{{ trans_or('pos.alert_cancel', 'إلغاء') }}'
             }).then((r) => {
                 if (r.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('{{ trans_or('pos.deleted', 'تم الحذف') }}',
-                        '{{ trans_or('pos.deleted_success', 'تم الحذف بنجاح') }}', 'success');
+                    Swal.fire('{{ trans_or('pos.deleted', 'ت�
+ الحذف') }}',
+                        '{{ trans_or('pos.deleted_success', 'ت�
+ الحذف بنجاح') }}', 'success');
                 }
             })
         }
@@ -544,13 +579,13 @@
             }
         }
     </style>
-@endcan
 
 @cannot('products.view')
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ trans_or('pos.no_permission_products_view', 'ليس لديك صلاحية لعرض إدارة المنتجات.') }}
+            {{ trans_or('pos.no_permission_products_view', 'ليس لديك صلاحية لعرض إدارة ال�
+نتجات.') }}
         </div>
     </div>
 @endcannot

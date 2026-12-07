@@ -3,7 +3,6 @@
 @section('title', trans_or('security.roles_index_title', 'إعداد الأدوار والصلاحيات'))
 
 @section('content')
-@can('security.roles.view')
 <div class="container-fluid px-3" dir="rtl">
 
     {{-- Alerts --}}
@@ -157,5 +156,5 @@
     </div>
 
 </div>
-@endcan
+
 @endsection

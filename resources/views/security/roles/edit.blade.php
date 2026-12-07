@@ -3,7 +3,6 @@
 @section('title', trans_or('security.role_edit_title', 'تعديل دور'))
 
 @section('content')
-@can('security.roles.manage')
 <div class="container-fluid px-3" dir="rtl">
 
     @if ($errors->any())
@@ -132,5 +131,5 @@
     </div>
 
 </div>
-@endcan
+
 @endsection

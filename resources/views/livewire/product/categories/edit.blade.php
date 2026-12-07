@@ -1,5 +1,4 @@
 <div class="page-wrap">
-            @can('categories.edit')
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -57,5 +56,4 @@
             </div>
         </div>
     </div>
-                @endcan
 </div>

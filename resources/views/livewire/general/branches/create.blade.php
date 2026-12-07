@@ -1,6 +1,6 @@
 <div class="container-fluid px-3">
-    @can('settings.manage')
-    {{-- Inline style بسيط لعنصر المعاينة --}}
+    {{-- Inline style بسيط لعنصر ال�
+عاينة --}}
     <style>
         .preview-chip {
             display: inline-flex;
@@ -40,7 +40,8 @@
                 </div>
 
                 <div class="card-body">
-                    {{-- الاسم --}}
+                    {{-- الاس�
+ --}}
                     <div class="mb-3 field-block">
                         <label class="form-label">
                             {{ __('branches.field_name') }} <span class="text-danger">*</span>
@@ -111,5 +112,4 @@
             </div>
         </div>
     </form>
-    @endcan
 </div>

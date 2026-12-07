@@ -1,5 +1,4 @@
 <div>
-  @can('settings.manage')
     <style>
         .stylish-card{
             border:1px solid rgba(15,23,42,.06);
@@ -76,7 +75,9 @@
                         {{ __('units.create_title') ?? trans_or('pos.unit_create_title', 'إنشاء وحدة جديدة') }}
                     </h4>
                     <div class="text-muted small">
-                        {{ __('units.create_subtitle') ?? trans_or('pos.unit_create_subtitle', 'تعريف وحدة قياس مع الاسم بالعربي والإنجليزي') }}
+                        {{ __('units.create_subtitle') ?? trans_or('pos.unit_create_subtitle', 'تعريف وحدة قياس �
+ع الاس�
+ بالعربي والإنجليزي') }}
                     </div>
                 </div>
             </div>
@@ -91,21 +92,26 @@
         </div>
     </div>
 
-    {{-- كارت الفورم --}}
+    {{-- كارت الفور�
+ --}}
     <div class="card border-0 shadow-lg rounded-4 stylish-card">
         <div class="card-body p-4">
 
             <form wire:submit.prevent="save" class="row g-4">
 
-                {{-- ✅ Section: الاسم --}}
+                {{-- �
+ Section: الاس�
+ --}}
                 <div class="col-12">
                     <div class="section-title">
                         <i class="mdi mdi-format-letter-case"></i>
-                        {{ trans_or('units.section_names', 'أسماء الوحدة') }}
+                        {{ trans_or('units.section_names', 'أس�
+اء الوحدة') }}
                     </div>
                 </div>
 
-                {{-- الاسم عربي --}}
+                {{-- الاس�
+ عربي --}}
                 <div class="col-md-6">
                     <label class="field-label">
                         <i class="mdi mdi-alphabetical"></i>
@@ -127,7 +133,8 @@
                     </div>
                 </div>
 
-                {{-- الاسم إنجليزي --}}
+                {{-- الاس�
+ إنجليزي --}}
                 <div class="col-md-6">
                     <label class="field-label">
                         <i class="mdi mdi-alphabetical-variant"></i>
@@ -149,7 +156,8 @@
                     </div>
                 </div>
 
-                {{-- ✅ Section: الوصف --}}
+                {{-- �
+ Section: الوصف --}}
                 <div class="col-12 mt-2">
                     <div class="section-title">
                         <i class="mdi mdi-text-long"></i>
@@ -195,7 +203,8 @@
                     </div>
                 </div>
 
-                {{-- ✅ Section: الإعدادات --}}
+                {{-- �
+ Section: الإعدادات --}}
                 <div class="col-12 mt-2">
                     <div class="section-title">
                         <i class="mdi mdi-tune"></i>
@@ -231,7 +240,9 @@
                 <div class="col-12 mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="text-muted small">
                         <i class="mdi mdi-information-outline me-1"></i>
-                        {{ trans_or('units.form_hint', 'تأكد من إدخال الاسم باللغتين قبل الحفظ.') }}
+                        {{ trans_or('units.form_hint', 'تأكد �
+ن إدخال الاس�
+ باللغتين قبل الحفظ.') }}
                     </div>
                     <div class="d-flex gap-2">
                         <button type="submit"
@@ -245,5 +256,4 @@
             </form>
         </div>
     </div>
-    @endcan
 </div>

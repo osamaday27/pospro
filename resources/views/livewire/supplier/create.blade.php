@@ -1,4 +1,3 @@
-@can('suppliers.create')
 <div class="supplier-create">
 
     {{-- ✅ رأس الصفحة الصغير --}}
@@ -379,4 +378,4 @@
         <i class="mdi mdi-lock-outline me-1"></i>
         {{ trans_or('pos.no_permission_suppliers_create', 'ليس لديك صلاحية لإنشاء مورد جديد.') }}
     </div>
-@endcan
+

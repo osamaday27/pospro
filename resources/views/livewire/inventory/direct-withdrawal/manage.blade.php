@@ -1,5 +1,4 @@
 <div class="container-fluid px-3">
-        @can('inventory.warehouses.manage')
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -51,7 +50,8 @@
                     @error('movement_date') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
-                {{-- المخزن --}}
+                {{-- ال�
+خزن --}}
                 <div class="col-lg-5">
                     <label class="form-label mb-1">
                         <i class="mdi mdi-warehouse"></i> {{ __('pos.direct_withdraw.warehouse') }}
@@ -66,7 +66,9 @@
                     @error('warehouse_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
-                {{-- المورد (اختياري لو مرتجع) --}}
+                {{-- ال�
+ورد (اختياري لو �
+رتجع) --}}
                 <div class="col-lg-4">
                     <label class="form-label mb-1">
                         <i class="mdi mdi-truck"></i> {{ __('pos.direct_withdraw.supplier') }}
@@ -79,13 +81,15 @@
                     </select>
                 </div>
 
-                {{-- مرجع يدوي --}}
+                {{-- �
+رجع يدوي --}}
                 <div class="col-lg-3">
                     <label class="form-label mb-1">{{ __('pos.direct_withdraw.manual_ref') }}</label>
                     <input type="text" class="form-control" wire:model="manual_ref" placeholder="{{ __('pos.direct_withdraw.manual_ref_placeholder') }}" aria-label="{{ __('pos.direct_withdraw.manual_ref') }}">
                 </div>
 
-                {{-- ملاحظات --}}
+                {{-- �
+لاحظات --}}
                 <div class="col-12">
                     <label class="form-label mb-1"><i class="mdi mdi-note-text-outline"></i> {{ __('pos.direct_withdraw.notes') }}</label>
                     <textarea class="form-control" rows="2" wire:model="notes" placeholder="{{ __('pos.direct_withdraw.notes_placeholder') }}" aria-label="{{ __('pos.direct_withdraw.notes') }}"></textarea>
@@ -128,7 +132,8 @@
                                         </button>
                                     </td>
 
-                                    {{-- المنتج --}}
+                                    {{-- ال�
+نتج --}}
                                     <td>
                                         <input type="text" class="form-control mb-2"
                                                placeholder="{{ $warehouse_id ? __('pos.direct_withdraw.search_product_placeholder') : __('pos.direct_withdraw.select_warehouse_first') }}"
@@ -169,7 +174,8 @@
                                         </span>
                                     </td>
 
-                                    {{-- الكمية --}}
+                                    {{-- الك�
+ية --}}
                                     <td>
                                         <input type="number" step="0.0001" class="form-control text-center"
                                                wire:model.lazy="rows.{{ $i }}.qty"
@@ -237,5 +243,4 @@
             </form>
         </div>
     </div>
-    @endcan
 </div>

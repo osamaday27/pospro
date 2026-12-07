@@ -4,14 +4,7 @@
 @section('title', __('pos.cashboxes_hub_title'))
 
 @section('content')
-    @canany([
-        'finance.settings.view', 
-        'finance.movements.view', 
-        'finance.balances.view', 
-        'finance.handovers.view', 
-        'finance.receipts.view'
-    ])
-        <div class="page-wrap container-fluid px-3" dir="rtl">
+            <div class="page-wrap container-fluid px-3" dir="rtl">
 
             {{-- Alerts --}}
             @if (session()->has('success'))
@@ -269,5 +262,5 @@
                 {{ trans_or('pos.no_finance_permission', 'لا تملك أي صلاحيات للوصول إلى موديول الخزائن.') }}
             </div>
         </div>
-    @endcanany
+
 @endsection

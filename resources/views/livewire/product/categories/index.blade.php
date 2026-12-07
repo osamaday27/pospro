@@ -1,7 +1,7 @@
 <div class="page-wrap">
-            @can('categories.view')
 
-    {{-- ✅ Alerts --}}
+    {{-- �
+ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -9,7 +9,9 @@
         </div>
     @endif
 
-    {{-- 🏷️ Page Header (عنوان مترجم) --}}
+    {{-- 🏷️ Page Header (عنوان �
+ترج�
+) --}}
     <div class="card border-0 rounded-4 shadow-sm mb-3 stylish-card">
         <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div>
@@ -161,10 +163,10 @@
             </div>
         </div>
     </div>
-    @endcan
 </div>
 
-{{-- ✅ SweetAlert2 --}}
+{{-- �
+ SweetAlert2 --}}
 <script>
     function confirmDelete(id) {
         Swal.fire({
@@ -233,7 +235,8 @@
         box-shadow:0 0 0 3px rgba(59,130,246,.15);
     }
 
-    /* ملخص الفلاتر كـ chips */
+    /* �
+لخص الفلاتر كـ chips */
     .filters-summary{
         border-top:1px dashed #e5e7eb;
         margin-top:1rem!important;

@@ -1,5 +1,4 @@
 <div>
-    @can('finance.movements.manage')
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -107,23 +106,31 @@
                             @error('direction') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
-                        {{-- المبلغ --}}
+                        {{-- ال�
+بلغ --}}
                         <div class="col-lg-4 field-block">
-                            <label class="form-label fw-bold"><i class="mdi mdi-cash me-1"></i>{{ trans_or('pos.amount', 'المبلغ') }}</label>
+                            <label class="form-label fw-bold"><i class="mdi mdi-cash me-1"></i>{{ trans_or('pos.amount', 'ال�
+بلغ') }}</label>
                             <div class="input-wrap">
                                 <i class="mdi mdi-cash leading"></i>
                                 <input type="number" step="0.01" min="0.01" class="form-control neo-field" wire:model.defer="amount" placeholder="0.00">
                             </div>
-                            <small class="help">{{ trans_or('pos.mov_help_amount', 'أدخل المبلغ.') }}</small>
+                            <small class="help">{{ trans_or('pos.mov_help_amount', 'أدخل ال�
+بلغ.') }}</small>
                             @if(filled($amount))
                                 <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ number_format((float)$amount,2) }}</div>
                             @endif
                             @error('amount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
 
-                        {{-- العملة: من جدول العملات، باستخدام label الجاهز --}}
+                        {{-- الع�
+لة: �
+ن جدول الع�
+لات، باستخدا�
+ label الجاهز --}}
                         <div class="col-lg-4 field-block">
-                            <label class="form-label fw-bold"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.currency', 'العملة') }}</label>
+                            <label class="form-label fw-bold"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.currency', 'الع�
+لة') }}</label>
                             <div class="input-wrap">
                                 <i class="mdi mdi-cash-multiple leading"></i>
                                 <select class="form-select neo-field" wire:model.defer="currency_id">
@@ -165,15 +172,21 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- مستند/مرجع/حالة --}}
+                    {{-- �
+ستند/�
+رجع/حالة --}}
                     <div class="row g-3">
                         <div class="col-lg-4 field-block">
-                            <label class="form-label fw-bold"><i class="mdi mdi-numeric me-1"></i>{{ trans_or('pos.doc_no', 'رقم المستند') }}</label>
+                            <label class="form-label fw-bold"><i class="mdi mdi-numeric me-1"></i>{{ trans_or('pos.doc_no', 'رق�
+ ال�
+ستند') }}</label>
                             <div class="input-wrap">
                                 <i class="mdi mdi-numeric leading"></i>
                                 <input type="text" class="form-control neo-field" wire:model.defer="doc_no" placeholder="CB-0001">
                             </div>
-                            <small class="help">{{ trans_or('pos.mov_help_docno', 'يمكن تركه فارغًا ليُملأ لاحقًا.') }}</small>
+                            <small class="help">{{ trans_or('pos.mov_help_docno', 'ي�
+كن تركه فارغًا ليُ�
+لأ لاحقًا.') }}</small>
                             @if(filled($doc_no))
                                 <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $doc_no }}</div>
                             @endif
@@ -181,12 +194,14 @@
                         </div>
 
                         <div class="col-lg-4 field-block">
-                            <label class="form-label fw-bold"><i class="mdi mdi-link-variant me-1"></i>{{ trans_or('pos.reference', 'المرجع') }}</label>
+                            <label class="form-label fw-bold"><i class="mdi mdi-link-variant me-1"></i>{{ trans_or('pos.reference', 'ال�
+رجع') }}</label>
                             <div class="input-wrap">
                                 <i class="mdi mdi-link-variant leading"></i>
                                 <input type="text" class="form-control neo-field" wire:model.defer="reference" placeholder="#PO-123 / #INV-7">
                             </div>
-                            <small class="help">{{ trans_or('pos.mov_help_reference', 'مرجع خارجي اختياري.') }}</small>
+                            <small class="help">{{ trans_or('pos.mov_help_reference', '�
+رجع خارجي اختياري.') }}</small>
                             @if(filled($reference))
                                 <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $reference }}</div>
                             @endif
@@ -198,9 +213,12 @@
                             <div class="input-wrap">
                                 <i class="mdi mdi-shield-check-outline leading"></i>
                                 <select class="form-select neo-field" wire:model.defer="status">
-                                    <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
-                                    <option value="posted">{{ trans_or('pos.posted', 'مُرحّلة') }}</option>
-                                    <option value="void">{{ trans_or('pos.void', 'ملغاة') }}</option>
+                                    <option value="draft">{{ trans_or('pos.draft', '�
+سودة') }}</option>
+                                    <option value="posted">{{ trans_or('pos.posted', '�
+ُرحّلة') }}</option>
+                                    <option value="void">{{ trans_or('pos.void', '�
+لغاة') }}</option>
                                 </select>
                             </div>
                             <small class="help">{{ trans_or('pos.mov_help_status', 'اختر الحالة الحالية للحركة.') }}</small>
@@ -213,10 +231,12 @@
 
                     <div class="divider my-3"></div>
 
-                    {{-- ملاحظات --}}
+                    {{-- �
+لاحظات --}}
                     <div class="row g-3">
                         <div class="col-12 field-block">
-                            <label class="form-label fw-bold"><i class="mdi mdi-note-text-outline me-1"></i>{{ trans_or('pos.notes_ar', 'ملاحظات (عربي)') }}</label>
+                            <label class="form-label fw-bold"><i class="mdi mdi-note-text-outline me-1"></i>{{ trans_or('pos.notes_ar', '�
+لاحظات (عربي)') }}</label>
                             <textarea rows="2" class="form-control neo-textarea" wire:model.defer="notes.ar" placeholder="{{ __('pos.finset_ph_notes_ar') }}"></textarea>
                             <small class="help">{{ __('pos.finset_help_notes') }}</small>
                             @if(filled($notes['ar'])) <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $notes['ar'] }}</div> @endif
@@ -244,4 +264,3 @@
         </div>
     </form>
 </div>
-    @endcan

@@ -1,5 +1,4 @@
 <div>
-        @can('finance.balances.manage')
 
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -117,18 +116,26 @@
             @endif
         </div>
     @else
-        {{-- خزينة محددة: 4 KPIs + تفصيل بالعملة --}}
+        {{-- خزينة �
+حددة: 4 KPIs + تفصيل بالع�
+لة --}}
         <div class="row g-3 mb-3">
             <div class="col-md-3"><div class="kpi"><div class="title">{{ trans_or('pos.opening_balance', 'الرصيد الافتتاحي') }}</div><div class="value">{{ number_format($kpis['opening'] ?? 0,2) }}</div></div></div>
-            <div class="col-md-3"><div class="kpi positive"><div class="title">{{ trans_or('pos.total_in', 'إجمالي القبض') }}</div><div class="value text-success">{{ number_format($kpis['in'] ?? 0,2) }}</div></div></div>
-            <div class="col-md-3"><div class="kpi negative"><div class="title">{{ trans_or('pos.total_out', 'إجمالي الصرف') }}</div><div class="value text-danger">{{ number_format($kpis['out'] ?? 0,2) }}</div></div></div>
-            <div class="col-md-3"><div class="kpi"><div class="title">{{ trans_or('pos.closing_balance', 'الرصيد الختامي') }}</div><div class="value">{{ number_format($kpis['closing'] ?? 0,2) }}</div></div></div>
+            <div class="col-md-3"><div class="kpi positive"><div class="title">{{ trans_or('pos.total_in', 'إج�
+الي القبض') }}</div><div class="value text-success">{{ number_format($kpis['in'] ?? 0,2) }}</div></div></div>
+            <div class="col-md-3"><div class="kpi negative"><div class="title">{{ trans_or('pos.total_out', 'إج�
+الي الصرف') }}</div><div class="value text-danger">{{ number_format($kpis['out'] ?? 0,2) }}</div></div></div>
+            <div class="col-md-3"><div class="kpi"><div class="title">{{ trans_or('pos.closing_balance', 'الرصيد الختا�
+ي') }}</div><div class="value">{{ number_format($kpis['closing'] ?? 0,2) }}</div></div></div>
         </div>
 
-        {{-- تفصيل بالعملة (اختياري إن وجِد تعدد عملات) --}}
+        {{-- تفصيل بالع�
+لة (اختياري إن وجِد تعدد ع�
+لات) --}}
         @if(!empty($kpis['by_currency']))
             <div class="card card-soft mb-3">
-                <div class="card-header"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.by_currency', 'تفصيل حسب العملة') }}</div>
+                <div class="card-header"><i class="mdi mdi-cash-multiple me-1"></i>{{ trans_or('pos.by_currency', 'تفصيل حسب الع�
+لة') }}</div>
                 <div class="card-body">
                     <div class="row g-3">
                         @foreach($kpis['by_currency'] as $bc)
@@ -167,11 +174,15 @@
                             </th>
                             <th style="width:110px">{{ trans_or('pos.direction', 'النوع') }}</th>
                             <th style="width:130px">
-                                <a href="#" class="text-decoration-none" wire:click.prevent="setSort('amount')">{{ trans_or('pos.amount', 'المبلغ') }} @if($sortField==='amount')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif</a>
+                                <a href="#" class="text-decoration-none" wire:click.prevent="setSort('amount')">{{ trans_or('pos.amount', 'ال�
+بلغ') }} @if($sortField==='amount')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif</a>
                             </th>
-                            <th style="width:150px">{{ trans_or('pos.currency', 'العملة') }}</th>
+                            <th style="width:150px">{{ trans_or('pos.currency', 'الع�
+لة') }}</th>
                             <th style="width:160px">{{ trans_or('pos.status', 'الحالة') }}</th>
-                            <th>{{ trans_or('pos.doc_no', 'رقم المستند') }}</th>
+                            <th>{{ trans_or('pos.doc_no', 'رق�
+ ال�
+ستند') }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -189,7 +200,10 @@
                                 <td>
                                     @php
                                         $map = ['draft'=>'secondary','posted'=>'primary','void'=>'dark'];
-                                        $txt = ['draft'=>trans_or('pos.draft', 'مسودة'),'posted'=>trans_or('pos.posted', 'مُرحّلة'),'void'=>trans_or('pos.void', 'ملغاة')];
+                                        $txt = ['draft'=>trans_or('pos.draft', '�
+سودة'),'posted'=>trans_or('pos.posted', '�
+ُرحّلة'),'void'=>trans_or('pos.void', '�
+لغاة')];
                                     @endphp
                                     <span class="badge bg-{{ $map[$row->status] ?? 'secondary' }} soft-badge">{{ $txt[$row->status] ?? $row->status }}</span>
                                 </td>
@@ -213,5 +227,4 @@
             </div>
         </div>
     @endif
-    @endcan
 </div>

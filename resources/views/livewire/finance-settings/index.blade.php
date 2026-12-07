@@ -1,5 +1,4 @@
 {{-- resources/views/livewire/finance_settings/index.blade.php --}}
-@canany(['finance.settings.view','finance.settings.manage'])
 <div>
     {{-- Alerts --}}
     @if (session()->has('success'))
@@ -81,11 +80,15 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ trans_or('pos.trashed', 'المحذوف') }}</label>
+                    <label class="form-label">{{ trans_or('pos.trashed', 'ال�
+حذوف') }}</label>
                     <select class="form-select soft-select" wire:model="trashed">
                         <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
-                        <option value="with">{{ trans_or('pos.with_trashed', 'مع المحذوف') }}</option>
-                        <option value="only">{{ trans_or('pos.only_trashed', 'المحذوف فقط') }}</option>
+                        <option value="with">{{ trans_or('pos.with_trashed', '�
+ع ال�
+حذوف') }}</option>
+                        <option value="only">{{ trans_or('pos.only_trashed', 'ال�
+حذوف فقط') }}</option>
                     </select>
                 </div>
 
@@ -234,22 +237,29 @@
         </div>
     </div>
 
-    {{-- ✅ SweetAlert2 --}}
+    {{-- �
+ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
+                text: '⚠️ هل أنت �
+تأكد أنك تريد حذف هذا الإجراء لا ي�
+كن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نعم، احذفها',
+                confirmButtonText: 'نع�
+، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('تم الحذف!', '✅ تم الحذف  بنجاح.', 'success');
+                    Swal.fire('ت�
+ الحذف!', '�
+ ت�
+ الحذف  بنجاح.', 'success');
                 }
             })
         }
@@ -260,4 +270,3 @@
         <i class="mdi mdi-lock-outline me-1"></i>
         {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض إعدادات الخزائن.') }}
     </div>
-@endcanany

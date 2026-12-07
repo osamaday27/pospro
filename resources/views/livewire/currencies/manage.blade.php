@@ -1,6 +1,6 @@
 <div class="page-wrap container-fluid px-3" x-data>
-      @can('settings.manage')
-    {{-- ✅ Alerts --}}
+    {{-- �
+ Alerts --}}
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-2 small">
             <i class="mdi mdi-check-circle-outline me-2"></i>{{ session('success') }}
@@ -23,7 +23,9 @@
         </div>
     @endif
 
-    {{-- 🎨 نفس تصميم الإعدادات --}}
+    {{-- 🎨 نفس تص�
+ي�
+ الإعدادات --}}
     <style>
 .hub-panel {
             background:#fff;
@@ -205,7 +207,9 @@
             </div>
         </div>
 
-        {{-- محتوى الصفحة: فورم + جدول --}}
+        {{-- �
+حتوى الصفحة: فور�
+ + جدول --}}
         <div class="row g-3">
             {{-- ======= Form ======= --}}
             <div class="col-lg-4">
@@ -391,22 +395,29 @@
         </div> {{-- /row --}}
     </div> {{-- /hub-panel --}}
 
-    {{-- ✅ SweetAlert2 --}}
+    {{-- �
+ SweetAlert2 --}}
     <script>
         function confirmDelete(id) {
             Swal.fire({
                 title: 'تحذير',
-                text: '⚠️ هل أنت متأكد أنك تريد حذف هذا الإجراء لا يمكن التراجع عنه!',
+                text: '⚠️ هل أنت �
+تأكد أنك تريد حذف هذا الإجراء لا ي�
+كن التراجع عنه!',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: 'نعم، احذفها',
+                confirmButtonText: 'نع�
+، احذفها',
                 cancelButtonText: 'إلغاء'
             }).then((result) => {
                 if (result.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('تم الحذف!', '✅ تم الحذف  بنجاح.', 'success');
+                    Swal.fire('ت�
+ الحذف!', '�
+ ت�
+ الحذف  بنجاح.', 'success');
                 }
             })
         }
@@ -420,5 +431,4 @@
             document.querySelector('.page-wrap').scrollIntoView({behavior:'smooth', block:'start'});
         });
     </script>
-    @endcan
 </div>

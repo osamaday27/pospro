@@ -1,6 +1,5 @@
 {{-- resources/views/livewire/inventory/warehouses/edit.blade.php --}}
 <div>
-        @can('inventory.warehouses.manage')
 
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -29,17 +28,22 @@
         </div>
 
         <div class="card-body p-4">
-            {{-- مهم: كومبوننت Edit يحتوي public function save() --}}
+            {{-- �
+ه�
+: كو�
+بوننت Edit يحتوي public function save() --}}
             <form wire:submit.prevent="save" class="row g-3">
 
-                {{-- الاسم عربي --}}
+                {{-- الاس�
+ عربي --}}
                 <div class="col-md-6">
                     <label class="form-label fw-bold"><i class="mdi mdi-alphabetical"></i> {{ __('pos.warehouse_name_ar') }}</label>
                     <input type="text" class="form-control" wire:model.debounce.500ms="name.ar" placeholder="{{ __('pos.ph_warehouse_name_ar') }}">
                     @error('name.ar') <div class="text-danger small">{{ $message }}</div> @enderror
                 </div>
 
-                {{-- الاسم إنجليزي --}}
+                {{-- الاس�
+ إنجليزي --}}
                 <div class="col-md-6">
                     <label class="form-label fw-bold"><i class="mdi mdi-alphabetical-variant"></i> {{ __('pos.warehouse_name_en') }}</label>
                     <input type="text" class="form-control" wire:model.debounce.500ms="name.en" placeholder="{{ __('pos.ph_warehouse_name_en') }}">
@@ -84,7 +88,10 @@
                     @error('warehouse_type') <div class="text-danger small">{{ $message }}</div> @enderror
                 </div>
 
-              {{-- العنوان: دولة ← محافظة ← مدينة ← منطقة --}}
+              {{-- العنوان: دولة ← �
+حافظة ← �
+دينة ← �
+نطقة --}}
 <div class="col-md-8">
     <label class="form-label fw-bold">
         <i class="mdi mdi-map-marker-outline"></i> {{ trans_or('pos.address', 'العنوان') }}
@@ -127,18 +134,25 @@
         </div>
     </div>
     <div class="help mt-2">
-        {{ trans_or('pos.address', 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.') }}
+        {{ trans_or('pos.address', 'اختر الدولة أولاً لعرض ال�
+حافظات، ث�
+ ال�
+دينة، ث�
+ ال�
+نطقة.') }}
     </div>
 </div>
 
-                {{-- الأقسام --}}
+                {{-- الأقسا�
+ --}}
                 <div class="col-md-4">
                     <label class="form-label fw-bold"><i class="mdi mdi-shape-outline"></i> {{ __('pos.categories') }}</label>
                     @php $allCatsSelected = collect($category_ids ?? [])->contains('__ALL__'); @endphp
                     <div class="border rounded p-2 list-scroll">
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" id="cat_all" value="__ALL__" wire:model="category_ids">
-                            <label class="form-check-label" for="cat_all">{{ trans_or('pos.all_categories', 'كل الأقسام') }}</label>
+                            <label class="form-check-label" for="cat_all">{{ trans_or('pos.all_categories', 'كل الأقسا�
+') }}</label>
                         </div>
                         <hr class="my-2">
                         @forelse(($categories ?? []) as $cat)
@@ -154,7 +168,8 @@
                     @error('category_ids') <div class="text-danger small">{{ $message }}</div> @enderror
                 </div>
 
-                {{-- المنتجات --}}
+                {{-- ال�
+نتجات --}}
                 <div class="col-md-8">
                     <label class="form-label fw-bold"><i class="mdi mdi-package-variant-closed"></i> {{ __('pos.products') }}</label>
                     @php
@@ -166,7 +181,8 @@
                             <input class="form-check-input" type="checkbox" id="prod_all" value="__ALL__"
                                    wire:model="product_ids" @disabled(!$hasCategories)>
                             <label class="form-check-label" for="prod_all">
-                                {{ collect($category_ids ?? [])->contains('__ALL__') ? __('pos.all_products') ?? 'كل المنتجات' : __('pos.products_all_selected_categories') }}
+                                {{ collect($category_ids ?? [])->contains('__ALL__') ? __('pos.all_products') ?? 'كل ال�
+نتجات' : __('pos.products_all_selected_categories') }}
                             </label>
                         </div>
                         <hr class="my-2">
@@ -191,22 +207,30 @@
                     @error('product_ids') <div class="text-danger small">{{ $message }}</div> @enderror
                 </div>
 
-                {{-- المسئولون / الصلاحيات --}}
+                {{-- ال�
+سئولون / الصلاحيات --}}
                 <div class="col-12">
-                    <label class="form-label fw-bold"><i class="mdi mdi-account-multiple-outline"></i> {{ trans_or('pos.warehouse_managers', 'مسئولو المخزن') }}</label>
+                    <label class="form-label fw-bold"><i class="mdi mdi-account-multiple-outline"></i> {{ trans_or('pos.warehouse_managers', '�
+سئولو ال�
+خزن') }}</label>
                     <div class="table-responsive border rounded">
                         <table class="table mb-0 align-middle">
                             <thead class="table-light">
                                 <tr>
-                                    <th>{{ trans_or('pos.user', 'المستخدم') }}</th>
+                                    <th>{{ trans_or('pos.user', 'ال�
+ستخد�
+') }}</th>
                                     <th class="text-center">{{ trans_or('pos.assign', 'تعيين') }}</th>
-                                    <th class="text-center">{{ trans_or('pos.primary_keeper', 'أمين رئيسي') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.primary_keeper', 'أ�
+ين رئيسي') }}</th>
                                     <th class="text-center">{{ trans_or('pos.issue', 'صرف') }}</th>
-                                    <th class="text-center">{{ trans_or('pos.receive', 'استلام') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.receive', 'استلا�
+') }}</th>
                                     <th class="text-center">{{ trans_or('pos.adjust', 'تسوية') }}</th>
                                     <th class="text-center">{{ trans_or('pos.report', 'تقارير') }}</th>
                                     <th class="text-center">{{ __('pos.status') }}</th>
-                                    <th>{{ trans_or('pos.notes', 'ملاحظات') }}</th>
+                                    <th>{{ trans_or('pos.notes', '�
+لاحظات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -239,7 +263,8 @@
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="text" class="form-control form-control-sm" wire:model.defer="managers.{{ $uid }}.notes" placeholder="{{ trans_or('pos.notes', 'ملاحظات') }}" @disabled(!$on)>
+                                            <input type="text" class="form-control form-control-sm" wire:model.defer="managers.{{ $uid }}.notes" placeholder="{{ trans_or('pos.notes', '�
+لاحظات') }}" @disabled(!$on)>
                                         </td>
                                     </tr>
                                 @empty
@@ -262,5 +287,4 @@
             </form>
         </div>
     </div>
-    @endcan
 </div>
