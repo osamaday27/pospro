@@ -33,7 +33,6 @@ class warehouse extends Model
         'branch_id',
         'status',
         'warehouse_type',
-        'address',
         'country_id',
         'governorate_id',
         'city_id',
