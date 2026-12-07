@@ -10,7 +10,6 @@ class Manage extends Component
 {
     use WithPagination;
     use \App\Http\Livewire\Concerns\SanitizesListing;
-    use AppHttpivewireconcernssanitizeslisting;
 
     public $search = '';
 

@@ -16,7 +16,6 @@ class Index extends Component
 {
     use WithPagination;
     use \App\Http\Livewire\Concerns\SanitizesListing;
-    use AppHttpivewireconcernssanitizeslisting;
 
     // 🔔 اسمع حدث الحذف القادم من SweetAlert
     protected $listeners = ['deleteConfirmed' => 'delete'];
