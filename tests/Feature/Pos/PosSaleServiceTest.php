@@ -120,6 +120,8 @@ class PosSaleServiceTest extends TestCase
         $this->assertSame(120.0, $this->stockOf($this->p['product'], $this->wh));
         $this->assertNotNull($pos->customer_id);
         $this->assertMatchesRegularExpression('/^CUST-\d{6}$/', DB::table('customer')->where('id', $pos->customer_id)->value('code'));
-        $this->assertDatabaseHas('pos_lines', ['pos_id' => $pos->id, 'product_id' => null, 'notes' => 'service_id:1;serial:SN-1;name:صيانة']);
+        $line = $pos->lines->first();
+        $this->assertSame(['service_id' => 1, 'serial' => 'SN-1', 'name' => 'صيانة'], $line->serviceMeta());
+        $this->assertSame(1, \App\models\pos\PosLine::withServiceSerial('SN-1')->count());
     }
 }
