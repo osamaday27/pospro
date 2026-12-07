@@ -333,7 +333,7 @@ class Edit extends Component
             $p->save();
         });
 
-        session()->flash('success', __('pos.saved_success') ?? 'تم التعديل بنجاح');
+        session()->flash('success', trans_or('pos.saved_success', 'تم التعديل بنجاح'));
 
         return redirect()->route('product.index');
     }

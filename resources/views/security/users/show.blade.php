@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.user_show_title') ?? 'تفاصيل المستخدم')
+@section('title', trans_or('security.user_show_title', 'تفاصيل المستخدم'))
 
 @section('content')
 <div style="direction: rtl;">
@@ -68,46 +68,46 @@
     <div class="security-show-card">
         <div class="security-show-header">
             <div>
-                <h1>{{ __('security.user_show_title') ?? 'تفاصيل المستخدم' }}</h1>
+                <h1>{{ trans_or('security.user_show_title', 'تفاصيل المستخدم') }}</h1>
                 <span class="label-muted">{{ $user->email }}</span>
             </div>
             <div class="d-flex gap-2">
                 <a href="{{ route('security.users.edit',$user->id) }}"
                    class="btn btn-sm btn-soft-secondary rounded-pill px-3">
-                    <i class="ri-pencil-line me-1"></i>{{ __('security.btn_edit_user') ?? 'تعديل' }}
+                    <i class="ri-pencil-line me-1"></i>{{ trans_or('security.btn_edit_user', 'تعديل') }}
                 </a>
                 <a href="{{ route('security.users.index') }}"
                    class="btn btn-sm btn-light rounded-pill px-3">
-                    <i class="ri-arrow-go-back-line me-1"></i>{{ __('security.btn_back_to_users') ?? 'رجوع' }}
+                    <i class="ri-arrow-go-back-line me-1"></i>{{ trans_or('security.btn_back_to_users', 'رجوع') }}
                 </a>
             </div>
         </div>
 
         <div class="row g-3 mb-3">
             <div class="col-md-4">
-                <div class="label-muted">{{ __('security.col_user_name') ?? 'الاسم' }}</div>
+                <div class="label-muted">{{ trans_or('security.col_user_name', 'الاسم') }}</div>
                 <div class="value-strong">{{ $user->name }}</div>
             </div>
             <div class="col-md-4">
-                <div class="label-muted">{{ __('security.col_user_email') ?? 'البريد الإلكتروني' }}</div>
+                <div class="label-muted">{{ trans_or('security.col_user_email', 'البريد الإلكتروني') }}</div>
                 <div class="value-strong">{{ $user->email }}</div>
             </div>
             @if(\Schema::hasColumn('users','status'))
                 <div class="col-md-4">
-                    <div class="label-muted">{{ __('security.col_user_status') ?? 'الحالة' }}</div>
+                    <div class="label-muted">{{ trans_or('security.col_user_status', 'الحالة') }}</div>
                     @php
                         $status = $user->status;
                         switch ($status) {
                             case 'active':
-                                $cls='badge-soft-success'; $txt=__('security.status_active') ?? 'فعال'; break;
+                                $cls='badge-soft-success'; $txt=trans_or('security.status_active', 'فعال'); break;
                             case 'inactive':
-                                $cls='badge-soft-warning'; $txt=__('security.status_inactive') ?? 'غير فعال'; break;
+                                $cls='badge-soft-warning'; $txt=trans_or('security.status_inactive', 'غير فعال'); break;
                             case 'blocked':
-                                $cls='badge-soft-danger';  $txt=__('security.status_blocked') ?? 'محجوب'; break;
+                                $cls='badge-soft-danger';  $txt=trans_or('security.status_blocked', 'محجوب'); break;
                             case 'locked':
-                                $cls='badge-soft-danger';  $txt=__('security.status_locked') ?? 'مغلق مؤقتاً'; break;
+                                $cls='badge-soft-danger';  $txt=trans_or('security.status_locked', 'مغلق مؤقتاً'); break;
                             default:
-                                $cls='badge-soft-warning'; $txt=$status ?: __('security.status_unknown') ?? 'غير معروف';
+                                $cls='badge-soft-warning'; $txt=$status ?: trans_or('security.status_unknown', 'غير معروف');
                         }
                     @endphp
                     <span class="badge-soft {{ $cls }}">{{ $txt }}</span>
@@ -119,10 +119,10 @@
 
         <div class="mb-2">
             <div class="label-muted mb-1">
-                <i class="ri-shield-user-line me-1"></i>{{ __('security.user_show_roles') ?? 'الأدوار' }}
+                <i class="ri-shield-user-line me-1"></i>{{ trans_or('security.user_show_roles', 'الأدوار') }}
             </div>
             @if($user->roles->isEmpty())
-                <span class="text-muted small">{{ __('security.no_roles') ?? 'لا يوجد دور للمستخدم.' }}</span>
+                <span class="text-muted small">{{ trans_or('security.no_roles', 'لا يوجد دور للمستخدم.') }}</span>
             @else
                 @foreach($user->roles as $role)
                     <span class="badge-role">
@@ -134,10 +134,10 @@
 
         <div class="mb-2 mt-3">
             <div class="label-muted mb-1">
-                <i class="ri-key-2-line me-1"></i>{{ __('security.user_show_permissions') ?? 'الصلاحيات المباشرة' }}
+                <i class="ri-key-2-line me-1"></i>{{ trans_or('security.user_show_permissions', 'الصلاحيات المباشرة') }}
             </div>
             @if($user->permissions->isEmpty())
-                <span class="text-muted small">{{ __('security.no_direct_permissions') ?? 'لا توجد صلاحيات مباشرة (يرث من الأدوار فقط).' }}</span>
+                <span class="text-muted small">{{ trans_or('security.no_direct_permissions', 'لا توجد صلاحيات مباشرة (يرث من الأدوار فقط).') }}</span>
             @else
                 @foreach($user->permissions as $perm)
                     <span class="chip-perm">

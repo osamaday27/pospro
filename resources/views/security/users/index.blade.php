@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.users_index_title') ?? 'إدارة المستخدمين')
+@section('title', trans_or('security.users_index_title', 'إدارة المستخدمين'))
 
 @section('content')
 @can('security.users.view')
@@ -100,23 +100,23 @@
 
     <div class="security-header">
         <div class="security-header-title">
-            <h1>{{ __('security.users_index_title') ?? 'إدارة المستخدمين' }}</h1>
-            <p>{{ __('security.users_index_subtitle') ?? 'إنشاء، تعديل، وحذف المستخدمين مع ربط الأدوار والصلاحيات.' }}</p>
+            <h1>{{ trans_or('security.users_index_title', 'إدارة المستخدمين') }}</h1>
+            <p>{{ trans_or('security.users_index_subtitle', 'إنشاء، تعديل، وحذف المستخدمين مع ربط الأدوار والصلاحيات.') }}</p>
         </div>
         <div class="security-header-actions text-end">
             <div class="mb-1">
                 <span class="security-chip me-1">
                     <i class="ri-account-circle-line"></i>
-                    {{ __('security.users_count_label') ?? 'إجمالي المستخدمين' }}: {{ $total }}
+                    {{ trans_or('security.users_count_label', 'إجمالي المستخدمين') }}: {{ $total }}
                 </span>
                 <span class="security-chip">
                     <i class="ri-checkbox-circle-line text-success"></i>
-                    {{ __('security.users_active_label') ?? 'الفعّالون' }}: {{ $active }}
+                    {{ trans_or('security.users_active_label', 'الفعّالون') }}: {{ $active }}
                 </span>
             </div>
             @can('security.users.manage')
             <a href="{{ route('security.users.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                <i class="ri-user-add-line me-1"></i>{{ __('security.btn_add_user') ?? 'إضافة مستخدم' }}
+                <i class="ri-user-add-line me-1"></i>{{ trans_or('security.btn_add_user', 'إضافة مستخدم') }}
             </a>
             @endcan
         </div>
@@ -126,14 +126,14 @@
     <form method="GET" action="{{ route('security.users.index') }}" class="security-panel mb-3">
         <div class="row g-2 align-items-end filter-row">
             <div class="col-md-4">
-                <label class="form-label mb-1 small">{{ __('security.filter_search') ?? 'بحث بالاسم/البريد' }}</label>
+                <label class="form-label mb-1 small">{{ trans_or('security.filter_search', 'بحث بالاسم/البريد') }}</label>
                 <input type="text" name="q" value="{{ request('q') }}" class="form-control"
-                       placeholder="{{ __('security.filter_search_ph') ?? 'أدخل جزء من الاسم أو البريد' }}">
+                       placeholder="{{ trans_or('security.filter_search_ph', 'أدخل جزء من الاسم أو البريد') }}">
             </div>
             <div class="col-md-3">
-                <label class="form-label mb-1 small">{{ __('security.filter_role') ?? 'دور المستخدم' }}</label>
+                <label class="form-label mb-1 small">{{ trans_or('security.filter_role', 'دور المستخدم') }}</label>
                 <select name="role" class="form-select">
-                    <option value="">{{ __('security.filter_role_any') ?? 'كل الأدوار' }}</option>
+                    <option value="">{{ trans_or('security.filter_role_any', 'كل الأدوار') }}</option>
                     @foreach($roles as $r)
                         <option value="{{ $r->name }}" @selected(request('role') == $r->name)>
                             {{ $r->name }} ({{ $r->users_count }})
@@ -143,30 +143,30 @@
             </div>
             @if(\Schema::hasColumn('users','status'))
                 <div class="col-md-3">
-                    <label class="form-label mb-1 small">{{ __('security.filter_status') ?? 'حالة الحساب' }}</label>
+                    <label class="form-label mb-1 small">{{ trans_or('security.filter_status', 'حالة الحساب') }}</label>
                     <select name="status" class="form-select">
-                        <option value="">{{ __('security.filter_status_any') ?? 'الكل' }}</option>
+                        <option value="">{{ trans_or('security.filter_status_any', 'الكل') }}</option>
                         <option value="active"   @selected(request('status')==='active')>
-                            {{ __('security.status_active') ?? 'فعال' }}
+                            {{ trans_or('security.status_active', 'فعال') }}
                         </option>
                         <option value="inactive" @selected(request('status')==='inactive')>
-                            {{ __('security.status_inactive') ?? 'غير فعال' }}
+                            {{ trans_or('security.status_inactive', 'غير فعال') }}
                         </option>
                         <option value="blocked"  @selected(request('status')==='blocked')>
-                            {{ __('security.status_blocked') ?? 'محجوب' }}
+                            {{ trans_or('security.status_blocked', 'محجوب') }}
                         </option>
                         <option value="locked"   @selected(request('status')==='locked')>
-                            {{ __('security.status_locked') ?? 'مغلق مؤقتاً' }}
+                            {{ trans_or('security.status_locked', 'مغلق مؤقتاً') }}
                         </option>
                     </select>
                 </div>
             @endif
             <div class="col-md-2 text-end">
                 <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3">
-                    <i class="ri-search-line me-1"></i>{{ __('security.btn_filter_apply') ?? 'تطبيق' }}
+                    <i class="ri-search-line me-1"></i>{{ trans_or('security.btn_filter_apply', 'تطبيق') }}
                 </button>
                 <a href="{{ route('security.users.index') }}" class="btn btn-light btn-sm rounded-pill px-3">
-                    <i class="ri-restart-line me-1"></i>{{ __('security.btn_filter_reset') ?? 'إعادة ضبط' }}
+                    <i class="ri-restart-line me-1"></i>{{ trans_or('security.btn_filter_reset', 'إعادة ضبط') }}
                 </a>
             </div>
         </div>
@@ -179,13 +179,13 @@
                 <thead class="table-light">
                     <tr>
                         <th style="width:4%;">#</th>
-                        <th style="width:18%;">{{ __('security.col_user_name') ?? 'الاسم' }}</th>
-                        <th style="width:20%;">{{ __('security.col_user_email') ?? 'البريد الإلكتروني' }}</th>
-                        <th style="width:25%;">{{ __('security.col_user_roles') ?? 'الأدوار' }}</th>
+                        <th style="width:18%;">{{ trans_or('security.col_user_name', 'الاسم') }}</th>
+                        <th style="width:20%;">{{ trans_or('security.col_user_email', 'البريد الإلكتروني') }}</th>
+                        <th style="width:25%;">{{ trans_or('security.col_user_roles', 'الأدوار') }}</th>
                         @if(\Schema::hasColumn('users','status'))
-                            <th style="width:10%;">{{ __('security.col_user_status') ?? 'الحالة' }}</th>
+                            <th style="width:10%;">{{ trans_or('security.col_user_status', 'الحالة') }}</th>
                         @endif
-                        <th class="text-end" style="width:18%;">{{ __('security.col_actions') ?? 'إجراءات' }}</th>
+                        <th class="text-end" style="width:18%;">{{ trans_or('security.col_actions', 'إجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -196,7 +196,7 @@
                         <td>{{ $u->email }}</td>
                         <td>
                             @if($u->roles->isEmpty())
-                                <span class="text-muted small">{{ __('security.no_roles') ?? 'لا يوجد دور' }}</span>
+                                <span class="text-muted small">{{ trans_or('security.no_roles', 'لا يوجد دور') }}</span>
                             @else
                                 @foreach($u->roles as $r)
                                     <span class="role-pill">
@@ -211,15 +211,15 @@
                                     $status = $u->status;
                                     switch ($status) {
                                         case 'active':
-                                            $cls='badge-soft-success'; $txt=__('security.status_active') ?? 'فعال'; break;
+                                            $cls='badge-soft-success'; $txt=trans_or('security.status_active', 'فعال'); break;
                                         case 'inactive':
-                                            $cls='badge-soft-warning'; $txt=__('security.status_inactive') ?? 'غير فعال'; break;
+                                            $cls='badge-soft-warning'; $txt=trans_or('security.status_inactive', 'غير فعال'); break;
                                         case 'blocked':
-                                            $cls='badge-soft-danger';  $txt=__('security.status_blocked') ?? 'محجوب'; break;
+                                            $cls='badge-soft-danger';  $txt=trans_or('security.status_blocked', 'محجوب'); break;
                                         case 'locked':
-                                            $cls='badge-soft-danger';  $txt=__('security.status_locked') ?? 'مغلق مؤقتاً'; break;
+                                            $cls='badge-soft-danger';  $txt=trans_or('security.status_locked', 'مغلق مؤقتاً'); break;
                                         default:
-                                            $cls='badge-soft-warning'; $txt=$status ?: __('security.status_unknown') ?? 'غير معروف';
+                                            $cls='badge-soft-warning'; $txt=$status ?: trans_or('security.status_unknown', 'غير معروف');
                                     }
                                 @endphp
                                 <span class="badge-soft {{ $cls }}">{{ $txt }}</span>
@@ -237,7 +237,7 @@
                             </a>
                             <form action="{{ route('security.users.destroy', $u->id) }}"
                                   method="POST" class="d-inline-block"
-                                  onsubmit="return confirm('{{ __('security.confirm_delete_user') ?? 'هل أنت متأكد من حذف هذا المستخدم؟' }}')">
+                                  onsubmit="return confirm('{{ trans_or('security.confirm_delete_user', 'هل أنت متأكد من حذف هذا المستخدم؟') }}')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-soft-danger">
@@ -251,7 +251,7 @@
                     <tr>
                         <td colspan="{{ \Schema::hasColumn('users','status') ? 6 : 5 }}"
                             class="text-center text-muted">
-                            {{ __('security.users_index_empty') ?? 'لا توجد مستخدمين بعد.' }}
+                            {{ trans_or('security.users_index_empty', 'لا توجد مستخدمين بعد.') }}
                         </td>
                     </tr>
                 @endforelse

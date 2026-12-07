@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.role_show_title') ?? 'تفاصيل الدور')
+@section('title', trans_or('security.role_show_title', 'تفاصيل الدور'))
 
 @section('content')
 @can('security.roles.view')
@@ -57,7 +57,7 @@
     <div class="security-show-card">
         <div class="security-show-header">
             <div>
-                <h1>{{ __('security.role_show_title') ?? 'تفاصيل الدور' }}</h1>
+                <h1>{{ trans_or('security.role_show_title', 'تفاصيل الدور') }}</h1>
                 <span class="label-muted">
                     {{ $role->name }} — guard: {{ $role->guard_name }}
                 </span>
@@ -66,21 +66,21 @@
                 @can('security.roles.manage')
                 <a href="{{ route('security.roles.edit',$role->id) }}"
                    class="btn btn-sm btn-soft-secondary rounded-pill px-3">
-                    <i class="ri-pencil-line me-1"></i>{{ __('security.btn_edit_role') ?? 'تعديل' }}
+                    <i class="ri-pencil-line me-1"></i>{{ trans_or('security.btn_edit_role', 'تعديل') }}
                 </a>
                 @endcan
                 <a href="{{ route('security.roles.index') }}"
                    class="btn btn-sm btn-light rounded-pill px-3">
-                    <i class="ri-arrow-go-back-line me-1"></i>{{ __('security.btn_back_to_roles') ?? 'رجوع' }}
+                    <i class="ri-arrow-go-back-line me-1"></i>{{ trans_or('security.btn_back_to_roles', 'رجوع') }}
                 </a>
             </div>
         </div>
 
         <div class="mb-3">
-            <div class="label-muted mb-1">{{ __('security.role_show_users') ?? 'المستخدمون المرتبطون بالدور' }}</div>
+            <div class="label-muted mb-1">{{ trans_or('security.role_show_users', 'المستخدمون المرتبطون بالدور') }}</div>
             @if($role->users->isEmpty())
                 <span class="text-muted small">
-                    {{ __('security.role_show_users_empty') ?? 'لا يوجد مستخدمين مرتبطين بهذا الدور.' }}
+                    {{ trans_or('security.role_show_users_empty', 'لا يوجد مستخدمين مرتبطين بهذا الدور.') }}
                 </span>
             @else
                 @foreach($role->users as $u)
@@ -93,11 +93,11 @@
 
         <div class="mb-2 mt-3">
             <div class="label-muted mb-1">
-                <i class="ri-key-2-line me-1"></i>{{ __('security.role_show_permissions') ?? 'الصلاحيات المرتبطة بالدور' }}
+                <i class="ri-key-2-line me-1"></i>{{ trans_or('security.role_show_permissions', 'الصلاحيات المرتبطة بالدور') }}
             </div>
             @if($role->permissions->isEmpty())
                 <span class="text-muted small">
-                    {{ __('security.role_permissions_empty') ?? 'لا توجد صلاحيات مرتبطة بهذا الدور.' }}
+                    {{ trans_or('security.role_permissions_empty', 'لا توجد صلاحيات مرتبطة بهذا الدور.') }}
                 </span>
             @else
                 @foreach($role->permissions as $perm)

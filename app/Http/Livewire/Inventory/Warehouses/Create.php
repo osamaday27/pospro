@@ -324,7 +324,7 @@ class Create extends Component
 
             DB::commit();
 
-            session()->flash('success', __('pos.msg_created') ?? '✅ تم إنشاء المخزن بنجاح');
+            session()->flash('success', trans_or('pos.msg_created', '✅ تم إنشاء المخزن بنجاح'));
             return redirect()->route('inventory.warehouses.index');
 
         } catch (\Throwable $e) {

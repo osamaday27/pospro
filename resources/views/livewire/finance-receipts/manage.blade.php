@@ -220,7 +220,7 @@
                     <div class="mt-3 p-2 rounded-3 small" style="background:#f1f5f9;">
                         <div class="fw-bold mb-1">
                             <i class="mdi mdi-information-outline me-1 text-primary"></i>
-                            {{ __('pos.locker_quick_summary') ?? 'ملخص سريع' }}
+                            {{ trans_or('pos.locker_quick_summary', 'ملخص سريع') }}
                         </div>
                         <div class="d-flex flex-wrap gap-2">
                             <span class="badge {{ $doc_type === 'out' ? 'bg-danger' : 'bg-primary' }}">
@@ -322,19 +322,19 @@
                              <button type="button" wire:click="$refresh"
                                 class="btn btn-sm btn-outline-secondary rounded-pill">
                                 <i class="mdi mdi-refresh me-1"></i>
-                                {{ __('pos.locker_btn_refresh') ?? 'تحديث' }}
+                                {{ trans_or('pos.locker_btn_refresh', 'تحديث') }}
                             </button>
                             <button type="button" wire:click="resetForm"
                                 class="btn btn-sm btn-outline-primary rounded-pill">
                                 <i class="mdi mdi-file-plus-outline me-1"></i>
-                                {{ __('pos.locker_btn_new') ?? 'سند جديد' }}
+                                {{ trans_or('pos.locker_btn_new', 'سند جديد') }}
                             </button>
                            
 
                             <a href="{{ route('finance.receipts.ledger') }}"
                                 class="btn btn-sm btn-outline-secondary rounded-pill px-3 shadow-sm">
                                 <i class="mdi mdi-notebook-outline me-1"></i>
-                                {{ __('pos.cashbox_ledger') ?? 'دفتر الخزينة' }}
+                                {{ trans_or('pos.cashbox_ledger', 'دفتر الخزينة') }}
                             </a>
                         </div>
                     </div>

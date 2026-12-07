@@ -175,11 +175,11 @@
                         <span class="hub-chip">
                             <i class="mdi mdi-apps"></i>
                             <span>5</span>
-                            <span>{{ __('pos.cashboxes_hub_modules') ?? 'Modules' }}</span>
+                            <span>{{ trans_or('pos.cashboxes_hub_modules', 'Modules') }}</span>
                         </span>
                         <span class="hub-chip">
                             <i class="mdi mdi-shield-check-outline"></i>
-                            <span>{{ __('pos.cashboxes_hub_secure') ?? 'Secured' }}</span>
+                            <span>{{ trans_or('pos.cashboxes_hub_secure', 'Secured') }}</span>
                         </span>
                     </div>
                 </div>
@@ -266,7 +266,7 @@
         <div class="container py-5">
             <div class="alert alert-danger text-center rounded-4 shadow-sm">
                 <i class="mdi mdi-lock-alert-outline me-2"></i>
-                {{ __('pos.no_finance_permission') ?? 'لا تملك أي صلاحيات للوصول إلى موديول الخزائن.' }}
+                {{ trans_or('pos.no_finance_permission', 'لا تملك أي صلاحيات للوصول إلى موديول الخزائن.') }}
             </div>
         </div>
     @endcanany

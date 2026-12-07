@@ -73,10 +73,10 @@
                 </div>
                 <div>
                     <h4 class="mb-1 fw-bold">
-                        {{ __('units.create_title') ?? __('pos.unit_create_title') ?? 'إنشاء وحدة جديدة' }}
+                        {{ __('units.create_title') ?? trans_or('pos.unit_create_title', 'إنشاء وحدة جديدة') }}
                     </h4>
                     <div class="text-muted small">
-                        {{ __('units.create_subtitle') ?? __('pos.unit_create_subtitle') ?? 'تعريف وحدة قياس مع الاسم بالعربي والإنجليزي' }}
+                        {{ __('units.create_subtitle') ?? trans_or('pos.unit_create_subtitle', 'تعريف وحدة قياس مع الاسم بالعربي والإنجليزي') }}
                     </div>
                 </div>
             </div>
@@ -85,7 +85,7 @@
                 <a href="{{ route('units.index') }}"
                    class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
                     <i class="mdi mdi-arrow-left"></i>
-                    {{ __('units.btn_back') ?? __('pos.btn_back') ?? 'رجوع للوحدات' }}
+                    {{ __('units.btn_back') ?? trans_or('pos.btn_back', 'رجوع للوحدات') }}
                 </a>
             </div>
         </div>
@@ -101,7 +101,7 @@
                 <div class="col-12">
                     <div class="section-title">
                         <i class="mdi mdi-format-letter-case"></i>
-                        {{ __('units.section_names') ?? 'أسماء الوحدة' }}
+                        {{ trans_or('units.section_names', 'أسماء الوحدة') }}
                     </div>
                 </div>
 
@@ -122,7 +122,7 @@
                     <div class="mt-2">
                         <span class="preview-chip">
                             <i class="mdi mdi-eye-outline"></i>
-                            {{ $name['ar'] ?: __('units.preview_empty') ?? 'لا يوجد نص حتى الآن' }}
+                            {{ $name['ar'] ?: trans_or('units.preview_empty', 'لا يوجد نص حتى الآن') }}
                         </span>
                     </div>
                 </div>
@@ -144,7 +144,7 @@
                     <div class="mt-2">
                         <span class="preview-chip">
                             <i class="mdi mdi-eye-outline"></i>
-                            {{ $name['en'] ?: __('units.preview_empty') ?? 'No text yet' }}
+                            {{ $name['en'] ?: trans_or('units.preview_empty', 'No text yet') }}
                         </span>
                     </div>
                 </div>
@@ -153,7 +153,7 @@
                 <div class="col-12 mt-2">
                     <div class="section-title">
                         <i class="mdi mdi-text-long"></i>
-                        {{ __('units.section_descriptions') ?? 'الوصف (اختياري)' }}
+                        {{ trans_or('units.section_descriptions', 'الوصف (اختياري)') }}
                     </div>
                 </div>
 
@@ -171,7 +171,7 @@
                     <div class="mt-2">
                         <span class="preview-chip">
                             <i class="mdi mdi-eye-outline"></i>
-                            {{ $description['ar'] ?: __('units.preview_empty') ?? 'لا يوجد وصف بعد' }}
+                            {{ $description['ar'] ?: trans_or('units.preview_empty', 'لا يوجد وصف بعد') }}
                         </span>
                     </div>
                 </div>
@@ -190,7 +190,7 @@
                     <div class="mt-2">
                         <span class="preview-chip">
                             <i class="mdi mdi-eye-outline"></i>
-                            {{ $description['en'] ?: __('units.preview_empty') ?? 'No description yet' }}
+                            {{ $description['en'] ?: trans_or('units.preview_empty', 'No description yet') }}
                         </span>
                     </div>
                 </div>
@@ -199,7 +199,7 @@
                 <div class="col-12 mt-2">
                     <div class="section-title">
                         <i class="mdi mdi-tune"></i>
-                        {{ __('units.section_settings') ?? 'إعدادات الوحدة' }}
+                        {{ trans_or('units.section_settings', 'إعدادات الوحدة') }}
                     </div>
                 </div>
 
@@ -231,7 +231,7 @@
                 <div class="col-12 mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div class="text-muted small">
                         <i class="mdi mdi-information-outline me-1"></i>
-                        {{ __('units.form_hint') ?? 'تأكد من إدخال الاسم باللغتين قبل الحفظ.' }}
+                        {{ trans_or('units.form_hint', 'تأكد من إدخال الاسم باللغتين قبل الحفظ.') }}
                     </div>
                     <div class="d-flex gap-2">
                         <button type="submit"

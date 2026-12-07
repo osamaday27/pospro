@@ -15,9 +15,9 @@
         <div class="d-flex align-items-center justify-content-between mb-3">
             <div>
                 <h3 class="mb-1 fw-bold">
-                    <i class="mdi mdi-package-variant-closed me-2"></i> {{ __('pos.products_title') ?? 'إدارة المنتجات' }}
+                    <i class="mdi mdi-package-variant-closed me-2"></i> {{ trans_or('pos.products_title', 'إدارة المنتجات') }}
                 </h3>
-                <div class="text-muted small">{{ __('pos.products_management_sub') ?? 'بحث، تصفية، تعديل، وحذف المنتجات' }}
+                <div class="text-muted small">{{ trans_or('pos.products_management_sub', 'بحث، تصفية، تعديل، وحذف المنتجات') }}
                 </div>
             </div>
             <div class="d-flex gap-2">
@@ -25,14 +25,14 @@
                 {{-- زر الأقسام بالصلاحية --}}
                 @can('categories.view')
                     <a href="{{ route('categories.index') }}" class="btn btn-outline-primary rounded-pill px-3 shadow-sm">
-                        <i class="mdi mdi-shape-outline"></i> {{ __('pos.category_title') ?? 'الأقسام' }}
+                        <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.category_title', 'الأقسام') }}
                     </a>
                 @endcan
 
                 {{-- زر منتج جديد بالصلاحية --}}
                 @can('products.manage')
                     <a href="{{ route('product.create') }}" class="btn btn-success rounded-pill px-4 shadow-sm">
-                        <i class="mdi mdi-plus"></i> {{ __('pos.btn_new_product') ?? 'منتج جديد' }}
+                        <i class="mdi mdi-plus"></i> {{ trans_or('pos.btn_new_product', 'منتج جديد') }}
                     </a>
                 @endcan
             </div>
@@ -44,20 +44,20 @@
                 <div class="row g-3 align-items-end">
                     <div class="col-lg-3">
                         <label class="form-label mb-1">
-                            <i class="mdi mdi-magnify"></i> {{ __('pos.search') ?? 'بحث' }}
+                            <i class="mdi mdi-magnify"></i> {{ trans_or('pos.search', 'بحث') }}
                         </label>
                         <input type="text" class="form-control" wire:model.debounce.400ms="search"
-                            placeholder="{{ __('pos.ph_search_code_barcode_name') ?? 'ابحث بـ الكود/الباركود/الاسم' }}">
+                            placeholder="{{ trans_or('pos.ph_search_code_barcode_name', 'ابحث بـ الكود/الباركود/الاسم') }}">
                         <small
-                            class="text-muted">{{ __('pos.hint_search_products') ?? 'اكتب جزء من الكود أو الاسم' }}</small>
+                            class="text-muted">{{ trans_or('pos.hint_search_products', 'اكتب جزء من الكود أو الاسم') }}</small>
                     </div>
 
                     <div class="col-lg-3">
                         <label class="form-label mb-1">
-                            <i class="mdi mdi-shape-outline"></i> {{ __('pos.filter_category') ?? 'القسم' }}
+                            <i class="mdi mdi-shape-outline"></i> {{ trans_or('pos.filter_category', 'القسم') }}
                         </label>
                         <select class="form-select" wire:model="category_id">
-                            <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
+                            <option value="">{{ trans_or('pos.all', 'الكل') }}</option>
                             @foreach ($categories as $c)
                                 <option value="{{ $c->id }}">
                                     {{ method_exists($c, 'getTranslation') ? $c->getTranslation('name', app()->getLocale()) : $c->name ?? ($c->name_ar ?? $c->name_en) }}
@@ -70,10 +70,10 @@
 
                     <div class="col-lg-2">
                         <label class="form-label mb-1">
-                            <i class="mdi mdi-weight-kilogram"></i> {{ __('pos.filter_unit') ?? 'الوحدة' }}
+                            <i class="mdi mdi-weight-kilogram"></i> {{ trans_or('pos.filter_unit', 'الوحدة') }}
                         </label>
                         <select class="form-select" wire:model="unit_id">
-                            <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
+                            <option value="">{{ trans_or('pos.all', 'الكل') }}</option>
                             @foreach ($units as $u)
                                 <option value="{{ $u->id }}">
                                     {{ method_exists($u, 'getTranslation') ? $u->getTranslation('name', app()->getLocale()) : $u->name ?? ($u->name_ar ?? $u->name_en) }}
@@ -86,12 +86,12 @@
 
                     <div class="col-lg-2">
                         <label class="form-label mb-1">
-                            <i class="mdi mdi-toggle-switch"></i> {{ __('pos.filter_status') ?? 'الحالة' }}
+                            <i class="mdi mdi-toggle-switch"></i> {{ trans_or('pos.filter_status', 'الحالة') }}
                         </label>
                         <select class="form-select" wire:model="status">
-                            <option value="">{{ __('pos.all') ?? 'الكل' }}</option>
-                            <option value="active">{{ __('pos.status_active') ?? 'نشط' }}</option>
-                            <option value="inactive">{{ __('pos.status_inactive') ?? 'غير نشط' }}</option>
+                            <option value="">{{ trans_or('pos.all', 'الكل') }}</option>
+                            <option value="active">{{ trans_or('pos.status_active', 'نشط') }}</option>
+                            <option value="inactive">{{ trans_or('pos.status_inactive', 'غير نشط') }}</option>
                         </select>
                         <small class="text-muted">{{ 'يقوم بتصفية المنتجات حسب الحالة' }}</small>
 
@@ -100,7 +100,7 @@
                     <div class="col-lg-2 text-end">
                         <button class="btn btn-light rounded-pill px-3 shadow-sm"
                             wire:click="$set('search','');$set('status','');$set('category_id','');$set('unit_id','')">
-                            <i class="mdi mdi-filter-remove-outline"></i> {{ __('pos.clear_filters') ?? 'مسح الفلاتر' }}
+                            <i class="mdi mdi-filter-remove-outline"></i> {{ trans_or('pos.clear_filters', 'مسح الفلاتر') }}
                         </button>
                     </div>
                 </div>
@@ -108,9 +108,9 @@
                 {{-- Summary --}}
                 <div class="d-flex align-items-center mt-3 small text-muted filters-summary">
                     <i class="mdi mdi-dots-grid me-1"></i>
-                    <span>{{ __('pos.search') ?? 'بحث' }}:</span>
+                    <span>{{ trans_or('pos.search', 'بحث') }}:</span>
                     <span class="chip-light ms-1">{{ $search ?: '—' }}</span>
-                    <span class="ms-3">{{ __('pos.filter_status') ?? 'الحالة' }}:</span>
+                    <span class="ms-3">{{ trans_or('pos.filter_status', 'الحالة') }}:</span>
                     <span class="chip-light ms-1">
                         {{ $status ? __($status == 'active' ? 'pos.status_active' : 'pos.status_inactive') : __('pos.all') }}
                     </span>
@@ -128,14 +128,14 @@
             <div class="small text-muted">
                 @if (!empty($selected))
                     <i class="mdi mdi-check-all me-1"></i>
-                    <strong>{{ count($selected) }}</strong> {{ __('pos.selected_rows') ?? 'سجل/سجلات محددة' }}
+                    <strong>{{ count($selected) }}</strong> {{ trans_or('pos.selected_rows', 'سجل/سجلات محددة') }}
                 @endif
             </div>
             <div class="d-flex gap-2">
                 @if (!empty($selected))
                     <button class="btn btn-outline-secondary rounded-pill px-3"
                         wire:click="$set('selected', []); $set('select_all_current_page', false)">
-                        <i class="mdi mdi-close"></i> {{ __('pos.clear_selection') ?? 'إلغاء التحديد' }}
+                        <i class="mdi mdi-close"></i> {{ trans_or('pos.clear_selection', 'إلغاء التحديد') }}
                     </button>
                 @endif
 
@@ -143,7 +143,7 @@
                 @can('products.manage')
                     <button class="btn btn-primary rounded-pill px-3" wire:click="goPrintSelected"
                         {{ empty($selected) ? 'disabled' : '' }}>
-                        <i class="mdi mdi-printer"></i> {{ __('pos.print_selected') ?? 'طباعة الباركود' }}
+                        <i class="mdi mdi-printer"></i> {{ trans_or('pos.print_selected', 'طباعة الباركود') }}
                     </button>
                 @endcan
             </div>
@@ -164,13 +164,13 @@
                             </th>
 
                             <th class="sticky-col">#</th>
-                            <th>{{ __('pos.image') ?? 'الصورة' }}</th>
-                            <th>{{ __('pos.code') ?? 'الكود' }}</th>
-                            <th>{{ __('pos.barcode') ?? 'الباركود' }}</th>
-                            <th>{{ __('pos.name') ?? 'الاسم' }}</th>
-                            <th>{{ __('pos.category') ?? 'القسم' }}</th>
-                            <th>{{ __('pos.status') ?? 'الحالة' }}</th>
-                            <th class="text-end">{{ __('pos.actions') ?? 'إجراءات' }}</th>
+                            <th>{{ trans_or('pos.image', 'الصورة') }}</th>
+                            <th>{{ trans_or('pos.code', 'الكود') }}</th>
+                            <th>{{ trans_or('pos.barcode', 'الباركود') }}</th>
+                            <th>{{ trans_or('pos.name', 'الاسم') }}</th>
+                            <th>{{ trans_or('pos.category', 'القسم') }}</th>
+                            <th>{{ trans_or('pos.status', 'الحالة') }}</th>
+                            <th class="text-end">{{ trans_or('pos.actions', 'إجراءات') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -194,7 +194,7 @@
                                         @if (in_array($row->id, $selected))
                                             <input type="number" min="1" class="form-control form-control-sm"
                                                 style="width:80px" wire:model.lazy="qty.{{ $row->id }}"
-                                                placeholder="1" title="{{ __('pos.print_qty') ?? 'كمية الطباعة' }}">
+                                                placeholder="1" title="{{ trans_or('pos.print_qty', 'كمية الطباعة') }}">
                                         @endif
                                     </div>
                                 </td>
@@ -226,7 +226,7 @@
                                             <div class="small text-muted mt-1">{{ $row->barcode }}</div>
                                             <button class="btn btn-outline-primary btn-xs rounded-pill mt-1"
                                                 onclick="viewBarcode('{{ $row->barcode }}','{{ addslashes($prodName) }}')"
-                                                data-bs-toggle="tooltip" title="{{ __('pos.view') ?? 'عرض' }}">
+                                                data-bs-toggle="tooltip" title="{{ trans_or('pos.view', 'عرض') }}">
                                                 <i class="mdi mdi-eye"></i>
                                             </button>
                                         </div>
@@ -249,7 +249,7 @@
                                 <td>
                                     <span
                                         class="badge rounded-pill px-3 {{ $row->status == 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
-                                        {{ $row->status == 'active' ? __('pos.status_active') ?? 'نشط' : __('pos.status_inactive') ?? 'غير نشط' }}
+                                        {{ $row->status == 'active' ? __('pos.status_active') ?? 'نشط' : trans_or('pos.status_inactive', 'غير نشط') }}
                                     </span>
                                 </td>
 
@@ -259,23 +259,23 @@
                                         @can('products.manage')
                                             <a href="{{ route('product.show', $row->id) }}"
                                                 class="btn btn-outline-info btn-sm rounded-pill">
-                                                <i class="mdi mdi-eye-outline"></i> {{ __('pos.show_details') ?? 'تفاصيل' }}
+                                                <i class="mdi mdi-eye-outline"></i> {{ trans_or('pos.show_details', 'تفاصيل') }}
                                             </a>
 
 
                                             <button class="btn btn-outline-secondary btn-sm rounded-pill m-1"
                                                 wire:click="toggleStatus({{ $row->id }})" data-bs-toggle="tooltip"
-                                                title="{{ __('pos.toggle_status') ?? 'تغيير الحالة' }}">
+                                                title="{{ trans_or('pos.toggle_status', 'تغيير الحالة') }}">
                                                 <i class="mdi mdi-toggle-switch"></i>
                                             </button>
                                             <a href="{{ route('product.edit', $row->id) }}"
                                                 class="btn btn-primary btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                                title="{{ __('pos.btn_edit') ?? 'تعديل' }}">
+                                                title="{{ trans_or('pos.btn_edit', 'تعديل') }}">
                                                 <i class="mdi mdi-pencil"></i>
                                             </a>
                                             <button onclick="confirmDelete({{ $row->id }})"
                                                 class="btn btn-danger btn-sm rounded-pill m-1" data-bs-toggle="tooltip"
-                                                title="{{ __('pos.btn_delete') ?? 'حذف' }}">
+                                                title="{{ trans_or('pos.btn_delete', 'حذف') }}">
                                                 <i class="mdi mdi-delete-outline"></i>
                                             </button>
                                         @endcan
@@ -287,7 +287,7 @@
                                 <td colspan="9">
                                     <div class="py-5 text-center text-muted">
                                         <i class="mdi mdi-package-variant-closed fs-1 d-block mb-2"></i>
-                                        {{ __('pos.no_data') ?? 'لا توجد بيانات' }}
+                                        {{ trans_or('pos.no_data', 'لا توجد بيانات') }}
                                     </div>
                                 </td>
                             </tr>
@@ -312,10 +312,10 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 shadow-sm">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="mdi mdi-barcode me-2"></i> {{ __('pos.barcode') ?? 'الباركود' }}
+                    <h5 class="modal-title"><i class="mdi mdi-barcode me-2"></i> {{ trans_or('pos.barcode', 'الباركود') }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="{{ __('pos.close') ?? 'إغلاق' }}"></button>
+                        aria-label="{{ trans_or('pos.close', 'إغلاق') }}"></button>
                 </div>
                 <div class="modal-body text-center">
                     <div id="barcodeLabel" class="fw-600 mb-2"></div>
@@ -324,7 +324,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">
-                        <i class="mdi mdi-close"></i> {{ __('pos.close') ?? 'إغلاق' }}
+                        <i class="mdi mdi-close"></i> {{ trans_or('pos.close', 'إغلاق') }}
                     </button>
                 </div>
             </div>
@@ -336,19 +336,19 @@
     <script>
         function confirmDelete(id) {
             Swal.fire({
-                title: '{{ __('pos.alert_title') ?? 'تحذير' }}',
-                text: '{{ __('pos.alert_text') ?? 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!' }}',
+                title: '{{ trans_or('pos.alert_title', 'تحذير') }}',
+                text: '{{ trans_or('pos.alert_text', 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!') }}',
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
                 cancelButtonColor: '#0d6efd',
-                confirmButtonText: '{{ __('pos.alert_confirm') ?? 'نعم، احذف' }}',
-                cancelButtonText: '{{ __('pos.alert_cancel') ?? 'إلغاء' }}'
+                confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نعم، احذف') }}',
+                cancelButtonText: '{{ trans_or('pos.alert_cancel', 'إلغاء') }}'
             }).then((r) => {
                 if (r.isConfirmed) {
                     Livewire.emit('deleteConfirmed', id);
-                    Swal.fire('{{ __('pos.deleted') ?? 'تم الحذف' }}',
-                        '{{ __('pos.deleted_success') ?? 'تم الحذف بنجاح' }}', 'success');
+                    Swal.fire('{{ trans_or('pos.deleted', 'تم الحذف') }}',
+                        '{{ trans_or('pos.deleted_success', 'تم الحذف بنجاح') }}', 'success');
                 }
             })
         }
@@ -550,7 +550,7 @@
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ __('pos.no_permission_products_view') ?? 'ليس لديك صلاحية لعرض إدارة المنتجات.' }}
+            {{ trans_or('pos.no_permission_products_view', 'ليس لديك صلاحية لعرض إدارة المنتجات.') }}
         </div>
     </div>
 @endcannot

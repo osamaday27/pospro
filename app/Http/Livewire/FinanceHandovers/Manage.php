@@ -259,7 +259,7 @@ class Manage extends Component
                 $this->handover_id = $row->id;
             }
 
-            session()->flash('success', __('pos.msg_saved') ?? 'تم الحفظ بنجاح.');
+            session()->flash('success', trans_or('pos.msg_saved', 'تم الحفظ بنجاح.'));
 
             return redirect()->route('finance.handovers');
         });

@@ -87,7 +87,7 @@
               {{-- العنوان: دولة ← محافظة ← مدينة ← منطقة --}}
 <div class="col-md-8">
     <label class="form-label fw-bold">
-        <i class="mdi mdi-map-marker-outline"></i> {{ __('pos.address') ?? 'العنوان' }}
+        <i class="mdi mdi-map-marker-outline"></i> {{ trans_or('pos.address', 'العنوان') }}
     </label>
     <div class="row g-2">
         <div class="col-md-3">
@@ -127,7 +127,7 @@
         </div>
     </div>
     <div class="help mt-2">
-        {{ __('pos.address') ?? 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.' }}
+        {{ trans_or('pos.address', 'اختر الدولة أولاً لعرض المحافظات، ثم المدينة، ثم المنطقة.') }}
     </div>
 </div>
 
@@ -138,7 +138,7 @@
                     <div class="border rounded p-2 list-scroll">
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" id="cat_all" value="__ALL__" wire:model="category_ids">
-                            <label class="form-check-label" for="cat_all">{{ __('pos.all_categories') ?? 'كل الأقسام' }}</label>
+                            <label class="form-check-label" for="cat_all">{{ trans_or('pos.all_categories', 'كل الأقسام') }}</label>
                         </div>
                         <hr class="my-2">
                         @forelse(($categories ?? []) as $cat)
@@ -193,20 +193,20 @@
 
                 {{-- المسئولون / الصلاحيات --}}
                 <div class="col-12">
-                    <label class="form-label fw-bold"><i class="mdi mdi-account-multiple-outline"></i> {{ __('pos.warehouse_managers') ?? 'مسئولو المخزن' }}</label>
+                    <label class="form-label fw-bold"><i class="mdi mdi-account-multiple-outline"></i> {{ trans_or('pos.warehouse_managers', 'مسئولو المخزن') }}</label>
                     <div class="table-responsive border rounded">
                         <table class="table mb-0 align-middle">
                             <thead class="table-light">
                                 <tr>
-                                    <th>{{ __('pos.user') ?? 'المستخدم' }}</th>
-                                    <th class="text-center">{{ __('pos.assign') ?? 'تعيين' }}</th>
-                                    <th class="text-center">{{ __('pos.primary_keeper') ?? 'أمين رئيسي' }}</th>
-                                    <th class="text-center">{{ __('pos.issue') ?? 'صرف' }}</th>
-                                    <th class="text-center">{{ __('pos.receive') ?? 'استلام' }}</th>
-                                    <th class="text-center">{{ __('pos.adjust') ?? 'تسوية' }}</th>
-                                    <th class="text-center">{{ __('pos.report') ?? 'تقارير' }}</th>
+                                    <th>{{ trans_or('pos.user', 'المستخدم') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.assign', 'تعيين') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.primary_keeper', 'أمين رئيسي') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.issue', 'صرف') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.receive', 'استلام') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.adjust', 'تسوية') }}</th>
+                                    <th class="text-center">{{ trans_or('pos.report', 'تقارير') }}</th>
                                     <th class="text-center">{{ __('pos.status') }}</th>
-                                    <th>{{ __('pos.notes') ?? 'ملاحظات' }}</th>
+                                    <th>{{ trans_or('pos.notes', 'ملاحظات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -239,7 +239,7 @@
                                             </select>
                                         </td>
                                         <td>
-                                            <input type="text" class="form-control form-control-sm" wire:model.defer="managers.{{ $uid }}.notes" placeholder="{{ __('pos.notes') ?? 'ملاحظات' }}" @disabled(!$on)>
+                                            <input type="text" class="form-control form-control-sm" wire:model.defer="managers.{{ $uid }}.notes" placeholder="{{ trans_or('pos.notes', 'ملاحظات') }}" @disabled(!$on)>
                                         </td>
                                     </tr>
                                 @empty

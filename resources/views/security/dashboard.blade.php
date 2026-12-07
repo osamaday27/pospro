@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.dashboard_title') ?? 'لوحة الأمان والصلاحيات')
+@section('title', trans_or('security.dashboard_title', 'لوحة الأمان والصلاحيات'))
 
 @section('content')
 <div style="direction: rtl; margin-bottom: 30px;">
@@ -226,24 +226,24 @@ body { background-color: var(--bg); }
     <div class="hero-security mb-3">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
             <div class="hero-security__title">
-                <h1>{{ __('security.dashboard_title') ?? 'لوحة الأمان والصلاحيات' }}</h1>
-                <p>{{ __('security.dashboard_subtitle') ?? 'نظرة شاملة على المستخدمين، الأدوار، والصلاحيات الحساسة في النظام.' }}</p>
+                <h1>{{ trans_or('security.dashboard_title', 'لوحة الأمان والصلاحيات') }}</h1>
+                <p>{{ trans_or('security.dashboard_subtitle', 'نظرة شاملة على المستخدمين، الأدوار، والصلاحيات الحساسة في النظام.') }}</p>
             </div>
             <div class="text-end">
                 <div class="mb-1">
                     <span class="hero-chip">
                         <i class="ri-shield-keyhole-line"></i>
-                        {{ __('security.dashboard_chip_roles') ?? 'الأدوار' }}: {{ $rolesTotal }}
+                        {{ trans_or('security.dashboard_chip_roles', 'الأدوار') }}: {{ $rolesTotal }}
                     </span>
                     <span class="hero-chip">
                         <i class="ri-key-2-line"></i>
-                        {{ __('security.dashboard_chip_permissions') ?? 'الصلاحيات' }}: {{ $permissionsTotal }}
+                        {{ trans_or('security.dashboard_chip_permissions', 'الصلاحيات') }}: {{ $permissionsTotal }}
                     </span>
                 </div>
                 @if($lastLoginAt)
                     <div class="small">
                         <i class="ri-time-line me-1"></i>
-                        {{ __('security.dashboard_last_login') ?? 'آخر تسجيل دخول في النظام' }}:
+                        {{ trans_or('security.dashboard_last_login', 'آخر تسجيل دخول في النظام') }}:
                         {{ \Carbon\Carbon::parse($lastLoginAt)->format('Y-m-d H:i') }}
                     </div>
                 @endif
@@ -257,18 +257,18 @@ body { background-color: var(--bg); }
             <div class="kpi-card__icon">
                 <i class="mdi mdi-account-multiple-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ __('security.kpi_users_total_label') ?? 'إجمالي المستخدمين' }}</div>
+            <div class="kpi-card__label">{{ trans_or('security.kpi_users_total_label', 'إجمالي المستخدمين') }}</div>
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <div class="kpi-card__value">{{ $usersTotal }}</div>
                     <div class="kpi-card__sub">
-                        {{ __('security.kpi_users_active_sub') ?? 'مستخدم فعّال' }}:
+                        {{ trans_or('security.kpi_users_active_sub', 'مستخدم فعّال') }}:
                         <strong>{{ $usersActive }}</strong>
                     </div>
                 </div>
                 <span class="badge-soft {{ $usersLocked > 0 ? 'badge-soft-danger' : 'badge-soft-success' }}">
                     <i class="ri-lock-line me-1"></i>
-                    {{ __('security.kpi_users_locked') ?? 'مستخدمين مقيدين' }}: {{ $usersLocked }}
+                    {{ trans_or('security.kpi_users_locked', 'مستخدمين مقيدين') }}: {{ $usersLocked }}
                 </span>
             </div>
         </div>
@@ -277,18 +277,18 @@ body { background-color: var(--bg); }
             <div class="kpi-card__icon">
                 <i class="mdi mdi-shield-account-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ __('security.kpi_roles_permissions_label') ?? 'أدوار وصلاحيات' }}</div>
+            <div class="kpi-card__label">{{ trans_or('security.kpi_roles_permissions_label', 'أدوار وصلاحيات') }}</div>
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <div class="kpi-card__value">{{ $rolesTotal }}</div>
                     <div class="kpi-card__sub">
-                        {{ __('security.kpi_roles_permissions_sub') ?? 'إجمالي الصلاحيات' }}:
+                        {{ trans_or('security.kpi_roles_permissions_sub', 'إجمالي الصلاحيات') }}:
                         <strong>{{ $permissionsTotal }}</strong>
                     </div>
                 </div>
                 <span class="badge-soft badge-soft-info">
                     <i class="ri-shield-star-line me-1"></i>
-                    {{ __('security.kpi_admins_label') ?? 'عدد المدراء' }}: {{ $adminsCount }}
+                    {{ trans_or('security.kpi_admins_label', 'عدد المدراء') }}: {{ $adminsCount }}
                 </span>
             </div>
         </div>
@@ -297,16 +297,16 @@ body { background-color: var(--bg); }
             <div class="kpi-card__icon">
                 <i class="mdi mdi-alert-decagram-outline"></i>
             </div>
-            <div class="kpi-card__label">{{ __('security.kpi_sensitive_label') ?? 'صلاحيات حساسة' }}</div>
+            <div class="kpi-card__label">{{ trans_or('security.kpi_sensitive_label', 'صلاحيات حساسة') }}</div>
             <div class="d-flex justify-content-between align-items-end">
                 <div>
                     <div class="kpi-card__value">{{ $sensitivePermissions->count() }}</div>
                     <div class="kpi-card__sub">
-                        {{ __('security.kpi_sensitive_sub') ?? 'صلاحيات تتعلق بالإعدادات والمالية والأمان' }}
+                        {{ trans_or('security.kpi_sensitive_sub', 'صلاحيات تتعلق بالإعدادات والمالية والأمان') }}
                     </div>
                 </div>
                 <a href="{{ route('security.roles.index') }}" class="btn btn-sm btn-link text-decoration-none">
-                    {{ __('security.kpi_sensitive_link') ?? 'إدارة الأدوار' }}
+                    {{ trans_or('security.kpi_sensitive_link', 'إدارة الأدوار') }}
                 </a>
             </div>
         </div>
@@ -317,17 +317,17 @@ body { background-color: var(--bg); }
         <div class="col-xl-6">
             <div class="panel">
                 <div class="section-title">
-                    <h5><i class="mdi mdi-shield-account-outline me-1"></i>{{ __('security.roles_section_title') ?? 'الأدوار وعدد المستخدمين' }}</h5>
-                    <small>{{ __('security.roles_section_sub') ?? 'توزيع المستخدمين حسب الأدوار' }}</small>
+                    <h5><i class="mdi mdi-shield-account-outline me-1"></i>{{ trans_or('security.roles_section_title', 'الأدوار وعدد المستخدمين') }}</h5>
+                    <small>{{ trans_or('security.roles_section_sub', 'توزيع المستخدمين حسب الأدوار') }}</small>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead class="table-light">
                         <tr>
-                            <th>{{ __('security.col_role_name') ?? 'الدور' }}</th>
-                            <th class="text-center">{{ __('security.col_users_count') ?? 'المستخدمون' }}</th>
-                            <th class="text-center">{{ __('security.col_perms_count') ?? 'الصلاحيات' }}</th>
-                            <th class="text-end">{{ __('security.col_actions') ?? 'إجراءات' }}</th>
+                            <th>{{ trans_or('security.col_role_name', 'الدور') }}</th>
+                            <th class="text-center">{{ trans_or('security.col_users_count', 'المستخدمون') }}</th>
+                            <th class="text-center">{{ trans_or('security.col_perms_count', 'الصلاحيات') }}</th>
+                            <th class="text-end">{{ trans_or('security.col_actions', 'إجراءات') }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -354,7 +354,7 @@ body { background-color: var(--bg); }
                         @empty
                             <tr>
                                 <td colspan="4" class="text-center text-muted">
-                                    {{ __('security.roles_section_empty') ?? 'لا توجد أدوار بعد.' }}
+                                    {{ trans_or('security.roles_section_empty', 'لا توجد أدوار بعد.') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -368,12 +368,12 @@ body { background-color: var(--bg); }
         <div class="col-xl-6">
             <div class="panel">
                 <div class="section-title">
-                    <h5><i class="mdi mdi-alert-decagram-outline me-1 text-danger"></i>{{ __('security.sensitive_section_title') ?? 'صلاحيات حساسة' }}</h5>
-                    <small>{{ __('security.sensitive_section_sub') ?? 'داعي الحذر عند منح هذه الصلاحيات' }}</small>
+                    <h5><i class="mdi mdi-alert-decagram-outline me-1 text-danger"></i>{{ trans_or('security.sensitive_section_title', 'صلاحيات حساسة') }}</h5>
+                    <small>{{ trans_or('security.sensitive_section_sub', 'داعي الحذر عند منح هذه الصلاحيات') }}</small>
                 </div>
                 @if($sensitivePermissions->isEmpty())
                     <div class="text-center text-muted small py-3">
-                        {{ __('security.sensitive_section_empty') ?? 'لا توجد صلاحيات حساسة محدّدة بعد.' }}
+                        {{ trans_or('security.sensitive_section_empty', 'لا توجد صلاحيات حساسة محدّدة بعد.') }}
                     </div>
                 @else
                     <div class="mb-2">
@@ -386,7 +386,7 @@ body { background-color: var(--bg); }
                 @endif
                 <div class="small text-muted">
                     <i class="ri-information-line me-1"></i>
-                    {{ __('security.sensitive_hint') ?? 'يفضّل ربط هذه الصلاحيات بأدوار محددة بعدد مستخدمين محدود.' }}
+                    {{ trans_or('security.sensitive_hint', 'يفضّل ربط هذه الصلاحيات بأدوار محددة بعدد مستخدمين محدود.') }}
                 </div>
             </div>
         </div>
@@ -397,23 +397,23 @@ body { background-color: var(--bg); }
         <div class="col-xl-12">
             <div class="panel">
                 <div class="section-title">
-                    <h5><i class="mdi mdi-history me-1"></i>{{ __('security.logins_section_title') ?? 'أحدث محاولات تسجيل الدخول' }}</h5>
-                    <small>{{ __('security.logins_section_sub') ?? 'عرض آخر الأنشطة الخاصة بالدخول إلى النظام' }}</small>
+                    <h5><i class="mdi mdi-history me-1"></i>{{ trans_or('security.logins_section_title', 'أحدث محاولات تسجيل الدخول') }}</h5>
+                    <small>{{ trans_or('security.logins_section_sub', 'عرض آخر الأنشطة الخاصة بالدخول إلى النظام') }}</small>
                 </div>
                 @if($recentLogins->isEmpty())
                     <div class="text-center text-muted small py-3">
-                        {{ __('security.logins_section_empty') ?? 'لا توجد سجلات دخول متاحة.' }}
+                        {{ trans_or('security.logins_section_empty', 'لا توجد سجلات دخول متاحة.') }}
                     </div>
                 @else
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>{{ __('security.col_login_user') ?? 'المستخدم' }}</th>
-                                    <th>{{ __('security.col_login_ip') ?? 'عنوان IP' }}</th>
-                                    <th>{{ __('security.col_login_agent') ?? 'المتصفح / الجهاز' }}</th>
-                                    <th>{{ __('security.col_login_status') ?? 'الحالة' }}</th>
-                                    <th class="text-end">{{ __('security.col_login_time') ?? 'الوقت' }}</th>
+                                    <th>{{ trans_or('security.col_login_user', 'المستخدم') }}</th>
+                                    <th>{{ trans_or('security.col_login_ip', 'عنوان IP') }}</th>
+                                    <th>{{ trans_or('security.col_login_agent', 'المتصفح / الجهاز') }}</th>
+                                    <th>{{ trans_or('security.col_login_status', 'الحالة') }}</th>
+                                    <th class="text-end">{{ trans_or('security.col_login_time', 'الوقت') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -433,12 +433,12 @@ body { background-color: var(--bg); }
                                             @if($ok)
                                                 <span class="badge-soft badge-soft-success">
                                                     <span class="activity-dot success"></span>
-                                                    {{ __('security.login_status_success') ?? 'ناجح' }}
+                                                    {{ trans_or('security.login_status_success', 'ناجح') }}
                                                 </span>
                                             @else
                                                 <span class="badge-soft badge-soft-danger">
                                                     <span class="activity-dot danger"></span>
-                                                    {{ __('security.login_status_failed') ?? 'فاشل' }}
+                                                    {{ trans_or('security.login_status_failed', 'فاشل') }}
                                                 </span>
                                             @endif
                                         </td>

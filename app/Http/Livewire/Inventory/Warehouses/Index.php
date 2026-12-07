@@ -64,7 +64,7 @@ class Index extends Component
         $wh = Warehouse::find($id);
         if ($wh) {
             $wh->delete();
-            session()->flash('success', __('pos.deleted_successfully') ?? 'تم الحذف بنجاح');
+            session()->flash('success', trans_or('pos.deleted_successfully', 'تم الحذف بنجاح'));
         }
         $this->resetPage();
     }

@@ -169,11 +169,11 @@
                 <span class="hub-chip">
                     <i class="mdi mdi-apps"></i>
                     <span>{{ $cardsCount }}</span>
-                    <span>{{ __('pos.stock_movements_types_count') ?? 'Types' }}</span>
+                    <span>{{ trans_or('pos.stock_movements_types_count', 'Types') }}</span>
                 </span>
                 <span class="hub-chip">
                     <i class="mdi mdi-shield-check-outline"></i>
-                    <span>{{ __('pos.stock_movements_secure') ?? 'Controlled' }}</span>
+                    <span>{{ trans_or('pos.stock_movements_secure', 'Controlled') }}</span>
                 </span>
             </div>
         </div>

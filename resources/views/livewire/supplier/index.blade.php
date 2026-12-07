@@ -269,7 +269,7 @@
                                             {{-- 📑 كشف حساب المورد --}}
                                             <a href="{{ route('supplier_statement_report.index', ['supplier_id' => $row->id]) }}"
                                                class="action-btn statement"
-                                               title="{{ __('pos.supplier_statement_btn') ?? 'كشف حساب المورد' }}">
+                                               title="{{ trans_or('pos.supplier_statement_btn', 'كشف حساب المورد') }}">
                                                 <i class="mdi mdi-file-document-multiple-outline"></i>
                                             </a>
                                         @endcan
@@ -365,6 +365,6 @@
 @else
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.no_permission_suppliers_view') ?? 'ليس لديك صلاحية لعرض قائمة الموردين.' }}
+        {{ trans_or('pos.no_permission_suppliers_view', 'ليس لديك صلاحية لعرض قائمة الموردين.') }}
     </div>
 @endcan

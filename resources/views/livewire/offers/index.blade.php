@@ -166,7 +166,7 @@
             <div class="card-footer d-flex justify-content-end">
                 <button type="button" class="btn btn-reset rounded-pill"
                         wire:click="$set('search','');$set('status','');$set('type','');$set('stackable','');$set('date_from',null);$set('date_to',null)">
-                    <i class="mdi mdi-backup-restore"></i> {{ __('Reset') ?? 'إعادة تعيين' }}
+                    <i class="mdi mdi-backup-restore"></i> {{ trans_or('Reset', 'إعادة تعيين') }}
                 </button>
             </div>
         </div>

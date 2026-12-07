@@ -1,5 +1,5 @@
 @extends('layouts.master')
-@section('title', __('pos.direct_withdraw.title') ?? 'صرف من المخزن')
+@section('title', trans_or('pos.direct_withdraw.title', 'صرف من المخزن'))
 
 @section('content')
    

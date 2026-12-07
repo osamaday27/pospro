@@ -46,23 +46,23 @@ class Show extends Component
 
         switch ($status) {
             case Pos::STATUS_POSTED:
-                $this->statusLabel = __('pos.status_posted') ?? 'مُرحّلة';
+                $this->statusLabel = trans_or('pos.status_posted', 'مُرحّلة');
                 $this->statusClass = 'badge bg-success-subtle text-success';
                 break;
 
             case Pos::STATUS_APPROVED:
-                $this->statusLabel = __('pos.status_approved') ?? 'معتمدة';
+                $this->statusLabel = trans_or('pos.status_approved', 'معتمدة');
                 $this->statusClass = 'badge bg-primary-subtle text-primary';
                 break;
 
             case Pos::STATUS_CANCELLED:
-                $this->statusLabel = __('pos.status_cancelled') ?? 'ملغاة';
+                $this->statusLabel = trans_or('pos.status_cancelled', 'ملغاة');
                 $this->statusClass = 'badge bg-danger-subtle text-danger';
                 break;
 
             case Pos::STATUS_DRAFT:
             default:
-                $this->statusLabel = __('pos.status_draft') ?? 'مسودة';
+                $this->statusLabel = trans_or('pos.status_draft', 'مسودة');
                 $this->statusClass = 'badge bg-warning-subtle text-warning';
                 break;
         }
@@ -86,7 +86,7 @@ class Show extends Component
 
                 $serviceId = null;
                 $serial    = null;
-                $name      = __('pos.service') ?? 'الخدمة';
+                $name      = trans_or('pos.service', 'الخدمة');
 
                 if (preg_match('/service_id:(\d+);/u', (string) $line->notes, $m)) {
                     $serviceId = (int) $m[1];
@@ -106,7 +106,7 @@ class Show extends Component
                     'name'        => $name,
                     'code'        => $serial,                 // بنعرض السيريال في عمود الكود
                     'barcode'     => null,
-                    'uom'         => __('pos.service_uom') ?? 'خدمة',
+                    'uom'         => trans_or('pos.service_uom', 'خدمة'),
                     'qty'         => $qty,
                     'unit_price'  => $price,
                     'line_total'  => $qty * $price,

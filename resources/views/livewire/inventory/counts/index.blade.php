@@ -27,7 +27,7 @@
                             {{ __('pos.start_new_count') }}
                         </h5>
                         <div class="small opacity-75">
-                            {{ __('pos.start_new_count_sub') ?? 'ابدأ عملية جرد جديدة لمخزن محدد مع اختيار نوع الجرد.' }}
+                            {{ trans_or('pos.start_new_count_sub', 'ابدأ عملية جرد جديدة لمخزن محدد مع اختيار نوع الجرد.') }}
                         </div>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                     <small class="text-muted d-block mt-1">
-                        {{ __('pos.hint_choose_warehouse') ?? 'اختر المخزن الذي سيتم تنفيذ الجرد عليه.' }}
+                        {{ trans_or('pos.hint_choose_warehouse', 'اختر المخزن الذي سيتم تنفيذ الجرد عليه.') }}
                     </small>
                 </div>
 
@@ -100,7 +100,7 @@
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                     <small class="text-muted d-block mt-1">
-                        {{ __('pos.hint_count_policy') ?? 'الجرد الدوري يغطي المخزون بالكامل، والجزئي (Spot) لجرد جزء محدد.' }}
+                        {{ trans_or('pos.hint_count_policy', 'الجرد الدوري يغطي المخزون بالكامل، والجزئي (Spot) لجرد جزء محدد.') }}
                     </small>
                 </div>
 
@@ -116,14 +116,14 @@
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror
                     <small class="text-muted d-block mt-1">
-                        {{ __('pos.hint_notes_optional') ?? 'اكتب ملاحظات تساعدك لاحقاً في مراجعة نتيجة الجرد.' }}
+                        {{ trans_or('pos.hint_notes_optional', 'اكتب ملاحظات تساعدك لاحقاً في مراجعة نتيجة الجرد.') }}
                     </small>
                 </div>
 
                 <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-2 mt-2">
                     <div class="small text-muted">
                         <i class="mdi mdi-information-outline me-1"></i>
-                        {{ __('pos.count_start_hint') ?? 'سيتم فتح جرد جديد بحالة مفتوحة ويمكن استكماله لاحقاً.' }}
+                        {{ trans_or('pos.count_start_hint', 'سيتم فتح جرد جديد بحالة مفتوحة ويمكن استكماله لاحقاً.') }}
                     </div>
                     <button class="btn btn-success rounded-pill px-4 shadow-sm">
                         <i class="mdi mdi-play-circle-outline me-1"></i>
@@ -147,7 +147,7 @@
                             {{ __('pos.previous_counts') }}
                         </h5>
                         <div class="small opacity-75">
-                            {{ __('pos.previous_counts_sub') ?? 'سجل عمليات الجرد السابقة مع حالة كل جرد وتوقيته.' }}
+                            {{ trans_or('pos.previous_counts_sub', 'سجل عمليات الجرد السابقة مع حالة كل جرد وتوقيته.') }}
                         </div>
                     </div>
                 </div>
@@ -155,11 +155,11 @@
                 {{-- KPI بسيطة --}}
                 <div class="d-flex flex-wrap gap-2 small">
                     <div class="kpi-chip">
-                        <span class="kpi-label">{{ __('pos.total_counts') ?? 'إجمالي الجردات' }}</span>
+                        <span class="kpi-label">{{ trans_or('pos.total_counts', 'إجمالي الجردات') }}</span>
                         <span class="kpi-value">{{ number_format($counts->total() ?? 0) }}</span>
                     </div>
                     <div class="kpi-chip d-none d-md-flex">
-                        <span class="kpi-label">{{ __('pos.open_counts') ?? 'الجردات المفتوحة' }}</span>
+                        <span class="kpi-label">{{ trans_or('pos.open_counts', 'الجردات المفتوحة') }}</span>
                         <span class="kpi-value">
                             {{ number_format($counts->where('status', 'open')->count()) }}
                         </span>

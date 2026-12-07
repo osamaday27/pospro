@@ -17,10 +17,10 @@
                 </div>
                 <div>
                     <h4 class="mb-1 fw-bold hero-title">
-                        {{ __('units.index_title') ?? 'إدارة الوحدات' }}
+                        {{ trans_or('units.index_title', 'إدارة الوحدات') }}
                     </h4>
                     <div class="text-muted small">
-                        {{ __('units.index_subtitle') ?? 'تعريف وتعديل وحذف الوحدات' }}
+                        {{ trans_or('units.index_subtitle', 'تعريف وتعديل وحذف الوحدات') }}
                     </div>
                 </div>
             </div>
@@ -29,7 +29,7 @@
                 <a href="{{ route('units.create') }}"
                    class="btn btn-success rounded-pill px-4 shadow-sm btn-add-unit">
                     <i class="mdi mdi-plus"></i>
-                    {{ __('units.btn_new') ?? 'وحدة جديدة' }}
+                    {{ trans_or('units.btn_new', 'وحدة جديدة') }}
                 </a>
             </div>
         </div>
@@ -44,15 +44,15 @@
                 <div class="col-md-5">
                     <label class="form-label mb-1 fw-semibold">
                         <i class="mdi mdi-toggle-switch"></i>
-                        {{ __('units.filter_status') ?? 'الحالة' }}
+                        {{ trans_or('units.filter_status', 'الحالة') }}
                     </label>
                     <select class="form-select form-select-sm rounded-pill soft-input" wire:model="status">
-                        <option value="">{{ __('units.all') ?? 'الكل' }}</option>
-                        <option value="active">{{ __('units.status_active') ?? 'نشطة' }}</option>
-                        <option value="inactive">{{ __('units.status_inactive') ?? 'غير نشطة' }}</option>
+                        <option value="">{{ trans_or('units.all', 'الكل') }}</option>
+                        <option value="active">{{ trans_or('units.status_active', 'نشطة') }}</option>
+                        <option value="inactive">{{ trans_or('units.status_inactive', 'غير نشطة') }}</option>
                     </select>
                     <small class="text-muted d-block mt-1">
-                        {{ __('units.status_hint') ?? 'اختر لعرض الوحدات النشطة فقط أو غير النشطة' }}
+                        {{ trans_or('units.status_hint', 'اختر لعرض الوحدات النشطة فقط أو غير النشطة') }}
                     </small>
                 </div>
 
@@ -60,7 +60,7 @@
                 <div class="col-md-3">
                     <label class="form-label mb-1 fw-semibold">
                         <i class="mdi mdi-format-list-numbered"></i>
-                        {{ __('units.per_page') ?? 'لكل صفحة' }}
+                        {{ trans_or('units.per_page', 'لكل صفحة') }}
                     </label>
                     <select class="form-select form-select-sm rounded-pill soft-input" wire:model="perPage">
                         <option value="10">10</option>
@@ -69,7 +69,7 @@
                         <option value="50">50</option>
                     </select>
                     <small class="text-muted d-block mt-1">
-                        {{ __('units.per_page_hint') ?? 'اختر عدد عرض الوحدات' }}
+                        {{ trans_or('units.per_page_hint', 'اختر عدد عرض الوحدات') }}
                     </small>
                 </div>
 
@@ -79,7 +79,7 @@
                             class="btn btn-outline-secondary rounded-pill px-4 shadow-sm btn-clear-filters"
                             wire:click="resetFilters">
                         <i class="mdi mdi-filter-remove-outline"></i>
-                        {{ __('units.clear_filters') ?? 'مسح الفلاتر' }}
+                        {{ trans_or('units.clear_filters', 'مسح الفلاتر') }}
                     </button>
                 </div>
             </div>
@@ -89,15 +89,15 @@
                 <div class="d-flex align-items-center gap-2">
                     <span class="chip-label">
                         <i class="mdi mdi-filter-outline me-1"></i>
-                        {{ __('units.filter_status') ?? 'الحالة' }}:
+                        {{ trans_or('units.filter_status', 'الحالة') }}:
                     </span>
                     <span class="chip-value">
                         @if($status === 'active')
-                            {{ __('units.status_active') ?? 'نشطة' }}
+                            {{ trans_or('units.status_active', 'نشطة') }}
                         @elseif($status === 'inactive')
-                            {{ __('units.status_inactive') ?? 'غير نشطة' }}
+                            {{ trans_or('units.status_inactive', 'غير نشطة') }}
                         @else
-                            {{ __('units.all') ?? 'الكل' }}
+                            {{ trans_or('units.all', 'الكل') }}
                         @endif
                     </span>
                 </div>
@@ -119,9 +119,9 @@
                 <thead class="table-light sticky-header">
                     <tr>
                         <th class="w-1 text-muted small">#</th>
-                        <th class="small">{{ __('units.col_name') ?? 'الاسم' }}</th>
-                        <th class="small">{{ __('units.col_status') ?? 'الحالة' }}</th>
-                        <th class="text-end w-1 small">{{ __('units.col_actions') ?? 'إجراءات' }}</th>
+                        <th class="small">{{ trans_or('units.col_name', 'الاسم') }}</th>
+                        <th class="small">{{ trans_or('units.col_status', 'الحالة') }}</th>
+                        <th class="text-end w-1 small">{{ trans_or('units.col_actions', 'إجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -149,7 +149,7 @@
                                         : 'status-pill-inactive' }}">
                                     {{ $u->status === 'active'
                                         ? __('units.status_active') ?? 'نشطة'
-                                        : __('units.status_inactive') ?? 'غير نشطة' }}
+                                        : trans_or('units.status_inactive', 'غير نشطة') }}
                                 </span>
                             </td>
 
@@ -159,14 +159,14 @@
                                     <button class="btn btn-outline-secondary rounded-pill action-btn"
                                             wire:click="toggleStatus({{ $u->id }})"
                                             data-bs-toggle="tooltip"
-                                            title="{{ __('units.toggle_status') ?? 'تغيير الحالة' }}">
+                                            title="{{ trans_or('units.toggle_status', 'تغيير الحالة') }}">
                                         <i class="mdi mdi-toggle-switch"></i>
                                     </button>
 
                                     <a href="{{ route('units.edit', $u->id) }}"
                                        class="btn btn-primary rounded-pill action-btn"
                                        data-bs-toggle="tooltip"
-                                       title="{{ __('units.btn_edit') ?? 'تعديل' }}">
+                                       title="{{ trans_or('units.btn_edit', 'تعديل') }}">
                                         <i class="mdi mdi-pencil"></i>
                                     </a>
 
@@ -174,7 +174,7 @@
                                             onclick="confirmUnitDelete({{ $u->id }})"
                                             class="btn btn-danger rounded-pill action-btn"
                                             data-bs-toggle="tooltip"
-                                            title="{{ __('units.btn_delete') ?? 'حذف' }}">
+                                            title="{{ trans_or('units.btn_delete', 'حذف') }}">
                                         <i class="mdi mdi-delete-outline"></i>
                                     </button>
                                 </div>
@@ -185,7 +185,7 @@
                             <td colspan="4">
                                 <div class="py-5 text-center text-muted">
                                     <i class="mdi mdi-ruler-square fs-1 d-block mb-2"></i>
-                                    {{ __('units.no_data') ?? 'لا توجد وحدات مسجلة حالياً' }}
+                                    {{ trans_or('units.no_data', 'لا توجد وحدات مسجلة حالياً') }}
                                 </div>
                             </td>
                         </tr>

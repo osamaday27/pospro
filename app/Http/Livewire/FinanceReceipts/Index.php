@@ -67,7 +67,7 @@ class Index extends Component
         abort_unless(auth()->user()?->can('finance.receipts.manage'), 403);
         $row = Receipt::findOrFail($id);
         $row->delete();
-        session()->flash('success', __('pos.msg_deleted_success') ?? 'تم الحذف.');
+        session()->flash('success', trans_or('pos.msg_deleted_success', 'تم الحذف.'));
         $this->resetPage();
     }
 
@@ -75,7 +75,7 @@ class Index extends Component
         abort_unless(auth()->user()?->can('finance.receipts.manage'), 403);
         $row = Receipt::onlyTrashed()->findOrFail($id);
         $row->restore();
-        session()->flash('success', __('pos.msg_updated_success') ?? 'تم الاستعادة.');
+        session()->flash('success', trans_or('pos.msg_updated_success', 'تم الاستعادة.'));
     }
 
     public function setStatus($id, $status){
@@ -90,7 +90,7 @@ class Index extends Component
             $row->canceled_at = now();
         }
         $row->save();
-        session()->flash('success', __('pos.msg_status_toggled') ?? 'تم تحديث الحالة.');
+        session()->flash('success', trans_or('pos.msg_status_toggled', 'تم تحديث الحالة.'));
     }
 
     public function getRowsProperty(){

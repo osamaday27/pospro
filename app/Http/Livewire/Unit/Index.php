@@ -59,7 +59,7 @@ class Index extends Component
         $unit = Unit::findOrFail($id);
         $unit->delete();
 
-        session()->flash('success', __('units.msg_deleted') ?? 'تم حذف الوحدة بنجاح');
+        session()->flash('success', trans_or('units.msg_deleted', 'تم حذف الوحدة بنجاح'));
 
         $this->reset('deleteId');
         $this->resetPage();
@@ -73,7 +73,7 @@ class Index extends Component
             : Unit::STATUS_ACTIVE;
         $unit->save();
 
-        session()->flash('success', __('units.msg_status_toggled') ?? 'تم تغيير حالة الوحدة بنجاح');
+        session()->flash('success', trans_or('units.msg_status_toggled', 'تم تغيير حالة الوحدة بنجاح'));
 
         $this->resetPage();
     }

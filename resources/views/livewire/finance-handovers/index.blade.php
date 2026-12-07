@@ -24,7 +24,7 @@
 
     <div class="pos-ribbon">
         <div class="fw-bold">
-            <i class="mdi mdi-handshake-outline me-1"></i>{{ __('pos.handover_title_index') ?? 'استلام/تسليم الخزينة' }}
+            <i class="mdi mdi-handshake-outline me-1"></i>{{ trans_or('pos.handover_title_index', 'استلام/تسليم الخزينة') }}
         </div>
         <div class="d-flex gap-2">
             @can('finance.handovers.manage')
@@ -37,7 +37,7 @@
 
     <div class="card rounded-4 shadow-sm stylish-card">
         <div class="card-header soft fw-bold d-flex align-items-center justify-content-between">
-            <span><i class="mdi mdi-filter-variant me-1"></i>{{ __('pos.filters') ?? 'فلاتر' }}</span>
+            <span><i class="mdi mdi-filter-variant me-1"></i>{{ trans_or('pos.filters', 'فلاتر') }}</span>
             <button class="btn btn-outline-secondary rounded-pill px-3" wire:click="clearFilters">
                 <i class="mdi mdi-broom"></i>
             </button>
@@ -47,12 +47,12 @@
             {{-- Filters --}}
             <div class="row g-2 filters mb-3">
                 <div class="col-xxl-3 col-lg-4">
-                    <label class="form-label"><i class="mdi mdi-magnify me-1"></i>{{ __('pos.search') ?? 'بحث' }}</label>
-                    <input type="text" class="form-control soft-input" wire:model.debounce.500ms="q" placeholder="{{ __('pos.search') ?? 'بحث...' }}">
+                    <label class="form-label"><i class="mdi mdi-magnify me-1"></i>{{ trans_or('pos.search', 'بحث') }}</label>
+                    <input type="text" class="form-control soft-input" wire:model.debounce.500ms="q" placeholder="{{ trans_or('pos.search', 'بحث...') }}">
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ __('pos.cashbox') ?? 'الخزينة' }}</label>
+                    <label class="form-label">{{ trans_or('pos.cashbox', 'الخزينة') }}</label>
                     <select class="form-select soft-select" wire:model="cashbox_id">
                         <option value="all">{{ __('pos.all') }}</option>
                         @foreach($cashboxes as $cb)
@@ -70,18 +70,18 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ __('pos.status') ?? 'الحالة' }}</label>
+                    <label class="form-label">{{ trans_or('pos.status', 'الحالة') }}</label>
                     <select class="form-select soft-select" wire:model="status">
                         <option value="all">{{ __('pos.all') }}</option>
-                        <option value="draft">{{ __('pos.draft') ?? 'مسودة' }}</option>
-                        <option value="submitted">{{ __('pos.submitted') ?? 'مُرسلة' }}</option>
-                        <option value="received">{{ __('pos.received') ?? 'مستلمة' }}</option>
-                        <option value="rejected">{{ __('pos.rejected') ?? 'مرفوضة' }}</option>
+                        <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
+                        <option value="submitted">{{ trans_or('pos.submitted', 'مُرسلة') }}</option>
+                        <option value="received">{{ trans_or('pos.received', 'مستلمة') }}</option>
+                        <option value="rejected">{{ trans_or('pos.rejected', 'مرفوضة') }}</option>
                     </select>
                 </div>
 
                 <div class="col-lg-3">
-                    <label class="form-label">{{ __('pos.date_range') ?? 'الفترة' }}</label>
+                    <label class="form-label">{{ trans_or('pos.date_range', 'الفترة') }}</label>
                     <div class="d-flex gap-2">
                         <input type="date" class="form-control soft-input" wire:model="date_from">
                         <input type="date" class="form-control soft-input" wire:model="date_to">
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ __('pos.per_page') ?? 'لكل صفحة' }}</label>
+                    <label class="form-label">{{ trans_or('pos.per_page', 'لكل صفحة') }}</label>
                     <select class="form-select soft-select" wire:model="perPage">
                         <option>10</option><option>15</option><option>25</option><option>50</option>
                     </select>
@@ -106,18 +106,18 @@
                                     # @if($sortField==='id')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th>{{ __('pos.cashbox') ?? 'الخزينة' }}</th>
+                            <th>{{ trans_or('pos.cashbox', 'الخزينة') }}</th>
                             <th style="width:160px">
                                 <a href="#" class="text-decoration-none" wire:click.prevent="setSort('handover_date')">
-                                    {{ __('pos.date') ?? 'التاريخ' }}
+                                    {{ trans_or('pos.date', 'التاريخ') }}
                                     @if($sortField==='handover_date')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th style="width:130px">{{ __('pos.amount_expected') ?? 'المتوقّع' }}</th>
-                            <th style="width:130px">{{ __('pos.amount_counted') ?? 'المحصّل' }}</th>
-                            <th style="width:130px">{{ __('pos.difference') ?? 'الفرق' }}</th>
-                            <th style="width:130px">{{ __('pos.status') ?? 'الحالة' }}</th>
-                            <th style="width:140px">{{ __('pos.doc_no') ?? 'رقم' }}</th>
+                            <th style="width:130px">{{ trans_or('pos.amount_expected', 'المتوقّع') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.amount_counted', 'المحصّل') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.difference', 'الفرق') }}</th>
+                            <th style="width:130px">{{ trans_or('pos.status', 'الحالة') }}</th>
+                            <th style="width:140px">{{ trans_or('pos.doc_no', 'رقم') }}</th>
                             <th class="text-end" style="width:220px">{{ __('pos.col_actions') }}</th>
                         </tr>
                     </thead>
@@ -223,6 +223,6 @@
 @else
     <div class="alert alert-danger rounded-4 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض استلام/تسليم الخزائن.' }}
+        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض استلام/تسليم الخزائن.') }}
     </div>
 @endcanany

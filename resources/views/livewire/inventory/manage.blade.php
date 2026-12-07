@@ -59,13 +59,13 @@
             <span class="inv-preview-chip">
                 <i class="mdi mdi-apps"></i>
                 <span>{{ $totalModules }}</span>
-                <span class="text-muted small">{{ __('inventory.modules_count') ?? 'Modules' }}</span>
+                <span class="text-muted small">{{ trans_or('inventory.modules_count', 'Modules') }}</span>
             </span>
 
             <span class="inv-preview-chip">
                 <i class="mdi mdi-check-circle-outline"></i>
                 <span>{{ $activeModules }}</span>
-                <span class="text-muted small">{{ __('inventory.modules_ready') ?? 'Ready' }}</span>
+                <span class="text-muted small">{{ trans_or('inventory.modules_ready', 'Ready') }}</span>
             </span>
         </div>
     </div>
@@ -197,7 +197,7 @@
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ __('inventory.no_permission') ?? 'ليس لديك صلاحية لعرض شاشة إدارة المخزون.' }}
+            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض شاشة إدارة المخزون.') }}
         </div>
     </div>
 @endcannot

@@ -100,7 +100,7 @@ class Manage extends Component
 
         return $items->map(function($x) use ($currMap) {
             $c = $currMap->get($x->currency_id);
-            $label = $c ? $this->buildCurrencyLabel($c) : __('pos.currency') ?? 'العملة';
+            $label = $c ? $this->buildCurrencyLabel($c) : trans_or('pos.currency', 'العملة');
             return [
                 'currency_id' => $x->currency_id,
                 'label'       => $label,

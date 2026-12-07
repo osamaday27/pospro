@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('pos.cashbox_ledger') ?? 'دفتر الخزينة')
+@section('title', trans_or('pos.cashbox_ledger', 'دفتر الخزينة'))
 
 @section('content')
 

@@ -44,22 +44,22 @@
                 </a>
             @endcan
             <button type="button" class="pill-btn" wire:click="$refresh">
-                <i class="mdi mdi-refresh"></i> {{ __('pos.reload') ?? 'تحديث' }}
+                <i class="mdi mdi-refresh"></i> {{ trans_or('pos.reload', 'تحديث') }}
             </button>
         </div>
     </div>
 
     <div class="card rounded-4 shadow-sm stylish-card">
         <div class="card-header soft d-flex align-items-center justify-content-between">
-            <span><i class="mdi mdi-view-list-outline me-1"></i> {{ __('pos.listing') ?? 'عرض الإعدادات' }}</span>
+            <span><i class="mdi mdi-view-list-outline me-1"></i> {{ trans_or('pos.listing', 'عرض الإعدادات') }}</span>
         </div>
 
         <div class="card-body">
             {{-- Filters --}}
             <div class="row g-2 filters mb-3">
                 <div class="col-lg-3">
-                    <label class="form-label"><i class="mdi mdi-magnify me-1"></i>{{ __('pos.search') ?? 'بحث' }}</label>
-                    <input type="text" class="form-control soft-input" placeholder="{{ __('pos.search') ?? 'بحث...' }}" wire:model.debounce.500ms="q">
+                    <label class="form-label"><i class="mdi mdi-magnify me-1"></i>{{ trans_or('pos.search', 'بحث') }}</label>
+                    <input type="text" class="form-control soft-input" placeholder="{{ trans_or('pos.search', 'بحث...') }}" wire:model.debounce.500ms="q">
                 </div>
 
                 <div class="col-lg-2">
@@ -81,16 +81,16 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ __('pos.trashed') ?? 'المحذوف' }}</label>
+                    <label class="form-label">{{ trans_or('pos.trashed', 'المحذوف') }}</label>
                     <select class="form-select soft-select" wire:model="trashed">
-                        <option value="active">{{ __('pos.active_only') ?? 'النشطة فقط' }}</option>
-                        <option value="with">{{ __('pos.with_trashed') ?? 'مع المحذوف' }}</option>
-                        <option value="only">{{ __('pos.only_trashed') ?? 'المحذوف فقط' }}</option>
+                        <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
+                        <option value="with">{{ trans_or('pos.with_trashed', 'مع المحذوف') }}</option>
+                        <option value="only">{{ trans_or('pos.only_trashed', 'المحذوف فقط') }}</option>
                     </select>
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label">{{ __('pos.per_page') ?? 'لكل صفحة' }}</label>
+                    <label class="form-label">{{ trans_or('pos.per_page', 'لكل صفحة') }}</label>
                     <select class="form-select soft-select" wire:model="perPage">
                         <option>10</option>
                         <option>15</option>
@@ -133,7 +133,7 @@
                             <th style="width:160px">{{ __('pos.finset_next_return_number') }}</th>
                             <th style="width:180px">
                                 <a href="#" wire:click.prevent="setSort('updated_at')" class="text-decoration-none">
-                                    {{ __('Updated') ?? 'آخر تحديث' }}
+                                    {{ trans_or('Updated', 'آخر تحديث') }}
                                     @if ($sortField === 'updated_at')
                                         <i class="mdi mdi-chevron-{{ $sortDirection === 'asc' ? 'up' : 'down' }}"></i>
                                     @endif
@@ -175,7 +175,7 @@
                                             @if (!$row->trashed())
                                                 <button class="btn btn-sm btn-outline-success rounded-pill"
                                                         wire:click="toggleStatus({{ $row->id }})"
-                                                        title="{{ __('pos.toggle') ?? 'تبديل' }}">
+                                                        title="{{ trans_or('pos.toggle', 'تبديل') }}">
                                                     <i class="mdi mdi-toggle-switch"></i>
                                                 </button>
                                             @endif
@@ -258,6 +258,6 @@
 @else
     <div class="alert alert-danger rounded-4 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض إعدادات الخزائن.' }}
+        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض إعدادات الخزائن.') }}
     </div>
 @endcanany

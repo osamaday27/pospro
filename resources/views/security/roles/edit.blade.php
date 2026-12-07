@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.role_edit_title') ?? 'تعديل دور')
+@section('title', trans_or('security.role_edit_title', 'تعديل دور'))
 
 @section('content')
 @can('security.roles.manage')
@@ -9,7 +9,7 @@
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
             <i class="ri-error-warning-line me-1"></i>
-            <strong>{{ __('security.form_errors_title') ?? 'يوجد أخطاء في الإدخال' }}</strong>
+            <strong>{{ trans_or('security.form_errors_title', 'يوجد أخطاء في الإدخال') }}</strong>
             <ul class="mb-0 mt-1 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>
@@ -60,12 +60,12 @@
     <div class="security-form-card">
         <div class="security-form-header">
             <div>
-                <h1>{{ __('security.role_edit_title') ?? 'تعديل دور' }}</h1>
-                <p>{{ __('security.role_edit_subtitle') ?? 'تحديث اسم الدور والصلاحيات المرتبطة به.' }}</p>
+                <h1>{{ trans_or('security.role_edit_title', 'تعديل دور') }}</h1>
+                <p>{{ trans_or('security.role_edit_subtitle', 'تحديث اسم الدور والصلاحيات المرتبطة به.') }}</p>
             </div>
             <a href="{{ route('security.roles.index') }}"
                class="btn btn-light btn-sm rounded-pill px-3">
-                <i class="ri-arrow-go-back-line me-1"></i>{{ __('security.btn_back_to_roles') ?? 'رجوع للأدوار' }}
+                <i class="ri-arrow-go-back-line me-1"></i>{{ trans_or('security.btn_back_to_roles', 'رجوع للأدوار') }}
             </a>
         </div>
 
@@ -75,15 +75,15 @@
 
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
-                    <label class="form-label fw-semibold small">{{ __('security.col_role_name') ?? 'اسم الدور' }}</label>
+                    <label class="form-label fw-semibold small">{{ trans_or('security.col_role_name', 'اسم الدور') }}</label>
                     <input type="text" name="name" value="{{ old('name', $role->name) }}"
                            class="form-control form-control-sm" required>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label fw-semibold small">{{ __('security.col_guard_name') ?? 'الحارس (guard)' }}</label>
+                    <label class="form-label fw-semibold small">{{ trans_or('security.col_guard_name', 'الحارس (guard)') }}</label>
                     <input type="text" value="{{ $role->guard_name }}" class="form-control form-control-sm" disabled>
                     <div class="small text-muted mt-1">
-                        {{ __('security.guard_edit_hint') ?? 'لا يُنصح بتغيير الحارس بعد الإنشاء.' }}
+                        {{ trans_or('security.guard_edit_hint', 'لا يُنصح بتغيير الحارس بعد الإنشاء.') }}
                     </div>
                 </div>
             </div>
@@ -92,7 +92,7 @@
 
             <div class="mb-2">
                 <label class="form-label fw-semibold small d-block mb-1">
-                    <i class="ri-key-2-line me-1"></i>{{ __('security.role_permissions_label') ?? 'الصلاحيات المرتبطة بالدور' }}
+                    <i class="ri-key-2-line me-1"></i>{{ trans_or('security.role_permissions_label', 'الصلاحيات المرتبطة بالدور') }}
                 </label>
 
                 @php
@@ -101,7 +101,7 @@
 
                 @if($permissions->isEmpty())
                     <div class="small text-muted">
-                        {{ __('security.role_permissions_empty') ?? 'لا توجد صلاحيات بعد.' }}
+                        {{ trans_or('security.role_permissions_empty', 'لا توجد صلاحيات بعد.') }}
                     </div>
                 @else
                     <div class="row g-2">
@@ -125,7 +125,7 @@
 
             <div class="d-flex justify-content-end mt-3">
                 <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm">
-                    <i class="ri-save-3-line me-1"></i>{{ __('security.btn_update_role') ?? 'تحديث الدور' }}
+                    <i class="ri-save-3-line me-1"></i>{{ trans_or('security.btn_update_role', 'تحديث الدور') }}
                 </button>
             </div>
         </form>

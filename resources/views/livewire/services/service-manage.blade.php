@@ -353,7 +353,7 @@
                     {{-- ⭐ سعر التكلفة --}}
                     <div class="mb-2">
                         <label class="form-label">
-                            {{ __('pos.service_cost_price') ?? 'سعر التكلفة' }}
+                            {{ trans_or('pos.service_cost_price', 'سعر التكلفة') }}
                         </label>
                         <input type="number" min="0" step="0.01"
                                class="form-control @error('cost_price') is-invalid @enderror"
@@ -362,14 +362,14 @@
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                         <small class="text-muted d-block mt-1">
-                            {{ __('pos.service_cost_price_hint') ?? 'تكلفة تقديم الخدمة (اختياري).' }}
+                            {{ trans_or('pos.service_cost_price_hint', 'تكلفة تقديم الخدمة (اختياري).') }}
                         </small>
                     </div>
 
                     {{-- ⭐ سعر البيع --}}
                     <div class="mb-3">
                         <label class="form-label">
-                            {{ __('pos.service_sale_price') ?? 'سعر البيع' }}
+                            {{ trans_or('pos.service_sale_price', 'سعر البيع') }}
                         </label>
                         <input type="number" min="0" step="0.01"
                                class="form-control @error('sale_price') is-invalid @enderror"
@@ -378,7 +378,7 @@
                         <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                         <small class="text-muted d-block mt-1">
-                            {{ __('pos.service_sale_price_hint') ?? 'سعر بيع الخدمة الافتراضي.' }}
+                            {{ trans_or('pos.service_sale_price_hint', 'سعر بيع الخدمة الافتراضي.') }}
                         </small>
                     </div>
 
@@ -457,8 +457,8 @@
                             <th>{{ __('pos.service_code') }}</th>
                             <th>{{ __('pos.service_name') }}</th>
                             <th>{{ __('pos.service_barcode') }}</th>
-                            <th class="text-end">{{ __('pos.service_cost_price') ?? 'سعر التكلفة' }}</th>  {{-- ⭐ --}}
-                            <th class="text-end">{{ __('pos.service_sale_price') ?? 'سعر البيع' }}</th>   {{-- ⭐ --}}
+                            <th class="text-end">{{ trans_or('pos.service_cost_price', 'سعر التكلفة') }}</th>  {{-- ⭐ --}}
+                            <th class="text-end">{{ trans_or('pos.service_sale_price', 'سعر البيع') }}</th>   {{-- ⭐ --}}
                             <th>{{ __('pos.service_status') }}</th>
                             <th class="text-end" style="width:180px">{{ __('pos.actions') }}</th>
                         </tr>
@@ -486,7 +486,7 @@
                                                     onclick="viewBarcode('{{ $srv->barcode }}',
                                                         '{{ e(app()->getLocale() === 'ar' ? $srv->name_ar : $srv->name_en) }}')"
                                                     data-bs-toggle="tooltip"
-                                                    title="{{ __('pos.view_barcode') ?? 'عرض الباركود' }}">
+                                                    title="{{ trans_or('pos.view_barcode', 'عرض الباركود') }}">
                                                 <i class="mdi mdi-eye-outline"></i>
                                             </button>
                                         </div>
@@ -581,20 +581,20 @@
     // تأكيد الحذف
     function confirmDelete(id) {
         Swal.fire({
-            title: '{{ __('pos.alert_title') ?? 'تحذير' }}',
-            text: '{{ __('pos.alert_text') ?? 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!' }}',
+            title: '{{ trans_or('pos.alert_title', 'تحذير') }}',
+            text: '{{ trans_or('pos.alert_text', 'هل أنت متأكد من الحذف؟ لا يمكن التراجع!') }}',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#198754',
             cancelButtonColor: '#0d6efd',
-            confirmButtonText: '{{ __('pos.alert_confirm') ?? 'نعم، احذف' }}',
-            cancelButtonText: '{{ __('pos.alert_cancel') ?? 'إلغاء' }}'
+            confirmButtonText: '{{ trans_or('pos.alert_confirm', 'نعم، احذف') }}',
+            cancelButtonText: '{{ trans_or('pos.alert_cancel', 'إلغاء') }}'
         }).then((r) => {
             if (r.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
                 Swal.fire(
-                    '{{ __('pos.deleted') ?? 'تم الحذف' }}',
-                    '{{ __('pos.deleted_success') ?? 'تم الحذف بنجاح' }}',
+                    '{{ trans_or('pos.deleted', 'تم الحذف') }}',
+                    '{{ trans_or('pos.deleted_success', 'تم الحذف بنجاح') }}',
                     'success'
                 );
             }

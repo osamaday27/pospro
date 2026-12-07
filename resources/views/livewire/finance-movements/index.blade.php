@@ -44,7 +44,7 @@
     <div class="ribbon">
         <div class="d-flex align-items-center gap-2">
             <i class="mdi mdi-cash-multiple"></i>
-            <strong>{{ __('pos.mov_title_index') ?? 'حركات الخزائن' }}</strong>
+            <strong>{{ trans_or('pos.mov_title_index', 'حركات الخزائن') }}</strong>
         </div>
         <div class="d-flex gap-2">
             @can('finance.movements.manage')
@@ -60,14 +60,14 @@
 
     {{-- Filters --}}
     <div class="card card-soft mb-3">
-        <div class="card-header"><i class="mdi mdi-filter-cog-outline me-1"></i> {{ __('pos.filters') ?? 'الفلاتر' }}</div>
+        <div class="card-header"><i class="mdi mdi-filter-cog-outline me-1"></i> {{ trans_or('pos.filters', 'الفلاتر') }}</div>
         <div class="card-body">
             <div class="row g-3 align-items-end">
                 <div class="col-lg-3">
-                    <label class="form-label fw-bold"><i class="mdi mdi-magnify me-1"></i>{{ __('pos.search') ?? 'بحث' }}</label>
+                    <label class="form-label fw-bold"><i class="mdi mdi-magnify me-1"></i>{{ trans_or('pos.search', 'بحث') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-magnify leading"></i>
-                        <input type="text" class="form-control neo-field" wire:model.debounce.500ms="q" placeholder="{{ __('pos.search') ?? 'بحث...' }}">
+                        <input type="text" class="form-control neo-field" wire:model.debounce.500ms="q" placeholder="{{ trans_or('pos.search', 'بحث...') }}">
                     </div>
                     @if(trim($q)!=='')
                         <div class="preview-chip"><i class="mdi mdi-eye-outline"></i>{{ $q }}</div>
@@ -75,7 +75,7 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ __('pos.cashbox') ?? 'الخزينة' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.cashbox', 'الخزينة') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-safe leading"></i>
                         <select class="form-select neo-field" wire:model="cashbox_id">
@@ -95,32 +95,32 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ __('pos.direction') ?? 'النوع' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.direction', 'النوع') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-swap-vertical-bold leading"></i>
                         <select class="form-select neo-field" wire:model="direction">
                             <option value="all">{{ __('pos.all') }}</option>
-                            <option value="in">{{ __('pos.mov_in') ?? 'قبض' }}</option>
-                            <option value="out">{{ __('pos.mov_out') ?? 'صرف' }}</option>
+                            <option value="in">{{ trans_or('pos.mov_in', 'قبض') }}</option>
+                            <option value="out">{{ trans_or('pos.mov_out', 'صرف') }}</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ __('pos.status') ?? 'الحالة' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.status', 'الحالة') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-check-decagram leading"></i>
                         <select class="form-select neo-field" wire:model="status">
                             <option value="all">{{ __('pos.all') }}</option>
-                            <option value="draft">{{ __('pos.draft') ?? 'مسودة' }}</option>
-                            <option value="posted">{{ __('pos.posted') ?? 'مُرحّلة' }}</option>
-                            <option value="void">{{ __('pos.void') ?? 'ملغاة' }}</option>
+                            <option value="draft">{{ trans_or('pos.draft', 'مسودة') }}</option>
+                            <option value="posted">{{ trans_or('pos.posted', 'مُرحّلة') }}</option>
+                            <option value="void">{{ trans_or('pos.void', 'ملغاة') }}</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="col-lg-3">
-                    <label class="form-label fw-bold">{{ __('pos.date_range') ?? 'الفترة' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.date_range', 'الفترة') }}</label>
                     <div class="d-flex gap-2">
                         <div class="input-wrap flex-fill">
                             <i class="mdi mdi-calendar leading"></i>
@@ -139,7 +139,7 @@
                 </div>
 
                 <div class="col-lg-3">
-                    <label class="form-label fw-bold">{{ __('pos.amount_range') ?? 'نطاق المبلغ' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.amount_range', 'نطاق المبلغ') }}</label>
                     <div class="d-flex gap-2">
                         <div class="input-wrap flex-fill">
                             <i class="mdi mdi-cash leading"></i>
@@ -158,19 +158,19 @@
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ __('pos.trashed') ?? 'المحذوف' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.trashed', 'المحذوف') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-delete-outline leading"></i>
                         <select class="form-select neo-field" wire:model="trashed">
-                            <option value="active">{{ __('pos.active_only') ?? 'النشطة فقط' }}</option>
-                            <option value="with">{{ __('pos.with_trashed') ?? 'مع المحذوف' }}</option>
-                            <option value="only">{{ __('pos.only_trashed') ?? 'المحذوف فقط' }}</option>
+                            <option value="active">{{ trans_or('pos.active_only', 'النشطة فقط') }}</option>
+                            <option value="with">{{ trans_or('pos.with_trashed', 'مع المحذوف') }}</option>
+                            <option value="only">{{ trans_or('pos.only_trashed', 'المحذوف فقط') }}</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="col-lg-2">
-                    <label class="form-label fw-bold">{{ __('pos.per_page') ?? 'لكل صفحة' }}</label>
+                    <label class="form-label fw-bold">{{ trans_or('pos.per_page', 'لكل صفحة') }}</label>
                     <div class="input-wrap">
                         <i class="mdi mdi-format-list-bulleted leading"></i>
                         <select class="form-select neo-field" wire:model="perPage">
@@ -191,7 +191,7 @@
     {{-- Table --}}
     <div class="card card-soft">
         <div class="card-header d-flex align-items-center justify-content-between">
-            <span><i class="mdi mdi-format-list-bulleted me-1"></i> {{ __('pos.listing') ?? 'القائمة' }}</span>
+            <span><i class="mdi mdi-format-list-bulleted me-1"></i> {{ trans_or('pos.listing', 'القائمة') }}</span>
             <div class="text-muted small">{{ $rows->firstItem() }}–{{ $rows->lastItem() }} / {{ $rows->total() }}</div>
         </div>
         <div class="card-body">
@@ -206,21 +206,21 @@
                             </th>
                             <th style="width:130px">
                                 <a href="#" class="text-decoration-none" wire:click.prevent="setSort('movement_date')">
-                                    {{ __('pos.date') ?? 'التاريخ' }}
+                                    {{ trans_or('pos.date', 'التاريخ') }}
                                     @if($sortField==='movement_date')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th>{{ __('pos.cashbox') ?? 'الخزينة' }}</th>
-                            <th style="width:100px">{{ __('pos.direction') ?? 'النوع' }}</th>
+                            <th>{{ trans_or('pos.cashbox', 'الخزينة') }}</th>
+                            <th style="width:100px">{{ trans_or('pos.direction', 'النوع') }}</th>
                             <th style="width:130px">
                                 <a href="#" class="text-decoration-none" wire:click.prevent="setSort('amount')">
-                                    {{ __('pos.amount') ?? 'المبلغ' }}
+                                    {{ trans_or('pos.amount', 'المبلغ') }}
                                     @if($sortField==='amount')<i class="mdi mdi-chevron-{{$sortDirection==='asc'?'up':'down'}}"></i>@endif
                                 </a>
                             </th>
-                            <th style="width:130px">{{ __('pos.currency') ?? 'العملة' }}</th>
-                            <th style="width:120px">{{ __('pos.status') ?? 'الحالة' }}</th>
-                            <th>{{ __('pos.doc_no') ?? 'رقم المستند' }}</th>
+                            <th style="width:130px">{{ trans_or('pos.currency', 'العملة') }}</th>
+                            <th style="width:120px">{{ trans_or('pos.status', 'الحالة') }}</th>
+                            <th>{{ trans_or('pos.doc_no', 'رقم المستند') }}</th>
                             <th class="text-end" style="width:180px">{{ __('pos.col_actions') }}</th>
                         </tr>
                     </thead>
@@ -232,7 +232,7 @@
                                 $cur = optional($row->currency);
                                 $curLabel = $cur?->code ? ($cur->code . ($cur->symbol ? " ({$cur->symbol})" : '')) : '—';
                                 $statusMap = ['draft'=>'secondary','posted'=>'primary','void'=>'dark'];
-                                $statusTxt = ['draft'=>__('pos.draft')??'مسودة','posted'=>__('pos.posted')??'مُرحّلة','void'=>__('pos.void')??'ملغاة'];
+                                $statusTxt = ['draft'=>trans_or('pos.draft', 'مسودة'),'posted'=>trans_or('pos.posted', 'مُرحّلة'),'void'=>trans_or('pos.void', 'ملغاة')];
                             @endphp
                             <tr @if($row->trashed()) class="table-danger" @endif>
                                 <td>{{ $row->id }}</td>
@@ -240,7 +240,7 @@
                                 <td>{{ $cbName ?: '—' }}</td>
                                 <td>
                                     <span class="badge {{ $row->direction==='in'?'bg-success':'bg-danger' }} soft-badge">
-                                        {{ $row->direction==='in' ? __('pos.mov_in') ?? 'قبض' : __('pos.mov_out') ?? 'صرف' }}
+                                        {{ $row->direction==='in' ? __('pos.mov_in') ?? 'قبض' : trans_or('pos.mov_out', 'صرف') }}
                                     </span>
                                 </td>
                                 <td>{{ number_format($row->amount, 2) }}</td>
@@ -251,10 +251,10 @@
                                     @can('finance.movements.manage')
                                         <div class="btn-group">
                                             @if(!$row->trashed())
-                                                <button class="btn btn-sm btn-outline-success rounded-pill" wire:click="togglePost({{ $row->id }})" title="{{ __('pos.posted') ?? 'ترحيل' }}">
+                                                <button class="btn btn-sm btn-outline-success rounded-pill" wire:click="togglePost({{ $row->id }})" title="{{ trans_or('pos.posted', 'ترحيل') }}">
                                                     <i class="mdi mdi-checkbox-multiple-marked-outline"></i>
                                                 </button>
-                                                <button class="btn btn-sm btn-outline-dark rounded-pill" wire:click="void({{ $row->id }})" title="{{ __('pos.void') ?? 'إلغاء' }}">
+                                                <button class="btn btn-sm btn-outline-dark rounded-pill" wire:click="void({{ $row->id }})" title="{{ trans_or('pos.void', 'إلغاء') }}">
                                                     <i class="mdi mdi-cancel"></i>
                                                 </button>
                                                 <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="confirmDelete({{ $row->id }})">
@@ -313,6 +313,6 @@
 @else
     <div class="alert alert-danger rounded-4 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.not_authorized') ?? 'ليست لديك صلاحية لاستعراض حركات الخزائن.' }}
+        {{ trans_or('pos.not_authorized', 'ليست لديك صلاحية لاستعراض حركات الخزائن.') }}
     </div>
 @endcanany

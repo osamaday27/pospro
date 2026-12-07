@@ -166,7 +166,7 @@ class Manage extends Component
             }
         });
 
-        session()->flash('success', __('pos.saved_successfully') ?: 'تم الحفظ بنجاح.');
+        session()->flash('success', trans_or('pos.saved_successfully', 'تم الحفظ بنجاح.'));
         $this->resetForm();
         $this->resetPage();
         $this->dispatchBrowserEvent('focusSearch');

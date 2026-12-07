@@ -35,17 +35,17 @@ class Index extends Component
         $c->status = $c->status === 'active' ? 'inactive' : 'active';
         $c->save();
 
-        session()->flash('success', __('pos.status_changed') ?? 'تم تغيير الحالة');
+        session()->flash('success', trans_or('pos.status_changed', 'تم تغيير الحالة'));
     }
 
     public function delete(int $id)
     {
         abort_unless(auth()->user()?->can('customers.delete'), 403);
         $c = Customer::find($id);
-        if (!$c) { session()->flash('error', __('pos.not_found') ?? 'غير موجود'); return; }
+        if (!$c) { session()->flash('error', trans_or('pos.not_found', 'غير موجود')); return; }
 
         $c->delete(); // Soft delete
-        session()->flash('success', __('pos.deleted_ok') ?? 'تم الحذف بنجاح');
+        session()->flash('success', trans_or('pos.deleted_ok', 'تم الحذف بنجاح'));
         $this->resetPage();
     }
 

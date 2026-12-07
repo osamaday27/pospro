@@ -27,7 +27,7 @@ class printbarcodecontroller extends Controller
         }
 
         if (empty($items)) {
-            return redirect()->route('product.index')->with('success', __('pos.no_data') ?: 'لا توجد بيانات للطباعة');
+            return redirect()->route('product.index')->with('success', trans_or('pos.no_data', 'لا توجد بيانات للطباعة'));
         }
 
         return view('product.barcodes.print', compact('items'));
@@ -40,7 +40,7 @@ class printbarcodecontroller extends Controller
     {
         $items = $request->input('items', []);
         if (!is_array($items) || empty($items)) {
-            return redirect()->route('product.index')->with('success', __('pos.no_data') ?: 'لا توجد بيانات للطباعة');
+            return redirect()->route('product.index')->with('success', trans_or('pos.no_data', 'لا توجد بيانات للطباعة'));
         }
         return view('product.barcodes.print', compact('items'));
     }

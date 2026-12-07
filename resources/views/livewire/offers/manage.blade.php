@@ -324,7 +324,7 @@
                             {{-- الإعدادات العامة --}}
                             <div class="col-12">
                                 <div class="section-title">
-                                    <i class="mdi mdi-tune-variant me-1"></i> {{ __('pos.settings') ?? 'الإعدادات' }}
+                                    <i class="mdi mdi-tune-variant me-1"></i> {{ trans_or('pos.settings', 'الإعدادات') }}
                                 </div>
                             </div>
 
@@ -456,7 +456,7 @@
                                 <div class="mt-1 preview-chip">
                                     <i class="mdi mdi-calendar-week"></i>
                                     @if (empty($days_of_week))
-                                        {{ __('pos.all') ?? 'الكل' }}
+                                        {{ trans_or('pos.all', 'الكل') }}
                                     @else
                                         {{ implode(', ', $days_of_week) }}
                                     @endif
@@ -493,7 +493,7 @@
                                 <div class="mt-1 preview-chip">
                                     <i class="mdi mdi-store-outline"></i>
                                     @if (empty($branch_ids))
-                                        {{ __('pos.all') ?? 'الكل' }}
+                                        {{ trans_or('pos.all', 'الكل') }}
                                     @else
                                         {{ count($branch_ids) }} مختار
                                     @endif
@@ -522,7 +522,7 @@
                                 <div class="mt-1 preview-chip">
                                     <i class="mdi mdi-cube-outline"></i>
                                     @if (empty($product_ids))
-                                        {{ __('pos.all') ?? 'الكل' }}
+                                        {{ trans_or('pos.all', 'الكل') }}
                                     @else
                                         {{ count($product_ids) }} مختار
                                     @endif
@@ -551,7 +551,7 @@
                                 <div class="mt-1 preview-chip">
                                     <i class="mdi mdi-shape-outline"></i>
                                     @if (empty($category_ids))
-                                        {{ __('pos.all') ?? 'الكل' }}
+                                        {{ trans_or('pos.all', 'الكل') }}
                                     @else
                                         {{ count($category_ids) }} مختار
                                     @endif
@@ -590,7 +590,7 @@
             <div class="col-12 col-lg-4">
                 <div class="card rounded-4 shadow-sm stylish-card side-preview">
                     <div class="card-header bg-light fw-bold">
-                        <i class="mdi mdi-eye-outline me-1"></i> {{ __('Preview') ?? 'معاينة' }}
+                        <i class="mdi mdi-eye-outline me-1"></i> {{ trans_or('Preview', 'معاينة') }}
                     </div>
                     <div class="card-body">
                         <div class="mb-2"><span class="text-muted small">{{ __('pos.name') }}</span>
@@ -644,7 +644,7 @@
                         <div class="mb-2"><span class="text-muted small">أيام الأسبوع</span>
                             <div class="preview-chip"><i class="mdi mdi-calendar-week"></i>
                                 @if (empty($days_of_week))
-                                    {{ __('pos.all') ?? 'الكل' }}
+                                    {{ trans_or('pos.all', 'الكل') }}
                                 @else
                                     {{ implode(', ', $days_of_week) }}
                                 @endif

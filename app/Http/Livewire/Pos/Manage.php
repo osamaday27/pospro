@@ -275,7 +275,7 @@ class Manage extends Component
                             'unit_options' => [],
                             'preview' => [
                                 'name' => $sName,
-                                'uom' => __('pos.service_uom') ?? 'خدمة',
+                                'uom' => trans_or('pos.service_uom', 'خدمة'),
                                 'image' => null,
                                 'code' => $srv->code ?? null,
                                 'barcode' => null,
@@ -809,7 +809,7 @@ class Manage extends Component
             ->first();
 
         if (! $product) {
-            session()->flash('error', __('pos.product_not_found_by_barcode') ?? 'لا يوجد منتج بهذا الباركود.');
+            session()->flash('error', trans_or('pos.product_not_found_by_barcode', 'لا يوجد منتج بهذا الباركود.'));
             $this->dispatchBrowserEvent('focus-barcode');
 
             return;
@@ -833,7 +833,7 @@ class Manage extends Component
         if (! empty($this->warehouse_id)) {
             $available = (float) ($this->stockBalances[$product->id] ?? 0);
             if ($available <= 0) {
-                session()->flash('error', __('pos.no_stock_for_product') ?? 'لا يوجد رصيد متاح لهذا المنتج في المخزن المختار.');
+                session()->flash('error', trans_or('pos.no_stock_for_product', 'لا يوجد رصيد متاح لهذا المنتج في المخزن المختار.'));
 
                 return;
             }
@@ -924,7 +924,7 @@ class Manage extends Component
 
         $srv = $this->services->firstWhere('id', (int) $this->service_id);
         if (! $srv) {
-            $this->addError('service_id', __('pos.choose_service_first') ?? 'برجاء اختيار الخدمة.');
+            $this->addError('service_id', trans_or('pos.choose_service_first', 'برجاء اختيار الخدمة.'));
 
             return;
         }
@@ -945,7 +945,7 @@ class Manage extends Component
             'unit_options' => [],
             'preview' => [
                 'name' => $name,
-                'uom' => __('pos.service_uom') ?? 'خدمة',
+                'uom' => trans_or('pos.service_uom', 'خدمة'),
                 'image' => null,
                 'code' => $srv->code ?? null,
                 'barcode' => null,

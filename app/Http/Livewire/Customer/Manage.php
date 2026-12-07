@@ -137,12 +137,12 @@ class Manage extends Component
 
         if ($this->mode === 'edit' && $this->customer_id) {
             Customer::where('id', $this->customer_id)->update($payload);
-            session()->flash('success', __('pos.updated_ok') ?? 'تم التحديث بنجاح');
+            session()->flash('success', trans_or('pos.updated_ok', 'تم التحديث بنجاح'));
         } else {
             $c = Customer::create($payload);
             $this->customer_id = $c->id;
             $this->mode = 'edit';
-            session()->flash('success', __('pos.saved_ok') ?? 'تم الحفظ بنجاح');
+            session()->flash('success', trans_or('pos.saved_ok', 'تم الحفظ بنجاح'));
         }
 
         // ممكن تحويل لصفحة الفهرس:

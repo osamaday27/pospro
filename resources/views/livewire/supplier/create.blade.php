@@ -377,6 +377,6 @@
 @else
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.no_permission_suppliers_create') ?? 'ليس لديك صلاحية لإنشاء مورد جديد.' }}
+        {{ trans_or('pos.no_permission_suppliers_create', 'ليس لديك صلاحية لإنشاء مورد جديد.') }}
     </div>
 @endcan

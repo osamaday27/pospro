@@ -270,19 +270,19 @@
                             switch ($pos->status) {
                                 case \App\models\pos\Pos::STATUS_POSTED:
                                     $statusClass .= ' badge-posted';
-                                    $statusLabel = __('pos.status_posted') ?? 'مسجّلة';
+                                    $statusLabel = trans_or('pos.status_posted', 'مسجّلة');
                                     break;
                                 case \App\models\pos\Pos::STATUS_APPROVED:
                                     $statusClass .= ' badge-approved';
-                                    $statusLabel = __('pos.status_approved') ?? 'معتمدة';
+                                    $statusLabel = trans_or('pos.status_approved', 'معتمدة');
                                     break;
                                 case \App\models\pos\Pos::STATUS_CANCELLED:
                                     $statusClass .= ' badge-cancelled';
-                                    $statusLabel = __('pos.status_cancelled') ?? 'ملغاة';
+                                    $statusLabel = trans_or('pos.status_cancelled', 'ملغاة');
                                     break;
                                 default:
                                     $statusClass .= ' badge-draft';
-                                    $statusLabel = __('pos.status_draft') ?? 'مسودة';
+                                    $statusLabel = trans_or('pos.status_draft', 'مسودة');
                             }
                         @endphp
                         <span class="{{ $statusClass }}">{{ $statusLabel }}</span>
@@ -293,11 +293,11 @@
                         {{ optional($pos->pos_date)->format('Y-m-d') }}
                     </div>
                     <div>
-                        {{ __('pos.time') ?? 'الوقت' }}:
+                        {{ trans_or('pos.time', 'الوقت') }}:
                         {{ optional($pos->created_at)->format('H:i:s') }}
                     </div>
                     <div>
-                        {{ __('pos.user') ?? 'المستخدم' }}:
+                        {{ trans_or('pos.user', 'المستخدم') }}:
                         {{ $user?->name ?? '-' }}
                     </div>
                 </div>
@@ -306,7 +306,7 @@
 
         {{-- =================== بيانات العميل والمخزن =================== --}}
         <div class="section">
-            <div class="section-title">{{ __('pos.invoice_info') ?? 'بيانات الفاتورة' }}</div>
+            <div class="section-title">{{ trans_or('pos.invoice_info', 'بيانات الفاتورة') }}</div>
             <div class="section-card">
                 <div class="meta-grid">
                     <div>
@@ -318,7 +318,7 @@
                                     - {{ $customer->phone }}
                                 @endif
                             @else
-                                {{ __('pos.walk_in_customer') ?? 'عميل نقدي' }}
+                                {{ trans_or('pos.walk_in_customer', 'عميل نقدي') }}
                             @endif
                         </div>
                     </div>
@@ -337,10 +337,10 @@
                                 // ممكن تعدل الترجمة حسب مفاتيحك
                                 $pm = $pos->payment_method ?? 'cash';
                                 $pmLabel = match ($pm) {
-                                    'card' => __('pos.pm_card') ?? 'visa',
-                                    'instapay' => __('pos.pm_instapay') ?? 'Instapay',
-                                    'wallet' => __('pos.pm_wallet') ?? 'Wallet',
-                                    default => __('pos.pm_cash') ?? 'نقداً',
+                                    'card' => trans_or('pos.pm_card', 'visa'),
+                                    'instapay' => trans_or('pos.pm_instapay', 'Instapay'),
+                                    'wallet' => trans_or('pos.pm_wallet', 'Wallet'),
+                                    default => trans_or('pos.pm_cash', 'نقداً'),
                                 };
                             @endphp
                             {{ $pmLabel }}
@@ -353,7 +353,7 @@
                             @if ($currency)
                                 {{ $currency->name }} ({{ $currency->symbol }})
                             @else
-                                {{ __('pos.default_currency') ?? '-' }}
+                                {{ trans_or('pos.default_currency', '-') }}
                             @endif
                         </div>
                     </div>
@@ -381,7 +381,7 @@
 
         {{-- =================== جدول البنود =================== --}}
         <div class="section">
-            <div class="section-title">{{ __('pos.items') ?? 'بنود الفاتورة' }}</div>
+            <div class="section-title">{{ trans_or('pos.items', 'بنود الفاتورة') }}</div>
 
             <table class="items-table">
                 <thead>
@@ -408,7 +408,7 @@
                                 if (preg_match('/name:([^;]+)/u', (string) $line->notes, $m)) {
                                     $name = trim($m[1]);
                                 } else {
-                                    $name = __('pos.service') ?? 'خدمة';
+                                    $name = trans_or('pos.service', 'خدمة');
                                 }
                             } else {
                                 $p = $line->product;
@@ -484,11 +484,11 @@
         {{-- =================== الفوتر =================== --}}
         <div class="footer">
             <div>
-                {{ __('pos.printed_at') ?? 'تاريخ الطباعة' }}:
+                {{ trans_or('pos.printed_at', 'تاريخ الطباعة') }}:
                 {{ now()->format('Y-m-d H:i:s') }}
             </div>
             <div>
-                {{ __('pos.thank_you') ?? 'شكراً لتعاملكم معنا' }}
+                {{ trans_or('pos.thank_you', 'شكراً لتعاملكم معنا') }}
             </div>
         </div>
     </div>

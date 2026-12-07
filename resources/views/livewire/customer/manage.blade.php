@@ -109,7 +109,7 @@
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-pencil-outline"></i>
-                                {{ $isEdit ? __('pos.mode_edit') ?? 'Edit mode' : __('pos.mode_create') ?? 'Create mode' }}
+                                {{ $isEdit ? __('pos.mode_edit') ?? 'Edit mode' : trans_or('pos.mode_create', 'Create mode') }}
                             </span>
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-toggle-switch"></i>
@@ -178,7 +178,7 @@
                     <label class="form-label mb-1">{{ __('pos.code') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="code" placeholder="CUS-0001">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $code ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_code') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_code', '') }}</div>
                     @error('code') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -191,7 +191,7 @@
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i>
                         <span>{{ $type === 'company' ? __('pos.company') : __('pos.person') }}</span>
                     </div>
-                    <div class="form-hint">{{ __('pos.hint_type') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_type', '') }}</div>
                     @error('type') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -204,7 +204,7 @@
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i>
                         <span>{{ $status === 'inactive' ? __('pos.status_inactive') : __('pos.status_active') }}</span>
                     </div>
-                    <div class="form-hint">{{ __('pos.hint_status') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_status', '') }}</div>
                     @error('status') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -212,7 +212,7 @@
                     <label class="form-label mb-1">{{ __('pos.country') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="country" placeholder="EG / SA / AE">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $country ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_country') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_country', '') }}</div>
                     @error('country') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -221,7 +221,7 @@
                     <label class="form-label mb-1">{{ __('pos.name_ar') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="name_ar" placeholder="الاسم بالعربية">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $name_ar ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_name_ar') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_name_ar', '') }}</div>
                     @error('name_ar') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -229,7 +229,7 @@
                     <label class="form-label mb-1">{{ __('pos.name_en') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="name_en" placeholder="Name in English">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $name_en ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_name_en') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_name_en', '') }}</div>
                     @error('name_en') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -238,21 +238,21 @@
                     <label class="form-label mb-1">{{ __('pos.phone') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="phone">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $phone ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_phone') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_phone', '') }}</div>
                     @error('phone') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
                 <div class="col-lg-4">
                     <label class="form-label mb-1">{{ __('pos.mobile') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="mobile">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $mobile ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_mobile') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_mobile', '') }}</div>
                     @error('mobile') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
                 <div class="col-lg-4">
                     <label class="form-label mb-1">{{ __('pos.email') }}</label>
                     <input type="email" class="form-control" wire:model.lazy="email">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $email ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_email') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_email', '') }}</div>
                     @error('email') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -261,14 +261,14 @@
                     <label class="form-label mb-1">{{ __('pos.city_ar') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="city_ar">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $city_ar ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_city_ar') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_city_ar', '') }}</div>
                     @error('city_ar') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
                 <div class="col-lg-6">
                     <label class="form-label mb-1">{{ __('pos.city_en') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="city_en">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $city_en ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_city_en') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_city_en', '') }}</div>
                     @error('city_en') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -276,14 +276,14 @@
                     <label class="form-label mb-1">{{ __('pos.address_ar') }}</label>
                     <textarea class="form-control" rows="2" wire:model.lazy="address_ar"></textarea>
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $address_ar ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_address_ar') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_address_ar', '') }}</div>
                     @error('address_ar') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
                 <div class="col-lg-6">
                     <label class="form-label mb-1">{{ __('pos.address_en') }}</label>
                     <textarea class="form-control" rows="2" wire:model.lazy="address_en"></textarea>
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $address_en ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_address_en') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_address_en', '') }}</div>
                     @error('address_en') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
@@ -292,14 +292,14 @@
                     <label class="form-label mb-1">{{ __('pos.tax_no') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="tax_no">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $tax_no ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_tax_no') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_tax_no', '') }}</div>
                     @error('tax_no') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
                 <div class="col-lg-6">
                     <label class="form-label mb-1">{{ __('pos.commercial_no') }}</label>
                     <input type="text" class="form-control" wire:model.lazy="commercial_no">
                     <div class="preview-chip"><i class="mdi mdi-eye-outline"></i><span>{{ $commercial_no ?: '—' }}</span></div>
-                    <div class="form-hint">{{ __('pos.hint_commercial_no') ?? '' }}</div>
+                    <div class="form-hint">{{ trans_or('pos.hint_commercial_no', '') }}</div>
                     @error('commercial_no') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 

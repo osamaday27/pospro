@@ -244,7 +244,7 @@ class Create extends Component
             $p->save();
         });
 
-        session()->flash('success', __('pos.saved_success') ?? 'تم الحفظ بنجاح');
+        session()->flash('success', trans_or('pos.saved_success', 'تم الحفظ بنجاح'));
         return redirect()->route('product.index');
     }
 

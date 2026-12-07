@@ -45,7 +45,7 @@
                         <div class="fw-bold">{{ number_format($summary['balance'], 2) }}</div>
                     </div>
                     <a href="{{ url()->previous() }}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm text-white">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') ?? 'رجوع' }}
+                        <i class="mdi mdi-arrow-left"></i> {{ trans_or('pos.btn_back', 'رجوع') }}
                     </a>
                 </div>
             </div>

@@ -29,28 +29,28 @@
             <div>
                 <div class="fw-bold mb-1">
                     <i class="mdi mdi-cash-check text-success me-1"></i>
-                    {{ __('pos.pay_invoice') ?? 'سداد الفاتورة' }}
+                    {{ trans_or('pos.pay_invoice', 'سداد الفاتورة') }}
                     <span class="badge bg-light text-dark border ms-1">
                         #{{ $purchase->purchase_no ?? $purchaseId }}
                     </span>
                 </div>
 
                 <div class="small text-muted">
-                    {{ __('pos.grand_total') ?? 'إجمالى الفاتورة' }}:
+                    {{ trans_or('pos.grand_total', 'إجمالى الفاتورة') }}:
                     <strong class="text-dark">
                         {{ number_format((float)($grandTotal ?? 0), 2) }}
                     </strong>
 
                     <span class="mx-2">•</span>
 
-                    {{ __('pos.total_paid') ?? 'المدفوع' }}:
+                    {{ trans_or('pos.total_paid', 'المدفوع') }}:
                     <strong class="text-success">
                         {{ number_format((float)($totalPaid ?? 0), 2) }}
                     </strong>
 
                     <span class="mx-2">•</span>
 
-                    {{ __('pos.remaining') ?? 'المتبقى' }}:
+                    {{ trans_or('pos.remaining', 'المتبقى') }}:
                     <strong class="{{ ($remainingAmount ?? 0) > 0 ? 'text-danger' : 'text-success' }}">
                         {{ number_format((float)($remainingAmount ?? 0), 2) }}
                     </strong>
@@ -63,14 +63,14 @@
                 @if ($isPaid)
                     <span class="badge bg-success rounded-pill px-3 py-2">
                         <i class="mdi mdi-check-decagram me-1"></i>
-                        {{ __('pos.invoice_paid') ?? 'تم سداد الفاتورة بالكامل' }}
+                        {{ trans_or('pos.invoice_paid', 'تم سداد الفاتورة بالكامل') }}
                     </span>
                 @else
                     <button type="button"
                             class="btn btn-success rounded-pill px-4 shadow-sm"
                             wire:click="toggleForm">
                         <i class="mdi mdi-cash-plus me-1"></i>
-                        {{ __('pos.pay_now') ?? 'إضافة دفعة' }}
+                        {{ trans_or('pos.pay_now', 'إضافة دفعة') }}
                     </button>
                 @endif
 
@@ -85,7 +85,7 @@
                     {{-- تاريخ السداد --}}
                     <div class="col-md-3">
                         <label class="form-label fw-bold mb-1">
-                            {{ __('pos.payment_date') ?? 'تاريخ السداد' }}
+                            {{ trans_or('pos.payment_date', 'تاريخ السداد') }}
                         </label>
                         <input type="date"
                                class="form-control @error('payment_date') is-invalid @enderror"
@@ -98,13 +98,13 @@
                     {{-- المبلغ --}}
                     <div class="col-md-3">
                         <label class="form-label fw-bold mb-1">
-                            {{ __('pos.amount') ?? 'المبلغ' }}
+                            {{ trans_or('pos.amount', 'المبلغ') }}
                         </label>
                         <input type="number" step="0.01"
                                class="form-control @error('amount') is-invalid @enderror"
                                wire:model="amount">
                         <div class="form-text text-muted small">
-                            {{ __('pos.remaining') ?? 'المتبقى' }}:
+                            {{ trans_or('pos.remaining', 'المتبقى') }}:
                             {{ number_format((float)($remainingAmount ?? 0), 2) }}
                         </div>
                         @error('amount')
@@ -115,14 +115,14 @@
                     {{-- طريقة السداد --}}
                     <div class="col-md-3">
                         <label class="form-label fw-bold mb-1">
-                            {{ __('pos.method') ?? 'طريقة السداد' }}
+                            {{ trans_or('pos.method', 'طريقة السداد') }}
                         </label>
                         <select class="form-select @error('method') is-invalid @enderror"
                                 wire:model="method">
-                            <option value="cash">{{ __('pos.method_cash') ?? 'نقداً' }}</option>
-                            <option value="bank">{{ __('pos.method_bank') ?? 'شيك / تحويل بنكي' }}</option>
-                            <option value="pos">{{ __('pos.method_pos') ?? 'POS' }}</option>
-                            <option value="transfer">{{ __('pos.method_transfer') ?? 'تحويل' }}</option>
+                            <option value="cash">{{ trans_or('pos.method_cash', 'نقداً') }}</option>
+                            <option value="bank">{{ trans_or('pos.method_bank', 'شيك / تحويل بنكي') }}</option>
+                            <option value="pos">{{ trans_or('pos.method_pos', 'POS') }}</option>
+                            <option value="transfer">{{ trans_or('pos.method_transfer', 'تحويل') }}</option>
                         </select>
                         @error('method')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -133,13 +133,13 @@
                     @if (!empty($financeSettings) && count($financeSettings))
                         <div class="col-md-3">
                             <label class="form-label fw-bold mb-1">
-                                {{ __('pos.finance_setting') ?? 'الخزنة / الإعداد المالي' }}
+                                {{ trans_or('pos.finance_setting', 'الخزنة / الإعداد المالي') }}
                             </label>
 
                             <select class="form-select @error('finance_settings_id') is-invalid @enderror"
                                     wire:model="finance_settings_id">
                                 <option value="">
-                                    {{ __('pos.choose') ?? 'اختر' }}
+                                    {{ trans_or('pos.choose', 'اختر') }}
                                 </option>
 
                                 @foreach ($financeSettings as $fs)
@@ -173,7 +173,7 @@
                     @if (!empty($currencies) && count($currencies))
                         <div class="col-md-3">
                             <label class="form-label fw-bold mb-1">
-                                {{ __('pos.currency') ?? 'العملة' }}
+                                {{ trans_or('pos.currency', 'العملة') }}
                             </label>
                             <select class="form-select @error('currency_id') is-invalid @enderror"
                                     wire:model="currency_id">
@@ -196,11 +196,11 @@
                     {{-- ملاحظات --}}
                     <div class="col-12">
                         <label class="form-label fw-bold mb-1">
-                            {{ __('pos.notes') ?? 'ملاحظات' }}
+                            {{ trans_or('pos.notes', 'ملاحظات') }}
                         </label>
                         <textarea class="form-control" rows="2"
                                   wire:model="notes"
-                                  placeholder="{{ __('pos.notes_ph') ?? 'اكتب أي ملاحظات عن عملية السداد / القسط' }}"></textarea>
+                                  placeholder="{{ trans_or('pos.notes_ph', 'اكتب أي ملاحظات عن عملية السداد / القسط') }}"></textarea>
                     </div>
 
                     {{-- أزرار --}}
@@ -208,7 +208,7 @@
                         <button type="button"
                                 class="btn btn-outline-secondary rounded-pill px-4"
                                 wire:click="toggleForm">
-                            {{ __('pos.cancel') ?? 'إلغاء' }}
+                            {{ trans_or('pos.cancel', 'إلغاء') }}
                         </button>
 
                         <button type="submit"
@@ -217,7 +217,7 @@
                             <span wire:loading wire:target="pay"
                                   class="spinner-border spinner-border-sm me-1"></span>
                             <i class="mdi mdi-cash-check me-1"></i>
-                            {{ __('pos.confirm_pay') ?? 'تسجيل الدفعة' }}
+                            {{ trans_or('pos.confirm_pay', 'تسجيل الدفعة') }}
                         </button>
                     </div>
                 </form>
@@ -229,17 +229,17 @@
             <div class="card-body border-top bg-light-subtle">
                 <h6 class="fw-bold mb-2">
                     <i class="mdi mdi-format-list-numbered me-1"></i>
-                    {{ __('pos.payments_list') ?? 'سجل الدفعات المسجلة على الفاتورة' }}
+                    {{ trans_or('pos.payments_list', 'سجل الدفعات المسجلة على الفاتورة') }}
                 </h6>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead>
                             <tr>
                                 <th style="width:70px">#</th>
-                                <th style="width:120px">{{ __('pos.payment_date') ?? 'التاريخ' }}</th>
-                                <th style="width:120px">{{ __('pos.amount') ?? 'المبلغ' }}</th>
-                                <th style="width:120px">{{ __('pos.status') ?? 'الحالة' }}</th>
-                                <th>{{ __('pos.notes') ?? 'ملاحظات' }}</th>
+                                <th style="width:120px">{{ trans_or('pos.payment_date', 'التاريخ') }}</th>
+                                <th style="width:120px">{{ trans_or('pos.amount', 'المبلغ') }}</th>
+                                <th style="width:120px">{{ trans_or('pos.status', 'الحالة') }}</th>
+                                <th>{{ trans_or('pos.notes', 'ملاحظات') }}</th>
                             </tr>
                         </thead>
                         <tbody>

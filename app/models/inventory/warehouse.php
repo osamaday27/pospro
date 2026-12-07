@@ -185,7 +185,7 @@ class warehouse extends Model
     {
         return $this->warehouse_type === 'main'
             ? __('pos.main_warehouse') ?? 'رئيسي'
-            : __('pos.sub_warehouse') ?? 'فرعي';
+            : trans_or('pos.sub_warehouse', 'فرعي');
     }
 
     /** 🔹 نص حالة المخزن */
@@ -193,6 +193,6 @@ class warehouse extends Model
     {
         return $this->status === 'active'
             ? __('pos.active') ?? 'نشط'
-            : __('pos.inactive') ?? 'غير نشط';
+            : trans_or('pos.inactive', 'غير نشط');
     }
 }

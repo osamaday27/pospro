@@ -65,7 +65,7 @@
                         {{ $coupon ? __('pos.edit_coupon') : __('pos.create_coupon') }}
                     </div>
                     <div class="subtitle">
-                        {{ __('pos.hint_type_offer') ?? 'أنشئ كوبون خصم وحدد نوعه ومدته وحدود الاستخدام.' }}
+                        {{ trans_or('pos.hint_type_offer', 'أنشئ كوبون خصم وحدد نوعه ومدته وحدود الاستخدام.') }}
                     </div>
                 </div>
 
@@ -101,7 +101,7 @@
                 <div class="d-flex align-items-start gap-2">
                     <i class="mdi mdi-alert-outline fs-4"></i>
                     <div>
-                        <div class="fw-bold mb-1">{{ __('pos.alert_title') ?? 'تنبيه' }}</div>
+                        <div class="fw-bold mb-1">{{ trans_or('pos.alert_title', 'تنبيه') }}</div>
                         <ul class="mb-0 ps-3">
                             @foreach($this->warnings as $w)
                                 <li>{{ $w }}</li>
@@ -222,7 +222,7 @@
                             {{-- حدود الاستخدام + الدمج --}}
                             <div class="col-md-4">
                                 <label class="form-label fw-bold">
-                                    {{ __('pos.max_uses_per_customer') ?? 'Max Uses / Customer' }}
+                                    {{ trans_or('pos.max_uses_per_customer', 'Max Uses / Customer') }}
                                 </label>
                                 <input type="number"
                                        class="form-control @error('max_uses_per_customer') is-invalid @enderror"
@@ -238,7 +238,7 @@
 
                             <div class="col-md-4">
                                 <label class="form-label fw-bold">
-                                    {{ __('pos.max_total_uses') ?? 'Max Total Uses' }}
+                                    {{ trans_or('pos.max_total_uses', 'Max Total Uses') }}
                                 </label>
                                 <input type="number"
                                        class="form-control @error('max_total_uses') is-invalid @enderror"
@@ -272,7 +272,7 @@
 
                             {{-- الفروع كـ Checkboxes --}}
                             <div class="col-md-6">
-                                <label class="form-label fw-bold">{{ __('pos.branches') ?? 'الفروع' }}</label>
+                                <label class="form-label fw-bold">{{ trans_or('pos.branches', 'الفروع') }}</label>
 
                                 @if(isset($branches) && $branches->count())
                                     <div class="options-grid">
@@ -296,7 +296,7 @@
                                 <div class="mt-1 preview-chip">
                                     <i class="mdi mdi-store-outline"></i>
                                     @if(empty($branch_ids))
-                                        {{ __('pos.all') ?? 'الكل' }}
+                                        {{ trans_or('pos.all', 'الكل') }}
                                     @else
                                         {{ count($branch_ids) }} مختار
                                     @endif

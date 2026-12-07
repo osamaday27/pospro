@@ -76,7 +76,7 @@
                                     href="{{ route('services.manage.index') }}">
                                     <i class="mdi mdi-clipboard-pulse-outline"></i>
                                     <span data-key="t-services">
-                                        {{ __('pos.services_title') ?? 'إدارة الخدمات' }}
+                                        {{ trans_or('pos.services_title', 'إدارة الخدمات') }}
                                     </span>
                                 </a>
                             </li>
@@ -87,7 +87,7 @@
                                 <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'pos.')) active @endif"
                                     href="{{ route('pos.create') }}">
                                     <i class="mdi mdi-point-of-sale"></i>
-                                    <span data-key="t-pos">{{ __('pos.sales_title') ?? 'إدارة المبيعات' }}</span>
+                                    <span data-key="t-pos">{{ trans_or('pos.sales_title', 'إدارة المبيعات') }}</span>
                                 </a>
                             </li>
                         @endcan
@@ -98,7 +98,7 @@
                                 <a class="nav-link menu-link font @if (Str::startsWith(Route::currentRouteName(), 'purchases.')) active @endif"
                                     href="{{ route('purchases.index') }}">
                                     <i class="mdi mdi-cart-outline"></i>
-                                    <span data-key="t-purchases">{{ __('pos.purchases_title') ?? 'المشتريات' }}</span>
+                                    <span data-key="t-purchases">{{ trans_or('pos.purchases_title', 'المشتريات') }}</span>
                                 </a>
                             </li>
                         @endcan
@@ -149,7 +149,7 @@
         @if (Str::startsWith(Route::currentRouteName(), 'inventory.')) active @endif"
                                     href="{{ route('inventory.manage') }}">
                                     <i class="mdi mdi-warehouse"></i>
-                                    <span data-key="t-inventory">{{ __('pos.inventory_title') ?? 'المخزون' }}</span>
+                                    <span data-key="t-inventory">{{ trans_or('pos.inventory_title', 'المخزون') }}</span>
                                 </a>
                             </li>
                         @endcanany
@@ -248,7 +248,7 @@
                                             <a href="{{ route('system_reports.index') }}" class="nav-link font">
                                                 <i class="mdi mdi-view-dashboard-outline"></i>
                                                 <span data-key="t-system-reports">
-                                                    {{ __('pos.reports_dashboard_title') ?? 'لوحة التقارير العامة' }}
+                                                    {{ trans_or('pos.reports_dashboard_title', 'لوحة التقارير العامة') }}
                                                 </span>
                                             </a>
                                         </li>

@@ -196,7 +196,7 @@
                                             <select class="form-select"
                                                 wire:model="rows.{{ $i }}.category_id"
                                                 wire:change="rowCategoryChanged({{ $i }})">
-                                                <option value="">{{ __('pos.select_category') ?? '— اختر القسم —' }}</option>
+                                                <option value="">{{ trans_or('pos.select_category', '— اختر القسم —') }}</option>
                                                 @foreach ($categories as $cat)
                                                     @php
                                                         $cname = $cat['name'] ?? ($cat->name ?? '');
@@ -295,7 +295,7 @@
                                                     wire:model="rows.{{ $i }}.has_expiry"
                                                     id="hasExp{{ $i }}">
                                                 <label class="form-check-label" for="hasExp{{ $i }}">
-                                                    {{ __('pos.has_expiry') ?? 'له تاريخ صلاحية؟' }}
+                                                    {{ trans_or('pos.has_expiry', 'له تاريخ صلاحية؟') }}
                                                 </label>
                                             </div>
                                             <input type="date" class="form-control"
@@ -389,6 +389,6 @@
 @else
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.no_permission_purchases_create_edit') ?? 'ليس لديك صلاحية لإنشاء أو تعديل أوامر الشراء.' }}
+        {{ trans_or('pos.no_permission_purchases_create_edit', 'ليس لديك صلاحية لإنشاء أو تعديل أوامر الشراء.') }}
     </div>
 @endcanany

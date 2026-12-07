@@ -44,7 +44,7 @@ class Index extends Component
         abort_unless(auth()->user()?->can('products.delete'), 403);
         $row = product::findOrFail($id);
         $row->delete();
-        session()->flash('success', __('pos.deleted_success') ?: 'تم الحذف بنجاح');
+        session()->flash('success', trans_or('pos.deleted_success', 'تم الحذف بنجاح'));
     }
 
     public function toggleStatus($id)
@@ -53,7 +53,7 @@ class Index extends Component
         $row = product::findOrFail($id);
         $row->status = $row->status === 'active' ? 'inactive' : 'active';
         $row->save();
-        session()->flash('success', __('pos.status_changed') ?: 'تم تغيير الحالة');
+        session()->flash('success', trans_or('pos.status_changed', 'تم تغيير الحالة'));
     }
 
     protected function baseQuery()
@@ -103,7 +103,7 @@ class Index extends Component
     {
         $ids = array_map('intval', array_filter($this->selected));
         if (!$ids) {
-            session()->flash('success', __('pos.no_data') ?: 'لا توجد بيانات محددة للطباعة');
+            session()->flash('success', trans_or('pos.no_data', 'لا توجد بيانات محددة للطباعة'));
             return;
         }
 
@@ -131,7 +131,7 @@ class Index extends Component
             ->toArray();
 
         if (!$products) {
-            session()->flash('success', __('pos.no_data') ?: 'لا توجد أكواد باركود قابلة للطباعة');
+            session()->flash('success', trans_or('pos.no_data', 'لا توجد أكواد باركود قابلة للطباعة'));
             return;
         }
 

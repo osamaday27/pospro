@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
-    <title>{{ __('pos.print_page_title') ?? 'طباعة الباركود' }}</title>
+    <title>{{ trans_or('pos.print_page_title', 'طباعة الباركود') }}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <style>
@@ -35,15 +35,15 @@
 
     <div class="no-print toolbar" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
-            <h5 style="margin:0 0 4px 0;">{{ __('pos.print_page_title') ?? 'طباعة الباركود' }}</h5>
-            <small style="color:#6c757d">{{ __('pos.print_page_hint') ?? 'راجِع المعاينة ثم اضغط طباعة' }}</small>
+            <h5 style="margin:0 0 4px 0;">{{ trans_or('pos.print_page_title', 'طباعة الباركود') }}</h5>
+            <small style="color:#6c757d">{{ trans_or('pos.print_page_hint', 'راجِع المعاينة ثم اضغط طباعة') }}</small>
         </div>
         <div>
             <a href="{{ route('product.index') }}" class="btn btn-light">
-                {{ __('pos.btn_back') ?? 'رجوع' }}
+                {{ trans_or('pos.btn_back', 'رجوع') }}
             </a>
             <button onclick="window.print()" class="btn btn-primary">
-                {{ __('pos.btn_print') ?? 'طباعة' }}
+                {{ trans_or('pos.btn_print', 'طباعة') }}
             </button>
         </div>
     </div>

@@ -173,7 +173,7 @@ class PayInvoice extends Component
         if ($this->checkIfPaid()) {
             $this->isPaid   = true;
             $this->showForm = false;
-            session()->flash('error', __('pos.invoice_already_paid') ?? 'تم سداد الفاتورة مسبقاً.');
+            session()->flash('error', trans_or('pos.invoice_already_paid', 'تم سداد الفاتورة مسبقاً.'));
             return;
         }
 
@@ -181,7 +181,7 @@ class PayInvoice extends Component
 
         // تحقق إضافى: المبلغ لا يتجاوز المتبقى
         if ($this->amount > $this->remainingAmount + 0.0001) {
-            $this->addError('amount', __('pos.amount_gt_remaining') ?? 'المبلغ المدفوع أكبر من المبلغ المتبقى على الفاتورة.');
+            $this->addError('amount', trans_or('pos.amount_gt_remaining', 'المبلغ المدفوع أكبر من المبلغ المتبقى على الفاتورة.'));
             return;
         }
 
@@ -248,7 +248,7 @@ class PayInvoice extends Component
             $this->amount = 0.0;
         }
 
-        session()->flash('success', __('pos.invoice_paid_ok') ?? 'تم تسجيل الدفعة بنجاح.');
+        session()->flash('success', trans_or('pos.invoice_paid_ok', 'تم تسجيل الدفعة بنجاح.'));
     }
 
     public function render()

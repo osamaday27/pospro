@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.roles_index_title') ?? 'إعداد الأدوار والصلاحيات')
+@section('title', trans_or('security.roles_index_title', 'إعداد الأدوار والصلاحيات'))
 
 @section('content')
 @can('security.roles.view')
@@ -71,20 +71,20 @@
 
     <div class="security-header">
         <div class="security-header-title">
-            <h1>{{ __('security.roles_index_title') ?? 'إعداد الأدوار والصلاحيات' }}</h1>
-            <p>{{ __('security.roles_index_subtitle') ?? 'قم بتعريف الأدوار وربط الصلاحيات بها لضبط وصول المستخدمين.' }}</p>
+            <h1>{{ trans_or('security.roles_index_title', 'إعداد الأدوار والصلاحيات') }}</h1>
+            <p>{{ trans_or('security.roles_index_subtitle', 'قم بتعريف الأدوار وربط الصلاحيات بها لضبط وصول المستخدمين.') }}</p>
         </div>
         <div class="text-end">
             <div class="mb-1">
                 <span class="security-chip me-1">
                     <i class="ri-shield-user-line"></i>
-                    {{ __('security.roles_count_label') ?? 'عدد الأدوار' }}: {{ $roles->count() }}
+                    {{ trans_or('security.roles_count_label', 'عدد الأدوار') }}: {{ $roles->count() }}
                 </span>
             </div>
             @can('security.roles.manage')
             <a href="{{ route('security.roles.create') }}"
                class="btn btn-success rounded-pill px-4 shadow-sm">
-                <i class="ri-shield-star-line me-1"></i>{{ __('security.btn_add_role') ?? 'إضافة دور' }}
+                <i class="ri-shield-star-line me-1"></i>{{ trans_or('security.btn_add_role', 'إضافة دور') }}
             </a>
             @endcan
         </div>
@@ -96,10 +96,10 @@
                 <thead class="table-light">
                     <tr>
                         <th style="width:5%;">#</th>
-                        <th style="width:30%;">{{ __('security.col_role_name') ?? 'اسم الدور' }}</th>
-                        <th style="width:15%;" class="text-center">{{ __('security.col_users_count') ?? 'المستخدمون' }}</th>
-                        <th style="width:15%;" class="text-center">{{ __('security.col_perms_count') ?? 'الصلاحيات' }}</th>
-                        <th class="text-end" style="width:25%;">{{ __('security.col_actions') ?? 'إجراءات' }}</th>
+                        <th style="width:30%;">{{ trans_or('security.col_role_name', 'اسم الدور') }}</th>
+                        <th style="width:15%;" class="text-center">{{ trans_or('security.col_users_count', 'المستخدمون') }}</th>
+                        <th style="width:15%;" class="text-center">{{ trans_or('security.col_perms_count', 'الصلاحيات') }}</th>
+                        <th class="text-end" style="width:25%;">{{ trans_or('security.col_actions', 'إجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -134,7 +134,7 @@
                                 </a>
                                 <form action="{{ route('security.roles.destroy',$role->id) }}"
                                       method="POST" class="d-inline-block"
-                                      onsubmit="return confirm('{{ __('security.confirm_delete_role') ?? 'هل أنت متأكد من حذف هذا الدور؟' }}')">
+                                      onsubmit="return confirm('{{ trans_or('security.confirm_delete_role', 'هل أنت متأكد من حذف هذا الدور؟') }}')">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-soft-danger">
@@ -147,7 +147,7 @@
                     @empty
                         <tr>
                             <td colspan="5" class="text-center text-muted">
-                                {{ __('security.roles_index_empty') ?? 'لا توجد أدوار بعد.' }}
+                                {{ trans_or('security.roles_index_empty', 'لا توجد أدوار بعد.') }}
                             </td>
                         </tr>
                     @endforelse

@@ -210,7 +210,7 @@
         <div class="col-12 col-lg-4">
             <div class="card shadow-sm rounded-4 stylish-card">
                 <div class="card-header bg-light section-title">
-                    <i class="mdi mdi-card-account-phone-outline me-1"></i> {{ __('pos.contact') ?? 'بيانات التواصل' }}
+                    <i class="mdi mdi-card-account-phone-outline me-1"></i> {{ trans_or('pos.contact', 'بيانات التواصل') }}
                 </div>
                 <div class="card-body">
                     <div class="info-line"><i class="mdi mdi-email-outline"></i> {{ $row->email ?: '—' }}</div>
@@ -247,7 +247,7 @@
         <div class="col-12 col-lg-4">
             <div class="card shadow-sm rounded-4 stylish-card">
                 <div class="card-header bg-light section-title">
-                    <i class="mdi mdi-briefcase-outline me-1"></i> {{ __('pos.company') ?? 'بيانات الشركة' }}
+                    <i class="mdi mdi-briefcase-outline me-1"></i> {{ trans_or('pos.company', 'بيانات الشركة') }}
                 </div>
                 <div class="card-body">
                     <div class="info-line">

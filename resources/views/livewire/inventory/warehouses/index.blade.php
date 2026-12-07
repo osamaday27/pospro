@@ -304,7 +304,7 @@ body { background: var(--bg); color: var(--text); }
                     <div>
                         <h1>{{ __('pos.warehouses_title') }}</h1>
                         <div class="hero-sub">
-                            {{ __('pos.wh.total') ?? 'Total' }}:
+                            {{ trans_or('pos.wh.total', 'Total') }}:
                             <strong>{{ $warehouses->total() }}</strong>
                         </div>
                     </div>
@@ -379,7 +379,7 @@ body { background: var(--bg); color: var(--text); }
 
                 <div class="col-6 col-md-2">
                     <label class="form-label">
-                        <i class="mdi mdi-format-list-numbered"></i> {{ __('pos.per_page') ?? 'Per Page' }}
+                        <i class="mdi mdi-format-list-numbered"></i> {{ trans_or('pos.per_page', 'Per Page') }}
                     </label>
                     <select class="form-select" wire:model="perPage">
                         <option value="10">10</option>
@@ -406,9 +406,9 @@ body { background: var(--bg); color: var(--text); }
                         <span>{{ __('pos.warehouses_title') }}</span>
                     </div>
                     <div class="wh-table-header-sub">
-                        {{ __('pos.wh.total') ?? 'Total' }}: {{ $warehouses->total() }}
+                        {{ trans_or('pos.wh.total', 'Total') }}: {{ $warehouses->total() }}
                         @if($warehouses->total())
-                            • {{ __('pos.per_page') ?? 'Per page' }}: {{ $perPage ?? 10 }}
+                            • {{ trans_or('pos.per_page', 'Per page') }}: {{ $perPage ?? 10 }}
                         @endif
                     </div>
                 </div>
@@ -419,14 +419,14 @@ body { background: var(--bg); color: var(--text); }
                     <thead>
                         <tr>
                             <th style="width:60px">#</th>
-                            <th>{{ __('pos.wh_name') ?? 'الاسم' }}</th>
-                            <th style="width:110px">{{ __('pos.code') ?? 'الكود' }}</th>
+                            <th>{{ trans_or('pos.wh_name', 'الاسم') }}</th>
+                            <th style="width:110px">{{ trans_or('pos.code', 'الكود') }}</th>
                             <th>{{ __('pos.branch') }}</th>
                             <th style="width:120px">{{ __('pos.warehouse_type') }}</th>
                             <th style="width:120px">{{ __('pos.status') }}</th>
                             <th style="width:150px">{{ __('pos.managers_count') }}</th>
-                            <th style="width:160px">{{ __('pos.wh.last_update') ?? 'Last update' }}</th>
-                            <th style="width:190px" class="text-end">{{ __('pos.col_actions') ?? 'Actions' }}</th>
+                            <th style="width:160px">{{ trans_or('pos.wh.last_update', 'Last update') }}</th>
+                            <th style="width:190px" class="text-end">{{ trans_or('pos.col_actions', 'Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -494,9 +494,9 @@ body { background: var(--bg); color: var(--text); }
                                                 <a href="{{ route('inventory.warehouses.show', $w->id) }}"
                                                    class="btn btn-outline-info btn-sm action-btn"
                                                    data-bs-toggle="tooltip"
-                                                   data-bs-title="{{ __('pos.btn_show') ?? 'عرض' }}">
+                                                   data-bs-title="{{ trans_or('pos.btn_show', 'عرض') }}">
                                                     <i class="mdi mdi-eye-outline"></i>
-                                                    <span class="action-text">{{ __('pos.btn_show') ?? 'عرض' }}</span>
+                                                    <span class="action-text">{{ trans_or('pos.btn_show', 'عرض') }}</span>
                                                 </a>
                                             @endif
                                         @endcan
@@ -593,7 +593,7 @@ body { background: var(--bg); color: var(--text); }
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ __('inventory.no_permission') ?? 'ليس لديك صلاحية لعرض قائمة المخازن.' }}
+            {{ trans_or('inventory.no_permission', 'ليس لديك صلاحية لعرض قائمة المخازن.') }}
         </div>
     </div>
 @endcannot

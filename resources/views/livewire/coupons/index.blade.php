@@ -224,7 +224,7 @@
                         <label class="form-label mb-1 d-block">&nbsp;</label>
                         <button type="button" class="btn btn-reset rounded-pill w-100"
                             wire:click="$set('search','');$set('status','');$set('type','');$set('date_from',null);$set('date_to',null)">
-                            <i class="mdi mdi-backup-restore"></i> {{ __('Reset') ?? 'إعادة تعيين' }}
+                            <i class="mdi mdi-backup-restore"></i> {{ trans_or('Reset', 'إعادة تعيين') }}
                         </button>
                     </div>
 
@@ -243,7 +243,7 @@
                             <th>{{ __('pos.name') }}</th>
                             <th>{{ __('pos.type') }}</th>
                             <th>{{ __('pos.period') }}</th>
-                            <th>{{ __('pos.usage') ?? 'Usage' }}</th>
+                            <th>{{ trans_or('pos.usage', 'Usage') }}</th>
                             <th>{{ __('pos.status') }}</th>
                             <th class="text-end" style="width:240px">{{ __('pos.actions') }}</th>
                         </tr>
@@ -326,8 +326,8 @@
             <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="text-muted small">
                     <i class="mdi mdi-information-outline me-1"></i>
-                    {{ __('Showing') ?? 'عرض' }} {{ $coupons->firstItem() }}–{{ $coupons->lastItem() }}
-                    {{ __('of') ?? 'من' }} {{ $coupons->total() }}
+                    {{ trans_or('Showing', 'عرض') }} {{ $coupons->firstItem() }}–{{ $coupons->lastItem() }}
+                    {{ trans_or('of', 'من') }} {{ $coupons->total() }}
                 </div>
                 {{ $coupons->onEachSide(1)->links('pagination::bootstrap-5') }}
             </div>

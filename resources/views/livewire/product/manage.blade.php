@@ -341,6 +341,6 @@
 @cannot('products.view')
     <div class="alert alert-warning rounded-3 shadow-sm">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.no_permission_masterdata') ?? 'ليس لديك صلاحية لعرض شاشة المنتجات.' }}
+        {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة المنتجات.') }}
     </div>
 @endcannot

@@ -206,13 +206,13 @@
                 <div class="p-hero-chips">
                     <div class="p-hero-chip">
                         <i class="mdi mdi-database-outline"></i>
-                        {{ __('pos.records_total') ?? 'الإجمالي' }}:
+                        {{ trans_or('pos.records_total', 'الإجمالي') }}:
                         <strong>{{ $rows->total() }}</strong>
                     </div>
 
                     <div class="p-hero-chip">
                         <i class="mdi mdi-eye-outline"></i>
-                        {{ __('pos.records_showing') ?? 'المعروض الآن' }}:
+                        {{ trans_or('pos.records_showing', 'المعروض الآن') }}:
                         <strong>{{ $rows->count() }}</strong>
                     </div>
 
@@ -505,6 +505,6 @@
 @else
     <div class="alert alert-warning shadow-sm rounded-3">
         <i class="mdi mdi-lock-outline me-1"></i>
-        {{ __('pos.no_permission_purchases_view') ?? 'ليس لديك صلاحية لعرض قائمة المشتريات.' }}
+        {{ trans_or('pos.no_permission_purchases_view', 'ليس لديك صلاحية لعرض قائمة المشتريات.') }}
     </div>
 @endcan

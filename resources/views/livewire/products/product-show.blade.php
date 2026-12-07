@@ -232,10 +232,10 @@
                     </div>
                     <div>
                         <h3 class="prod-hero-title mb-1">
-                            {{ __('pos.product_details_title') ?? 'تفاصيل المنتج' }} – {{ $name }}
+                            {{ trans_or('pos.product_details_title', 'تفاصيل المنتج') }} – {{ $name }}
                         </h3>
                         <div class="prod-hero-sub mb-2">
-                            {{ __('pos.product_details_subtitle') ?? 'عرض بطاقة تعريف كاملة للمنتج تشمل الكود، الباركود، التصنيف، الوحدات، المخزون، الصلاحية، والحالة.' }}
+                            {{ trans_or('pos.product_details_subtitle', 'عرض بطاقة تعريف كاملة للمنتج تشمل الكود، الباركود، التصنيف، الوحدات، المخزون، الصلاحية، والحالة.') }}
                         </div>
 
                         <div class="prod-chip-bar">
@@ -258,13 +258,13 @@
 
                             <span class="prod-chip">
                                 <i class="mdi mdi-timer-sand"></i>
-                                {{ __('pos.has_expiry') ?? 'له صلاحية؟' }}:
+                                {{ trans_or('pos.has_expiry', 'له صلاحية؟') }}:
                                 <strong>{{ $hasExpiryLabel }}</strong>
                             </span>
 
                             <span class="prod-chip">
                                 <i class="mdi mdi-warehouse"></i>
-                                {{ __('pos.total_available_qty') ?? 'الرصيد المتاح بالمخزون' }}:
+                                {{ trans_or('pos.total_available_qty', 'الرصيد المتاح بالمخزون') }}:
                                 <strong>{{ number_format($totals['available'], 2) }}</strong>
                                 @php $defUnitName = $getUnitName($p->default_unit_id); @endphp
                                 @if ($defUnitName !== '—')
@@ -274,7 +274,7 @@
 
                             <span class="prod-chip">
                                 <i class="mdi mdi-store-outline"></i>
-                                {{ __('pos.stores_count') ?? 'عدد المخازن' }}:
+                                {{ trans_or('pos.stores_count', 'عدد المخازن') }}:
                                 <strong>{{ $storesCount }}</strong>
                             </span>
                         </div>
@@ -283,11 +283,11 @@
 
                 <div class="d-flex flex-column align-items-md-end gap-2">
                     <span class="small opacity-75">
-                        {{ __('pos.created_at') ?? 'تاريخ الإنشاء' }}:
+                        {{ trans_or('pos.created_at', 'تاريخ الإنشاء') }}:
                         {{ optional($p->created_at)->format('Y-m-d H:i') }}
                     </span>
                     <span class="small opacity-75">
-                        {{ __('pos.updated_at') ?? 'آخر تعديل' }}:
+                        {{ trans_or('pos.updated_at', 'آخر تعديل') }}:
                         {{ optional($p->updated_at)->format('Y-m-d H:i') }}
                     </span>
                 </div>
@@ -305,7 +305,7 @@
                 <div class="card-header bg-light border-0">
                     <span class="prod-section-title">
                         <i class="mdi mdi-card-text-outline me-1"></i>
-                        {{ __('pos.product_basic_info') ?? 'البيانات الأساسية' }}
+                        {{ trans_or('pos.product_basic_info', 'البيانات الأساسية') }}
                     </span>
                 </div>
                 
@@ -314,24 +314,24 @@
                     
                     <div class="row mb-3">
                         <div class="col-md-6 mb-2">
-                            <div class="prod-meta-label">{{ __('pos.product_name_ar') ?? 'الاسم بالعربية' }}</div>
+                            <div class="prod-meta-label">{{ trans_or('pos.product_name_ar', 'الاسم بالعربية') }}</div>
                             <div class="prod-meta-value">{{ $p->name_ar ?: '—' }}</div>
                         </div>
                         <div class="col-md-6 mb-2">
-                            <div class="prod-meta-label">{{ __('pos.product_name_en') ?? 'الاسم بالإنجليزية' }}</div>
+                            <div class="prod-meta-label">{{ trans_or('pos.product_name_en', 'الاسم بالإنجليزية') }}</div>
                             <div class="prod-meta-value">{{ $p->name_en ?: '—' }}</div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <div class="prod-meta-label">{{ __('pos.product_description_ar') ?? 'الوصف بالعربية' }}</div>
+                        <div class="prod-meta-label">{{ trans_or('pos.product_description_ar', 'الوصف بالعربية') }}</div>
                         <div class="prod-meta-value">
                             {{ $p->description_ar ?: __('pos.no_value') }}
                         </div>
                     </div>
 
                     <div class="mb-0">
-                        <div class="prod-meta-label">{{ __('pos.product_description_en') ?? 'الوصف بالإنجليزية' }}
+                        <div class="prod-meta-label">{{ trans_or('pos.product_description_en', 'الوصف بالإنجليزية') }}
                         </div>
                         <div class="prod-meta-value">
                             {{ $p->description_en ?: __('pos.no_value') }}
@@ -341,7 +341,7 @@
                     -----------
                 </div>
 <div class="col-md-4">
-    <div class="prod-meta-label">{{ __('pos.image_path') ?? 'صورة المنتج' }}</div>
+    <div class="prod-meta-label">{{ trans_or('pos.image_path', 'صورة المنتج') }}</div>
     <div class="prod-meta-value">
 
         @if($p->image_path)
@@ -353,14 +353,14 @@
                      style="max-height: 120px; max-width: 100%; object-fit: cover;">
             </a>
             <div class="small text-muted mt-1">
-                {{ __('pos.view_image') ?? 'اضغط على الصورة لعرضها بالحجم الكامل' }}
+                {{ trans_or('pos.view_image', 'اضغط على الصورة لعرضها بالحجم الكامل') }}
             </div>
         @else
             <div class="d-flex align-items-center gap-2 text-muted">
                 <span class="avatar-sm d-inline-flex align-items-center justify-content-center rounded-circle bg-light">
                     <i class="mdi mdi-image-off-outline"></i>
                 </span>
-                <span>{{ __('pos.no_image') ?? 'لا توجد صورة مسجّلة لهذا المنتج.' }}</span>
+                <span>{{ trans_or('pos.no_image', 'لا توجد صورة مسجّلة لهذا المنتج.') }}</span>
             </div>
         @endif
 
@@ -375,17 +375,17 @@
                 <div class="card-header bg-light border-0">
                     <span class="prod-section-title">
                         <i class="mdi mdi-calendar-clock-outline me-1"></i>
-                        {{ __('pos.product_expiry_info') ?? 'بيانات الصلاحية' }}
+                        {{ trans_or('pos.product_expiry_info', 'بيانات الصلاحية') }}
                     </span>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <div class="prod-meta-label">{{ __('pos.has_expiry') ?? 'له صلاحية؟' }}</div>
+                            <div class="prod-meta-label">{{ trans_or('pos.has_expiry', 'له صلاحية؟') }}</div>
                             <div class="prod-meta-value">{{ $hasExpiryLabel }}</div>
                         </div>
                         <div class="col-md-4">
-                            <div class="prod-meta-label">{{ __('pos.expiry_date') ?? 'تاريخ انتهاء الصلاحية' }}</div>
+                            <div class="prod-meta-label">{{ trans_or('pos.expiry_date', 'تاريخ انتهاء الصلاحية') }}</div>
                             <div class="prod-meta-value">
                                 {{ $p->expiry_date ? \Carbon\Carbon::parse($p->expiry_date)->format('Y-m-d') : '—' }}
                             </div>
@@ -407,7 +407,7 @@
                 <div class="card-header bg-light border-0">
                     <span class="prod-section-title">
                         <i class="mdi mdi-ruler-square me-1"></i>
-                        {{ __('pos.product_units_info') ?? 'الوحدات والأسعار' }}
+                        {{ trans_or('pos.product_units_info', 'الوحدات والأسعار') }}
                     </span>
                 </div>
                 <div class="card-body">
@@ -421,13 +421,13 @@
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="text-nowrap">{{ __('pos.unit_level') ?? 'المستوى' }}</th>
-                                    <th class="text-nowrap">{{ __('pos.unit_name') ?? 'الوحدة' }}</th>
+                                    <th class="text-nowrap">{{ trans_or('pos.unit_level', 'المستوى') }}</th>
+                                    <th class="text-nowrap">{{ trans_or('pos.unit_name', 'الوحدة') }}</th>
                                     <th class="text-nowrap text-center">
-                                        {{ __('pos.conversion_factor') ?? 'معامل التحويل' }}</th>
-                                    <th class="text-nowrap text-end">{{ __('pos.cost_price') ?? 'سعر التكلفة' }}</th>
-                                    <th class="text-nowrap text-end">{{ __('pos.sale_price') ?? 'سعر البيع' }}</th>
-                                    <th class="text-nowrap text-center">{{ __('pos.is_default') ?? 'افتراضية؟' }}</th>
+                                        {{ trans_or('pos.conversion_factor', 'معامل التحويل') }}</th>
+                                    <th class="text-nowrap text-end">{{ trans_or('pos.cost_price', 'سعر التكلفة') }}</th>
+                                    <th class="text-nowrap text-end">{{ trans_or('pos.sale_price', 'سعر البيع') }}</th>
+                                    <th class="text-nowrap text-center">{{ trans_or('pos.is_default', 'افتراضية؟') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -472,7 +472,7 @@
                                 @empty
                                     <tr>
                                         <td colspan="6" class="text-center text-muted">
-                                            {{ __('pos.no_units_found') ?? 'لا توجد وحدات معرفة لهذا المنتج.' }}
+                                            {{ trans_or('pos.no_units_found', 'لا توجد وحدات معرفة لهذا المنتج.') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -488,7 +488,7 @@
                 <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
                     <span class="prod-section-title">
                         <i class="mdi mdi-barcode-scan me-1"></i>
-                        {{ __('pos.barcode') ?? 'الباركود' }}
+                        {{ trans_or('pos.barcode', 'الباركود') }}
                     </span>
                 </div>
                 <div class="card-body">
@@ -500,12 +500,12 @@
                             <button type="button" class="btn btn-secondary rounded-pill px-4 shadow-sm btn-sm mt-3"
                                 onclick="viewBarcode('{{ $p->barcode }}', '{{ e($name) }}')">
                                 <i class="mdi mdi-eye-outline me-1"></i>
-                                {{ __('pos.view_barcode') ?? 'عرض / طباعة الباركود' }}
+                                {{ trans_or('pos.view_barcode', 'عرض / طباعة الباركود') }}
                             </button>
                         </div>
                     @else
                         <span class="text-muted">
-                            {{ __('pos.no_barcode') ?? 'لم يتم تسجيل باركود لهذا المنتج.' }}
+                            {{ trans_or('pos.no_barcode', 'لم يتم تسجيل باركود لهذا المنتج.') }}
                         </span>
                     @endif
                 </div>
@@ -519,17 +519,17 @@
         <div class="card-header bg-light border-0 d-flex justify-content-between align-items-center">
             <span class="prod-section-title">
                 <i class="mdi mdi-warehouse me-1"></i>
-                {{ __('pos.product_stock_balances') ?? 'أرصدة المخزون حسب المخازن والباتشات' }}
+                {{ trans_or('pos.product_stock_balances', 'أرصدة المخزون حسب المخازن والباتشات') }}
             </span>
 
             <div class="small text-muted">
-                {{ __('pos.total_quantity') ?? 'إجمالي الرصيد' }}:
+                {{ trans_or('pos.total_quantity', 'إجمالي الرصيد') }}:
                 <strong>{{ number_format($totals['quantity'], 2) }}</strong>
                 |
-                {{ __('pos.total_reserved') ?? 'إجمالي المحجوز' }}:
+                {{ trans_or('pos.total_reserved', 'إجمالي المحجوز') }}:
                 <strong>{{ number_format($totals['reserved'], 2) }}</strong>
                 |
-                {{ __('pos.total_available_qty') ?? 'الرصيد المتاح' }}:
+                {{ trans_or('pos.total_available_qty', 'الرصيد المتاح') }}:
                 <strong>{{ number_format($totals['available'], 2) }}</strong>
             </div>
         </div>
@@ -539,14 +539,14 @@
                 <table class="table table-sm table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>{{ __('pos.store') ?? 'المخزن' }}</th>
-                            <th class="text-nowrap">{{ __('pos.base_unit') ?? 'الوحدة الأساسية' }}</th>
-                            <th class="text-end text-nowrap">{{ __('pos.quantity_base') ?? 'الرصيد (أساسي)' }}</th>
-                            <th class="text-end text-nowrap">{{ __('pos.available_quantity') ?? 'متاح' }}</th>
-                            <th class="text-end text-nowrap">{{ __('pos.average_cost') ?? 'متوسط التكلفة' }}</th>
-                            <th class="text-nowrap">{{ __('pos.batch_no') ?? 'رقم التشغيلة' }}</th>
-                            <th class="text-nowrap">{{ __('pos.expiry_date') ?? 'تاريخ الصلاحية' }}</th>
-                            <th class="text-nowrap">{{ __('pos.last_movement_at') ?? 'آخر حركة' }}</th>
+                            <th>{{ trans_or('pos.store', 'المخزن') }}</th>
+                            <th class="text-nowrap">{{ trans_or('pos.base_unit', 'الوحدة الأساسية') }}</th>
+                            <th class="text-end text-nowrap">{{ trans_or('pos.quantity_base', 'الرصيد (أساسي)') }}</th>
+                            <th class="text-end text-nowrap">{{ trans_or('pos.available_quantity', 'متاح') }}</th>
+                            <th class="text-end text-nowrap">{{ trans_or('pos.average_cost', 'متوسط التكلفة') }}</th>
+                            <th class="text-nowrap">{{ trans_or('pos.batch_no', 'رقم التشغيلة') }}</th>
+                            <th class="text-nowrap">{{ trans_or('pos.expiry_date', 'تاريخ الصلاحية') }}</th>
+                            <th class="text-nowrap">{{ trans_or('pos.last_movement_at', 'آخر حركة') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -596,7 +596,7 @@
                         @empty
                             <tr>
                                 <td colspan="9" class="text-center text-muted">
-                                    {{ __('pos.no_stock_balances') ?? 'لا توجد أرصدة مخزون مسجلة لهذا المنتج.' }}
+                                    {{ trans_or('pos.no_stock_balances', 'لا توجد أرصدة مخزون مسجلة لهذا المنتج.') }}
                                 </td>
                             </tr>
                         @endforelse
@@ -612,10 +612,10 @@
             <div class="modal-content rounded-4">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title">
-                        {{ __('pos.barcode_title') ?? 'الباركود' }}
+                        {{ trans_or('pos.barcode_title', 'الباركود') }}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"
-                        aria-label="{{ __('pos.close') ?? 'إغلاق' }}"></button>
+                        aria-label="{{ trans_or('pos.close', 'إغلاق') }}"></button>
                 </div>
                 <div class="modal-body pt-1">
 

@@ -13,7 +13,7 @@
                             {{ __('pos.inventory_alerts_title') }}
                         </h5>
                         <div class="small opacity-75">
-                            {{ __('pos.inventory_alerts_sub') ?? 'متابعة تنبيهات مستويات إعادة الطلب والصلاحية قبل نفاد المخزون.' }}
+                            {{ trans_or('pos.inventory_alerts_sub', 'متابعة تنبيهات مستويات إعادة الطلب والصلاحية قبل نفاد المخزون.') }}
                         </div>
                     </div>
                 </div>
@@ -51,11 +51,11 @@
 
                 <div class="col-md-8 d-flex justify-content-md-end justify-content-start gap-2 small">
                     <div class="kpi-chip">
-                        <span class="kpi-label">{{ __('pos.total_alerts') ?? 'إجمالي التنبيهات' }}</span>
+                        <span class="kpi-label">{{ trans_or('pos.total_alerts', 'إجمالي التنبيهات') }}</span>
                         <span class="kpi-value">{{ number_format($alerts?->count() ?? 0) }}</span>
                     </div>
                     <div class="kpi-chip d-none d-md-flex">
-                        <span class="kpi-label">{{ __('pos.current_filter') ?? 'نوع التنبيه الحالي' }}</span>
+                        <span class="kpi-label">{{ trans_or('pos.current_filter', 'نوع التنبيه الحالي') }}</span>
                         <span class="kpi-value">
                             @if($type === 'reorder')
                                 {{ __('pos.alert_reorder') }}

@@ -204,12 +204,12 @@
                         </div>
 
                         <div class="col-sm-6 col-md-6">
-                            <div class="mini-title">{{ __('pos.created_at') ?? 'تاريخ الإنشاء' }}</div>
+                            <div class="mini-title">{{ trans_or('pos.created_at', 'تاريخ الإنشاء') }}</div>
                             <div class="value-lg">{{ $row->created_at?->format('Y-m-d H:i') }}</div>
                         </div>
 
                         <div class="col-sm-6 col-md-6">
-                            <div class="mini-title">{{ __('pos.updated_at') ?? 'آخر تحديث' }}</div>
+                            <div class="mini-title">{{ trans_or('pos.updated_at', 'آخر تحديث') }}</div>
                             <div class="value-lg">{{ $row->updated_at?->format('Y-m-d H:i') }}</div>
                         </div>
 
@@ -220,7 +220,7 @@
                 <div class="col-lg-4">
                     <div class="kpi-box h-100">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="kpi-label">{{ __('pos.invoice_summary') ?? 'ملخص الفاتورة' }}</span>
+                            <span class="kpi-label">{{ trans_or('pos.invoice_summary', 'ملخص الفاتورة') }}</span>
                             <i class="mdi mdi-chart-arc text-primary"></i>
                         </div>
 
@@ -264,10 +264,10 @@
                 <div class="d-flex justify-content-between align-items-center mb-2">
                     <div class="fw-bold">
                         <i class="mdi mdi-format-list-bulleted me-1 text-primary"></i>
-                        {{ __('pos.items_details') ?? 'تفاصيل الأصناف' }}
+                        {{ trans_or('pos.items_details', 'تفاصيل الأصناف') }}
                     </div>
                     <span class="badge bg-light text-muted border">
-                        {{ __('pos.items_count') ?? 'عدد الأصناف' }}:
+                        {{ trans_or('pos.items_count', 'عدد الأصناف') }}:
                         <strong>{{ count($lines) }}</strong>
                     </span>
                 </div>
@@ -302,13 +302,13 @@
                                                 @if(!empty($l->batch_no))
                                                     <span class="me-2">
                                                         <i class="mdi mdi-tag-outline"></i>
-                                                        {{ __('pos.batch_no') ?? 'باتش' }}: {{ $l->batch_no }}
+                                                        {{ trans_or('pos.batch_no', 'باتش') }}: {{ $l->batch_no }}
                                                     </span>
                                                 @endif
                                                 @if(!empty($l->expiry_date))
                                                     <span>
                                                         <i class="mdi mdi-calendar-clock"></i>
-                                                        {{ __('pos.expiry_date') ?? 'الصلاحية' }}: {{ $l->expiry_date }}
+                                                        {{ trans_or('pos.expiry_date', 'الصلاحية') }}: {{ $l->expiry_date }}
                                                     </span>
                                                 @endif
                                             </div>
@@ -345,7 +345,7 @@
 
             @if(!empty($noteText))
                 <div class="mt-3">
-                    <div class="mini-title">{{ __('pos.notes') ?? 'ملاحظات' }}</div>
+                    <div class="mini-title">{{ trans_or('pos.notes', 'ملاحظات') }}</div>
                     <div class="border rounded-3 p-2 bg-light-subtle">
                         {{ $noteText }}
                     </div>
@@ -359,7 +359,7 @@
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-1"></i>
-            {{ __('pos.no_permission_purchases_view') ?? 'ليس لديك صلاحية لعرض تفاصيل أمر الشراء.' }}
+            {{ trans_or('pos.no_permission_purchases_view', 'ليس لديك صلاحية لعرض تفاصيل أمر الشراء.') }}
         </div>
     </div>
 @endcan

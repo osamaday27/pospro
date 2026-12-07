@@ -62,7 +62,7 @@ class Edit extends Component
         $u->status = $this->status;
         $u->save();
 
-        session()->flash('success', __('pos.msg_updated') ?: 'تم التحديث بنجاح.');
+        session()->flash('success', trans_or('pos.msg_updated', 'تم التحديث بنجاح.'));
         return redirect()->route('units.index');
     }
 

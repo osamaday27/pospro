@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', __('security.user_create_title') ?? 'إضافة مستخدم جديد')
+@section('title', trans_or('security.user_create_title', 'إضافة مستخدم جديد'))
 
 @section('content')
 <div class="container-fluid px-3" dir="rtl">
@@ -16,7 +16,7 @@
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-2 small">
             <i class="ri-error-warning-line me-1"></i>
-            <strong>{{ __('security.form_errors_title') ?? 'يوجد أخطاء في الإدخال' }}</strong>
+            <strong>{{ trans_or('security.form_errors_title', 'يوجد أخطاء في الإدخال') }}</strong>
             <ul class="mb-0 mt-1 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>
@@ -69,11 +69,11 @@
     <div class="security-form-card">
         <div class="security-form-header">
             <div>
-                <h1>{{ __('security.user_create_title') ?? 'إضافة مستخدم جديد' }}</h1>
-                <p>{{ __('security.user_create_subtitle') ?? 'قم بإدخال بيانات المستخدم وربطه بالأدوار المناسبة.' }}</p>
+                <h1>{{ trans_or('security.user_create_title', 'إضافة مستخدم جديد') }}</h1>
+                <p>{{ trans_or('security.user_create_subtitle', 'قم بإدخال بيانات المستخدم وربطه بالأدوار المناسبة.') }}</p>
             </div>
             <a href="{{ route('security.users.index') }}" class="btn btn-light btn-sm rounded-pill px-3">
-                <i class="ri-arrow-go-back-line me-1"></i>{{ __('security.btn_back_to_users') ?? 'رجوع للمستخدمين' }}
+                <i class="ri-arrow-go-back-line me-1"></i>{{ trans_or('security.btn_back_to_users', 'رجوع للمستخدمين') }}
             </a>
         </div>
 
@@ -83,7 +83,7 @@
             <div class="row g-3 mb-2">
                 <div class="col-md-4">
                     <label class="form-label fw-semibold small">
-                        {{ __('security.col_user_name') ?? 'الاسم' }}
+                        {{ trans_or('security.col_user_name', 'الاسم') }}
                     </label>
                     <input type="text"
                            name="name"
@@ -94,7 +94,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label fw-semibold small">
-                        {{ __('security.col_user_email') ?? 'البريد الإلكتروني' }}
+                        {{ trans_or('security.col_user_email', 'البريد الإلكتروني') }}
                     </label>
                     <input type="email"
                            name="email"
@@ -106,20 +106,20 @@
                 @if(!empty($hasStatusColumn) && $hasStatusColumn)
                     <div class="col-md-4">
                         <label class="form-label fw-semibold small">
-                            {{ __('security.col_user_status') ?? 'حالة الحساب' }}
+                            {{ trans_or('security.col_user_status', 'حالة الحساب') }}
                         </label>
                         <select name="status" class="form-select form-select-sm">
                             <option value="active"   @selected(old('status','active')==='active')>
-                                {{ __('security.status_active') ?? 'فعال' }}
+                                {{ trans_or('security.status_active', 'فعال') }}
                             </option>
                             <option value="inactive" @selected(old('status')==='inactive')>
-                                {{ __('security.status_inactive') ?? 'غير فعال' }}
+                                {{ trans_or('security.status_inactive', 'غير فعال') }}
                             </option>
                             <option value="blocked"  @selected(old('status')==='blocked')>
-                                {{ __('security.status_blocked') ?? 'محجوب' }}
+                                {{ trans_or('security.status_blocked', 'محجوب') }}
                             </option>
                             <option value="locked"   @selected(old('status')==='locked')>
-                                {{ __('security.status_locked') ?? 'مغلق مؤقتاً' }}
+                                {{ trans_or('security.status_locked', 'مغلق مؤقتاً') }}
                             </option>
                         </select>
                     </div>
@@ -129,7 +129,7 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
                     <label class="form-label fw-semibold small">
-                        {{ __('security.col_user_password') ?? 'كلمة المرور' }}
+                        {{ trans_or('security.col_user_password', 'كلمة المرور') }}
                     </label>
                     <input type="password"
                            name="password"
@@ -139,7 +139,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label fw-semibold small">
-                        {{ __('security.col_user_password_confirmation') ?? 'تأكيد كلمة المرور' }}
+                        {{ trans_or('security.col_user_password_confirmation', 'تأكيد كلمة المرور') }}
                     </label>
                     <input type="password"
                            name="password_confirmation"
@@ -154,7 +154,7 @@
             <div class="mb-2">
                 <label class="form-label fw-semibold small d-block mb-1">
                     <i class="ri-shield-user-line me-1"></i>
-                    {{ __('security.user_roles_label') ?? 'الأدوار الممنوحة' }}
+                    {{ trans_or('security.user_roles_label', 'الأدوار الممنوحة') }}
                 </label>
 
                 <div class="row g-2">
@@ -179,7 +179,7 @@
 
                 @if($roles->isEmpty())
                     <div class="small text-muted mt-1">
-                        {{ __('security.user_roles_empty') ?? 'لا توجد أدوار بعد. قم بإنشائها من شاشة إدارة الأدوار.' }}
+                        {{ trans_or('security.user_roles_empty', 'لا توجد أدوار بعد. قم بإنشائها من شاشة إدارة الأدوار.') }}
                     </div>
                 @endif
             </div>
@@ -187,7 +187,7 @@
             <div class="d-flex justify-content-end mt-3">
                 <button type="submit" class="btn btn-success rounded-pill px-4 shadow-sm">
                     <i class="ri-save-3-line me-1"></i>
-                    {{ __('security.btn_save_user') ?? 'حفظ المستخدم' }}
+                    {{ trans_or('security.btn_save_user', 'حفظ المستخدم') }}
                 </button>
             </div>
         </form>

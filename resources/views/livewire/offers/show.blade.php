@@ -133,7 +133,7 @@
                 <div>
                     <div class="title h4 mb-1 text-primary">
                         <i class="mdi mdi-sale-outline me-1"></i>
-                        {{ __('pos.offer_show_title') ?? 'تفاصيل العرض' }}
+                        {{ trans_or('pos.offer_show_title', 'تفاصيل العرض') }}
                     </div>
                     <div class="subtitle">
                         {{ $nameCurrent }} &mdash; ({{ $offer->code }})
@@ -249,7 +249,7 @@
                             {{-- الإعدادات العامة --}}
                             <div class="col-12">
                                 <div class="section-title">
-                                    <i class="mdi mdi-tune-variant me-1"></i> {{ __('pos.settings') ?? 'الإعدادات' }}
+                                    <i class="mdi mdi-tune-variant me-1"></i> {{ trans_or('pos.settings', 'الإعدادات') }}
                                 </div>
                             </div>
 
@@ -336,7 +336,7 @@
                                 <div class="preview-chip">
                                     <i class="mdi mdi-calendar-week"></i>
                                     @if (!$this->daysLabels)
-                                        {{ __('pos.all') ?? 'كل الأيام' }}
+                                        {{ trans_or('pos.all', 'كل الأيام') }}
                                     @else
                                         {{ $this->daysLabels }}
                                     @endif
@@ -473,7 +473,7 @@
                             <div class="preview-chip">
                                 <i class="mdi mdi-calendar-week"></i>
                                 @if (!$this->daysLabels)
-                                    {{ __('pos.all') ?? 'كل الأيام' }}
+                                    {{ trans_or('pos.all', 'كل الأيام') }}
                                 @else
                                     {{ $this->daysLabels }}
                                 @endif

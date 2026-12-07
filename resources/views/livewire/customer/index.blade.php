@@ -109,11 +109,11 @@
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-eye-outline"></i>
-                                {{ __('pos.records_showing') ?? 'Showing' }}: {{ $customers->count() }}
+                                {{ trans_or('pos.records_showing', 'Showing') }}: {{ $customers->count() }}
                             </span>
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-database-outline"></i>
-                                {{ __('pos.records_total') ?? 'Total' }}: {{ $customers->total() }}
+                                {{ trans_or('pos.records_total', 'Total') }}: {{ $customers->total() }}
                             </span>
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-check-circle-outline"></i>
@@ -160,7 +160,7 @@
                 <div class="col-md-4">
                     <div class="metric p-3 d-flex justify-content-between align-items-center">
                         <div>
-                            <div class="k">{{ __('pos.records_showing') ?? 'Showing' }}</div>
+                            <div class="k">{{ trans_or('pos.records_showing', 'Showing') }}</div>
                             <div class="v">{{ $customers->count() }}</div>
                         </div>
                         <i class="mdi mdi-eye-outline fs-2 text-secondary"></i>
@@ -169,7 +169,7 @@
                 <div class="col-md-4">
                     <div class="metric p-3 d-flex justify-content-between align-items-center">
                         <div>
-                            <div class="k">{{ __('pos.records_total') ?? 'Total' }}</div>
+                            <div class="k">{{ trans_or('pos.records_total', 'Total') }}</div>
                             <div class="v">{{ $customers->total() }}</div>
                         </div>
                         <i class="mdi mdi-database-outline fs-2 text-secondary"></i>

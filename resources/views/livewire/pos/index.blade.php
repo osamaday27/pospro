@@ -522,14 +522,14 @@
                     {{-- إجمالي الفواتير --}}
                     <div class="pos-hero-chip">
                         <i class="mdi mdi-database-outline"></i>
-                        {{ __('pos.records_total') ?? 'إجمالي الفواتير' }}:
+                        {{ trans_or('pos.records_total', 'إجمالي الفواتير') }}:
                         <strong>{{ $rows->total() }}</strong>
                     </div>
 
                     {{-- عدد المعروض حالياً --}}
                     <div class="pos-hero-chip">
                         <i class="mdi mdi-eye-outline"></i>
-                        {{ __('pos.records_showing') ?? 'المعروض الآن' }}:
+                        {{ trans_or('pos.records_showing', 'المعروض الآن') }}:
                         <strong>{{ $rows->count() }}</strong>
                     </div>
 
@@ -763,7 +763,7 @@
     <div class="container mt-4">
         <div class="alert alert-warning shadow-sm rounded-3">
             <i class="mdi mdi-lock-outline me-2"></i>
-            {{ __('pos.no_permission_sales') ?? 'ليس لديك صلاحية لعرض فواتير المبيعات.' }}
+            {{ trans_or('pos.no_permission_sales', 'ليس لديك صلاحية لعرض فواتير المبيعات.') }}
         </div>
     </div>
 @endcannot
