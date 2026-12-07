@@ -63,9 +63,24 @@ class DemoDataSeederTest extends TestCase
             ->filter(fn (Route $r) => in_array('GET', $r->methods(), true) && $r->getName())
             ->reject(fn (Route $r) => preg_match('/^(livewire|ignition|sanctum|password|login|logout)/', $r->getName()));
 
+        // الجزء الذي يسبق {param} في الرابط ⇒ الجدول الذي نأخذ منه أول id فعلي
+        $tables = [
+            'units' => 'unit', 'customers' => 'customer', 'suppliers' => 'suppliers', 'products' => 'products',
+            'categories' => 'categories', 'warehouses' => 'warehouses', 'purchases' => 'purchases', 'pos' => 'pos',
+            'branches' => 'branches', 'offers' => 'offers', 'coupons' => 'coupons', 'finance_settings' => 'finance_settings',
+            'users' => 'users', 'roles' => 'roles', 'receipts' => 'finance_receipts', 'print' => 'finance_receipts',
+            'handovers' => 'finance_handovers', 'movements' => 'finance_movements', 'manage' => null,
+        ];
+
         foreach ($routes as $route) {
-            // كل البيانات التجريبية تبدأ من id = 1 في قاعدة نظيفة
-            $uri = preg_replace(['/\{[a-z_]+\?\}/', '/\{(?!locale)[a-z_]+\}/'], ['', '1'], $route->uri());
+            $segments = explode('/', preg_replace('/\{[a-z_]+\?\}/', '', $route->uri()));
+            foreach ($segments as $i => $segment) {
+                if (preg_match('/^\{(?!locale)[a-z_]+\}$/', $segment)) {
+                    $table = $tables[$segments[$i - 1] ?? ''] ?? null;
+                    $segments[$i] = $table ? (string) DB::table($table)->min('id') : '1';
+                }
+            }
+            $uri = implode('/', $segments);
 
             app()->instance('redirect', $redirector);
             \Livewire\Features\SupportRedirects::$redirectorCacheStack = [];
