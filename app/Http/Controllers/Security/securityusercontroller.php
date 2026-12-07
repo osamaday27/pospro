@@ -47,7 +47,7 @@ class securityusercontroller extends Controller
         $roles = $data['roles'] ?? [];
 
         DB::transaction(function () use ($data, $roles) {
-            $user = new User();
+            $user = new User;
             $user->name = $data['name'];
             $user->email = $data['email'];
             $user->password = Hash::make($data['password']);

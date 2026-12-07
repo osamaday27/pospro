@@ -2,37 +2,41 @@
 
 namespace App\Http\Livewire\Inventory\Transfer;
 
-use Livewire\Component;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Validation\Rule;
-
-// Models
+use App\Exceptions\InsufficientStockException;
+use App\models\inventory\productstorebalance as ProductStoreBalance;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\product\product as Product;
+// Models
 use App\models\product\productunit as ProductUnit;
-use App\models\inventory\productstorebalance as ProductStoreBalance;
-
-// Services
-use App\Services\Inventory\UnitConversionService;
 use App\Services\Inventory\StoreBalanceService;
-use App\Exceptions\InsufficientStockException;
+use App\Services\Inventory\UnitConversionService;
+use Illuminate\Support\Facades\DB;
+// Services
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Livewire\Component;
 
 class Manage extends Component
 {
     /* ===================== Header ===================== */
     public string $movement_date;
+
     public ?int $from_warehouse_id = null;
-    public ?int $to_warehouse_id   = null;
-    public ?string $manual_ref      = null;
+
+    public ?int $to_warehouse_id = null;
+
+    public ?string $manual_ref = null;
 
     /* ====== Warehouse search & options ====== */
     public string $fromSearch = '';
-    public string $toSearch   = '';
+
+    public string $toSearch = '';
+
     /** @var array<int,array{id:int,label:string}> */
     public array $fromOptions = [];
+
     /** @var array<int,array{id:int,label:string}> */
-    public array $toOptions   = [];
+    public array $toOptions = [];
 
     /* ===================== Details ===================== */
     /**
@@ -54,16 +58,20 @@ class Manage extends Component
 
     /** @var array<int,array<int,array{id:int,label:string}>> */
     public array $productOptions = [];
+
     /** @var array<int,array<int,array{id:int,name:string,default:bool}>> */
-    public array $unitsOptions   = [];
+    public array $unitsOptions = [];
+
     /** @var array<int,array<int,array{value:string,label:string,onhand:float,expiry:?string}>> */
-    public array $batchOptions   = [];
+    public array $batchOptions = [];
+
     /** @var array<int,array<int,int>> */
-    public array $qtyOptions     = [];
+    public array $qtyOptions = [];
 
     // Services
     protected ?UnitConversionService $converter = null;
-    protected ?StoreBalanceService   $store     = null;
+
+    protected ?StoreBalanceService $store = null;
 
     /* ===================== Lifecycle ===================== */
     public function mount(): void
@@ -73,9 +81,9 @@ class Manage extends Component
         // تهيئة صف واحد افتراضي
         $this->rows = [];
         $this->productOptions = [];
-        $this->unitsOptions   = [];
-        $this->batchOptions   = [];
-        $this->qtyOptions     = [];
+        $this->unitsOptions = [];
+        $this->batchOptions = [];
+        $this->qtyOptions = [];
         $this->addRow();
 
         // تحميل المخازن مباشرة
@@ -83,17 +91,21 @@ class Manage extends Component
         $this->refreshToWarehouseOptions();
 
         $this->converter = app(UnitConversionService::class);
-        $this->store     = app(StoreBalanceService::class);
+        $this->store = app(StoreBalanceService::class);
     }
 
     public function hydrate(): void
     {
         $this->converter ??= app(UnitConversionService::class);
-        $this->store     ??= app(StoreBalanceService::class);
+        $this->store ??= app(StoreBalanceService::class);
 
         // ضمان استمرار ظهور المخازن بعد كل تحديث
-        if (empty($this->fromOptions)) $this->refreshFromWarehouseOptions();
-        if (empty($this->toOptions))   $this->refreshToWarehouseOptions();
+        if (empty($this->fromOptions)) {
+            $this->refreshFromWarehouseOptions();
+        }
+        if (empty($this->toOptions)) {
+            $this->refreshToWarehouseOptions();
+        }
     }
 
     public function render()
@@ -105,25 +117,25 @@ class Manage extends Component
     protected function rules(): array
     {
         return [
-            'movement_date'       => ['required','date'],
-            'from_warehouse_id'   => ['required', Rule::exists('warehouses','id')],
-            'to_warehouse_id'     => ['required', Rule::exists('warehouses','id'), 'different:from_warehouse_id'],
-            'manual_ref'          => ['nullable','string','max:190'],
+            'movement_date' => ['required', 'date'],
+            'from_warehouse_id' => ['required', Rule::exists('warehouses', 'id')],
+            'to_warehouse_id' => ['required', Rule::exists('warehouses', 'id'), 'different:from_warehouse_id'],
+            'manual_ref' => ['nullable', 'string', 'max:190'],
 
-            'rows'                => ['required','array','min:1'],
-            'rows.*.product_id'   => ['required', Rule::exists((new Product)->getTable(),'id')],
-            'rows.*.unit_id'      => ['required', Rule::exists('unit','id')],
-            'rows.*.qty'          => ['required','numeric','gt:0'],
+            'rows' => ['required', 'array', 'min:1'],
+            'rows.*.product_id' => ['required', Rule::exists((new Product)->getTable(), 'id')],
+            'rows.*.unit_id' => ['required', Rule::exists('unit', 'id')],
+            'rows.*.qty' => ['required', 'numeric', 'gt:0'],
             // ✅ الباتش أصبح اختياري
-            'rows.*.batch_select' => ['nullable','string','max:190'],
+            'rows.*.batch_select' => ['nullable', 'string', 'max:190'],
         ];
     }
 
     protected array $messages = [
         'from_warehouse_id.required' => 'اختر المخزن المحوَّل منه.',
-        'to_warehouse_id.required'   => 'اختر المخزن المحوَّل إليه.',
-        'to_warehouse_id.different'  => 'لا يمكن التحويل لنفس المخزن.',
-        'rows.*.qty.required'        => 'اختر الكمية.',
+        'to_warehouse_id.required' => 'اختر المخزن المحوَّل إليه.',
+        'to_warehouse_id.different' => 'لا يمكن التحويل لنفس المخزن.',
+        'rows.*.qty.required' => 'اختر الكمية.',
     ];
 
     /* ===================== Reactivity (auto hooks) ===================== */
@@ -132,65 +144,72 @@ class Manage extends Component
         // عند تغيير مخزن المصدر: صفّر كل الصفوف وأعد تحميل الخيارات
         foreach ($this->rows as $i => $_) {
             $this->rows[$i] = [
-                'product_id'    => null,
+                'product_id' => null,
                 'productSearch' => '',
-                'unit_id'       => null,
-                'onhand'        => 0.0,
-                'small_unit'    => null,
-                'qty'           => null,
-                'qty_select'    => null,
-                'qty_custom'    => null,
-                'batch_select'  => null,
-                'expiry_date'   => null,
-                'reason'        => null,
+                'unit_id' => null,
+                'onhand' => 0.0,
+                'small_unit' => null,
+                'qty' => null,
+                'qty_select' => null,
+                'qty_custom' => null,
+                'batch_select' => null,
+                'expiry_date' => null,
+                'reason' => null,
             ];
             $this->productOptions[$i] = [];
-            $this->unitsOptions[$i]   = [];
-            $this->batchOptions[$i]   = [];
-            $this->qtyOptions[$i]     = [];
+            $this->unitsOptions[$i] = [];
+            $this->batchOptions[$i] = [];
+            $this->qtyOptions[$i] = [];
             $this->searchProductsForRow($i);
         }
     }
 
-    public function updatedFromSearch(): void { $this->refreshFromWarehouseOptions(); }
-    public function updatedToSearch(): void   { $this->refreshToWarehouseOptions(); }
+    public function updatedFromSearch(): void
+    {
+        $this->refreshFromWarehouseOptions();
+    }
+
+    public function updatedToSearch(): void
+    {
+        $this->refreshToWarehouseOptions();
+    }
 
     /* ===================== Warehouses ===================== */
     protected function refreshFromWarehouseOptions(): void
     {
         $q = trim($this->fromSearch);
-        $items = Warehouse::query()->select('id','name','code')
-            ->when($q !== '', fn($qq) => $qq->where(function($w) use ($q){
-                $w->where('code','like',"%{$q}%")
-                  ->orWhere('name','like',"%{$q}%")
-                  ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.ar'))"), 'like', "%{$q}%")
-                  ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.en'))"), 'like', "%{$q}%");
+        $items = Warehouse::query()->select('id', 'name', 'code')
+            ->when($q !== '', fn ($qq) => $qq->where(function ($w) use ($q) {
+                $w->where('code', 'like', "%{$q}%")
+                    ->orWhere('name', 'like', "%{$q}%")
+                    ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.ar'))"), 'like', "%{$q}%")
+                    ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.en'))"), 'like', "%{$q}%");
             }))
-            ->orderBy('id','desc')
+            ->orderBy('id', 'desc')
             ->limit(50)
             ->get();
 
         $this->fromOptions = $items->map(
-            fn($w)=>['id'=>$w->id,'label'=>$this->makeLabel($w->code??null,$w->name)]
+            fn ($w) => ['id' => $w->id, 'label' => $this->makeLabel($w->code ?? null, $w->name)]
         )->toArray();
     }
 
     protected function refreshToWarehouseOptions(): void
     {
         $q = trim($this->toSearch);
-        $items = Warehouse::query()->select('id','name','code')
-            ->when($q !== '', fn($qq) => $qq->where(function($w) use ($q){
-                $w->where('code','like',"%{$q}%")
-                  ->orWhere('name','like',"%{$q}%")
-                  ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.ar'))"), 'like', "%{$q}%")
-                  ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.en'))"), 'like', "%{$q}%");
+        $items = Warehouse::query()->select('id', 'name', 'code')
+            ->when($q !== '', fn ($qq) => $qq->where(function ($w) use ($q) {
+                $w->where('code', 'like', "%{$q}%")
+                    ->orWhere('name', 'like', "%{$q}%")
+                    ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.ar'))"), 'like', "%{$q}%")
+                    ->orWhere(DB::raw("JSON_UNQUOTE(JSON_EXTRACT(name,'$.en'))"), 'like', "%{$q}%");
             }))
-            ->orderBy('id','desc')
+            ->orderBy('id', 'desc')
             ->limit(50)
             ->get();
 
         $this->toOptions = $items->map(
-            fn($w)=>['id'=>$w->id,'label'=>$this->makeLabel($w->code??null,$w->name)]
+            fn ($w) => ['id' => $w->id, 'label' => $this->makeLabel($w->code ?? null, $w->name)]
         )->toArray();
     }
 
@@ -206,30 +225,48 @@ class Manage extends Component
             if (json_last_error() === JSON_ERROR_NONE && is_array($d)) {
                 return $d[$loc] ?? ($d['ar'] ?? ($d['en'] ?? ($fallback ?? '')));
             }
+
             return $value;
         }
+
         return $fallback ?? '';
     }
 
     protected function makeLabel(?string $code, mixed $name): string
     {
         $parts = [];
-        if ($code) $parts[] = $code;
+        if ($code) {
+            $parts[] = $code;
+        }
         $nm = trim($this->t($name));
-        if ($nm !== '') $parts[] = $nm;
+        if ($nm !== '') {
+            $parts[] = $nm;
+        }
+
         return implode(' - ', $parts) ?: ($code ?: $nm);
     }
 
     protected function resolveProductName(object $p): string
     {
         $loc = app()->getLocale() ?: 'ar';
-        if ($loc === 'ar' && !empty($p->name_ar)) return (string)$p->name_ar;
-        if ($loc === 'en' && !empty($p->name_en)) return (string)$p->name_en;
-        if (!empty($p->name_ar)) return (string)$p->name_ar;
-        if (!empty($p->name_en)) return (string)$p->name_en;
-        foreach (['name','title','product_name','label','description'] as $col) {
-            if (!empty($p->{$col})) return $this->t($p->{$col});
+        if ($loc === 'ar' && ! empty($p->name_ar)) {
+            return (string) $p->name_ar;
         }
+        if ($loc === 'en' && ! empty($p->name_en)) {
+            return (string) $p->name_en;
+        }
+        if (! empty($p->name_ar)) {
+            return (string) $p->name_ar;
+        }
+        if (! empty($p->name_en)) {
+            return (string) $p->name_en;
+        }
+        foreach (['name', 'title', 'product_name', 'label', 'description'] as $col) {
+            if (! empty($p->{$col})) {
+                return $this->t($p->{$col});
+            }
+        }
+
         return '';
     }
 
@@ -237,25 +274,27 @@ class Manage extends Component
     public function addRow(): void
     {
         $this->rows[] = [
-            'product_id'    => null,
+            'product_id' => null,
             'productSearch' => '',
-            'unit_id'       => null,
-            'onhand'        => 0.0,
-            'small_unit'    => null,
-            'qty'           => null,
-            'qty_select'    => null,
-            'qty_custom'    => null,
-            'batch_select'  => null,   // ✅ اختياري
-            'expiry_date'   => null,
-            'reason'        => null,
+            'unit_id' => null,
+            'onhand' => 0.0,
+            'small_unit' => null,
+            'qty' => null,
+            'qty_select' => null,
+            'qty_custom' => null,
+            'batch_select' => null,   // ✅ اختياري
+            'expiry_date' => null,
+            'reason' => null,
         ];
         $this->productOptions[] = [];
-        $this->unitsOptions[]   = [];
-        $this->batchOptions[]   = [];
-        $this->qtyOptions[]     = [];
+        $this->unitsOptions[] = [];
+        $this->batchOptions[] = [];
+        $this->qtyOptions[] = [];
 
         $idx = count($this->rows) - 1;
-        if ($this->from_warehouse_id) $this->searchProductsForRow($idx);
+        if ($this->from_warehouse_id) {
+            $this->searchProductsForRow($idx);
+        }
     }
 
     public function removeRow(int $i): void
@@ -263,9 +302,9 @@ class Manage extends Component
         unset($this->rows[$i], $this->productOptions[$i], $this->unitsOptions[$i], $this->batchOptions[$i], $this->qtyOptions[$i]);
         $this->rows = array_values($this->rows);
         $this->productOptions = array_values($this->productOptions);
-        $this->unitsOptions   = array_values($this->unitsOptions);
-        $this->batchOptions   = array_values($this->batchOptions);
-        $this->qtyOptions     = array_values($this->qtyOptions);
+        $this->unitsOptions = array_values($this->unitsOptions);
+        $this->batchOptions = array_values($this->batchOptions);
+        $this->qtyOptions = array_values($this->qtyOptions);
     }
 
     /* ===================== Triggers ===================== */
@@ -273,44 +312,44 @@ class Manage extends Component
     {
         // بحث المنتج
         if (preg_match('/^rows\.(\d+)\.productSearch$/', $name, $m)) {
-            $this->searchProductsForRow((int)$m[1]);
+            $this->searchProductsForRow((int) $m[1]);
         }
 
         // تغيير الوحدة => صفّر الكمية والباتش واحسب الرصيد وابنِ قائمة الكميات
         if (preg_match('/^rows\.(\d+)\.unit_id$/', $name, $m)) {
-            $i = (int)$m[1];
+            $i = (int) $m[1];
             $this->rows[$i]['batch_select'] = null;
-            $this->rows[$i]['expiry_date']  = null;
-            $this->rows[$i]['qty_select']   = null;
-            $this->rows[$i]['qty_custom']   = null;
-            $this->rows[$i]['qty']          = null;
+            $this->rows[$i]['expiry_date'] = null;
+            $this->rows[$i]['qty_select'] = null;
+            $this->rows[$i]['qty_custom'] = null;
+            $this->rows[$i]['qty'] = null;
             $this->loadBatchesForRow($i);
             $this->refreshOnhand($i);
         }
 
         // اختيار الباتش (اختياري) => إعادة حساب الرصيد وبناء الكميات
         if (preg_match('/^rows\.(\d+)\.batch_select$/', $name, $m)) {
-            $i = (int)$m[1];
+            $i = (int) $m[1];
             $this->handleBatchSelect($i);
             $this->refreshOnhand($i);
         }
 
         // اختيار الكمية من الدروب داون
         if (preg_match('/^rows\.(\d+)\.qty_select$/', $name, $m)) {
-            $i = (int)$m[1];
+            $i = (int) $m[1];
             if (($this->rows[$i]['qty_select'] ?? null) === '__custom') {
                 $this->rows[$i]['qty'] = $this->rows[$i]['qty_custom'] ?? null;
             } else {
-                $this->rows[$i]['qty']        = ($value === null || $value === '') ? null : (float)$value;
+                $this->rows[$i]['qty'] = ($value === null || $value === '') ? null : (float) $value;
                 $this->rows[$i]['qty_custom'] = null;
             }
         }
 
         // كتابة كمية مخصصة
         if (preg_match('/^rows\.(\d+)\.qty_custom$/', $name, $m)) {
-            $i = (int)$m[1];
+            $i = (int) $m[1];
             if (($this->rows[$i]['qty_select'] ?? null) === '__custom') {
-                $this->rows[$i]['qty'] = ($value === null || $value === '') ? null : (float)$value;
+                $this->rows[$i]['qty'] = ($value === null || $value === '') ? null : (float) $value;
             }
         }
     }
@@ -320,7 +359,9 @@ class Manage extends Component
     {
         $q = trim($this->rows[$i]['productSearch'] ?? '');
         $this->productOptions[$i] = [];
-        if (!$this->from_warehouse_id) return;
+        if (! $this->from_warehouse_id) {
+            return;
+        }
 
         $productIds = [];
         if (Schema::hasTable('warehouse_product')) {
@@ -329,45 +370,52 @@ class Manage extends Component
                 ->pluck('product_id')->all();
         }
 
-        $qb = Product::query()->select(['id','code','name_ar','name_en']);
-        if (!empty($productIds)) $qb->whereIn('id', $productIds);
+        $qb = Product::query()->select(['id', 'code', 'name_ar', 'name_en']);
+        if (! empty($productIds)) {
+            $qb->whereIn('id', $productIds);
+        }
 
         if ($q !== '') {
-            $qb->where(function($w) use ($q){
-                $w->where('code','like',"%{$q}%")
-                  ->orWhere('name_ar','like',"%{$q}%")
-                  ->orWhere('name_en','like',"%{$q}%");
+            $qb->where(function ($w) use ($q) {
+                $w->where('code', 'like', "%{$q}%")
+                    ->orWhere('name_ar', 'like', "%{$q}%")
+                    ->orWhere('name_en', 'like', "%{$q}%");
             });
         }
 
         $list = $qb->orderBy('code')->limit(50)->get();
 
-        $this->productOptions[$i] = $list->map(function($p){
-            $name  = $this->resolveProductName($p);
+        $this->productOptions[$i] = $list->map(function ($p) {
+            $name = $this->resolveProductName($p);
             $label = $this->makeLabel($p->code ?? null, $name);
-            return ['id'=>(int)$p->id, 'label'=> $label !== '' ? $label : (string)($p->code ?? $p->id)];
+
+            return ['id' => (int) $p->id, 'label' => $label !== '' ? $label : (string) ($p->code ?? $p->id)];
         })->toArray();
     }
 
     public function selectProductFromSelect(int $i): void
     {
         $pid = $this->rows[$i]['product_id'] ?? null;
-        if (!$pid) return;
-
-        $rec = collect($this->productOptions[$i] ?? [])->firstWhere('id', (int)$pid);
-        if (!$rec && ($p = Product::find($pid))) {
-            $rec = ['id'=>(int)$p->id, 'label'=>$this->makeLabel($p->code??null, $this->resolveProductName($p))];
+        if (! $pid) {
+            return;
         }
-        if ($rec) $this->rows[$i]['productSearch'] = $rec['label'];
+
+        $rec = collect($this->productOptions[$i] ?? [])->firstWhere('id', (int) $pid);
+        if (! $rec && ($p = Product::find($pid))) {
+            $rec = ['id' => (int) $p->id, 'label' => $this->makeLabel($p->code ?? null, $this->resolveProductName($p))];
+        }
+        if ($rec) {
+            $this->rows[$i]['productSearch'] = $rec['label'];
+        }
 
         $this->loadUnitsForProduct($i);
 
         // تصفير وإعادة تحميل
         $this->rows[$i]['batch_select'] = null;
-        $this->rows[$i]['expiry_date']  = null;
-        $this->rows[$i]['qty_select']   = null;
-        $this->rows[$i]['qty_custom']   = null;
-        $this->rows[$i]['qty']          = null;
+        $this->rows[$i]['expiry_date'] = null;
+        $this->rows[$i]['qty_select'] = null;
+        $this->rows[$i]['qty_custom'] = null;
+        $this->rows[$i]['qty'] = null;
 
         $this->loadBatchesForRow($i);
         $this->refreshOnhand($i);
@@ -378,11 +426,13 @@ class Manage extends Component
         $pid = $this->rows[$i]['product_id'] ?? null;
         $this->unitsOptions[$i] = [];
         $this->rows[$i]['unit_id'] = null;
-        if (!$pid) return;
+        if (! $pid) {
+            return;
+        }
 
         $units = ProductUnit::query()
             ->where('product_id', $pid)
-            ->join('unit','unit.id','=','product_units.unit_id')
+            ->join('unit', 'unit.id', '=', 'product_units.unit_id')
             ->select([
                 'product_units.unit_id as id',
                 'unit.name as name',
@@ -393,14 +443,15 @@ class Manage extends Component
             ->orderBy('product_units.level')
             ->get();
 
-        $this->unitsOptions[$i] = $units->map(function($u){
+        $this->unitsOptions[$i] = $units->map(function ($u) {
             $unitName = $this->t($u->name);
             $level = match ($u->level) {
-                'large'  => 'كبيرة',
+                'large' => 'كبيرة',
                 'medium' => 'وسطى',
-                default  => 'صغرى',
+                default => 'صغرى',
             };
-            return ['id'=>(int)$u->id, 'name'=> "{$unitName} • {$level}", 'default'=>(bool)$u->is_default];
+
+            return ['id' => (int) $u->id, 'name' => "{$unitName} • {$level}", 'default' => (bool) $u->is_default];
         })->toArray();
 
         if ($def = collect($this->unitsOptions[$i])->firstWhere('default', true)) {
@@ -413,40 +464,45 @@ class Manage extends Component
     {
         $f = (float) DB::table('product_units')
             ->where('product_id', $productId)
-            ->where('unit_id',    $unitId)
+            ->where('unit_id', $unitId)
             ->value('conversion_factor');
+
         return $f > 0 ? $f : 1.0;
     }
 
     protected function smallUnitInfo(int $productId): array
     {
         $row = DB::table('product_units')
-            ->join('unit','unit.id','=','product_units.unit_id')
+            ->join('unit', 'unit.id', '=', 'product_units.unit_id')
             ->where('product_units.product_id', $productId)
             ->orderByRaw("CASE WHEN level='small' THEN 0 WHEN level='medium' THEN 1 ELSE 2 END")
-            ->select('product_units.unit_id as id','unit.name as name')
+            ->select('product_units.unit_id as id', 'unit.name as name')
             ->first();
 
         return [
-            'id'   => (int) ($row->id   ?? 0),
+            'id' => (int) ($row->id ?? 0),
             'name' => $this->t($row->name ?? ''),
         ];
     }
 
     protected function buildQtyOptions(int $i, float $qtyAvailBase, ?int $unitId, int $productId): void
     {
-        if (!$unitId) { $this->qtyOptions[$i] = []; return; }
+        if (! $unitId) {
+            $this->qtyOptions[$i] = [];
 
-        $factor   = $this->factorForUnit($productId, $unitId); // كم "صغرى" في وحدة الإدخال
+            return;
+        }
+
+        $factor = $this->factorForUnit($productId, $unitId); // كم "صغرى" في وحدة الإدخال
         $maxUnits = (int) floor($qtyAvailBase / $factor);
         $maxUnits = max(min($maxUnits, 50), 0);
 
         $this->qtyOptions[$i] = $maxUnits > 0 ? range(1, $maxUnits) : [];
 
-        if (!in_array((int)($this->rows[$i]['qty_select'] ?? 0), $this->qtyOptions[$i], true)
+        if (! in_array((int) ($this->rows[$i]['qty_select'] ?? 0), $this->qtyOptions[$i], true)
             && (($this->rows[$i]['qty_select'] ?? null) !== '__custom')) {
             $this->rows[$i]['qty_select'] = null;
-            $this->rows[$i]['qty']        = null;
+            $this->rows[$i]['qty'] = null;
             $this->rows[$i]['qty_custom'] = null;
         }
     }
@@ -459,47 +515,51 @@ class Manage extends Component
         $wid = $this->from_warehouse_id;
         $pid = $this->rows[$i]['product_id'] ?? null;
         $uid = $this->rows[$i]['unit_id'] ?? null;
-        if (!$wid || !$pid || !$uid) return;
+        if (! $wid || ! $pid || ! $uid) {
+            return;
+        }
 
-        $factor = $this->factorForUnit((int)$pid, (int)$uid);
+        $factor = $this->factorForUnit((int) $pid, (int) $uid);
 
         $rows = ProductStoreBalance::query()
             ->where('store_id', $wid)
             ->where('product_id', $pid)
             ->where('status', 'active')
             ->selectRaw('batch_no, expiry_date, COALESCE(SUM(quantity),0) as qty_base, COALESCE(SUM(reserved_quantity),0) as qty_res')
-            ->groupBy('batch_no','expiry_date')
+            ->groupBy('batch_no', 'expiry_date')
             ->havingRaw('COALESCE(SUM(quantity),0) - COALESCE(SUM(reserved_quantity),0) > 0')
             ->orderBy('expiry_date')
             ->get();
 
-        $this->batchOptions[$i] = $rows->map(function($r) use ($factor){
-            $avail = max(((float)$r->qty_base - (float)$r->qty_res), 0) / $factor;
-            $bn  = $r->batch_no ?: 'بدون رقم';
-            $exp = $r->expiry_date ? (string)$r->expiry_date : '—';
+        $this->batchOptions[$i] = $rows->map(function ($r) use ($factor) {
+            $avail = max(((float) $r->qty_base - (float) $r->qty_res), 0) / $factor;
+            $bn = $r->batch_no ?: 'بدون رقم';
+            $exp = $r->expiry_date ? (string) $r->expiry_date : '—';
             $label = "{$bn} — ".number_format($avail, 4)." (ينتهي: {$exp})";
+
             return [
-                'value'  => (string)$r->batch_no,
-                'label'  => $label,
+                'value' => (string) $r->batch_no,
+                'label' => $label,
                 'onhand' => round($avail, 4),
-                'expiry' => $r->expiry_date ? (string)$r->expiry_date : null,
+                'expiry' => $r->expiry_date ? (string) $r->expiry_date : null,
             ];
         })->toArray();
 
         if (($this->rows[$i]['batch_select'] ?? null)
-            && !collect($this->batchOptions[$i])->pluck('value')->contains($this->rows[$i]['batch_select'])) {
+            && ! collect($this->batchOptions[$i])->pluck('value')->contains($this->rows[$i]['batch_select'])) {
             $this->rows[$i]['batch_select'] = null;
-            $this->rows[$i]['expiry_date']  = null;
+            $this->rows[$i]['expiry_date'] = null;
         }
     }
 
     protected function handleBatchSelect(int $i): void
     {
         $selected = $this->rows[$i]['batch_select'] ?? null;
-        if (!$selected) {
+        if (! $selected) {
             // لم يختر باتش → اترك الصلاحية فارغة وأظهر كل الباتشات
             $this->rows[$i]['expiry_date'] = null;
             $this->loadBatchesForRow($i);
+
             return;
         }
 
@@ -518,23 +578,25 @@ class Manage extends Component
         $pid = $this->rows[$i]['product_id'] ?? null;
         $uid = $this->rows[$i]['unit_id'] ?? null;
 
-        $this->rows[$i]['onhand']     = 0.0;
+        $this->rows[$i]['onhand'] = 0.0;
         $this->rows[$i]['small_unit'] = null;
-        if (!$wid || !$pid) return;
+        if (! $wid || ! $pid) {
+            return;
+        }
 
         // 1) اجلب الرصيد بالوحدة الصغرى من السيرفس (مع تصفية بالباتش لو موجود)
-        $batch   = $this->rows[$i]['batch_select'] ?? null;
-        $qtyBase = (float) $this->store->getCurrentBalance((int)$pid, (int)$wid, $batch);
+        $batch = $this->rows[$i]['batch_select'] ?? null;
+        $qtyBase = (float) $this->store->getCurrentBalance((int) $pid, (int) $wid, $batch);
 
         // 2) عرّف اسم الوحدة الصغرى للعرض
-        $small = $this->smallUnitInfo((int)$pid);
+        $small = $this->smallUnitInfo((int) $pid);
         $this->rows[$i]['small_unit'] = $small['name'] ?: null;
 
         // 3) خزّن الرصيد (صغرى)
         $this->rows[$i]['onhand'] = round($qtyBase, 4);
 
         // 4) ابنِ خيارات الكميات (تحتاج اختيار وحدة إدخال)
-        $this->buildQtyOptions($i, $qtyBase, $uid ? (int)$uid : null, (int)$pid);
+        $this->buildQtyOptions($i, $qtyBase, $uid ? (int) $uid : null, (int) $pid);
     }
 
     /* ===================== Save (via Service) ===================== */
@@ -560,7 +622,7 @@ class Manage extends Component
             });
         } catch (InsufficientStockException $e) {
             $idx = collect($this->rows)->search(fn ($r) => (int) ($r['product_id'] ?? 0) === $e->productId);
-            $this->addError('rows.' . ($idx === false ? 0 : $idx) . '.qty', 'الكمية المطلوبة أكبر من المتاح.');
+            $this->addError('rows.'.($idx === false ? 0 : $idx).'.qty', 'الكمية المطلوبة أكبر من المتاح.');
 
             return null;
         }
@@ -569,5 +631,4 @@ class Manage extends Component
 
         return redirect()->route('inventory.transaction.transfer.manage');
     }
-
 }

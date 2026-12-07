@@ -33,7 +33,7 @@ class securityrolecontroller extends Controller
     {
         // تجميع الصلاحيات حسب المجموعة لعرضها بشكل منظم في الفورم
         $permissions = Permission::orderBy('name')->get();
-        
+
         // تجميع الصلاحيات حسب المجموعة (اختياري لمشروعك)
         $permissionsGrouped = $this->groupPermissionsByModule($permissions);
 
@@ -47,14 +47,14 @@ class securityrolecontroller extends Controller
     {
         $request->validate([
             'name' => [
-                'required', 
-                'string', 
-                'max:255', 
-                'unique:roles,name'
+                'required',
+                'string',
+                'max:255',
+                'unique:roles,name',
             ],
             'permissions' => [
                 'nullable',
-                'array'
+                'array',
             ],
             'permissions.*' => [
                 Rule::in($this->grantablePermissions($request)),
@@ -97,10 +97,10 @@ class securityrolecontroller extends Controller
         $role = Role::with('permissions')->findOrFail($id);
         $this->guardProtectedRole($request, $role);
         $permissions = Permission::orderBy('name')->get();
-        
+
         // تجميع الصلاحيات حسب المجموعة
         $permissionsGrouped = $this->groupPermissionsByModule($permissions);
-        
+
         // جلب الصلاحيات المرتبطة بالدور
         $rolePermissions = $role->permissions->pluck('name')->toArray();
 
@@ -124,7 +124,7 @@ class securityrolecontroller extends Controller
             ],
             'permissions' => [
                 'nullable',
-                'array'
+                'array',
             ],
             'permissions.*' => [
                 Rule::in($this->grantablePermissions($request)),
@@ -202,21 +202,21 @@ class securityrolecontroller extends Controller
     private function groupPermissionsByModule($permissions)
     {
         $grouped = [];
-        
+
         foreach ($permissions as $permission) {
             // استخراج اسم الموديول من اسم الصلاحية (مثل: customers.view → customers)
             $module = explode('.', $permission->name)[0] ?? 'other';
-            
-            if (!isset($grouped[$module])) {
+
+            if (! isset($grouped[$module])) {
                 $grouped[$module] = [];
             }
-            
+
             $grouped[$module][] = $permission;
         }
-        
+
         // ترتيب الموديولات
         ksort($grouped);
-        
+
         return $grouped;
     }
 }

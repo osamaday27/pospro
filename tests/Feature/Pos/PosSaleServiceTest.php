@@ -70,7 +70,7 @@ class PosSaleServiceTest extends TestCase
         $this->assertSame(96.0, $this->stockOf($this->p['product'], $this->wh)); // 120 - 2×12
         $this->assertSame(Pos::STATUS_POSTED, $pos->status);
         $this->assertMatchesRegularExpression('/^POS-\d{8}-\d{5}$/', $pos->pos_no);
-        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#' . $pos->id, 'amount' => 120, 'status' => 'posted']);
+        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#'.$pos->id, 'amount' => 120, 'status' => 'posted']);
     }
 
     public function test_editing_a_sale_does_not_deduct_twice_or_duplicate_cash(): void
@@ -79,8 +79,8 @@ class PosSaleServiceTest extends TestCase
         $this->sales->save($this->header(180), [$this->boxLine(3)], $pos->id);
 
         $this->assertSame(84.0, $this->stockOf($this->p['product'], $this->wh)); // 120 - 3×12
-        $this->assertSame(1, DB::table('finance_movements')->where('reference', 'POS#' . $pos->id)->count());
-        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#' . $pos->id, 'amount' => 180]);
+        $this->assertSame(1, DB::table('finance_movements')->where('reference', 'POS#'.$pos->id)->count());
+        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#'.$pos->id, 'amount' => 180]);
         $this->assertSame(1, DB::table('pos_lines')->where('pos_id', $pos->id)->count());
     }
 
@@ -90,7 +90,7 @@ class PosSaleServiceTest extends TestCase
         $this->sales->cancel($pos->id);
 
         $this->assertSame(120.0, $this->stockOf($this->p['product'], $this->wh));
-        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#' . $pos->id, 'status' => 'void']);
+        $this->assertDatabaseHas('finance_movements', ['reference' => 'POS#'.$pos->id, 'status' => 'void']);
         $this->assertSame(Pos::STATUS_CANCELLED, $pos->fresh()->status);
     }
 

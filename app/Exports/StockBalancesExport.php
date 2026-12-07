@@ -10,9 +10,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 /** تصدير أرصدة المخزون (يُقرأ على دفعات عبر FromQuery ⇒ لا يحمّل كل الجدول في الذاكرة) */
 class StockBalancesExport implements FromQuery, WithHeadings, WithMapping
 {
-    public function __construct(private array $filters = [])
-    {
-    }
+    public function __construct(private array $filters = []) {}
 
     public function query()
     {

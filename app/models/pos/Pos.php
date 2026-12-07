@@ -2,12 +2,11 @@
 
 namespace App\models\pos;
 
+use App\models\inventory\productstorebalance as ProductStoreBalance;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Translatable\HasTranslations;
-use App\models\inventory\productstorebalance as ProductStoreBalance;
-
 
 class Pos extends Model
 {

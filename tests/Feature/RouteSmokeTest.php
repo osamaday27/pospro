@@ -38,12 +38,12 @@ class RouteSmokeTest extends TestCase
             app()->instance('redirect', $redirector);
             \Livewire\Features\SupportRedirects::$redirectorCacheStack = [];
 
-            $status = $this->get('/' . ltrim(str_replace('{locale}', 'ar', $route->uri()), '/'))->getStatusCode();
+            $status = $this->get('/'.ltrim(str_replace('{locale}', 'ar', $route->uri()), '/'))->getStatusCode();
             if ($status >= 500) {
                 $failures[] = "{$route->getName()} ({$route->uri()}) => {$status}";
             }
         }
 
-        $this->assertSame([], $failures, "Pages that crashed:\n" . implode("\n", $failures));
+        $this->assertSame([], $failures, "Pages that crashed:\n".implode("\n", $failures));
     }
 }

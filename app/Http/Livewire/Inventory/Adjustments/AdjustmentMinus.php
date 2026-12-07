@@ -8,7 +8,10 @@ use App\Http\Livewire\Inventory\DirectWithdrawal\Manage as DirectWithdrawal;
 class AdjustmentMinus extends DirectWithdrawal
 {
     protected string $movementType = 'adjustment_minus';
+
     protected string $redirectRoute = 'inventory.transaction.adjustmentminus.manage';
+
     protected ?string $successMessage = 'تم تسجيل تسوية العجز بنجاح.';
+
     public ?string $pageTitle = 'تسوية عجز';
 }

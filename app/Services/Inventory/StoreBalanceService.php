@@ -17,9 +17,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StoreBalanceService
 {
-    public function __construct(protected UnitConversionService $converter)
-    {
-    }
+    public function __construct(protected UnitConversionService $converter) {}
 
     /** إضافة كمية إلى رصيد صنف داخل مخزن */
     public function addStock(array $data): ProductStoreBalance
@@ -86,6 +84,7 @@ class StoreBalanceService
                 $delta = (float) $movement->balance_after - (float) $movement->balance_before;
                 if (abs($delta) < 0.0000001) {
                     $movement->update(['status' => StoreMovement::STATUS_REVERSED]);
+
                     continue;
                 }
 
@@ -129,8 +128,8 @@ class StoreBalanceService
                     'batch_no' => $movement->batch_no,
                     'expiry_date' => $movement->expiry_date,
                     'movement_type' => $delta < 0 ? StoreMovement::TYPE_RETURN : StoreMovement::TYPE_ADJUSTMENT_MINUS,
-                    'notes' => 'Reversal of movement #' . $movement->id,
-                    'reference_type' => $referenceType . '_reversal',
+                    'notes' => 'Reversal of movement #'.$movement->id,
+                    'reference_type' => $referenceType.'_reversal',
                     'reference_id' => $referenceId,
                     'reference_no' => $movement->reference_no,
                 ], $before, $after);

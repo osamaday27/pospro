@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use App\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class securitydashboardcontroller extends Controller
 {
     public function index()
     {
         // ====== METRICS أساسية ======
-        $totalUsers  = User::count();
+        $totalUsers = User::count();
 
         // لو عندك عمود status في جدول users هيشتغل الشرط ده، لو مش موجود شيله
         $activeUsers = Schema::hasColumn('users', 'status')
@@ -25,10 +25,10 @@ class securitydashboardcontroller extends Controller
             ? User::whereIn('status', ['inactive', 'blocked', 'locked'])->count()
             : 0;
 
-        $rolesTotal       = Role::count();
+        $rolesTotal = Role::count();
         $permissionsTotal = Permission::count();
 
-        $adminRole   = Role::where('name', 'admin')->first();
+        $adminRole = Role::where('name', 'admin')->first();
         $adminsCount = $adminRole ? $adminRole->users()->count() : 0;
 
         // آخر تسجيل دخول (لو عندك عمود last_login_at في users)
@@ -38,13 +38,13 @@ class securitydashboardcontroller extends Controller
         }
 
         $metrics = [
-            'users_total'       => $totalUsers,
-            'users_active'      => $activeUsers,
-            'users_locked'      => $lockedUsers,
-            'roles_total'       => $rolesTotal,
+            'users_total' => $totalUsers,
+            'users_active' => $activeUsers,
+            'users_locked' => $lockedUsers,
+            'roles_total' => $rolesTotal,
             'permissions_total' => $permissionsTotal,
-            'admins_count'      => $adminsCount,
-            'last_login_at'     => $lastLoginAt,
+            'admins_count' => $adminsCount,
+            'last_login_at' => $lastLoginAt,
         ];
 
         // ====== سجلات الدخول (اختياري – لو عندك جدول login_logs) ======
@@ -79,9 +79,9 @@ class securitydashboardcontroller extends Controller
         $sensitivePermissions = Permission::whereIn('name', $sensitivePermissionNames)->get();
 
         return view('security.dashboard', [
-            'metrics'              => $metrics,
-            'recentLogins'         => $recentLogins,
-            'rolesWithCounts'      => $rolesWithCounts,
+            'metrics' => $metrics,
+            'recentLogins' => $recentLogins,
+            'rolesWithCounts' => $rolesWithCounts,
             'sensitivePermissions' => $sensitivePermissions,
         ]);
     }

@@ -14,7 +14,7 @@ class StockBalanceQuery
     public static function make(array $filters): Builder
     {
         $search = trim((string) ($filters['search'] ?? ''));
-        $like = $search !== '' ? '%' . addcslashes($search, '%_\\') . '%' : null;
+        $like = $search !== '' ? '%'.addcslashes($search, '%_\\').'%' : null;
 
         return StockBalance::query()
             ->with([
@@ -25,7 +25,7 @@ class StockBalanceQuery
             ->when($filters['warehouse_id'] ?? null, fn ($q, $v) => $q->where('store_id', $v))
             ->when($filters['product_id'] ?? null, fn ($q, $v) => $q->where('product_id', $v))
             ->when($filters['unit_id'] ?? null, fn ($q, $v) => $q->where('base_unit_id', $v))
-            ->when($filters['batch_no'] ?? null, fn ($q, $v) => $q->where('batch_no', 'like', '%' . addcslashes($v, '%_\\') . '%'))
+            ->when($filters['batch_no'] ?? null, fn ($q, $v) => $q->where('batch_no', 'like', '%'.addcslashes($v, '%_\\').'%'))
             ->when(($filters['has_expiry'] ?? '') === 'yes', fn ($q) => $q->whereNotNull('expiry_date'))
             ->when(($filters['has_expiry'] ?? '') === 'no', fn ($q) => $q->whereNull('expiry_date'))
             ->when($like, fn ($q) => $q->where(fn ($w) => $w

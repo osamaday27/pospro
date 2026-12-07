@@ -23,9 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 class PosSaleService
 {
-    public function __construct(private StoreBalanceService $stock)
-    {
-    }
+    public function __construct(private StoreBalanceService $stock) {}
 
     /**
      * @param  array  $header  pos_date, warehouse_id, customer_id, new_customer_name, notes,
@@ -70,7 +68,7 @@ class PosSaleService
                 $pos->lines()->delete();
             } else {
                 $pos = Pos::create($attributes + [
-                    'pos_no' => 'TMP-' . uniqid(),
+                    'pos_no' => 'TMP-'.uniqid(),
                     'user_id' => Auth::id(),
                 ]);
                 // الرقم مبني على الـ id الفعلي ⇒ لا تكرار مع الحفظ المتزامن
@@ -213,7 +211,7 @@ class PosSaleService
         }
 
         $customer = Customer::create([
-            'code' => 'TMP-' . uniqid(),
+            'code' => 'TMP-'.uniqid(),
             'name' => $name,
             'type' => 'person',
             'status' => 'active',
@@ -226,6 +224,6 @@ class PosSaleService
 
     private function financeReference(Pos $pos): string
     {
-        return 'POS#' . $pos->id;
+        return 'POS#'.$pos->id;
     }
 }

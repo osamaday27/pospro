@@ -2,20 +2,21 @@
 
 namespace App\Http\Livewire\Customer;
 
-use Livewire\Component;
-use Illuminate\Support\Str;
 use App\models\customer\customer as Customer;
 use App\models\pos\Pos;
+use Illuminate\Support\Str;
+use Livewire\Component;
 
 class Show extends Component
 {
     public $customerId;   // لا تستخدم $id
+
     public $row;
 
     // إحصائيات ملخصة
     public $stats = [
-        'sales_count'  => 0,
-        'sales_total'  => 0.0,
+        'sales_count' => 0,
+        'sales_total' => 0.0,
         'last_sale_at' => null,
     ];
 
@@ -36,12 +37,16 @@ class Show extends Component
     /** ترجمة قيمة (تدعم JSON) */
     public function tr($value, $fallback = '—')
     {
-        if ($value === null || $value === '') return $fallback;
+        if ($value === null || $value === '') {
+            return $fallback;
+        }
 
         if (is_string($value) && Str::startsWith(trim($value), '{')) {
             $a = json_decode($value, true) ?: [];
+
             return $a[app()->getLocale()] ?? $a['ar'] ?? $a['en'] ?? $fallback;
         }
+
         return $value;
     }
 
@@ -57,8 +62,8 @@ class Show extends Component
             ->first();
 
         $this->stats = [
-            'sales_count'  => (int) ($agg->cnt ?? 0),
-            'sales_total'  => (float) ($agg->total ?? 0),
+            'sales_count' => (int) ($agg->cnt ?? 0),
+            'sales_total' => (float) ($agg->total ?? 0),
             'last_sale_at' => $agg->last_at ?? null,
         ];
 
@@ -69,10 +74,10 @@ class Show extends Component
             ->limit(10)
             ->get(['id', 'pos_no', 'pos_date', 'status', 'grand_total'])
             ->map(fn (Pos $r) => [
-                'id'          => $r->id,
-                'sale_no'     => $r->pos_no ?: ('#' . $r->id),
-                'date'        => $r->pos_date,
-                'status'      => $r->status,
+                'id' => $r->id,
+                'sale_no' => $r->pos_no ?: ('#'.$r->id),
+                'date' => $r->pos_date,
+                'status' => $r->status,
                 'grand_total' => (float) $r->grand_total,
             ])
             ->all();
@@ -84,7 +89,7 @@ class Show extends Component
         $this->row->status = $this->row->status === 'active' ? 'inactive' : 'active';
         $this->row->save();
         session()->flash('success', __('pos.status_changed'));
-        $this->dispatchBrowserEvent('toast', ['type'=>'success','text'=>__('pos.status_changed')]);
+        $this->dispatchBrowserEvent('toast', ['type' => 'success', 'text' => __('pos.status_changed')]);
     }
 
     public function delete()
@@ -92,6 +97,7 @@ class Show extends Component
         abort_unless(auth()->user()?->can('customers.delete'), 403);
         $this->row->delete();
         session()->flash('success', __('pos.deleted_ok'));
+
         return redirect()->route('customers.index');
     }
 

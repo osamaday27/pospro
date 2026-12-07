@@ -20,7 +20,7 @@ trait BuildsPosFixtures
     {
         $user = User::create([
             'name' => ucfirst($role),
-            'email' => $role . uniqid() . '@test.local',
+            'email' => $role.uniqid().'@test.local',
             'password' => bcrypt('password'),
             'roles_name' => [$role],
             'Status' => 'active',
@@ -35,8 +35,8 @@ trait BuildsPosFixtures
     protected function makeWarehouse(string $code = 'WH1'): int
     {
         return DB::table('warehouses')->insertGetId([
-            'code' => $code . uniqid(),
-            'name' => json_encode(['ar' => 'مخزن ' . $code, 'en' => 'Warehouse ' . $code]),
+            'code' => $code.uniqid(),
+            'name' => json_encode(['ar' => 'مخزن '.$code, 'en' => 'Warehouse '.$code]),
             'status' => 'active',
             'created_at' => now(),
             'updated_at' => now(),
@@ -64,7 +64,7 @@ trait BuildsPosFixtures
         $carton = $this->makeUnit('كرتونة');
 
         $product = DB::table('products')->insertGetId([
-            'code' => 'P' . uniqid(),
+            'code' => 'P'.uniqid(),
             'name_ar' => 'صنف تجريبي',
             'name_en' => 'Test product',
             'created_at' => now(),
@@ -103,7 +103,7 @@ trait BuildsPosFixtures
     protected function makeCashbox(): array
     {
         $currency = DB::table('currencies')->insertGetId([
-            'code' => 'EGP' . substr(uniqid(), -4),
+            'code' => 'EGP'.substr(uniqid(), -4),
             'name' => json_encode(['ar' => 'جنيه', 'en' => 'Pound']),
             'created_at' => now(),
             'updated_at' => now(),
