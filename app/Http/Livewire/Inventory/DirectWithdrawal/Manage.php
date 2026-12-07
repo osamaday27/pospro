@@ -16,6 +16,7 @@ use App\models\inventory\productstorebalance as ProductStoreBalance;
 // Services
 use App\Services\Inventory\UnitConversionService;
 use App\Services\Inventory\StoreBalanceService;
+use App\Exceptions\InsufficientStockException;
 
 class Manage extends Component
 {
@@ -512,50 +513,31 @@ class Manage extends Component
         $this->initServices();
         $this->validate();
 
-        // تحقق: ما تصرفش أكتر من الرصيد
-        foreach ($this->rows as $i => $r) {
-            $qty = (float)$r['qty'];
-            $onh = (float)($r['onhand'] ?? 0);
-            if ($qty > $onh) {
-                $this->addError("rows.$i.qty", __('pos.direct_withdraw.err_exceeds_onhand'));
-            }
-        }
-        if ($this->getErrorBag()->isNotEmpty()) return;
-
-        DB::transaction(function () {
-            foreach ($this->rows as $r) {
-                if (method_exists($this->store, 'withdrawStock')) {
+        // الخدمة تتحقق من الرصيد بعد تحويل الكمية للوحدة الصغرى (المقارنة المباشرة بين
+        // كمية بوحدة كبرى ورصيد بالوحدة الصغرى كانت خاطئة)، وكل العملية ذرّية.
+        try {
+            DB::transaction(function () {
+                foreach ($this->rows as $r) {
                     $this->store->withdrawStock([
-                        'product_id'  => (int)$r['product_id'],
-                        'store_id'    => (int)$this->warehouse_id,
-                        'unit_id'     => (int)$r['unit_id'],
+                        'product_id' => (int) $r['product_id'],
+                        'store_id' => (int) $this->warehouse_id,
+                        'unit_id' => (int) $r['unit_id'],
                         'supplier_id' => $this->supplier_id,
-                        'quantity'    => (float)$r['qty'],
-                        'batch_no'    => $r['batch_no'],
-                        'expiry_date' => $r['expiry_date'],
-                        'notes'       => $r['reason'] ?: $this->notes,
-                        'ref'         => $this->manual_ref,
-                        'movement_at' => $this->movement_date,
-                        'movement_type' => 'withdrawal',
-                    ]);
-                } else {
-                    $this->store->addStock([
-                        'product_id'  => (int)$r['product_id'],
-                        'store_id'    => (int)$this->warehouse_id,
-                        'unit_id'     => (int)$r['unit_id'],
-                        'supplier_id' => $this->supplier_id,
-                        'quantity'    => -1 * (float)$r['qty'],
-                        'unit_cost'   => 0.0,
-                        'batch_no'    => $r['batch_no'],
-                        'expiry_date' => $r['expiry_date'],
-                        'notes'       => $r['reason'] ?: $this->notes,
-                        'ref'         => $this->manual_ref,
+                        'quantity' => (float) $r['qty'],
+                        'batch_no' => $r['batch_no'] ?: null,
+                        'notes' => $r['reason'] ?: $this->notes,
+                        'reference_no' => $this->manual_ref,
                         'movement_at' => $this->movement_date,
                         'movement_type' => 'withdrawal',
                     ]);
                 }
-            }
-        });
+            });
+        } catch (InsufficientStockException $e) {
+            $idx = collect($this->rows)->search(fn ($r) => (int) ($r['product_id'] ?? 0) === $e->productId);
+            $this->addError('rows.' . ($idx === false ? 0 : $idx) . '.qty', __('pos.direct_withdraw.err_exceeds_onhand'));
+
+            return;
+        }
 
         session()->flash('success', __('pos.direct_withdraw.saved'));
         return redirect()->route('inventory.transaction.withdrawal.manage');

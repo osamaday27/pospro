@@ -540,7 +540,6 @@ class Manage extends Component
     /* ===================== Save (via Service) ===================== */
     public function save()
     {
-        $this->hydrate();
         $this->validate();
 
         try {
