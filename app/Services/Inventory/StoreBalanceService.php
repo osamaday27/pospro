@@ -45,22 +45,23 @@ class StoreBalanceService
     public function transferStock(array $data, int $toStoreId): void
     {
         DB::transaction(function () use ($data, $toStoreId) {
-            $slices = $this->applyWithdrawal($data + [movement_type => StoreMovement::TYPE_TRANSFER], true);
+            $slices = $this->applyWithdrawal($data + ['movement_type' => StoreMovement::TYPE_TRANSFER], true);
 
             foreach ($slices as $slice) {
                 $this->applyAddition([
-                    product_id => $data[product_id],
-                    store_id => $toStoreId,
-                    unit_id => $slice[unit_id],          // الوحدة الصغرى ⇒ لا تحويل إضافي
-                    quantity => $slice[quantity],
-                    unit_cost => $slice[unit_cost],
-                    batch_no => $slice[batch_no],
-                    expiry_date => $slice[expiry_date],
-                    movement_type => StoreMovement::TYPE_NORMAL_ADDITION,
-                    notes => $data[notes] ?? null,
-                    reference_type => $data[reference_type] ?? null,
-                    reference_id => $data[reference_id] ?? null,
-                    reference_no => $data[reference_no] ?? ($data[ref] ?? null),
+                    'product_id' => $data['product_id'],
+                    'store_id' => $toStoreId,
+                    'unit_id' => $slice['unit_id'],          // الوحدة الصغرى ⇒ لا تحويل إضافي
+                    'quantity' => $slice['quantity'],
+                    'unit_cost' => $slice['unit_cost'],
+                    'batch_no' => $slice['batch_no'],
+                    'expiry_date' => $slice['expiry_date'],
+                    'movement_type' => StoreMovement::TYPE_NORMAL_ADDITION,
+                    'notes' => $data['notes'] ?? null,
+                    'reference_type' => $data['reference_type'] ?? null,
+                    'reference_id' => $data['reference_id'] ?? null,
+                    'reference_no' => $data['reference_no'] ?? ($data['ref'] ?? null),
+                    'movement_at' => $data['movement_at'] ?? null,
                 ]);
             }
         });
@@ -271,11 +272,11 @@ class StoreBalanceService
             ], $before, $after);
 
             $slices[] = [
-                unit_id => $balance->base_unit_id,
-                quantity => $take,
-                unit_cost => (float) $balance->average_cost,
-                batch_no => $balance->batch_no,
-                expiry_date => $balance->expiry_date?->toDateString(),
+                'unit_id' => $balance->base_unit_id,
+                'quantity' => $take,
+                'unit_cost' => (float) $balance->average_cost,
+                'batch_no' => $balance->batch_no,
+                'expiry_date' => $balance->expiry_date?->toDateString(),
             ];
 
             $remaining -= $take;
