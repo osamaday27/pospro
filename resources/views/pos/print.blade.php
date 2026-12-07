@@ -398,18 +398,14 @@
                     @php $i = 1; @endphp
                     @foreach ($lines as $line)
                         @php
-                            $isService = Str::startsWith((string) $line->notes, 'service_id:');
+                            $serviceMeta = $line->serviceMeta();
+                            $isService = $serviceMeta !== null;
                             $name = '';
                             $uom = $line->uom_text ?? '-';
                             $code = $line->code ?? null;
 
                             if ($isService) {
-                                // نحاول نطلع name من الـ notes: name:XXX
-                                if (preg_match('/name:([^;]+)/u', (string) $line->notes, $m)) {
-                                    $name = trim($m[1]);
-                                } else {
-                                    $name = trans_or('pos.service', 'خدمة');
-                                }
+                                $name = $serviceMeta['name'] ?: trans_or('pos.service', 'خدمة');
                             } else {
                                 $p = $line->product;
                                 if ($p) {

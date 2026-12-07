@@ -114,7 +114,7 @@ class PosSaleServiceTest extends TestCase
         $header['new_customer_name'] = 'عميل سريع';
 
         $pos = $this->sales->save($header, [[
-            'type' => 'service', 'qty' => 1, 'unit_price' => 50, 'notes' => 'service_id:1;serial:SN-1;name:صيانة',
+            'type' => 'service', 'qty' => 1, 'unit_price' => 50, 'notes' => ['service_id' => 1, 'serial' => 'SN-1', 'name' => 'صيانة'],
         ]]);
 
         $this->assertSame(120.0, $this->stockOf($this->p['product'], $this->wh));

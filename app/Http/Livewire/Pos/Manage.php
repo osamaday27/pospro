@@ -245,24 +245,13 @@ class Manage extends Component
 
                 $this->rows = [];
                 foreach ($pos->lines as $line) {
-                    // لو السطر خدمة (نكتشفها من النوتس)
-                    if (Str::startsWith((string) $line->notes, 'service_id:')) {
-                        $serviceId = null;
-                        $serial = null;
+                    // سطر خدمة (بياناتها محفوظة JSON في notes)
+                    if ($meta = $line->serviceMeta()) {
+                        $serviceId = $meta['service_id'];
+                        $serial = $meta['serial'];
 
-                        // notes: service_id:XX;serial:YY;name:ZZ
-                        if (preg_match('/service_id:(\d+);/u', (string) $line->notes, $m)) {
-                            $serviceId = (int) $m[1];
-                        }
-                        if (preg_match('/serial:([^;]+);/u', (string) $line->notes, $m)) {
-                            $serial = $m[1];
-                        }
-
-                        $srv = $serviceId ? $this->services->firstWhere('id', $serviceId) : null;
-                        $sName = $srv ? $this->serviceName($srv) : null;
-                        if (! $sName) {
-                            $sName = __('pos.service');
-                        }
+                        $srv = $this->services->firstWhere('id', $serviceId);
+                        $sName = ($srv ? $this->serviceName($srv) : null) ?: ($meta['name'] ?: __('pos.service'));
 
                         $this->rows[] = [
                             'type' => 'service',
@@ -908,9 +897,8 @@ class Manage extends Component
             }
 
             // في فواتير سابقة غير ملغاة (عدا الفاتورة الجاري تعديلها)
-            $tag = '%serial:' . addcslashes($serial, '%_\\') . ';%';
             $exists = PosLine::query()
-                ->where('notes', 'like', $tag)
+                ->withServiceSerial($serial)
                 ->when($this->pos_id, fn ($q) => $q->where('pos_id', '!=', $this->pos_id))
                 ->whereHas('pos', fn ($q) => $q->where('status', '!=', Pos::STATUS_CANCELLED))
                 ->exists();
@@ -1250,13 +1238,12 @@ class Manage extends Component
             return;
         }
 
-        $pattern = 'service_id:'.$this->service_id.';';
-
         $last = PosLine::query()
             ->join('pos', 'pos.id', '=', 'pos_lines.pos_id')
             ->where('pos.customer_id', $this->customer_id)
-            ->whereNotNull('pos_lines.notes')
-            ->where('pos_lines.notes', 'like', $pattern.'%')
+            ->where('pos.status', '!=', Pos::STATUS_CANCELLED)
+            ->whereNull('pos_lines.product_id')
+            ->where('pos_lines.notes->service_id', (int) $this->service_id)
             ->orderByDesc('pos_lines.id')
             ->select('pos_lines.unit_price')
             ->first();
@@ -1381,7 +1368,7 @@ class Manage extends Component
                     'unit_price' => (float) ($r['unit_price'] ?? 0),
                     'code' => $serial !== '' ? $serial : ($r['preview']['code'] ?? null),
                     'uom_text' => __('pos.service_uom'),
-                    'notes' => 'service_id:' . (int) ($r['service_id'] ?? 0) . ';serial:' . $serial . ';name:' . $name,
+                    'notes' => ['service_id' => (int) ($r['service_id'] ?? 0), 'serial' => $serial, 'name' => $name],
                 ];
 
                 continue;

@@ -81,22 +81,11 @@ class Show extends Component
 
         foreach ($this->pos->lines as $line) {
 
-            // 👈 سطر خدمة (نكتشفه من notes)
-            if (Str::startsWith((string) $line->notes, 'service_id:')) {
-
-                $serviceId = null;
-                $serial    = null;
-                $name      = trans_or('pos.service', 'الخدمة');
-
-                if (preg_match('/service_id:(\d+);/u', (string) $line->notes, $m)) {
-                    $serviceId = (int) $m[1];
-                }
-                if (preg_match('/serial:([^;]+);/u', (string) $line->notes, $m)) {
-                    $serial = trim($m[1]);
-                }
-                if (preg_match('/name:([^;]+)$/u', (string) $line->notes, $m)) {
-                    $name = trim($m[1]) ?: $name;
-                }
+            // سطر خدمة (بياناتها محفوظة JSON في notes)
+            if ($meta = $line->serviceMeta()) {
+                $serviceId = $meta['service_id'];
+                $serial = $meta['serial'];
+                $name = $meta['name'] ?: trans_or('pos.service', 'الخدمة');
 
                 $qty   = (float) $line->qty;
                 $price = (float) $line->unit_price;
