@@ -113,7 +113,8 @@ class securityusercontroller extends Controller
     {
         $user = User::findOrFail($user);
 
-        if ($request->user()->is($user)) {
+        // مقارنة رقمية: MySQL قد يعيد المعرّف نصاً فتفشل المقارنة الصارمة (is / ===)
+        if ((int) $request->user()->getKey() === (int) $user->getKey()) {
             return redirect()
                 ->route('security.users.index')
                 ->with('error', __('security.msg_cannot_delete_self'));

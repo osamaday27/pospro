@@ -33,7 +33,7 @@ class RouteSmokeTest extends TestCase
 
         $failures = [];
         foreach ($routes as $route) {
-            $status = $this->get('/' . ltrim(str_replace('{locale}', 'ar', $route->uri()), '/'))->status();
+            $status = $this->get('/' . ltrim(str_replace('{locale}', 'ar', $route->uri()), '/'))->getStatusCode();
             if ($status >= 500) {
                 $failures[] = "{$route->getName()} ({$route->uri()}) => {$status}";
             }
