@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Purchases;
 
+use App\Exceptions\InsufficientStockException;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\product\product as Product;
 use App\models\purchases\purchases as Purchase;
@@ -507,13 +508,34 @@ protected function getOnHandSmall(int $warehouseId, int $productId, ?string $bat
             $grand += ($q * $u);
         }
 
-        DB::transaction(function () use ($grand) {
+        try {
+            DB::transaction(fn () => $this->persist($grand));
+        } catch (InsufficientStockException $e) {
+            // تعديل فاتورة شراء بعد بيع جزء من كميتها: لا يمكن سحب ما تم بيعه
+            $this->addError('rows', __('لا يمكن تعديل الفاتورة: جزء من كميتها تم صرفه أو بيعه بالفعل.'));
+
+            return null;
+        }
+
+        session()->flash('success', __('pos.saved_ok'));
+
+        return redirect()->route('purchases.index');
+    }
+
+    /** حفظ الفاتورة وأثرها على المخزون (يُستدعى داخل Transaction) */
+    protected function persist(float $grand): void
+    {
             // إنشاء/تحديث رأس أمر الشراء
             if ($this->purchase_id) {
                 $p = Purchase::lockForUpdate()->findOrFail($this->purchase_id);
+
+                abort_if($p->status === 'cancelled', 422, 'Cancelled purchase cannot be edited.');
+
+                // ألغِ أثر الحفظ السابق على المخزون قبل إعادة تطبيق السطور الجديدة
+                $this->store->reverseReference(Purchase::class, (int) $p->id);
             } else {
                 $p               = new Purchase;
-                $p->purchase_no  = $this->generateNo();
+                $p->purchase_no  = 'PO-TMP-' . uniqid();
                 $p->status       = 'approved';
                 $p->user_id      = Auth::id();
             }
@@ -532,6 +554,12 @@ protected function getOnHandSmall(int $warehouseId, int $productId, ?string $bat
             $p->tax         = 0;
             $p->grand_total = $grand;
             $p->save();
+
+            // رقم المستند مبني على الـ id الفعلي ⇒ لا تكرار عند الحفظ المتزامن
+            if (str_starts_with((string) $p->purchase_no, 'PO-TMP-')) {
+                $p->purchase_no = $this->generateNo((int) $p->id);
+                $p->save();
+            }
 
             // إعادة بناء خطوط الشراء
             if ($this->purchase_id) {
@@ -559,27 +587,21 @@ protected function getOnHandSmall(int $warehouseId, int $productId, ?string $bat
                     'unit_cost'     => (float) ($r['unit_price'] ?? 0),
                     'batch_no'      => $r['batch_no'] ?: null,
                     'expiry_date'   => (! empty($r['has_expiry']) ? ($r['expiry_date'] ?: null) : null),
-                    'notes'         => $this->notes_ar ?: $this->notes_en,
-                    'ref'           => $p->purchase_no,
-                    'movement_at'   => $this->purchase_date,
-                    'movement_type' => 'normal_addition', // متوافق مع ENUM في جدول store_movements
+                    'notes'          => $this->notes_ar ?: $this->notes_en,
+                    'reference_type' => Purchase::class,
+                    'reference_id'   => (int) $p->id,
+                    'reference_no'   => $p->purchase_no,
+                    'movement_at'    => $this->purchase_date,
+                    'movement_type'  => 'normal_addition', // متوافق مع ENUM في جدول store_movements
                 ]);
             }
 
             $this->purchase_id = $p->id;
-        });
-
-        session()->flash('success', __('pos.saved_ok'));
-
-        return redirect()->route('purchases.index');
     }
 
-    protected function generateNo(): string
+    protected function generateNo(int $id): string
     {
-        $prefix = 'PO-' . Carbon::now()->format('Ymd') . '-';
-        $lastId = (int) (DB::table('purchases')->max('id') ?? 0);
-
-        return $prefix . str_pad((string) ($lastId + 1), 5, '0', STR_PAD_LEFT);
+        return 'PO-' . Carbon::now()->format('Ymd') . '-' . str_pad((string) $id, 5, '0', STR_PAD_LEFT);
     }
 
     public function render()
