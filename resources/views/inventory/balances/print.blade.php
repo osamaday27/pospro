@@ -129,7 +129,7 @@ function toggleOrientation(cb){
       @foreach($rows as $i=>$b)
         @php
           $sumQty += (float)($b->quantity ?? 0);
-          $sumBU  += (float)($b->quantity_in_basic_unit ?? 0);
+          $sumBU  += (float)($b->quantity ?? 0); // الرصيد مخزّن بالوحدة الأساسية
 
           $rawExpire = $b->expiry_date ?? $b->expire_date ?? null;
           $expDate   = $rawExpire ? \Illuminate\Support\Carbon::parse($rawExpire)->format('Y-m-d') : '—';
@@ -138,7 +138,7 @@ function toggleOrientation(cb){
           <td class="num">{{ $i+1 }}</td>
           <td class="right">{{ $b->warehouse->name ?? '—' }}</td>
           <td class="right">
-            {{ $b->product->name ?? '—' }}
+            {{ $b->product?->name_ar ?: ($b->product?->name_en ?? '—') }}
             @if(!empty($b->product->code))
               <span class="badge">{{ $b->product->code }}</span>
             @endif
@@ -146,7 +146,7 @@ function toggleOrientation(cb){
           <td class="right">{{ $b->product->code ?? '—' }}</td>
           <td class="right">{{ $b->unit->name ?? '—' }}</td>
           <td class="num">{{ number_format((float)($b->quantity ?? 0), 4) }}</td>
-          <td class="num">{{ number_format((float)($b->quantity_in_basic_unit ?? 0), 4) }}</td>
+          <td class="num">{{ number_format((float)($b->quantity ?? 0), 4) }}</td>
           <td class="right">{{ $b->batch_no ?: '—' }}</td>
           <td class="right">{{ $expDate }}</td>
         </tr>
