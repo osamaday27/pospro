@@ -16,7 +16,10 @@ class customervisits extends Model
         'customer_name',   // اسم الطبيب / مقدم الخدمة
         'visit_at',
         'description',
-   
+    ];
+
+    protected $casts = [
+        'visit_at' => 'datetime',
     ];
 
     /**

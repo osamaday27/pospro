@@ -357,9 +357,9 @@ class Edit extends Component
         $governorates = governorate::orderBy('id', 'asc')->get();
 
         $cities = $this->governorate_id
-            ? city::where('governorate_id', $this->governorate_id)->orderBy('id', 'asc')->get()
+            ? city::where('governorate_ides', $this->governorate_id)->orderBy('id', 'asc')->get()
             : ($this->supplier->governorate_id
-                ? city::where('governorate_id', $this->supplier->governorate_id)->orderBy('id', 'asc')->get()
+                ? city::where('governorate_ides', $this->supplier->governorate_id)->orderBy('id', 'asc')->get()
                 : collect());
 
         $areas = $this->city_id

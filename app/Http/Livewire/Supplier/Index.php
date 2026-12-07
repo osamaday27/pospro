@@ -63,7 +63,7 @@ class Index extends Component
             'categories'   => suppliercategory::orderBy('id','desc')->get(),
             'governorates' => governorate::orderBy('id','asc')->get(),
             'cities'       => $this->filter_governorate
-                                    ? city::where('governorate_id',$this->filter_governorate)->orderBy('id','asc')->get()
+                                    ? city::where('governorate_ides',$this->filter_governorate)->orderBy('id','asc')->get()
                                     : city::orderBy('id','asc')->limit(50)->get(),
         ]);
     }

@@ -300,7 +300,7 @@ class Create extends Component
         $country      = country::orderBy('id', 'asc')->get();
         $governorates = governorate::orderBy('id', 'asc')->get();
         $cities       = $this->governorate_id
-            ? city::where('governorate_id', $this->governorate_id)->orderBy('id', 'asc')->get()
+            ? city::where('governorate_ides', $this->governorate_id)->orderBy('id', 'asc')->get()
             : collect();
         $areas        = $this->city_id
             ? area::where('city_id', $this->city_id)->orderBy('id', 'asc')->get()
