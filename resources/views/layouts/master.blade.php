@@ -1,39 +1,41 @@
- <!doctype html>
- <html lang="en" data-layout="vertical" data-topbar="light" data-sidebar="light" data-sidebar-size="lg"
-     data-sidebar-image="none" data-preloader="disable">
+@php($isRtl = app()->getLocale() === 'ar')
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}" data-layout="vertical" data-topbar="light"
+    data-sidebar="light" data-sidebar-size="lg" data-sidebar-image="none" data-preloader="disable">
 
- <head>
-     <meta charset="UTF-8">
-     <meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=0'>
-     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-     <meta name="Description" content="نظام ادارة المبيعات">
-     <meta name="Author" content="نظام ادرة المبيعات">
-     <meta name="Keywords" content="المبيعات" />
-     @include('layouts.head')
-     @livewireStyles
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="{{ __('نظام إدارة المبيعات') }}">
+    @include('layouts.head')
+    @livewireStyles
+</head>
 
- </head>
+<body>
+    <div id="layout-wrapper">
+        @include('layouts.main-header')
+        @include('layouts.main-sidebar')
 
- <body>
-     <!-- Begin page -->
-     <div style="margin-bottom:10px;" id="layout-wrapper">
-         @include('layouts.main-header')
-         @include('layouts.main-sidebar')
-         <div class="main-content">
-             <div class="page-content">
-                 <div class="container-fluid">
-                     @yield('content')
-                 </div>
-                 <!-- container-fluid -->
-             </div>
-             <!-- End Page-content -->
-             @include('layouts.javascript')
-             @include('layouts.footer')
-             @include('layouts.json_function')
-             @livewireScripts
+        <div class="main-content">
+            <div class="page-content">
+                <div class="container-fluid">
+                    @yield('content')
+                </div>
+            </div>
 
- </body>
+            @include('layouts.footer')
+        </div>
+    </div>
 
+    <button type="button" onclick="topFunction()" class="btn btn-primary btn-icon" id="back-to-top"
+        aria-label="{{ __('Back to top') }}">
+        <i class="ri-arrow-up-line"></i>
+    </button>
 
+    @include('layouts.javascript')
+    @livewireScripts
+    @stack('scripts')
+</body>
 
- </html>
+</html>
