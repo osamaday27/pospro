@@ -1,4 +1,3 @@
-@can('purchases.view')
 <div>
 
     {{-- Alerts --}}
@@ -502,9 +501,3 @@
     </script>
 </div>
 
-@else
-    <div class="alert alert-warning shadow-sm rounded-3">
-        <i class="mdi mdi-lock-outline me-1"></i>
-        {{ trans_or('pos.no_permission_purchases_view', 'ليس لديك صلاحية لعرض قائمة المشتريات.') }}
-    </div>
-@endcan
