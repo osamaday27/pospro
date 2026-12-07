@@ -26,7 +26,6 @@ use App\Http\Controllers\product\categorycontroller;
 use App\Http\Controllers\product\printbarcodecontroller;
 use App\Http\Controllers\product\productcontroller;
 use App\Http\Controllers\reports\system_reportscontroller;
-use App\Http\Controllers\reports\systemdashboardcontroller;
 use App\Http\Controllers\Security\securitydashboardcontroller;
 use App\Http\Controllers\Security\securityrolecontroller;
 use App\Http\Controllers\Security\securityusercontroller;
@@ -259,7 +258,6 @@ Route::group(
         // ===== Reports =====
         Route::middleware('permission:reports.view')->group(function () {
             Route::get('system_reports', [system_reportscontroller::class, 'index'])->name('system_reports.index');
-            Route::get('system-dashboard', [systemdashboardcontroller::class, 'index'])->name('reports.system_dashboard');
         });
 
         // ===== Security =====

@@ -557,7 +557,6 @@ body { background: var(--bg); color: var(--text); }
     </div>
 
     {{-- SweetAlert2 + Tooltips --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         function confirmDelete(id) {
             Swal.fire({

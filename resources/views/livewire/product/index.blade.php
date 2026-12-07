@@ -332,7 +332,6 @@
     </div>
 
     {{-- ✅ SweetAlert2 + JsBarcode + Tooltips --}}
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>
         function confirmDelete(id) {

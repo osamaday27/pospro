@@ -230,7 +230,6 @@
 
     {{-- SweetAlert2 --}}
     @once
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         <script>
             function confirmDelete(id) {
                 Swal.fire({

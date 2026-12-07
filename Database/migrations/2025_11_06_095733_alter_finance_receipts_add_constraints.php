@@ -65,8 +65,8 @@ return new class extends Migration
         if (Schema::hasTable('currencies') && Schema::hasColumn('finance_receipts','currency_id')) {
             $this->addFkIfMissing('finance_receipts','fr_currency_fk','currency_id','currencies','id','set null','set null');
         }
-        if (Schema::hasTable('customers') && Schema::hasColumn('finance_receipts','customer_id')) {
-            $this->addFkIfMissing('finance_receipts','fr_customer_fk','customer_id','customers','id','set null','set null');
+        if (Schema::hasTable('customer') && Schema::hasColumn('finance_receipts','customer_id')) {
+            $this->addFkIfMissing('finance_receipts','fr_customer_fk','customer_id','customer','id','set null','set null');
         }
         if (Schema::hasTable('users')) {
             foreach (['delivered_by_user_id'=>'fr_delivered_by_fk',
