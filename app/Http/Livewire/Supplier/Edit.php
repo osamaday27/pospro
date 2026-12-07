@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\supplier;
+namespace App\Http\Livewire\Supplier;
 
 use Livewire\Component;
 use App\models\supplier\supplier;

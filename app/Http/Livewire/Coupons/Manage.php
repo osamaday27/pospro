@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Livewire\coupons;
+namespace App\Http\Livewire\Coupons;
 
 use Livewire\Component;
 use App\models\offers\coupons as Coupon;
-use App\models\General\branch as Branch;
+use App\models\general\branch as Branch;
 use App\models\customer\customer as Customer;
 
 class Manage extends Component

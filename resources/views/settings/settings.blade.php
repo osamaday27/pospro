@@ -234,7 +234,7 @@
                                         </div>
                                     </div>
                                     <div class="tile-actions">
-                                        <a href="{{ url('/' . ($page = 'places_settings')) }}" class="btn btn-primary">
+                                        <a href="{{ route('places_settings.index') }}" class="btn btn-primary">
                                             <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                             {{ trans('settings_trans.Go_to_settings_now') }}
                                         </a>
@@ -259,7 +259,7 @@
                                         </div>
                                     </div>
                                     <div class="tile-actions">
-                                        <a href="{{ url('/' . ($page = 'currencies')) }}" class="btn btn-primary">
+                                        <a href="{{ route('currencies.index') }}" class="btn btn-primary">
                                             <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                             {{ trans('settings_trans.Go_to_settings_now') }}
                                         </a>
@@ -315,31 +315,6 @@
                                 </div>
                             </div>
                         @endcan
-
-                        {{-- لو حبيت ترجع الجنسيات/إعدادات عامة بعدين، تقدر تضيف نفس الـ tile هنا بنفس الشكل --}}
-                        {{--
-                    <div class="col-xxl-4 col-lg-4 col-md-6">
-                        <div class="tile h-100">
-                            <div>
-                                <div class="tile-icon">
-                                    <i class="mdi mdi-earth"></i>
-                                </div>
-                                <div class="tile-title">
-                                    {{ trans('settings_trans.nationalities_settings') }}
-                                </div>
-                                <div class="tile-sub">
-                                    {{ __('إدارة الجنسيات والبلدان') }}
-                                </div>
-                            </div>
-                            <div class="tile-actions">
-                                <a href="{{ url('/' . $page='nationalities_settings') }}" class="btn btn-primary">
-                                    <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
-                                    {{ trans('settings_trans.Go_to_settings_now') }}
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    --}}
 
                     </div>
                 </div>

@@ -219,7 +219,7 @@
                                     {{ __('تعريف الدول المتاحة في النظام') }}
                                 </div>
                                 <div class="tile-actions">
-                                    <a href="{{ url('/' . ($page = 'country')) }}" class="btn btn-primary">
+                                    <a href="{{ route('country.index') }}" class="btn btn-primary">
                                         <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                         {{ trans('settings_trans.Go_to_settings_now') }}
                                     </a>
@@ -240,7 +240,7 @@
                                     {{ __('إدارة المحافظات/الولايات لكل دولة') }}
                                 </div>
                                 <div class="tile-actions">
-                                    <a href="{{ url('/' . ($page = 'governorate')) }}" class="btn btn-primary">
+                                    <a href="{{ route('governorate.index') }}" class="btn btn-primary">
                                         <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                         {{ trans('settings_trans.Go_to_settings_now') }}
                                     </a>
@@ -261,7 +261,7 @@
                                     {{ __('إعداد المدن التابعة لكل محافظة') }}
                                 </div>
                                 <div class="tile-actions">
-                                    <a href="{{ url('/' . ($page = 'city')) }}" class="btn btn-primary">
+                                    <a href="{{ route('city.index') }}" class="btn btn-primary">
                                         <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                         {{ trans('settings_trans.Go_to_settings_now') }}
                                     </a>
@@ -282,7 +282,7 @@
                                     {{ __('تعريف المناطق/الأحياء داخل كل مدينة') }}
                                 </div>
                                 <div class="tile-actions">
-                                    <a href="{{ url('/' . ($page = 'area')) }}" class="btn btn-primary">
+                                    <a href="{{ route('area.index') }}" class="btn btn-primary">
                                         <i class="mdi mdi-arrow-right-bold-circle-outline me-1"></i>
                                         {{ trans('settings_trans.Go_to_settings_now') }}
                                     </a>

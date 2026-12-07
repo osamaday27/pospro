@@ -8,7 +8,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
 use Illuminate\Validation\Rule;
 
-class SecurityRoleController extends Controller
+class securityrolecontroller extends Controller
 {
     /**
      * قائمة الأدوار

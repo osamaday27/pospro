@@ -2,10 +2,10 @@
 
 namespace App\Http\Livewire\Area;
 
-use App\models\Area;
-use App\models\City;
-use App\models\Country;
-use App\models\Governorate;
+use App\models\area;
+use App\models\city;
+use App\models\country;
+use App\models\governorate;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Livewire\WithPagination;

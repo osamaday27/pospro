@@ -35,6 +35,6 @@ class couponusages extends Model
 
     public function branch()
     {
-        return $this->belongsTo(\App\models\General\Branch::class, 'branch_id');
+        return $this->belongsTo(\App\models\general\branch::class, 'branch_id');
     }
 }

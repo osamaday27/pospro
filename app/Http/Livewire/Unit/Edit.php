@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Livewire\unit;
+namespace App\Http\Livewire\Unit;
 
 use Livewire\Component;
 use App\models\unit\unit;
 
-class edit extends Component
+class Edit extends Component
 {
     public $unit_id;
 

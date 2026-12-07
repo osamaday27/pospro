@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Livewire\product;
+namespace App\Http\Livewire\Product;
 
 use Livewire\Component;
 
-class manage extends Component
+class Manage extends Component
 {
     /** يمكن تمرير أسماء الروتات من الاستدعاء */
     public string $unitsRoute       = 'units.index';

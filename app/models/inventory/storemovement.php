@@ -3,7 +3,7 @@
 namespace App\models\inventory;
 
 use App\models\product\product;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 use App\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

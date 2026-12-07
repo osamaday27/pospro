@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Livewire\offers;
+namespace App\Http\Livewire\Offers;
 
 use Livewire\Component;
 use App\models\offers\offers as Offer;
-use App\models\General\Branch;
+use App\models\general\branch;
 use App\models\product\product as Product;
 use App\models\product\category as Category;
 

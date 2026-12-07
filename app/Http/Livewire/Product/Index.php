@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\product;
+namespace App\Http\Livewire\Product;
 
 use Livewire\Component;
 use Livewire\WithPagination;

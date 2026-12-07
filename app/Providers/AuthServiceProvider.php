@@ -12,19 +12,15 @@ class AuthServiceProvider extends ServiceProvider
      *
      * @var array
      */
-    protected $policies = [
-        // 'App\Model' => 'App\Policies\ModelPolicy',
-    ];
+    protected $policies = [];
 
-    /**
-     * Register any authentication / authorization services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
         $this->registerPolicies();
 
-        //
+        // مدير النظام يملك كل الصلاحيات تلقائياً (حتى الصلاحيات المضافة لاحقاً)
+        Gate::before(function ($user) {
+            return method_exists($user, 'hasRole') && $user->hasRole('super_admin') ? true : null;
+        });
     }
 }

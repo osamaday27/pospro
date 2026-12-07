@@ -14,7 +14,7 @@ use App\models\pos\PosLine;
 use App\models\product\category as Category;
 use App\models\product\product as Product;
 use App\models\service as Service;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Livewire\unit;
+namespace App\Http\Livewire\Unit;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 
-class index extends Component
+class Index extends Component
 {
     use WithPagination;
 

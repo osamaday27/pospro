@@ -268,15 +268,15 @@
                             $statusClass = 'badge-status';
                             $statusLabel = $pos->status;
                             switch ($pos->status) {
-                                case \App\models\pos\pos::STATUS_POSTED:
+                                case \App\models\pos\Pos::STATUS_POSTED:
                                     $statusClass .= ' badge-posted';
                                     $statusLabel = __('pos.status_posted') ?? 'مسجّلة';
                                     break;
-                                case \App\models\pos\pos::STATUS_APPROVED:
+                                case \App\models\pos\Pos::STATUS_APPROVED:
                                     $statusClass .= ' badge-approved';
                                     $statusLabel = __('pos.status_approved') ?? 'معتمدة';
                                     break;
-                                case \App\models\pos\pos::STATUS_CANCELLED:
+                                case \App\models\pos\Pos::STATUS_CANCELLED:
                                     $statusClass .= ' badge-cancelled';
                                     $statusLabel = __('pos.status_cancelled') ?? 'ملغاة';
                                     break;

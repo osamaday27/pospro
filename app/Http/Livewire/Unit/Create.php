@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Livewire\unit;
+namespace App\Http\Livewire\Unit;
 
 use Livewire\Component;
 use App\models\unit\unit;
 
-class create extends Component
+class Create extends Component
 {
     public $name = ['ar'=>'', 'en'=>''];
     public $description = ['ar'=>'', 'en'=>''];

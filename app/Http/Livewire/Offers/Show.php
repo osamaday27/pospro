@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\offers;
+namespace App\Http\Livewire\Offers;
 
 use Livewire\Component;
 use App\models\offers\offers as Offer;
@@ -11,7 +11,7 @@ class Show extends Component
 
     /**
      * نستفيد من Route Model Binding:
-     * Route::get('offers/{offer}', \App\Http\Livewire\offers\Show::class)->name('offers.show');
+     * Route::get('offers/{offer}', \App\Http\Livewire\Offers\Show::class)->name('offers.show');
      */
     public function mount(Offer $offer)
     {

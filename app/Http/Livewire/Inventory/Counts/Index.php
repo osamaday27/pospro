@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\inventory\counts;
+namespace App\Http\Livewire\Inventory\Counts;
 
 use Livewire\Component;
 use Livewire\WithPagination;

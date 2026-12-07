@@ -3,7 +3,7 @@
 namespace App\models\inventory;
 
 use App\models\product\product;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 use App\User; // عدِّل للمسار الصحيح لو مختلف عندك
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -99,7 +99,7 @@ class productstorebalance extends Model
 
     public function posesForSameStore()
     {
-        return $this->hasMany(\App\models\pos\pos::class, 'warehouse_id', 'store_id');
+        return $this->hasMany(\App\models\pos\Pos::class, 'warehouse_id', 'store_id');
     }
 
     public function scopeForBatch($q, ?string $batchNo)

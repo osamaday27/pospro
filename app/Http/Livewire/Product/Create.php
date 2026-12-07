@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Livewire\product;
+namespace App\Http\Livewire\Product;
 
 use App\models\product\category;
 use App\models\product\product;
-use App\models\product\ProductUnit;
+use App\models\product\productunit;
 use App\models\supplier\supplier;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;

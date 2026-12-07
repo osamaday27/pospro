@@ -7,7 +7,7 @@ use Livewire\WithPagination;
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 
-use App\models\pos\pos as Pos;
+use App\models\pos\Pos as Pos;
 use App\models\inventory\warehouse as Warehouse;
 use App\models\customer\customer as Customer;
 

@@ -3,7 +3,7 @@
 namespace App\Http\Livewire\General\Branches;
 
 use Livewire\Component;
-use App\models\General\Branch;
+use App\models\general\branch;
 
 class Create extends Component
 {

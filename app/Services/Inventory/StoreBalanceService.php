@@ -2,7 +2,7 @@
 
 namespace App\Services\Inventory;
 
-use App\Models\Inventory\ProductStoreBalance;
+use App\models\inventory\productstorebalance;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +34,7 @@ class StoreBalanceService
     /**
      * 🔹 تنفيذ التحديث على الرصيد وتسجيل الحركة
      */
-    protected function updateBalance(array $data, string $type): \App\Models\Inventory\ProductStoreBalance
+    protected function updateBalance(array $data, string $type): \App\models\inventory\productstorebalance
     {
         return DB::transaction(function () use ($data, $type) {
 
@@ -54,7 +54,7 @@ class StoreBalanceService
 
             // ✅ حالة الإضافة (سهلة)
             if ($type === 'addition') {
-                $balance = \App\Models\Inventory\ProductStoreBalance::firstOrCreate(
+                $balance = \App\models\inventory\productstorebalance::firstOrCreate(
                     [
                         'store_id' => $storeId,
                         'product_id' => $productId,
@@ -80,7 +80,7 @@ class StoreBalanceService
 
                 $after = $balance->quantity;
 
-                \App\Models\Inventory\StoreMovement::create([
+                \App\models\inventory\storemovement::create([
                     'product_id' => $productId,
                     'supplier_id' => $supplierId,
                     'store_id' => $storeId,
@@ -113,14 +113,14 @@ class StoreBalanceService
 
                 // لو المستخدم محدد Batch معين → اسحب منه فقط
                 if ($batchNo) {
-                    $batches = \App\Models\Inventory\ProductStoreBalance::where('store_id', $storeId)
+                    $batches = \App\models\inventory\productstorebalance::where('store_id', $storeId)
                         ->where('product_id', $productId)
                         ->where('batch_no', $batchNo)
                         ->orderBy('expiry_date')
                         ->get();
                 } else {
                     // 🧩 اسحب من جميع الدُفعات حسب الأقدم (FIFO)
-                    $batches = \App\Models\Inventory\ProductStoreBalance::where('store_id', $storeId)
+                    $batches = \App\models\inventory\productstorebalance::where('store_id', $storeId)
                         ->where('product_id', $productId)
                         ->where('quantity', '>', 0)
                         ->orderBy('expiry_date')
@@ -151,7 +151,7 @@ class StoreBalanceService
                     $after = $balance->quantity;
 
                     // تسجيل حركة السحب
-                    \App\Models\Inventory\StoreMovement::create([
+                    \App\models\inventory\storemovement::create([
                         'product_id' => $productId,
                         'store_id' => $storeId,
                         'supplier_id' => $supplierId,

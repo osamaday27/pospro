@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Reports;
+namespace App\Http\Controllers\reports;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;

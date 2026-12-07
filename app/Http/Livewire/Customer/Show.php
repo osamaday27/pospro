@@ -4,8 +4,8 @@ namespace App\Http\Livewire\Customer;
 
 use Livewire\Component;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Schema;
 use App\models\customer\customer as Customer;
+use App\models\pos\Pos;
 
 class Show extends Component
 {
@@ -45,58 +45,37 @@ class Show extends Component
         return $value;
     }
 
-    /** اختيار أول عمود موجود من قائمة */
-    private function pickColumn(string $table, array $list): ?string
-    {
-        foreach ($list as $c) {
-            if (Schema::hasColumn($table, $c)) return $c;
-        }
-        return null;
-    }
-
-    /** تحميل إحصائيات وفواتير العميل اعتمادًا على الأعمدة المتاحة */
+    /** تحميل إحصائيات وآخر فواتير العميل (الفواتير الملغاة مستبعدة من الإجماليات) */
     private function loadStats(): void
     {
-        $posModel = '\\App\\models\\pos\\pos';
-        if (!class_exists($posModel) || !Schema::hasTable('pos')) {
-            $this->stats = ['sales_count'=>0,'sales_total'=>0,'last_sale_at'=>null];
-            $this->invoices = [];
-            return;
-        }
+        $base = Pos::query()
+            ->where('customer_id', $this->row->id)
+            ->where('status', '!=', Pos::STATUS_CANCELLED);
 
-        $table     = 'pos';
-        $dateCol   = $this->pickColumn($table, ['sale_date','trx_date','pos_date','invoice_date','date','created_at']);
-        $totalCol  = $this->pickColumn($table, ['grand_total','total','amount','net_total']);
-        $noCol     = $this->pickColumn($table, ['sale_no','code','invoice_no','ref_no','number']);
-        $statusCol = $this->pickColumn($table, ['status','state']);
-
-        /** @var \Illuminate\Database\Eloquent\Model $posModel */
-        $q = $posModel::query()->where('customer_id', $this->row->id);
-
-        $this->stats['sales_count'] = (int) (clone $q)->count();
-        $this->stats['sales_total'] = $totalCol ? (float) (clone $q)->sum($totalCol) : 0;
-
-        $last = (clone $q)
-            ->when($dateCol, fn($qq) => $qq->orderByDesc($dateCol), fn($qq) => $qq->orderByDesc('id'))
+        $agg = (clone $base)
+            ->selectRaw('COUNT(*) AS cnt, COALESCE(SUM(grand_total), 0) AS total, MAX(pos_date) AS last_at')
             ->first();
 
-        $this->stats['last_sale_at'] = $last
-            ? ($dateCol ? $last->{$dateCol} : $last->created_at)
-            : null;
+        $this->stats = [
+            'sales_count'  => (int) ($agg->cnt ?? 0),
+            'sales_total'  => (float) ($agg->total ?? 0),
+            'last_sale_at' => $agg->last_at ?? null,
+        ];
 
-        $rows = (clone $q)
-            ->when($dateCol, fn($qq) => $qq->orderByDesc($dateCol), fn($qq) => $qq->orderByDesc('id'))
-            ->limit(10)->get();
-
-        $this->invoices = $rows->map(function ($r) use ($noCol,$dateCol,$statusCol,$totalCol) {
-            return [
+        $this->invoices = Pos::query()
+            ->where('customer_id', $this->row->id)
+            ->latest('pos_date')
+            ->latest('id')
+            ->limit(10)
+            ->get(['id', 'pos_no', 'pos_date', 'status', 'grand_total'])
+            ->map(fn (Pos $r) => [
                 'id'          => $r->id,
-                'sale_no'     => $noCol     ? ($r->{$noCol} ?? ('#'.$r->id)) : ('#'.$r->id),
-                'date'        => $dateCol   ? ($r->{$dateCol} ?? null) : ($r->created_at ?? null),
-                'status'      => $statusCol ? ($r->{$statusCol} ?? null) : null,
-                'grand_total' => $totalCol  ? (float) ($r->{$totalCol} ?? 0) : 0,
-            ];
-        })->all();
+                'sale_no'     => $r->pos_no ?: ('#' . $r->id),
+                'date'        => $r->pos_date,
+                'status'      => $r->status,
+                'grand_total' => (float) $r->grand_total,
+            ])
+            ->all();
     }
 
     public function toggleStatus(): void

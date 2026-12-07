@@ -46,7 +46,7 @@ class coupons extends Model
     public function branches()
     {
         return $this->belongsToMany(
-            \App\models\General\branch::class,
+            \App\models\general\branch::class,
             'coupon_branches',
             'coupon_id',
             'branch_id'

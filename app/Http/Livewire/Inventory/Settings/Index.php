@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\inventory\settings;
+namespace App\Http\Livewire\Inventory\Settings;
 
 use Livewire\Component;
 use App\models\inventory\setting;

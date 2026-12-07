@@ -264,8 +264,8 @@
                             <li class="menu-title"><i class="ri-more-fill"></i> <span
                                     data-key="t-components">{{ trans('main_trans.settings') }}</span></li>
                             <li class="nav-item">
-                                <a class="nav-link menu-link font @if (Route::currentRouteName() == 'settings.create' || Route::currentRouteName() == 'settings.index') active @endif"
-                                    href="{{ url('/' . ($page = 'settings')) }}">
+                                <a class="nav-link menu-link font @if (request()->routeIs('settings.*', 'places_settings.*')) active @endif"
+                                    href="{{ route('settings.index') }}">
                                     <i class="mdi mdi-cog-outline"></i> <span
                                         data-key="t-widgets">{{ trans('main_trans.settings') }}</span>
                                 </a>

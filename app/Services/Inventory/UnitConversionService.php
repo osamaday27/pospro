@@ -2,8 +2,8 @@
 
 namespace App\Services\Inventory;
 
-use App\Models\Product\product;
-use App\Models\Product\productunit;
+use App\models\product\product;
+use App\models\product\productunit;
 
 class UnitConversionService
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\financeReceipts;
+namespace App\Http\Livewire\FinanceReceipts;
 
 use Livewire\Component;
 use App\models\finance\finance_movement as FinanceMovement;

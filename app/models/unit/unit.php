@@ -37,7 +37,7 @@ class unit extends Model
     /** علاقات */
     public function productUnits()
     {
-        return $this->hasMany(\App\models\product\ProductUnit::class, 'unit_id');
+        return $this->hasMany(\App\models\product\productunit::class, 'unit_id');
     }
 
     /** سكوبات */

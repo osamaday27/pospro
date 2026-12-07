@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire\Country;
 
-use App\models\Country;
+use App\models\country;
 use Livewire\Component;
 use Livewire\WithPagination;
 

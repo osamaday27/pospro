@@ -4,7 +4,7 @@ namespace App\Http\Livewire\General\Branches;
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\models\General\Branch;
+use App\models\general\branch;
 
 class Index extends Component
 {

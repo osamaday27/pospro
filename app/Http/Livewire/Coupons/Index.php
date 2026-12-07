@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\coupons;
+namespace App\Http\Livewire\Coupons;
 
 use Livewire\Component;
 use Livewire\WithPagination;

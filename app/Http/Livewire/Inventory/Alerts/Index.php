@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\inventory\alerts;
+namespace App\Http\Livewire\Inventory\Alerts;
 
 use Livewire\Component;
 use Livewire\WithPagination;

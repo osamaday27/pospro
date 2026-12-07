@@ -57,7 +57,7 @@ class offers extends Model
     public function branches()
     {
         return $this->belongsToMany(
-            \App\models\General\Branch::class,
+            \App\models\general\branch::class,
             'offer_branches',
             'offer_id',   // FK على جدول offers
             'branch_id'   // FK على جدول الفروع
@@ -85,7 +85,7 @@ class offers extends Model
     public function categories()
     {
         return $this->belongsToMany(
-            \App\models\product\Category::class,
+            \App\models\product\category::class,
             'offer_categories',
             'offer_id',
             'category_id'

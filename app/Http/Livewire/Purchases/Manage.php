@@ -7,7 +7,7 @@ use App\models\product\product as Product;
 use App\models\purchases\purchases as Purchase;
 use App\models\purchases\purchase_line as PurchaseLine;
 use App\models\supplier\supplier as Supplier;
-use App\models\unit\Unit;
+use App\models\unit\unit;
 use App\Services\Inventory\StoreBalanceService;
 use App\Services\Inventory\UnitConversionService;
 use Illuminate\Support\Carbon;
