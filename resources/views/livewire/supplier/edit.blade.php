@@ -1,5 +1,3 @@
-@can('suppliers.create')
-
 <div class="supplier-edit">
 
     {{-- ✅ رأس الصفحة --}}
@@ -9,14 +7,13 @@
             {{ __('pos.supplier_edit') }}
             <small class="text-muted">#{{ $code }}</small>
         </h4>
-                @can('suppliers.view')
-
-        <a href="{{ route('suppliers.index') }}" class="btn btn-secondary rounded-pill px-3">
-            <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
-        </a>
+        @can('suppliers.view')
+            <a href="{{ route('suppliers.index') }}" class="btn btn-secondary rounded-pill px-3">
+                <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
+            </a>
+        @endcan
     </div>
 
-    @endcan
     {{-- ✅ بطاقة التعديل --}}
     <div class="card border-0 shadow-lg rounded-4">
         <div class="card-body">
@@ -363,10 +360,11 @@
                     <button class="btn btn-success rounded-pill px-4 shadow-sm">
                         <i class="mdi mdi-content-save-outline"></i> {{ __('pos.btn_update') }}
                     </button>
-                                        @can('suppliers.view')
-                    <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
-                        <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
-                    </a>
+                    @can('suppliers.view')
+                        <a href="{{ route('suppliers.index') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                            <i class="mdi mdi-arrow-left"></i> {{ __('pos.btn_back') }}
+                        </a>
+                    @endcan
                 </div>
 
                 @if ($status === 'inactive')
@@ -378,5 +376,3 @@
         </div>
     </div>
 </div>
-@endcan
-
