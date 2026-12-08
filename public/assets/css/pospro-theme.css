@@ -339,6 +339,17 @@ a:hover { color: var(--pp-primary-700); }
 
 .form-control::placeholder { color: #94a3b8; }
 
+/* حقول داخل صف مرن لا تمنع الانكماش (كانت تدفع الصفحة لتمرير أفقي) */
+.input-wrap,
+.d-flex > .flex-fill { min-width: 0; }
+.input-wrap > .form-control,
+.input-wrap > .form-select { min-width: 0; width: 100%; }
+
+/* حقلا "من / إلى" للتاريخ: ينزلان تحت بعض عندما يضيق العمود */
+.d-flex:has(> .input-wrap > input[type="date"]),
+.d-flex:has(> input[type="date"]) { flex-wrap: wrap; }
+.d-flex:has(> .input-wrap > input[type="date"]) > .input-wrap { flex: 1 1 150px; }
+
 .form-control:disabled,
 .form-control[readonly] { background-color: var(--pp-surface-2); }
 
@@ -391,6 +402,12 @@ a:hover { color: var(--pp-primary-700); }
 }
 
 .card .table-responsive { border: 0; border-radius: 0; }
+
+/* داخل الجداول القابلة للتمرير: القيم القصيرة (أرقام مستندات / تواريخ / مبالغ / أسماء) في سطر واحد
+   والجدول يمرر داخل إطاره بدلاً من تكسير الكلمة على 3 أسطر */
+.table-responsive > .table > :not(caption) > * > * { white-space: nowrap; }
+.table-responsive > .table td.text-wrap,
+.table-responsive > .table td .text-wrap { white-space: normal; }
 
 /* =====================================================================
    Badges & chips
@@ -477,12 +494,12 @@ a:hover { color: var(--pp-primary-700); }
 
 #back-to-top { border-radius: 999px; box-shadow: var(--pp-shadow); }
 
-.navbar-brand-box .sidebar-logo {
-    max-height: 56px;
-    max-width: 100%;
+.navbar-brand-box .logo-lg .sidebar-logo {
+    height: 52px;
     width: auto;
+    max-width: 100%;
     object-fit: contain;
-    padding: var(--pp-space-2) 0;
+    margin: var(--pp-space-2) 0;
 }
 
 .topbar-user .avatar-xs {

@@ -8,7 +8,7 @@
                             <img src="{{ asset('assets/images/logo.png') }}" alt="{{ config('app.name') }}" height="26">
                         </span>
                         <span class="logo-lg">
-                            <img src="{{ asset('assets/images/logo.png') }}" alt="{{ config('app.name') }}"
+                            <img src="{{ asset('assets/images/logo-wide.png') }}" alt="{{ config('app.name') }}"
                                 class="sidebar-logo">
                         </span>
                     </a>
