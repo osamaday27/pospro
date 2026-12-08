@@ -168,7 +168,8 @@ a:hover { color: var(--pp-primary-700); }
    Page structure & spacing
    ===================================================================== */
 .page-content {
-    padding: calc(70px + var(--pp-space-5)) var(--pp-space-5) var(--pp-space-6);
+    /* أسفل الصفحة = ارتفاع الفوتر (ثابت 60px في القالب) + مسافة ⇒ لا يغطي الفوتر آخر المحتوى */
+    padding: calc(70px + var(--pp-space-5)) var(--pp-space-5) calc(60px + var(--pp-space-6));
 }
 
 .page-title-box {
@@ -518,7 +519,7 @@ a:hover { color: var(--pp-primary-700); }
    Responsive
    ===================================================================== */
 @media (max-width: 767.98px) {
-    .page-content { padding: calc(70px + var(--pp-space-4)) var(--pp-space-4) var(--pp-space-5); }
+    .page-content { padding: calc(70px + var(--pp-space-4)) var(--pp-space-4) calc(60px + var(--pp-space-5)); }
     .card-body { padding: var(--pp-space-4); }
     .card-header { padding: var(--pp-space-3) var(--pp-space-4); }
     .table > :not(caption) > * > * { padding: .6rem .75rem; }
