@@ -5,7 +5,6 @@ namespace App\Http\Livewire\Pos;
 use App\Exceptions\InsufficientStockException;
 use App\models\finance\finance_settings as FinanceSettings;
 use App\models\pos\Pos;
-use App\models\pos\PosLine;
 use App\models\pos\PosPayment;
 use App\Services\Pos\PosSaleService;
 use Illuminate\Support\Str;
@@ -21,9 +20,11 @@ class Show extends Component
     public array $rows = [];
 
     public string $statusLabel = '';
+
     public string $statusClass = '';
 
     public string $invoiceDate = '';
+
     public string $invoiceTime = '';
 
     /* ===== نموذج تسجيل دفعة / تأكيد مسودة ===== */
@@ -197,20 +198,20 @@ class Show extends Component
                 $serial = $meta['serial'];
                 $name = $meta['name'] ?: trans_or('pos.service', 'الخدمة');
 
-                $qty   = (float) $line->qty;
+                $qty = (float) $line->qty;
                 $price = (float) $line->unit_price;
 
                 $this->rows[] = [
-                    'type'        => 'service',
-                    'name'        => $name,
-                    'code'        => $serial,                 // بنعرض السيريال في عمود الكود
-                    'barcode'     => null,
-                    'uom'         => trans_or('pos.service_uom', 'خدمة'),
-                    'qty'         => $qty,
-                    'unit_price'  => $price,
-                    'line_total'  => $qty * $price,
-                    'serial'      => $serial,
-                    'service_id'  => $serviceId,
+                    'type' => 'service',
+                    'name' => $name,
+                    'code' => $serial,                 // بنعرض السيريال في عمود الكود
+                    'barcode' => null,
+                    'uom' => trans_or('pos.service_uom', 'خدمة'),
+                    'qty' => $qty,
+                    'unit_price' => $price,
+                    'line_total' => $qty * $price,
+                    'serial' => $serial,
+                    'service_id' => $serviceId,
                 ];
 
                 continue;
@@ -221,16 +222,16 @@ class Show extends Component
             $name = $p ? $this->productName($p) : ($line->code ?? __('pos.product'));
 
             $this->rows[] = [
-                'type'        => 'product',
-                'name'        => $name,
-                'code'        => $p->code ?? $line->code ?? null,
-                'barcode'     => $p->barcode ?? null,
-                'uom'         => $line->uom_text ?? __('pos.unit'),
-                'qty'         => (float) $line->qty,
-                'unit_price'  => (float) $line->unit_price,
-                'line_total'  => (float) $line->line_total,
-                'serial'      => null,
-                'product_id'  => $line->product_id,
+                'type' => 'product',
+                'name' => $name,
+                'code' => $p->code ?? $line->code ?? null,
+                'barcode' => $p->barcode ?? null,
+                'uom' => $line->uom_text ?? __('pos.unit'),
+                'qty' => (float) $line->qty,
+                'unit_price' => (float) $line->unit_price,
+                'line_total' => (float) $line->line_total,
+                'serial' => null,
+                'product_id' => $line->product_id,
             ];
         }
     }

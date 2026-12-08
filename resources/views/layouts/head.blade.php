@@ -10,6 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet">
+{{-- Font Awesome 6: مستخدمة في شاشات المبيعات (fa-solid / fa-regular) ولم تكن محمّلة فكانت الأيقونات لا تظهر --}}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer">
 @if (app()->getLocale() === 'ar')
     <link href="{{ asset('assets/css/bootstrap-rtl.min.css') }}" rel="stylesheet">
     <link href="{{ asset('assets/css/app-rtl.min.css') }}" rel="stylesheet">

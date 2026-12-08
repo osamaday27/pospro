@@ -8,7 +8,7 @@
             <div class="hub-hero-text">
                 <div class="hub-hero-eyebrow">
                     <i class="mdi mdi-package-variant-closed me-1"></i>
-                    <span>Master Data</span>
+                    <span>{{ trans_or('pos.master_data', 'البيانات الأساسية') }}</span>
                 </div>
                 <h2 class="hub-hero-title text-white">
                     إدارة المنتجات

@@ -62,6 +62,7 @@ class TemplatesIntegrityTest extends TestCase
             foreach ($tags as [, $close, $tag, $self]) {
                 if ($close) {
                     $depth--;
+
                     continue;
                 }
                 if ($depth === 0) {

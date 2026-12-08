@@ -51,7 +51,9 @@ return new class extends Migration
                     $paymentId = DB::table('pos_payments')->insertGetId([
                         'pos_id' => $pos->id,
                         'amount' => $paid,
-                        'method' => match ($movement->method) { 'bank' => 'card', 'pos' => 'wallet', default => 'cash' },
+                        'method' => match ($movement->method) {
+                            'bank' => 'card', 'pos' => 'wallet', default => 'cash'
+                        },
                         'finance_settings_id' => $movement->finance_settings_id,
                         'currency_id' => $movement->currency_id,
                         'finance_movement_id' => $movement->id,

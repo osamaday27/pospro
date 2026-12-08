@@ -434,8 +434,11 @@
             display: flex;
             gap: .35rem;
             justify-content: end;
-            flex-wrap: wrap
+            flex-wrap: nowrap
         }
+
+        /* داخل الجدول: أزرار أيقونات فقط (العنوان يظهر كتلميح) ⇒ صفوف مضغوطة */
+        .action-buttons .btn-label { display: none; }
         .btn-neo {
             border-radius: 999px;
             padding: .4rem .9rem;
@@ -645,15 +648,11 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th wire:click="sort('id')" class="cursor-pointer">#</th>
                             <th wire:click="sort('pos_no')" class="cursor-pointer">{{ __('pos.sale_no') }}</th>
                             <th wire:click="sort('pos_date')" class="cursor-pointer">{{ __('pos.sale_date') }}</th>
                             <th>{{ __('pos.customer') }}</th>
                             <th>{{ __('pos.warehouse') }}</th>
                             <th wire:click="sort('status')" class="cursor-pointer">{{ __('pos.status') }}</th>
-                            <th class="text-end cursor-pointer" wire:click="sort('subtotal')">
-                                {{ __('pos.subtotal') }}
-                            </th>
                             <th class="text-end cursor-pointer" wire:click="sort('grand_total')">
                                 {{ __('pos.grand_total') }}
                             </th>
@@ -676,17 +675,15 @@
                                                 : 'danger'));
                             @endphp
                             <tr>
-                                <td>{{ $r->id }}</td>
                                 <td>{{ $r->pos_no ?? '—' }}</td>
                                 <td>{{ $r->pos_date?->format('Y-m-d') }}</td>
-                                <td>{{ isset($r->customer) ? $loc($r->customer->name) : '—' }}</td>
-                                <td>{{ isset($r->warehouse) ? $loc($r->warehouse->name) : '—' }}</td>
+                                <td class="text-wrap" style="min-width:120px">{{ isset($r->customer) ? $loc($r->customer->name) : '—' }}</td>
+                                <td class="text-wrap" style="min-width:110px">{{ isset($r->warehouse) ? $loc($r->warehouse->name) : '—' }}</td>
                                 <td>
                                     <span class="badge rounded-pill text-bg-{{ $badge }}">
                                         {{ __('pos.status_' . $r->status) }}
                                     </span>
                                 </td>
-                                <td class="text-end">{{ number_format((float) $r->subtotal, 2) }}</td>
                                 <td class="text-end">{{ number_format((float) $r->grand_total, 2) }}</td>
                                 <td class="text-end text-success">{{ number_format((float) $r->paid_total, 2) }}</td>
                                 <td class="text-end {{ (float) $r->due_total > 0 ? 'text-danger fw-semibold' : '' }}">{{ number_format((float) $r->due_total, 2) }}</td>
@@ -734,7 +731,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="12" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
+                                <td colspan="10" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
                             </tr>
                         @endforelse
                     </tbody>

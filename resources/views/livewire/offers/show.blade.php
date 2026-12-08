@@ -290,7 +290,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label fw-bold">Sales Channel</label>
+                                <label class="form-label fw-bold">{{ trans_or('pos.sales_channel', 'قناة البيع') }}</label>
                                 <div class="preview-chip">
                                     <i class="mdi mdi-store-outline"></i> {{ $offer->sales_channel ?: '—' }}
                                 </div>

@@ -37,9 +37,7 @@ class PosSaleService
 
     private const EPSILON = 0.004;
 
-    public function __construct(private StoreBalanceService $stock)
-    {
-    }
+    public function __construct(private StoreBalanceService $stock) {}
 
     /**
      * إنشاء أو تعديل فاتورة.
@@ -286,7 +284,9 @@ class PosSaleService
             'direction' => 'in',
             'amount' => round($amount, 2),
             'currency_id' => $currencyId ?: null,
-            'method' => match ($method) { 'cash' => 'cash', 'card' => 'bank', default => 'pos' },
+            'method' => match ($method) {
+                'cash' => 'cash', 'card' => 'bank', default => 'pos'
+            },
             'doc_no' => $pos->pos_no,
             'reference' => 'POS#'.$pos->id.'/PAY#'.$payment->id,
             'status' => 'posted',

@@ -380,7 +380,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label fw-bold">Sales Channel</label>
+                                <label class="form-label fw-bold">{{ trans_or('pos.sales_channel', 'قناة البيع') }}</label>
                                 <input type="text" class="form-control" wire:model.lazy="sales_channel"
                                     placeholder="pos / online / ...">
                                 <div class="mt-1 preview-chip"><i class="mdi mdi-store-outline"></i>
@@ -606,7 +606,7 @@
                                 <div class="preview-chip"><i class="mdi mdi-cash"></i> {{ $discount_value ?? 0 }}</div>
                             </div>
                         @elseif($type === 'bxgy')
-                            <div class="mb-2"><span class="text-muted small">BxGy</span>
+                            <div class="mb-2"><span class="text-muted small">{{ enum_label('bxgy') }}</span>
                                 <div class="preview-chip">X={{ $x_qty ?? 0 }} | Y={{ $y_qty ?? 0 }}</div>
                             </div>
                         @elseif($type === 'bundle')
