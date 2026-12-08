@@ -46,9 +46,9 @@ class Manage extends Component
 
     public string $notes_ar = '';
 
-    public float $discount = 0.0;
+    public $discount = 0.0;
 
-    public float $tax = 0.0;
+    public $tax = 0.0;
 
     public float $subtotal = 0.0;
 
@@ -87,7 +87,7 @@ class Manage extends Component
 
     public $finance_settings_id = null;
 
-    public float $amount_paid = 0.0;
+    public $amount_paid = 0.0;
 
     public float $change_due = 0.0;
 
@@ -105,9 +105,9 @@ class Manage extends Component
 
     public string $service_serial = '';
 
-    public float $service_qty = 1.0;
+    public $service_qty = 1.0;
 
-    public float $service_price = 0.0; // يظهر للمستخدم ويمكن تعديله
+    public $service_price = 0.0; // يظهر للمستخدم ويمكن تعديله
 
     public string $serviceQuickSearch = '';
 

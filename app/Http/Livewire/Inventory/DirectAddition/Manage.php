@@ -27,8 +27,8 @@ class Manage extends Component
 
     /* ===================== Header ===================== */
     public string $movement_date;
-    public ?int $warehouse_id = null;
-    public ?int $supplier_id  = null;
+    public $warehouse_id = null;
+    public $supplier_id  = null;
     public ?string $manual_ref = null;
     public ?string $notes      = null;
 

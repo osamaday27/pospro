@@ -271,6 +271,28 @@ class PosSaleServiceTest extends TestCase
         $this->assertSame(119.0, $this->stockOf($this->p['product'], $this->wh));
     }
 
+    public function test_cleared_numeric_inputs_and_all_filters_do_not_crash(): void
+    {
+        // تفريغ الحقول الرقمية في شاشة الكاشير (كان يسبب: Cannot assign string ... of type float)
+        \Livewire\Livewire::test(\App\Http\Livewire\Pos\Manage::class)
+            ->set('warehouse_id', $this->wh)
+            ->call('addProductToCart', $this->p['product'])
+            ->set('amount_paid', '')
+            ->set('discount', '')
+            ->set('tax', '')
+            ->set('service_qty', '')
+            ->set('service_price', '')
+            ->assertSet('grand', 5.0)
+            ->assertSet('change_due', 0.0);
+
+        // اختيار "الكل" في فلاتر قائمة الفواتير يرسل ""
+        \Livewire\Livewire::test(\App\Http\Livewire\Pos\Index::class)
+            ->set('warehouse_id', '')
+            ->set('customer_id', '')
+            ->set('payment_status', '')
+            ->assertOk();
+    }
+
     public function test_customer_search_finds_by_name_mobile_and_code(): void
     {
         $component = \Livewire\Livewire::test(\App\Http\Livewire\Pos\Manage::class);

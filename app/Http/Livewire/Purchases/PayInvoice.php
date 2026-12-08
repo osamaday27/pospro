@@ -14,10 +14,10 @@ class PayInvoice extends Component
     public $purchase;
 
     public string $payment_date;
-    public float $amount = 0;
+    public $amount = 0;
     public string $method = 'cash';
-    public ?int $finance_settings_id = null;
-    public ?int $currency_id = null;
+    public $finance_settings_id = null;
+    public $currency_id = null;
     public ?string $notes = null;
 
     /** @var \Illuminate\Support\Collection */
@@ -196,7 +196,8 @@ class PayInvoice extends Component
                     ->first();
             }
 
-            $currencyId = $this->currency_id ?? ($fs->currency_id ?? null);
+            // ?: (وليس ??) لأن الحقل الفارغ يصل كنص فارغ ""
+            $currencyId = $this->currency_id ?: ($fs->currency_id ?? null);
             $ref        = 'purchase:' . $purchase->id;
 
             // 1️⃣ إدخال حركة مالية فى جدول finance_movements

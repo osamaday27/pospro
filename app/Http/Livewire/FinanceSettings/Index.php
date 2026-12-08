@@ -18,7 +18,7 @@ class Index extends Component
     public string $type = 'all';        // all | main | sub
     public string $available = 'all';   // all | 1 | 0
     public string $trashed = 'active';  // active | with | only
-    public int $perPage = 10;
+    public $perPage = 10;
 
     // Sorting
     public string $sortField = 'id';

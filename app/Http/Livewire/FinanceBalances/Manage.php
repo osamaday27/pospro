@@ -21,7 +21,7 @@ class Manage extends Component
     public ?string $date_from = null;
     public ?string $date_to   = null;
     public string $direction  = 'all'; // all | in | out
-    public int $perPage       = 10;
+    public $perPage       = 10;
 
     // فرز الجدول
     public string $sortField = 'movement_date';

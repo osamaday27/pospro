@@ -11,11 +11,14 @@ class Index extends Component
     use WithPagination;
     use \App\Http\Livewire\Concerns\SanitizesListing;
 
+    /** ترقيم الصفحات بتصميم Bootstrap (الافتراضي Tailwind غير محمّل في المشروع) */
+    protected $paginationTheme = 'bootstrap';
+
     public string $search = '';
     public string $status = '';
     public ?string $date_from = null;
     public ?string $date_to = null;
-    public int $perPage = 10;
+    public $perPage = 10;
 
     protected $listeners = ['deleteConfirmed' => 'delete'];
 

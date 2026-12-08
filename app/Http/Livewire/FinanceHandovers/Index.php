@@ -22,7 +22,7 @@ class Index extends Component
     public ?string $date_from = null;
     public ?string $date_to   = null;
     public string $trashed = 'active'; // active | with | only
-    public int $perPage = 10;
+    public $perPage = 10;
 
     // فرز
     public string $sortField = 'handover_date';

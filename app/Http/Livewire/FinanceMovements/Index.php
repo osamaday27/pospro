@@ -27,7 +27,7 @@ class Index extends Component
     public $min_amount = null;
     public $max_amount = null;
     public string $trashed = 'active'; // active | with | only
-    public int $perPage = 10;
+    public $perPage = 10;
 
     // فرز
     public string $sortField = 'movement_date';

@@ -16,6 +16,9 @@ class Index extends Component
     use \App\Http\Livewire\Concerns\SanitizesListing;
     use WithPagination;
 
+    /** ترقيم الصفحات بتصميم Bootstrap (الافتراضي Tailwind غير محمّل في المشروع) */
+    protected $paginationTheme = 'bootstrap';
+
     // 🔔 اسمع حدث الحذف القادم من SweetAlert
     protected $listeners = ['deleteConfirmed' => 'delete'];
 
@@ -26,9 +29,9 @@ class Index extends Component
 
     public ?string $date_to = null;
 
-    public ?int $warehouse_id = null;
+    public $warehouse_id = null;
 
-    public ?int $customer_id = null;
+    public $customer_id = null;
 
     public ?string $status = null;
 
@@ -36,7 +39,7 @@ class Index extends Component
     public ?string $payment_status = null;
 
     // تحكم الجدول
-    public int $perPage = 10;
+    public $perPage = 10;
 
     public string $sortBy = 'pos_date';
 

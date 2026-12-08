@@ -100,6 +100,50 @@ class TemplatesIntegrityTest extends TestCase
         $this->assertSame([], $offenders, "Use trans_or('key', 'fallback') instead of __('key') ?? 'fallback' in:\n".implode("\n", $offenders));
     }
 
+    /**
+     * الحقل الفارغ أو اختيار "الكل" يرسل "" ⇒ PHP يرفض إسناده لخاصية من نوع int/float
+     * ("Cannot assign string to property ... of type float"). الخصائص المربوطة بحقول تبقى بدون نوع.
+     */
+    public function test_input_bound_properties_are_not_typed_as_numbers(): void
+    {
+        $problems = [];
+
+        foreach ($this->livewireComponents() as $class) {
+            $view = $this->componentView($class);
+            if ($view === null) {
+                continue;
+            }
+
+            preg_match_all('/wire:model(?:\.[a-z0-9.]+)?="\s*([A-Za-z_]\w*)/', $view, $models);
+            foreach ((new ReflectionClass($class))->getProperties(ReflectionProperty::IS_PUBLIC) as $prop) {
+                $type = $prop->getType();
+                if ($type instanceof \ReflectionNamedType && in_array($type->getName(), ['int', 'float'], true)
+                    && in_array($prop->getName(), $models[1], true)) {
+                    $problems[] = class_basename($class).'::$'.$prop->getName().' : '.$type->getName();
+                }
+            }
+        }
+
+        $this->assertSame([], $problems, "Input-bound properties must not be typed int/float:\n".implode("\n", $problems));
+    }
+
+    /** الافتراضي في Livewire هو Tailwind وهو غير محمّل ⇒ ترقيم مكسور (أسهم ضخمة ونصوص إنجليزية) */
+    public function test_paginated_components_use_the_bootstrap_theme(): void
+    {
+        $problems = [];
+
+        foreach ($this->livewireComponents() as $class) {
+            if (in_array(\Livewire\WithPagination::class, class_uses_recursive($class), true)) {
+                $theme = (new ReflectionClass($class))->getDefaultProperties()['paginationTheme'] ?? null;
+                if ($theme !== 'bootstrap') {
+                    $problems[] = class_basename($class).' ('.var_export($theme, true).')';
+                }
+            }
+        }
+
+        $this->assertSame([], $problems, "Paginated components must set \$paginationTheme = 'bootstrap':\n".implode("\n", $problems));
+    }
+
     public function test_livewire_actions_and_models_are_wired(): void
     {
         $problems = [];

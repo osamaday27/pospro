@@ -28,8 +28,8 @@ class Manage extends Component
 
     /* ===================== Header ===================== */
     public string $movement_date;
-    public ?int $warehouse_id = null;
-    public ?int $supplier_id  = null;           // اختياري لو عندك مورد مرتجع له
+    public $warehouse_id = null;
+    public $supplier_id  = null;           // اختياري لو عندك مورد مرتجع له
     public ?string $manual_ref = null;
     public ?string $notes      = null;
 
