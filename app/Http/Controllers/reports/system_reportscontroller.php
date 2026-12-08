@@ -10,7 +10,7 @@ use App\models\inventory\warehouse as Warehouse;
 use App\models\pos\Pos;
 use App\models\offers\coupons as Coupon;
 use App\models\offers\offers as Offer;
-use Illuminate\Support\Facades\DB;
+use App\Queries\DashboardLists;
 use Carbon\Carbon;
 
 class system_reportscontroller extends Controller
@@ -39,16 +39,12 @@ class system_reportscontroller extends Controller
             'active_offers'     => Offer::where('status', 'active')->count(),
         ];
 
+        // القوائم المختصرة (آخر المبيعات / أقرب للنفاد / آخر العملاء والعروض والكوبونات)
         return view('reports.system_reports.index', [
             'stats'           => $stats,
-            'latestSales'     => $latestSales,
-            'lowStock'        => $lowStock,
-            'latestCoupons'   => $latestCoupons,
-            'latestOffers'    => $latestOffers,
-            'latestCustomers' => $latestCustomers,
             'today'           => $today,
             'monthStart'      => $monthStart,
             'monthEnd'        => $monthEnd,
-        ]);
+        ] + DashboardLists::make());
     }
 }

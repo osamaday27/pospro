@@ -664,7 +664,7 @@ body {
                                 @endphp
                                 <tr>
                                     <td>{{ $sale->pos_no ?? ('POS-'.$sale->id) }}</td>
-                                    <td>{{ $sale->pos_date }}</td>
+                                    <td>{{ $sale->pos_date?->format('Y-m-d') }}</td>
                                     <td>{{ $customerName }}</td>
                                     <td>{{ $warehouseName }}</td>
                                     <td class="text-end">{{ number_format($sale->grand_total, 2) }}</td>
@@ -875,7 +875,7 @@ body {
                         <tbody>
                             @forelse($latestOffers as $off)
                                 @php
-                                    $offerType = $off->type;
+                                    $offerType = trans_or('pos.type_'.$off->type, (string) $off->type);
 
                                     switch ($off->status) {
                                         case 'active':
