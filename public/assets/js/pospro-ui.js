@@ -40,21 +40,39 @@
         return (a + 0.05) / (b + 0.05);
     }
 
-    /** لون الخلفية الفعلي خلف العنصر: أقرب سلف له لون/تدرّج غير شفاف */
+    function blend(top, under) {
+        return {
+            r: top.r * top.a + under.r * (1 - top.a),
+            g: top.g * top.a + under.g * (1 - top.a),
+            b: top.b * top.a + under.b * (1 - top.a),
+            a: 1,
+        };
+    }
+
+    /**
+     * لون الخلفية الفعلي خلف العنصر: نجمع طبقات كل الأسلاف (لون الخلفية + متوسط ألوان التدرّج الخطي)
+     * ثم ندمجها بالشفافية بدءاً من خلفية الصفحة. التدرّجات الدائرية (radial) زخرفية فنتجاهلها.
+     */
     function backgroundLuminance(el) {
+        var layers = [];
         for (var node = el; node && node !== document.documentElement; node = node.parentElement) {
             var cs = getComputedStyle(node);
-            var stops = parseColors(cs.backgroundImage).filter(function (c) { return c.a >= 0.5; });
+            var linear = (cs.backgroundImage.match(/linear-gradient\([^)]*(\([^)]*\)[^)]*)*\)/g) || []).join(' ');
+            var stops = parseColors(linear);
             if (stops.length) {
-                // متوسط إضاءة ألوان التدرّج
-                return stops.reduce(function (s, c) { return s + luminance(c); }, 0) / stops.length;
+                var avg = stops.reduce(function (s, c) {
+                    return { r: s.r + c.r / stops.length, g: s.g + c.g / stops.length, b: s.b + c.b / stops.length, a: s.a + c.a / stops.length };
+                }, { r: 0, g: 0, b: 0, a: 0 });
+                layers.push(avg);
             }
             var bg = parseColors(cs.backgroundColor)[0];
-            if (bg && bg.a >= 0.5) {
-                return luminance(bg);
-            }
+            if (bg && bg.a > 0) layers.push(bg);
+            if ((bg && bg.a >= 1) || (stops.length && layers[layers.length - 1].a >= 1)) break; // طبقة معتمة: ما تحتها لا يظهر
         }
-        return 1; // خلفية الصفحة الافتراضية فاتحة
+
+        var color = { r: 255, g: 255, b: 255, a: 1 }; // خلفية الصفحة
+        for (var i = layers.length - 1; i >= 0; i--) color = blend(layers[i], color);
+        return luminance(color);
     }
 
     function ensureReadableTitles(root) {
@@ -76,7 +94,13 @@
         });
     }
 
-    window.PosProUI = { ensureReadableTitles: ensureReadableTitles };
+    /** نسبة تباين لون نص العنصر مع خلفيته الفعلية (للفحص والتشخيص) */
+    function contrastOf(el) {
+        var text = parseColors(getComputedStyle(el).color)[0];
+        return text ? contrast(luminance(text), backgroundLuminance(el)) : null;
+    }
+
+    window.PosProUI = { ensureReadableTitles: ensureReadableTitles, contrastOf: contrastOf };
 
     document.addEventListener('DOMContentLoaded', function () { ensureReadableTitles(); });
 
