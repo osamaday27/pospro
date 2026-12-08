@@ -232,7 +232,8 @@ body {
         </div>
         @php return; @endphp
     @endif
-@can('pos.sales.manage')
+
+    @include('partials.flash')
     {{-- ============ HERO (الهيدر العلوي) ============ --}}
     <div class="invoice-hero">
         <div class="invoice-hero-inner">
@@ -635,4 +636,3 @@ body {
         </div>
     </div>
 </div>
-@endcan
