@@ -28,6 +28,18 @@ if (! function_exists('permission_label')) {
     }
 }
 
+if (! function_exists('enum_label')) {
+    /** الاسم المعروض لقيمة مخزّنة (حالة / نوع / طريقة دفع ...)؛ القيم غير المعروفة تظهر كما هي */
+    function enum_label(?string $value): string
+    {
+        if ($value === null || $value === '') {
+            return '—';
+        }
+
+        return Lang::has("enums.$value") ? (string) __("enums.$value") : $value;
+    }
+}
+
 if (! function_exists('role_label')) {
     /** الاسم المعروض لدور؛ الأدوار التي ينشئها المستخدم تظهر باسمها كما كُتب */
     function role_label(string $name): string
