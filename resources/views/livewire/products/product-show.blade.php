@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div class="container-fluid">
 
     @php
@@ -437,7 +438,7 @@
                                             @php
                                                 $levelKey = 'pos.unit_level_' . $u->level;
                                             @endphp
-                                            {{ __($levelKey) !== $levelKey ? __($levelKey) : $u->level }}
+                                            {{ __($levelKey) !== $levelKey ? __($levelKey) : enum_label($u->level) }}
                                         </td>
                                         <td class="text-nowrap">
                                             @if ($u->unit)
@@ -698,3 +699,4 @@
         });
     });
 </script>
+</div>

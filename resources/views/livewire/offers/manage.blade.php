@@ -360,12 +360,12 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label fw-bold">Policy</label>
+                                <label class="form-label fw-bold">{{ trans_or('pos.offer_policy', 'سياسة التعارض بين العروض') }}</label>
                                 <select class="form-select" wire:model="policy">
-                                    <option value="highest_priority">Highest Priority</option>
-                                    <option value="largest_discount">Largest Discount</option>
+                                    <option value="highest_priority">{{ enum_label('highest_priority') }}</option>
+                                    <option value="largest_discount">{{ enum_label('largest_discount') }}</option>
                                 </select>
-                                <div class="mt-1 preview-chip"><i class="mdi mdi-shield-outline"></i> {{ $policy }}
+                                <div class="mt-1 preview-chip"><i class="mdi mdi-shield-outline"></i> {{ enum_label($policy) }}
                                 </div>
                                 <small class="help">سياسة فضّ التعارض بين العروض.</small>
                             </div>
@@ -620,8 +620,8 @@
                             <div class="preview-chip"><i class="mdi mdi-sort-ascending"></i> {{ $priority }}</div>
                         </div>
 
-                        <div class="mb-2"><span class="text-muted small">Policy</span>
-                            <div class="preview-chip"><i class="mdi mdi-shield-outline"></i> {{ $policy }}</div>
+                        <div class="mb-2"><span class="text-muted small">{{ trans_or('pos.offer_policy', 'سياسة التعارض بين العروض') }}</span>
+                            <div class="preview-chip"><i class="mdi mdi-shield-outline"></i> {{ enum_label($policy) }}</div>
                         </div>
 
                         <div class="mb-2"><span class="text-muted small">{{ __('pos.stackable') }}</span>

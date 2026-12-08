@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div class="page-wrap">
 
     {{-- Flash --}}
@@ -287,3 +288,4 @@
         })
     }
 </script>
+</div>

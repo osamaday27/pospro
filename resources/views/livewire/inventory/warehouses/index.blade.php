@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div>
     @if (session()->has('success'))
         <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
@@ -595,3 +596,4 @@ body { background: var(--bg); color: var(--text); }
         </div>
     </div>
 @endcannot
+</div>

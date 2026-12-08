@@ -1,3 +1,4 @@
+<div class="livewire-root">
 {{-- resources/views/pos/master_data_hub.blade.php مثلاً --}}
 
 
@@ -360,3 +361,4 @@
         {{ trans_or('pos.no_permission_masterdata', 'ليس لديك صلاحية لعرض شاشة المنتجات.') }}
     </div>
 @endcannot
+</div>

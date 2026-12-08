@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div>
     @include('partials.flash')
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -123,4 +124,4 @@
             })
         }
     </script>
-
+</div>

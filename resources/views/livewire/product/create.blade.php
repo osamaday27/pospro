@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div class="page-wrap">
 
     {{-- alerts --}}
@@ -603,3 +604,4 @@
         }
     }
 </style>
+</div>

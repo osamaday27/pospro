@@ -1,3 +1,4 @@
+<div class="livewire-root">
 @php
     use Illuminate\Support\Str;
 
@@ -363,3 +364,4 @@
         </div>
     </div>
 @endcan
+</div>

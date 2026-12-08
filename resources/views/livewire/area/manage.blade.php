@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div>
     @include('partials.flash')
 
@@ -167,3 +168,4 @@
             })
         }
     </script>
+</div>

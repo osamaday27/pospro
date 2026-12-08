@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div class="page-wrap">
     {{-- ✅ Alerts --}}
     @if (session()->has('success'))
@@ -347,3 +348,4 @@
         }
     }
 </style>
+</div>

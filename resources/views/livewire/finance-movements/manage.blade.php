@@ -156,7 +156,7 @@
                             </div>
                             <small class="help">{{ trans_or('pos.mov_help_method', 'اختر وسيلة الدفع.') }}</small>
                             @if($method)
-                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $method }}</div>
+                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ enum_label($method) }}</div>
                             @endif
                             @error('method') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>
@@ -204,7 +204,7 @@
                             </div>
                             <small class="help">{{ trans_or('pos.mov_help_status', 'اختر الحالة الحالية للحركة.') }}</small>
                             @if($status)
-                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $status }}</div>
+                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ enum_label($status) }}</div>
                             @endif
                             @error('status') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>

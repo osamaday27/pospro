@@ -1,3 +1,4 @@
+<div class="livewire-root">
 @php
     $locale = app()->getLocale();
 @endphp
@@ -349,3 +350,4 @@
         color: #111827;
     }
 </style>
+</div>

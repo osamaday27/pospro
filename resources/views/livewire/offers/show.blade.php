@@ -276,9 +276,9 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label fw-bold">Policy</label>
+                                <label class="form-label fw-bold">{{ trans_or('pos.offer_policy', 'سياسة التعارض بين العروض') }}</label>
                                 <div class="preview-chip">
-                                    <i class="mdi mdi-shield-outline"></i> {{ $offer->policy }}
+                                    <i class="mdi mdi-shield-outline"></i> {{ enum_label($offer->policy) }}
                                 </div>
                             </div>
 

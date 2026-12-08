@@ -1,3 +1,4 @@
+<div class="livewire-root">
 {{-- resources/views/livewire/product/edit.blade.php --}}
 <div class="page-wrap">
 
@@ -614,3 +615,4 @@
         }
     }
 </style>
+</div>

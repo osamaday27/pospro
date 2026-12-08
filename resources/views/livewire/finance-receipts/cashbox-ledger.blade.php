@@ -245,7 +245,7 @@
                                                 @elseif($row->status === 'void')
                                                     {{ __('pos.cashbox_ledger_status_void') }}
                                                 @else
-                                                    {{ $row->status }}
+                                                    {{ enum_label($row->status) }}
                                                 @endif
                                             </span>
                                         </td>

@@ -37,6 +37,49 @@ class TemplatesIntegrityTest extends TestCase
         $this->assertSame([], $broken, "Templates with invalid PHP:\n".implode("\n", $broken));
     }
 
+    /**
+     * Livewire 2 يربط المكوّن بأول عنصر في الـ view؛ لو فيه أكثر من عنصر جذري
+     * فكل الأزرار الموجودة خارج الأول لا تعمل (wire:click بلا تأثير).
+     */
+    public function test_every_livewire_view_has_a_single_root_element(): void
+    {
+        $void = ['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'];
+        $broken = [];
+
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views/livewire'), \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $file) {
+            if (! str_ends_with($file->getFilename(), '.blade.php')) {
+                continue;
+            }
+
+            $s = file_get_contents($file->getPathname());
+            $s = preg_replace(['/\{\{--.*?--\}\}/s', '/@php\b.*?@endphp/s', '/<!--.*?-->/s', '/\{\{.*?\}\}|\{!!.*?!!\}/s'], ['', '', '', 'x'], $s);
+            $s = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#si', '<$1></$1>', $s);
+
+            $depth = 0;
+            $roots = 0;
+            preg_match_all('#<(/?)([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*?(/?)>#s', $s, $tags, PREG_SET_ORDER);
+            foreach ($tags as [, $close, $tag, $self]) {
+                if ($close) {
+                    $depth--;
+                    continue;
+                }
+                if ($depth === 0) {
+                    $roots++;
+                }
+                if (! $self && ! in_array(strtolower($tag), $void, true)) {
+                    $depth++;
+                }
+            }
+
+            if ($roots !== 1) {
+                $broken[] = $this->relative($file->getPathname())." ($roots roots)";
+            }
+        }
+
+        $this->assertSame([], $broken, "Livewire views must have exactly one root element:\n".implode("\n", $broken));
+    }
+
     /** `__('key') ?? 'نص'` لا يعمل (__() تعيد المفتاح نفسه) ⇒ يظهر للمستخدم "pos.key". استخدم trans_or() */
     public function test_no_dead_translation_fallbacks(): void
     {

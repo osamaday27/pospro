@@ -326,7 +326,7 @@
                                                     <td>{{ optional($p->warehouse)->name ?? '-' }}</td>
                                                     <td>
                                                         <span class="badge rounded-pill {{ $badgeClass }}">
-                                                            {{ $status }}
+                                                            {{ enum_label($status) }}
                                                         </span>
                                                     </td>
                                                     <td class="text-end fw-semibold">

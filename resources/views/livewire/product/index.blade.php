@@ -1,3 +1,4 @@
+<div class="livewire-root">
 {{-- resources/views/livewire/products/index.blade.php مثلاً --}}
 
     <div class="page-wrap">
@@ -552,3 +553,4 @@
         </div>
     </div>
 @endcannot
+</div>

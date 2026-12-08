@@ -1,3 +1,4 @@
+<div class="livewire-root">
 {{-- resources/views/livewire/coupons/index.blade.php --}}
 <div class="page-wrap">
 
@@ -356,3 +357,4 @@
         })
     }
 </script>
+</div>

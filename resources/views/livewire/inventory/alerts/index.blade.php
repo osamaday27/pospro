@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div>
     <div class="card border-0 shadow-lg rounded-4 stylish-card mb-4">
         {{-- 🔔 Header --}}
@@ -227,3 +228,4 @@
         color:#111827;
     }
 </style>
+</div>

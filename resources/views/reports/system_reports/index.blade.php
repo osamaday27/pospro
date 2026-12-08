@@ -909,7 +909,7 @@ body {
                             <tbody>
                                 @forelse($latestOffers as $off)
                                     @php
-                                        $offerType = $off->type;
+                                        $offerType = trans_or('pos.type_'.$off->type, enum_label($off->type));
 
                                         switch ($off->status) {
                                             case 'active':

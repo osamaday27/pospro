@@ -1,3 +1,4 @@
+<div class="pos-show-root">
     
     {{-- ====== CSS خاص بالشاشة ====== --}}
     <style>
@@ -229,13 +230,6 @@ body {
         .payment-row.is-void { opacity:.55; text-decoration: line-through; }
         .payment-form { background: var(--pp-surface-2); border:1px solid var(--pp-border-soft); border-radius: var(--pp-radius); padding:12px; }
     </style>
-
-    @if (!$pos)
-        <div class="alert alert-danger mt-3">
-            {{ trans_or('pos.invoice_not_found', 'لم يتم العثور على الفاتورة.') }}
-        </div>
-        @php return; @endphp
-    @endif
 
     @include('partials.flash')
     {{-- ============ HERO (الهيدر العلوي) ============ --}}
@@ -639,4 +633,5 @@ body {
 
         </div>
     </div>
+</div>
 </div>

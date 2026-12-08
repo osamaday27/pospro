@@ -1,3 +1,4 @@
+<div class="livewire-root">
 {{-- resources/views/livewire/pos/index.blade.php --}}
 <div class="container-fluid px-3">
     @if (session()->has('success'))
@@ -791,3 +792,4 @@
         </div>
     </div>
 @endcannot
+</div>

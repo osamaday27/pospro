@@ -260,7 +260,7 @@
                                             };
                                         @endphp
                                         <span class="badge rounded-pill {{ $bClass }}">
-                                            {{ $p->status }}
+                                            {{ enum_label($p->status) }}
                                         </span>
                                     </td>
                                     <td>{{ $p->notes ?? '—' }}</td>

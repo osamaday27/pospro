@@ -1,3 +1,4 @@
+<div class="livewire-root">
 <div class="page-wrap" dir="rtl">
 
 
@@ -484,3 +485,4 @@
             });
         });
     </script>
+</div>
