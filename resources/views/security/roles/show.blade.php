@@ -58,7 +58,7 @@
             <div>
                 <h1>{{ trans_or('security.role_show_title', 'تفاصيل الدور') }}</h1>
                 <span class="label-muted">
-                    {{ $role->name }} — guard: {{ $role->guard_name }}
+                    {{ role_label($role->name) }} — guard: {{ $role->guard_name }}
                 </span>
             </div>
             <div class="d-flex gap-2">
@@ -101,7 +101,7 @@
             @else
                 @foreach($role->permissions as $perm)
                     <span class="chip-perm">
-                        <i class="ri-key-line"></i>{{ $perm->name }}
+                        <i class="ri-key-line"></i><span title="{{ $perm->name }}">{{ permission_label($perm->name) }}</span>
                     </span>
                 @endforeach
             @endif

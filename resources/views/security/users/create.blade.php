@@ -169,7 +169,7 @@
                                        @checked(in_array($role->name, old('roles', [])))>
                                 <label class="form-check-label" for="role_{{ $role->id }}">
                                     <span class="badge-role">
-                                        <i class="ri-shield-check-line"></i>{{ $role->name }}
+                                        <i class="ri-shield-check-line"></i>{{ role_label($role->name) }}
                                     </span>
                                 </label>
                             </div>

@@ -112,7 +112,7 @@
                                            @checked(in_array($perm->name, old('permissions',$rolePerms)))>
                                     <label class="form-check-label" for="perm_{{ $perm->id }}">
                                         <span class="chip-perm">
-                                            <i class="ri-key-line"></i>{{ $perm->name }}
+                                            <i class="ri-key-line"></i><span title="{{ $perm->name }}">{{ permission_label($perm->name) }}</span>
                                         </span>
                                     </label>
                                 </div>

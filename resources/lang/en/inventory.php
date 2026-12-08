@@ -224,4 +224,7 @@ return [
     'tip_2' => 'Set expiry alert days according to your purchasing and replenishment cycle.',
     'tip_3' => 'Keep a consistent numbering pattern to make tracking and auditing easier.',
     'tip_4' => 'Limit changing these settings to system or inventory managers only.',
+
+    /* ===== ترجمات مكمّلة (كانت مستخدمة في الواجهات وغير معرّفة) ===== */
+    'no_permission' => 'You do not have permission to view warehouses.',
 ];

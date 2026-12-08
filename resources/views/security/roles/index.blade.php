@@ -106,7 +106,7 @@
                         <tr>
                             <td>{{ $role->id }}</td>
                             <td>
-                                <div class="fw-semibold">{{ $role->name }}</div>
+                                <div class="fw-semibold">{{ role_label($role->name) }}</div>
                                 <div class="small text-muted">
                                     guard: {{ $role->guard_name }}
                                 </div>

@@ -335,7 +335,7 @@ body { background-color: var(--bg); }
                             <tr>
                                 <td>
                                     <span class="role-pill">
-                                        <i class="ri-shield-user-line"></i> {{ $role->name }}
+                                        <i class="ri-shield-user-line"></i> {{ role_label($role->name) }}
                                     </span>
                                 </td>
                                 <td class="text-center">{{ $role->users_count }}</td>
@@ -379,7 +379,7 @@ body { background-color: var(--bg); }
                     <div class="mb-2">
                         @foreach($sensitivePermissions as $perm)
                             <span class="chip-perm">
-                                <i class="ri-key-2-line"></i>{{ $perm->name }}
+                                <i class="ri-key-2-line"></i><span title="{{ $perm->name }}">{{ permission_label($perm->name) }}</span>
                             </span>
                         @endforeach
                     </div>

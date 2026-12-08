@@ -126,7 +126,7 @@
             @else
                 @foreach($user->roles as $role)
                     <span class="badge-role">
-                        <i class="ri-shield-check-line"></i>{{ $role->name }}
+                        <i class="ri-shield-check-line"></i>{{ role_label($role->name) }}
                     </span>
                 @endforeach
             @endif
@@ -141,7 +141,7 @@
             @else
                 @foreach($user->permissions as $perm)
                     <span class="chip-perm">
-                        <i class="ri-key-line"></i>{{ $perm->name }}
+                        <i class="ri-key-line"></i><span title="{{ $perm->name }}">{{ permission_label($perm->name) }}</span>
                     </span>
                 @endforeach
             @endif

@@ -135,7 +135,7 @@
                     <option value="">{{ trans_or('security.filter_role_any', 'كل الأدوار') }}</option>
                     @foreach($roles as $r)
                         <option value="{{ $r->name }}" @selected(request('role') == $r->name)>
-                            {{ $r->name }} ({{ $r->users_count }})
+                            {{ role_label($r->name) }} ({{ $r->users_count }})
                         </option>
                     @endforeach
                 </select>
@@ -199,7 +199,7 @@
                             @else
                                 @foreach($u->roles as $r)
                                     <span class="role-pill">
-                                        <i class="ri-shield-user-line"></i> {{ $r->name }}
+                                        <i class="ri-shield-user-line"></i> {{ role_label($r->name) }}
                                     </span>
                                 @endforeach
                             @endif
