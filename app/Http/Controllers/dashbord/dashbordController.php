@@ -147,6 +147,6 @@ class dashbordController extends Controller
             'monthEnd'   => $monthEnd,
             'stats'      => $stats,
             'modules'    => $modules,
-        ]);
+        ] + \App\Queries\DashboardLists::make());
     }
 }

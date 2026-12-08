@@ -39,45 +39,6 @@ class system_reportscontroller extends Controller
             'active_offers'     => Offer::where('status', 'active')->count(),
         ];
 
-        // === جداول مختصرة ===
-
-        // آخر فواتير مبيعات
-        $latestSales = Pos::with(['customer', 'warehouse'])
-            ->orderByDesc('id')
-            ->limit(6)
-            ->get();
-
-        // منتجات قريبة من النفاد (من product_store_balances)
-        // عدّل اسم الحقول لو مختلف
-        $lowStock = DB::table('product_store_balances AS psb')
-            ->join('products AS p', 'p.id', '=', 'psb.product_id')
-            ->join('warehouses AS w', 'w.id', '=', 'psb.store_id')
-            ->select([
-                'psb.id',
-                'psb.store_id',
-                'psb.product_id',
-                'psb.quantity',
-                'psb.batch_no',
-                'psb.expiry_date',
-                'p.code AS product_code',
-                'p.name_ar',
-                'p.name_en',
-                'w.name AS warehouse_name',
-            ])
-            ->where('psb.status', 'active')
-            ->orderBy('psb.quantity')
-            ->limit(6)
-            ->get();
-
-        // آخر الكوبونات
-        $latestCoupons = Coupon::orderByDesc('id')->limit(6)->get();
-
-        // آخر العروض
-        $latestOffers = Offer::orderByDesc('id')->limit(6)->get();
-
-        // آخر عملاء
-        $latestCustomers = Customer::orderByDesc('id')->limit(6)->get();
-
         return view('reports.system_reports.index', [
             'stats'           => $stats,
             'latestSales'     => $latestSales,
