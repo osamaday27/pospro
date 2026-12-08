@@ -26,20 +26,50 @@ class Pos extends Model
         'discount',
         'tax',
         'grand_total',
+        'paid_total',     // مجموع الدفعات المرحّلة
+        'due_total',      // المتبقي على العميل
+        'payment_status', // unpaid / partial / paid
         'user_id',
-        // مفيش delivery_date في الجدول الحالي، سيبه لما تضيف العمود في الميجريشن
     ];
 
     public $translatable = ['notes'];
 
-    // ✅ Casts مفيدة
     protected $casts = [
         'pos_date' => 'date',
         'subtotal' => 'decimal:4',
         'discount' => 'decimal:4',
         'tax' => 'decimal:4',
         'grand_total' => 'decimal:4',
+        'paid_total' => 'decimal:4',
+        'due_total' => 'decimal:4',
     ];
+
+    // حالة السداد (منفصلة عن حالة الفاتورة)
+    public const PAYMENT_UNPAID = 'unpaid';
+
+    public const PAYMENT_PARTIAL = 'partial';
+
+    public const PAYMENT_PAID = 'paid';
+
+    public function payments()
+    {
+        return $this->hasMany(PosPayment::class, 'pos_id');
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === self::STATUS_DRAFT;
+    }
+
+    public function isPosted(): bool
+    {
+        return $this->status === self::STATUS_POSTED;
+    }
+
+    public function isCancelled(): bool
+    {
+        return $this->status === self::STATUS_CANCELLED;
+    }
 
     // ✅ Normalize IDs لمنع كسر FK (0/"" => null)
     public function setCustomerIdAttribute($val)

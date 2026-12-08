@@ -276,24 +276,21 @@ body {
                         {{ __('pos.print') }}
                     </a>
 
-                    {{-- حذف --}}
-                    <form action="{{ route('pos.destroy', $pos->id ?? 0) }}" method="POST" class="d-inline">
-                        @csrf
-                        @method('DELETE')
+                    @unless ($pos->isCancelled())
+                        @can('pos.sales.edit')
+                            <a href="{{ route('pos.edit', $pos->id) }}" class="btn-hero">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                                {{ __('pos.edit') }}
+                            </a>
+                        @endcan
 
-                        <button type="submit" class="btn-hero"
-                            onclick="return confirm('{{ trans_or('pos.confirm_delete', 'هل أنت متأكد من حذف الفاتورة؟') }}');">
-                            <i class="fa-solid fa-trash"></i>
-                            {{ __('pos.delete') }}
-                        </button>
-                    </form>
-
-
-                    {{-- تعديل --}}
-                    <a href="{{ route('pos.edit', $pos->id ?? 0) }}" class="btn-hero">
-                        <i class="fa-regular fa-pen-to-square"></i>
-                        {{ __('pos.edit') }}
-                    </a>
+                        @can('pos.sales.cancel')
+                            <button type="button" class="btn-hero" onclick="confirmCancelInvoice()">
+                                <i class="fa-solid fa-ban"></i>
+                                {{ trans_or('pos.cancel_invoice', 'إلغاء الفاتورة') }}
+                            </button>
+                        @endcan
+                    @endunless
 
                     {{-- رجوع للقائمة --}}
                     <a href="{{ route('pos.index') }}" class="btn-hero">
@@ -486,31 +483,154 @@ body {
                 </div>
             </div>
 
-            {{-- مساحة مستقبلية: معلومات السداد / العملة / الخزينة لو حاب تضيفها لاحقاً --}}
+            {{-- ===== السداد: المدفوع / المتبقي / الدفعات ===== --}}
+            @php
+                $payBadge = ['paid' => 'badge-soft-success', 'partial' => 'badge-soft-warning', 'unpaid' => 'badge-soft-danger'][$pos->payment_status] ?? 'badge-soft-info';
+                $payLabel = ['paid' => trans_or('pos.pay_status_paid', 'مدفوعة بالكامل'), 'partial' => trans_or('pos.pay_status_partial', 'مدفوعة جزئياً'), 'unpaid' => trans_or('pos.pay_status_unpaid', 'غير مدفوعة')][$pos->payment_status] ?? '';
+            @endphp
             <div class="invoice-card">
-                <h6>
-                    <i class="fa-solid fa-wallet"></i>
-                    {{ trans_or('pos.payment_info', 'معلومات السداد') }}
+                <h6 class="d-flex justify-content-between align-items-center">
+                    <span><i class="fa-solid fa-wallet"></i> {{ trans_or('pos.payment_info', 'معلومات السداد') }}</span>
+                    @if ($pos->isPosted())
+                        <span class="badge {{ $payBadge }}">{{ $payLabel }}</span>
+                    @endif
                 </h6>
 
                 <div class="definition-row">
-                    <span>{{ trans_or('pos.payment_method', 'طريقة الدفع') }}</span>
-                    <span>{{ trans_or('pos.pm_cash', 'نقداً') }}</span>
+                    <span>{{ trans_or('pos.grand_total', 'الإجمالي النهائي') }}</span>
+                    <span>{{ number_format((float) $pos->grand_total, 2) }}</span>
+                </div>
+                <div class="definition-row text-success">
+                    <span>{{ trans_or('pos.paid_total', 'إجمالي المدفوع') }}</span>
+                    <span>{{ number_format((float) $pos->paid_total, 2) }}</span>
+                </div>
+                <div class="definition-row invoice-summary-rows">
+                    <span>{{ trans_or('pos.remaining_due', 'المتبقي على الفاتورة') }}</span>
+                    <span class="amount-big {{ (float) $pos->due_total > 0 ? 'text-danger' : 'text-success' }}">
+                        {{ number_format((float) $pos->due_total, 2) }}
+                    </span>
                 </div>
 
-                <div class="definition-row">
-                    <span>{{ trans_or('pos.currency', 'العملة') }}</span>
-                    <span>{{ trans_or('pos.default_currency', 'جنيه مصري') }}</span>
+                {{-- سجل الدفعات --}}
+                <div class="mt-3">
+                    <div class="small fw-bold mb-2">{{ trans_or('pos.payments_list', 'سجل الدفعات المسجلة على الفاتورة') }}</div>
+                    @forelse ($payments as $p)
+                        <div class="payment-row {{ $p->status === 'void' ? 'is-void' : '' }}">
+                            <div>
+                                <div class="fw-semibold">{{ number_format((float) $p->amount, 2) }}
+                                    <span class="text-muted small">· {{ enum_label($p->method) }}</span>
+                                    @if ($p->status === 'void')
+                                        <span class="badge badge-soft-danger">{{ enum_label('void') }}</span>
+                                    @endif
+                                </div>
+                                <div class="text-muted small">
+                                    {{ $p->paid_at?->format('Y-m-d H:i') }}
+                                    · {{ $p->cashbox?->name ?? '—' }}
+                                    · {{ $p->user?->name ?? '—' }}
+                                    @if ($p->notes) · {{ $p->notes }} @endif
+                                </div>
+                            </div>
+                            @if ($p->status === 'posted' && ! $pos->isCancelled())
+                                @can('pos.sales.cancel')
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="confirmVoidPayment({{ $p->id }})"
+                                        title="{{ trans_or('pos.void_payment', 'إبطال الدفعة') }}">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                @endcan
+                            @endif
+                        </div>
+                    @empty
+                        <div class="text-muted small">{{ trans_or('pos.no_payments', 'لا توجد دفعات مسجلة.') }}</div>
+                    @endforelse
                 </div>
 
-                <div class="definition-row">
-                    <span>{{ trans_or('pos.treasury', 'الخزينة') }}</span>
-                    <span>{{ trans_or('pos.treasury_default', '-') }}</span>
-                </div>
+                {{-- تأكيد مسودة / تسجيل دفعة --}}
+                @if ($pos->isDraft() || ($pos->isPosted() && (float) $pos->due_total > 0))
+                    @can('pos.sales.create')
+                        <div class="payment-form mt-3">
+                            <div class="small fw-bold mb-2">
+                                {{ $pos->isDraft()
+                                    ? trans_or('pos.confirm_draft_title', 'تأكيد المسودة (يُخصم المخزون) مع دفعة اختيارية')
+                                    : trans_or('pos.add_payment_title', 'تسجيل دفعة جديدة') }}
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" step="0.01" min="0" class="form-control @error('payAmount') is-invalid @enderror"
+                                            placeholder="{{ trans_or('pos.amount', 'المبلغ') }}" wire:model.defer="payAmount">
+                                        @if ($pos->isPosted())
+                                            <button type="button" class="btn btn-light" wire:click="payRemaining">
+                                                {{ trans_or('pos.pay_full_short', 'كامل') }}
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <select class="form-select form-select-sm" wire:model.defer="payMethod">
+                                        @foreach (\App\models\pos\PosPayment::METHODS as $m)
+                                            <option value="{{ $m }}">{{ enum_label($m) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <select class="form-select form-select-sm @error('payCashboxId') is-invalid @enderror" wire:model.defer="payCashboxId">
+                                        <option value="">{{ trans_or('pos.choose_cashbox', 'اختر الخزينة') }}</option>
+                                        @foreach ($cashboxes as $cb)
+                                            <option value="{{ $cb->id }}">{{ $cb->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @if ($pos->isPosted())
+                                    <div class="col-12">
+                                        <input type="text" class="form-control form-control-sm" maxlength="255"
+                                            placeholder="{{ trans_or('pos.payment_notes', 'ملاحظة (اختياري)') }}" wire:model.defer="payNotes">
+                                    </div>
+                                @endif
+                            </div>
 
-                {{-- لو حبيت فيما بعد تربط بحركة مالية حقيقية من جدول finance_movements
-                     عدّل هذه القيم لتقرأ من هناك --}}
+                            @error('payAmount') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                            @error('payCashboxId') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+
+                            <div class="d-grid mt-2">
+                                @if ($pos->isDraft())
+                                    <button type="button" class="btn btn-primary btn-sm" wire:click="postInvoice" wire:loading.attr="disabled">
+                                        <i class="fa-regular fa-circle-check me-1"></i>{{ trans_or('pos.confirm_invoice_btn', 'تأكيد الفاتورة') }}
+                                    </button>
+                                @else
+                                    <button type="button" class="btn btn-success btn-sm" wire:click="addPayment" wire:loading.attr="disabled">
+                                        <i class="fa-solid fa-money-bill-wave me-1"></i>{{ trans_or('pos.add_payment_btn', 'تسجيل الدفعة') }}
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @endcan
+                @endif
             </div>
+
+            <script>
+                function confirmVoidPayment(id) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: @json(trans_or('pos.void_payment', 'إبطال الدفعة')),
+                        text: @json(trans_or('pos.void_payment_confirm', 'سيتم إلغاء الدفعة وحركتها من الخزينة وزيادة المتبقي على الفاتورة.')),
+                        showCancelButton: true,
+                        confirmButtonText: @json(trans_or('pos.yes', 'نعم')),
+                        cancelButtonText: @json(trans_or('pos.cancel', 'إلغاء')),
+                    }).then((r) => { if (r.isConfirmed) Livewire.emit('voidPaymentConfirmed', id); });
+                }
+
+                function confirmCancelInvoice() {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: @json(trans_or('pos.cancel_invoice', 'إلغاء الفاتورة')),
+                        text: @json(trans_or('pos.cancel_invoice_confirm', 'سيتم إرجاع الكميات للمخزون وإبطال كل الدفعات. لا يمكن التراجع.')),
+                        showCancelButton: true,
+                        confirmButtonText: @json(trans_or('pos.yes', 'نعم')),
+                        cancelButtonText: @json(trans_or('pos.no', 'لا')),
+                    }).then((r) => { if (r.isConfirmed) Livewire.emit('cancelInvoiceConfirmed'); });
+                }
+            </script>
 
         </div>
     </div>

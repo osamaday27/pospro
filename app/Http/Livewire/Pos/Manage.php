@@ -117,7 +117,26 @@ class Manage extends Component
 
     public $categories = [];
 
-    public $customers;
+    /* ===================== العميل (بحث حي من قاعدة البيانات) ===================== */
+
+    /** نتائج البحث الحالية: [{id, name, mobile, code}] */
+    public array $customerResults = [];
+
+    /** العميل المختار: {id, name, mobile, code, balance} — balance = المتبقي عليه في فواتير سابقة */
+    public ?array $selectedCustomer = null;
+
+    /* ===================== حالة الفاتورة والسداد ===================== */
+
+    /** new | draft | posted | cancelled */
+    public string $posStatus = 'new';
+
+    public ?string $posNo = null;
+
+    /** المدفوع سابقاً على هذه الفاتورة (عند التعديل) */
+    public float $alreadyPaid = 0.0;
+
+    /** المتبقي قبل الدفعة الحالية = الإجمالي − المدفوع سابقاً */
+    public float $remaining = 0.0;
 
     public $warehouses;
 
@@ -198,7 +217,6 @@ class Manage extends Component
             });
 
         // Customers / currencies / treasury / offers
-        $this->customers = Customer::query()->latest('id')->limit(500)->get();
         $this->currencies = Currency::query()->orderBy('id')->get();
         $this->finSettings = FinanceSettings::query()->where('is_available', 1)->orderBy('id')->get();
         $this->offers = Offer::query()->where('status', 'active')->orderBy('priority')->get();
@@ -222,8 +240,12 @@ class Manage extends Component
         if ($this->pos_id) {
             $pos = Pos::with('lines.product')->find($this->pos_id);
             if ($pos) {
+                abort_if($pos->isCancelled(), 403, __('لا يمكن تعديل فاتورة ملغاة.'));
+
+                $this->syncInvoiceState($pos);
                 $this->warehouse_id = (int) ($pos->warehouse_id ?? 0) ?: null;
                 $this->customer_id = (int) ($pos->customer_id ?? 0) ?: null;
+                $this->loadSelectedCustomer();
                 $this->pos_date = $pos->pos_date?->toDateString() ?? Carbon::today()->toDateString();
                 $this->notes_ar = (string) ($pos->notes ?? '');
                 $this->discount = (float) $pos->discount;
@@ -515,6 +537,7 @@ class Manage extends Component
     public function updatedCustomerId($value): void
     {
         $this->customer_id = is_numeric($value) && (int) $value > 0 ? (int) $value : null;
+        $this->loadSelectedCustomer();
         $this->loadLastServicePrice();
     }
 
@@ -622,7 +645,6 @@ class Manage extends Component
             'products' => collect($this->products),
             'categories' => collect($this->categories),
             'warehouses' => $this->warehouses,
-            'customers' => $this->customers,
             'currencies' => $this->currencies,
             'finSettings' => $this->finSettings,
             'offers' => $this->offers,
@@ -705,24 +727,91 @@ class Manage extends Component
         $this->activeCategoryId = (is_numeric($categoryId) && (int) $categoryId > 0) ? (int) $categoryId : null;
     }
 
-    public function selectCustomerBySearch(): void
+    /* ============== العميل: بحث حي بالاسم / الموبايل / الهاتف / الكود ============== */
+
+    /** يُستدعى مع كل كتابة في حقل البحث (debounce) */
+    public function updatedCustomerSearch(): void
     {
-        $term = trim($this->customerSearch);
-        if ($term === '') {
+        $this->customerResults = $this->searchCustomers($this->customerSearch);
+    }
+
+    private function searchCustomers(string $term): array
+    {
+        $term = trim($term);
+        if (mb_strlen($term) < 2) {
+            return [];
+        }
+
+        $like = '%'.addcslashes($term, '%_\\').'%';
+        $digits = preg_replace('/\D+/', '', $term);
+
+        return Customer::query()
+            ->where('status', 'active')
+            ->where(function ($q) use ($like, $digits) {
+                // الاسم مخزّن JSON مترجم ⇒ نبحث في القيمة المفكوكة لكل لغة
+                $q->where('name->ar', 'like', $like)
+                    ->orWhere('name->en', 'like', $like)
+                    ->orWhere('code', 'like', $like);
+
+                // أرقام الهاتف: نبحث بالأرقام فقط ليعمل البحث مع المسافات / الشرطات
+                if (strlen($digits) >= 3) {
+                    $q->orWhere('mobile', 'like', '%'.$digits.'%')
+                        ->orWhere('phone', 'like', '%'.$digits.'%');
+                }
+            })
+            ->orderByRaw('CASE WHEN mobile = ? OR phone = ? OR code = ? THEN 0 ELSE 1 END', [$digits ?: $term, $digits ?: $term, $term])
+            ->limit(8)
+            ->get(['id', 'name', 'mobile', 'phone', 'code'])
+            ->map(fn ($c) => [
+                'id' => (int) $c->id,
+                'name' => $this->jsonName($c->getRawOriginal('name')),
+                'mobile' => $c->mobile ?: $c->phone,
+                'code' => $c->code,
+            ])
+            ->all();
+    }
+
+    public function chooseCustomer(int $id): void
+    {
+        $this->customer_id = $id;
+        $this->customerSearch = '';
+        $this->customerResults = [];
+        $this->new_customer_name = '';
+        $this->loadSelectedCustomer();
+        $this->loadLastServicePrice();
+    }
+
+    public function clearCustomer(): void
+    {
+        $this->customer_id = null;
+        $this->selectedCustomer = null;
+        $this->customerSearch = '';
+        $this->customerResults = [];
+    }
+
+    /** بيانات العميل المختار + رصيده المستحق من فواتير سابقة مؤكدة */
+    private function loadSelectedCustomer(): void
+    {
+        $c = $this->customer_id ? Customer::find($this->customer_id) : null;
+        if (! $c) {
+            $this->selectedCustomer = null;
+
             return;
         }
 
-        $match = $this->customers->first(function ($c) use ($term) {
-            $name = $this->jsonName($c->name);
-            $phone = (string) ($c->phone ?? '');
+        $balance = (float) Pos::query()
+            ->where('customer_id', $c->id)
+            ->where('status', Pos::STATUS_POSTED)
+            ->when($this->pos_id, fn ($q) => $q->where('id', '!=', $this->pos_id))
+            ->sum('due_total');
 
-            return Str::contains($name, $term) || ($phone !== '' && Str::contains($phone, $term));
-        });
-
-        if ($match) {
-            $this->customer_id = (int) $match->id;
-            $this->loadLastServicePrice();
-        }
+        $this->selectedCustomer = [
+            'id' => (int) $c->id,
+            'name' => $this->jsonName($c->getRawOriginal('name')),
+            'mobile' => $c->mobile ?: $c->phone,
+            'code' => $c->code,
+            'balance' => round($balance, 2),
+        ];
     }
 
     public function selectCategoryBySearch(): void
@@ -1067,7 +1156,10 @@ class Manage extends Component
             + (float) $this->tax;
 
         $this->grand = round(max(0, $gross), 2);
-        $this->change_due = round(max(0, (float) $this->amount_paid - $this->grand), 2);
+
+        // المتبقي قبل هذه الدفعة، ثم الباقي للعميل لو دفع أكثر منه
+        $this->remaining = round(max(0, $this->grand - $this->alreadyPaid), 2);
+        $this->change_due = round(max(0, (float) $this->amount_paid - $this->remaining), 2);
     }
 
     public function updatedDiscount($value): void
@@ -1257,6 +1349,8 @@ class Manage extends Component
     {
         $this->clearCart();
         $this->pos_id = null;
+        $this->syncInvoiceState(null);
+        $this->clearCustomer();
         $this->amount_paid = 0;
         $this->change_due = 0;
         $this->notes_ar = '';
@@ -1270,8 +1364,16 @@ class Manage extends Component
 
     /* ============== حفظ الفاتورة ============== */
 
-    public function save()
+    /** حفظ كمسودة: تُحفظ السلة فقط بدون خصم مخزون ولا تسجيل مبالغ */
+    public function saveDraft()
     {
+        return $this->save(PosSaleService::MODE_DRAFT);
+    }
+
+    /** حفظ وتأكيد (الافتراضي من زر الإنهاء): خصم المخزون + تسجيل المبلغ المدفوع كدفعة */
+    public function save(string $mode = PosSaleService::MODE_POST)
+    {
+        $mode = $mode === PosSaleService::MODE_DRAFT ? PosSaleService::MODE_DRAFT : PosSaleService::MODE_POST;
         $this->sanitizeQuantities();
 
         // لا نثق بأي قيمة محسوبة قادمة من المتصفح: نعيد حساب الكوبون والعرض والإجماليات على الخادم
@@ -1310,8 +1412,11 @@ class Manage extends Component
             'coupon_value' => $this->coupon_value,
         ];
 
+        $payNow = $mode === PosSaleService::MODE_POST ? max(0, (float) $this->amount_paid) : 0.0;
+        $changeDue = round(max(0, $payNow - $this->remaining), 2);
+
         try {
-            $pos = app(PosSaleService::class)->save($header, $this->buildLinesPayload(), $this->pos_id);
+            $pos = app(PosSaleService::class)->save($header, $this->buildLinesPayload(), $this->pos_id, $mode, $payNow);
         } catch (InsufficientStockException $e) {
             $this->addError('rows', __('لا توجد كمية كافية في المخزن لبعض الأصناف'));
 
@@ -1325,10 +1430,38 @@ class Manage extends Component
         $this->pos_id = (int) $pos->id;
         $this->customer_id = $pos->customer_id;
         $this->new_customer_name = '';
+        $this->loadSelectedCustomer();
+        $this->syncInvoiceState($pos);
+        $this->amount_paid = 0.0;
+        $this->recomputeTotals();
         $this->reloadStockBalances();
 
         $this->dispatchBrowserEvent('pos-saved', ['pos_id' => $this->pos_id]);
-        session()->flash('success', __('تم حفظ/تحديث الفاتورة بنجاح'));
+        session()->flash('success', $this->savedMessage($pos, $changeDue));
+    }
+
+    /** رسالة الحفظ: الحالة + المدفوع + المتبقي + الباقي للعميل */
+    private function savedMessage(Pos $pos, float $changeDue): string
+    {
+        if ($pos->isDraft()) {
+            return __('تم حفظ الفاتورة :no كمسودة (لم يُخصم المخزون ولم تُسجَّل مبالغ).', ['no' => $pos->pos_no]);
+        }
+
+        $msg = __('تم تأكيد الفاتورة :no — المدفوع :paid، المتبقي :due.', [
+            'no' => $pos->pos_no,
+            'paid' => number_format((float) $pos->paid_total, 2),
+            'due' => number_format((float) $pos->due_total, 2),
+        ]);
+
+        return $changeDue > 0 ? $msg.' '.__('الباقي للعميل: :change', ['change' => number_format($changeDue, 2)]) : $msg;
+    }
+
+    /** حالة الفاتورة الحالية على الشاشة (للتعديل وبعد الحفظ) */
+    private function syncInvoiceState(?Pos $pos): void
+    {
+        $this->posStatus = $pos ? (string) $pos->status : 'new';
+        $this->posNo = $pos?->pos_no;
+        $this->alreadyPaid = $pos ? (float) $pos->paid_total : 0.0;
     }
 
     /** إعادة حساب الخصومات من قاعدة البيانات قبل الحفظ */

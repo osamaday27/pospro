@@ -433,6 +433,59 @@ body {
                 border-bottom: 1px dashed var(--border);
             }
 
+            .summary-change,
+            .summary-credit {
+                border: 0;
+                border-radius: var(--pp-radius-sm);
+                padding: 8px 10px;
+            }
+
+            .summary-change { background: var(--pp-success-50); color: var(--pp-success); }
+            .summary-credit { background: var(--pp-warning-50); color: var(--pp-warning); }
+
+            /* العميل المختار */
+            .customer-chip {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                padding: 8px 12px;
+                border: 1px solid var(--pp-primary-100);
+                background: var(--pp-primary-50);
+                border-radius: var(--pp-radius);
+                min-height: 40px;
+            }
+
+            /* نتائج البحث عن عميل */
+            .customer-results {
+                position: absolute;
+                inset-inline: 4px;
+                top: 100%;
+                z-index: 20;
+                margin-top: 4px;
+                background: var(--pp-surface);
+                border: 1px solid var(--pp-border);
+                border-radius: var(--pp-radius);
+                box-shadow: var(--pp-shadow-lg);
+                max-height: 280px;
+                overflow-y: auto;
+            }
+
+            .customer-result {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                width: 100%;
+                padding: 8px 12px;
+                background: none;
+                border: 0;
+                border-bottom: 1px solid var(--pp-border-soft);
+                text-align: start;
+            }
+
+            button.customer-result:hover,
+            button.customer-result:focus { background: var(--pp-primary-50); }
+
             .btn-primary {
                 background: var(--sky);
                 color: #fff;
@@ -473,6 +526,15 @@ body {
                     </div>
                 </div>
                 <div class="hero-actions">
+                    @if ($posNo)
+                        <div class="stat">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span class="small">{{ $posNo }} — {{ enum_label($posStatus) }}</span>
+                        </div>
+                        <button class="btn-ghost" type="button" wire:click="newInvoice">
+                            <i class="fa-solid fa-plus"></i> {{ trans_or('pos.new_invoice', 'فاتورة جديدة') }}
+                        </button>
+                    @endif
                     <div class="stat">
                         <i class="fa-regular fa-calendar"></i>
                         <span class="small">{{ __('pos.today') }}: {{ $pos_date }}</span>
@@ -510,54 +572,71 @@ body {
                     <div class="small-note">{{ __('pos.hint_barcode_enter') }}</div>
                 </div>
 
-                {{-- اختيار عميل مسجل + إدخال عميل جديد --}}
-                <div class="col-lg-4 col-md-4">
+                {{-- العميل: بحث حي بالاسم أو الموبايل أو الكود، أو إضافة عميل جديد --}}
+                <div class="col-lg-8 col-md-7">
                     <label class="small mb-1">
                         <i class="fa-regular fa-user me-1"></i>{{ __('pos.customer') }}
+                        <span class="text-muted">({{ trans_or('pos.customer_required_for_credit', 'إجباري عند البيع الآجل') }})</span>
                     </label>
-                    <div class="input-group mb-1">
-                        <span class="input-group-text"><i class="fa-regular fa-user"></i></span>
-                        <select class="form-select" wire:model="customer_id">
-                            <option value="">{{ __('pos.customer_optional') }}</option>
-                            @foreach ($customers as $c)
-                                <option value="{{ $c->id }}">
-                                    {{ $this->jsonName($c->name) }}
-                                    @if (!empty($c->phone))
-                                        — {{ $c->phone }}
-                                    @endif
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <input type="text" class="form-control form-control-sm"
-                        placeholder="{{ __('pos.new_customer_now') }}" wire:model.defer="new_customer_name">
-                    <div class="small-note">
-                        {{ trans_or('pos.new_customer_hint', 'يمكنك تسجيل اسم عميل جديد سريعاً إذا لم يكن موجوداً.') }}
-                    </div>
-                </div>
 
-                {{-- بحث عن عميل بالاسم أو الهاتف --}}
-                <div class="col-lg-4 col-md-3">
-                    <label class="small mb-1">
-                        <i class="fa-solid fa-search me-1"></i>{{ __('pos.customer_search_by_name_or_phone') }}
-                    </label>
-                    <input type="text" class="form-control"
-                        placeholder="{{ trans_or('pos.customer_search_by_name_or_phone', 'بحث بالاسم أو الهاتف') }}"
-                        list="dl-customers" wire:model.defer="customerSearch"
-                        wire:change="selectCustomerBySearch">
-                    <datalist id="dl-customers">
-                        @foreach ($customers as $c)
-                            @php
-                                $label = $this->jsonName($c->name);
-                                if (!empty($c->phone)) {
-                                    $label .= ' — ' . $c->phone;
-                                }
-                            @endphp
-                            <option value="{{ $label }}"></option>
-                        @endforeach
-                    </datalist>
-                    <div class="small-note">
-                        {{ trans_or('pos.customer_search_hint', 'اكتب جزء من الاسم أو رقم الهاتف لاختيار العميل.') }}</div>
+                    @if ($selectedCustomer)
+                        <div class="customer-chip">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <i class="fa-regular fa-circle-user fs-5 text-primary"></i>
+                                <strong>{{ $selectedCustomer['name'] }}</strong>
+                                @if ($selectedCustomer['mobile'])
+                                    <span class="text-muted small"><i class="fa-solid fa-phone me-1"></i>{{ $selectedCustomer['mobile'] }}</span>
+                                @endif
+                                <span class="text-muted small">{{ $selectedCustomer['code'] }}</span>
+                                @if ($selectedCustomer['balance'] > 0)
+                                    <span class="badge badge-soft-warning">
+                                        {{ trans_or('pos.customer_previous_balance', 'رصيد سابق مستحق') }}:
+                                        {{ number_format($selectedCustomer['balance'], 2) }}
+                                    </span>
+                                @else
+                                    <span class="badge badge-soft-success">{{ trans_or('pos.customer_no_balance', 'لا توجد مستحقات سابقة') }}</span>
+                                @endif
+                            </div>
+                            <button type="button" class="btn btn-sm btn-light" wire:click="clearCustomer"
+                                title="{{ trans_or('pos.change_customer', 'تغيير العميل') }}">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    @else
+                        <div class="row g-2">
+                            <div class="col-md-7 position-relative">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="search" class="form-control" autocomplete="off"
+                                        placeholder="{{ trans_or('pos.customer_search_ph', 'ابحث بالاسم أو رقم الموبايل أو الكود') }}"
+                                        wire:model.debounce.300ms="customerSearch"
+                                        wire:keydown.enter.prevent="{{ count($customerResults) ? 'chooseCustomer('.$customerResults[0]['id'].')' : '$refresh' }}">
+                                </div>
+
+                                @if (mb_strlen(trim($customerSearch)) >= 2)
+                                    <div class="customer-results">
+                                        @forelse ($customerResults as $c)
+                                            <button type="button" class="customer-result" wire:click="chooseCustomer({{ $c['id'] }})">
+                                                <span class="fw-semibold">{{ $c['name'] }}</span>
+                                                <span class="text-muted small">{{ $c['mobile'] ?: '—' }} · {{ $c['code'] }}</span>
+                                            </button>
+                                        @empty
+                                            <div class="customer-result text-muted">
+                                                {{ trans_or('pos.customer_not_found_add', 'لا يوجد عميل مطابق — اكتب اسمه في خانة "عميل جديد".') }}
+                                            </div>
+                                        @endforelse
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="col-md-5">
+                                <input type="text" class="form-control"
+                                    placeholder="{{ __('pos.new_customer_now') }}" wire:model.defer="new_customer_name">
+                            </div>
+                        </div>
+                        <div class="small-note">
+                            {{ trans_or('pos.customer_search_hint2', 'اكتب حرفين على الأقل من الاسم أو 3 أرقام من الموبايل ثم اختر من القائمة، أو اكتب اسم عميل جديد.') }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -824,26 +903,71 @@ body {
                             <strong>{{ number_format((float) $grand, 2) }}</strong>
                         </div>
 
-                        <div class="summary-row align-items-center">
-                            <span>{{ __('pos.amount_paid') }}</span>
-                            <input type="number" step="0.01" class="form-control form-control-sm"
-                                style="width:140px" wire:model.debounce.400ms="amount_paid">
-                        </div>
+                        @if ($alreadyPaid > 0)
+                            <div class="summary-row text-success">
+                                <span>{{ trans_or('pos.paid_before', 'مدفوع سابقاً') }}</span>
+                                <span>{{ number_format($alreadyPaid, 2) }}</span>
+                            </div>
+                        @endif
 
                         <div class="summary-row">
-                            <span>{{ __('pos.change_due') }}</span>
-                            <strong>{{ number_format((float) $change_due, 2) }}</strong>
+                            <span>{{ trans_or('pos.remaining_due', 'المتبقي على الفاتورة') }}</span>
+                            <strong>{{ number_format($remaining, 2) }}</strong>
                         </div>
+
+                        <div class="summary-row align-items-center">
+                            <span>{{ trans_or('pos.paid_now', 'المدفوع الآن') }}</span>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-light"
+                                    wire:click="$set('amount_paid', {{ $remaining }})"
+                                    title="{{ trans_or('pos.pay_full', 'سداد كامل المتبقي') }}">
+                                    {{ trans_or('pos.pay_full_short', 'كامل') }}
+                                </button>
+                                <input type="number" step="0.01" min="0" class="form-control form-control-sm"
+                                    style="width:130px" wire:model.debounce.400ms="amount_paid">
+                            </div>
+                        </div>
+
+                        @php
+                            $balanceAfter = max(0, $remaining - (float) $amount_paid);
+                        @endphp
+                        @if ($change_due > 0)
+                            <div class="summary-row summary-change">
+                                <span>{{ __('pos.change_due') }}</span>
+                                <strong>{{ number_format((float) $change_due, 2) }}</strong>
+                            </div>
+                        @elseif ($balanceAfter > 0 && $grand > 0)
+                            <div class="summary-row summary-credit">
+                                <span>{{ trans_or('pos.balance_after_payment', 'يُسجَّل متبقٍ على العميل') }}</span>
+                                <strong>{{ number_format($balanceAfter, 2) }}</strong>
+                            </div>
+                        @endif
+
+                        @error('rows')
+                            <div class="alert alert-danger py-2 small mb-0 mt-2">{{ $message }}</div>
+                        @enderror
 
                         <div class="d-grid mt-2">
                             <button class="btn btn-primary" type="submit" wire:loading.attr="disabled"
                                 {{ $disableActions ? 'disabled' : '' }}>
                                 <span wire:loading wire:target="save"
                                     class="spinner-border spinner-border-sm me-1"></span>
-                                <i class="fa-regular fa-floppy-disk me-1"></i>
-                                {{ $pos_id ? __('pos.update_btn') : __('pos.save_finish') }}
+                                <i class="fa-regular fa-circle-check me-1"></i>
+                                {{ $posStatus === 'posted' ? trans_or('pos.update_posted_btn', 'حفظ التعديلات') : trans_or('pos.confirm_invoice_btn', 'تأكيد الفاتورة') }}
                             </button>
                         </div>
+
+                        @if ($posStatus !== 'posted')
+                            <div class="d-grid mt-2">
+                                <button class="btn btn-outline-secondary" type="button" wire:click="saveDraft"
+                                    wire:loading.attr="disabled" {{ $disableActions ? 'disabled' : '' }}>
+                                    <span wire:loading wire:target="saveDraft"
+                                        class="spinner-border spinner-border-sm me-1"></span>
+                                    <i class="fa-regular fa-floppy-disk me-1"></i>
+                                    {{ trans_or('pos.save_draft_btn', 'حفظ كمسودة (بدون خصم مخزون)') }}
+                                </button>
+                            </div>
+                        @endif
 
                         <div class="d-grid mt-2">
                             <button class="btn-outline" type="button" wire:click="clearCart">
