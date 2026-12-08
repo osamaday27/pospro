@@ -2,17 +2,19 @@
 
 namespace App\Http\Livewire\General\Branches;
 
+use App\models\general\branch;
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\models\general\branch;
 
 class Index extends Component
 {
-    use WithPagination;
     use \App\Http\Livewire\Concerns\SanitizesListing;
+    use WithPagination;
 
     public $search = '';
+
     public $status = ''; // '' الكل، 1 فعّال، 0 غير فعّال
+
     public $perPage = 10;
 
     protected $queryString = ['search', 'status', 'page'];
@@ -20,8 +22,15 @@ class Index extends Component
     // الواجهة ترسل deleteConfirmed من نافذة التأكيد
     protected $listeners = ['deleteConfirmed' => 'delete', 'confirmDelete' => 'delete'];
 
-    public function updatingSearch() { $this->resetPage(); }
-    public function updatingStatus() { $this->resetPage(); }
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingStatus()
+    {
+        $this->resetPage();
+    }
 
     public function delete($id)
     {
@@ -38,7 +47,7 @@ class Index extends Component
                 $s = "%{$this->search}%";
                 $q->where(function ($qq) use ($s) {
                     $qq->where('name', 'like', $s)
-                       ->orWhere('address', 'like', $s);
+                        ->orWhere('address', 'like', $s);
                 });
             })
             // الفلتر يرسل 1 / 0 والعمود يخزن active / inactive
