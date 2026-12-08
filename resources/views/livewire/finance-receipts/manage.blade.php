@@ -19,7 +19,7 @@
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 px-4 mb-3">
             <i class="mdi mdi-alert-circle-outline me-2"></i>
-            <strong>{{ __('pos.form_errors_title', [], app()->getLocale()) ?? 'برجاء مراجعة الأخطاء التالية:' }}</strong>
+            <strong>{{ trans_or('pos.form_errors_title', 'برجاء مراجعة الأخطاء التالية:') }}</strong>
             <ul class="mt-2 mb-0 small">
                 @foreach ($errors->all() as $e)
                     <li>{{ $e }}</li>

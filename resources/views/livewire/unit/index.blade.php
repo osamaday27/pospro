@@ -147,7 +147,7 @@
                                         ? 'status-pill-active'
                                         : 'status-pill-inactive' }}">
                                     {{ $u->status === 'active'
-                                        ? __('units.status_active') ?? 'نشطة'
+                                        ? trans_or('units.status_active', 'نشطة')
                                         : trans_or('units.status_inactive', 'غير نشطة') }}
                                 </span>
                             </td>

@@ -101,7 +101,7 @@
                             </div>
                             <small class="help">{{ trans_or('pos.mov_help_direction', 'حدد نوع الحركة.') }}</small>
                             @if($direction)
-                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $direction==='in' ? __('pos.mov_in') ?? 'قبض' : trans_or('pos.mov_out', 'صرف') }}</div>
+                                <div class="preview-chip"><i class="mdi mdi-eye-outline"></i> {{ $direction==='in' ? trans_or('pos.mov_in', 'قبض') : trans_or('pos.mov_out', 'صرف') }}</div>
                             @endif
                             @error('direction') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
                         </div>

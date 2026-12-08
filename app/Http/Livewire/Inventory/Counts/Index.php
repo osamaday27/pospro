@@ -86,7 +86,7 @@ class Index extends Component
             'notes'        => $data['notes'] ?: null,
         ]);
 
-        session()->flash('success', trans('pos.saved_success', [], app()->getLocale()) ?: 'تم إنشاء الجرد بنجاح');
+        session()->flash('success', trans_or('pos.saved_success', 'تم إنشاء الجرد بنجاح'));
         $this->reset(['warehouse_id','policy','notes']);
         $this->policy = 'periodic';
         $this->resetPage();

@@ -107,8 +107,7 @@ class ServiceManage extends Component
         $service->status = $service->status === 'active' ? 'inactive' : 'active';
         $service->save();
 
-        session()->flash('success', trans('pos.msg_service_status_toggled', [], app()->getLocale())
-            ?? 'تم تغيير حالة الخدمة بنجاح.');
+        session()->flash('success', trans_or('pos.msg_service_status_toggled', 'تم تغيير حالة الخدمة بنجاح.'));
     }
 
     public function save(): void
@@ -131,14 +130,12 @@ class ServiceManage extends Component
             $service = Service::findOrFail($this->service_id);
             $service->update($data);
 
-            session()->flash('success', trans('pos.msg_service_updated', [], app()->getLocale())
-                ?? 'تم تحديث بيانات الخدمة بنجاح.');
+            session()->flash('success', trans_or('pos.msg_service_updated', 'تم تحديث بيانات الخدمة بنجاح.'));
         } else {
             $service = Service::create($data);
             $this->service_id = $service->id;
 
-            session()->flash('success', trans('pos.msg_service_created', [], app()->getLocale())
-                ?? 'تم إنشاء الخدمة بنجاح.');
+            session()->flash('success', trans_or('pos.msg_service_created', 'تم إنشاء الخدمة بنجاح.'));
         }
     }
 
@@ -151,8 +148,7 @@ class ServiceManage extends Component
             $this->resetForm();
         }
 
-        session()->flash('success', trans('pos.msg_service_deleted', [], app()->getLocale())
-            ?? 'تم حذف الخدمة بنجاح.');
+        session()->flash('success', trans_or('pos.msg_service_deleted', 'تم حذف الخدمة بنجاح.'));
     }
 
     public function resetForm(): void

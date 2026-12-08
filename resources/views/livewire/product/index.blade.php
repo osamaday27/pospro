@@ -248,7 +248,7 @@
                                 <td>
                                     <span
                                         class="badge rounded-pill px-3 {{ $row->status == 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
-                                        {{ $row->status == 'active' ? __('pos.status_active') ?? 'نشط' : trans_or('pos.status_inactive', 'غير نشط') }}
+                                        {{ $row->status == 'active' ? trans_or('pos.status_active', 'نشط') : trans_or('pos.status_inactive', 'غير نشط') }}
                                     </span>
                                 </td>
 

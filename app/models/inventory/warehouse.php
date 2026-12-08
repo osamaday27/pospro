@@ -183,7 +183,7 @@ class warehouse extends Model
     public function getTypeLabelAttribute(): string
     {
         return $this->warehouse_type === 'main'
-            ? __('pos.main_warehouse') ?? 'رئيسي'
+            ? trans_or('pos.main_warehouse', 'رئيسي')
             : trans_or('pos.sub_warehouse', 'فرعي');
     }
 
@@ -191,7 +191,7 @@ class warehouse extends Model
     public function getStatusLabelAttribute(): string
     {
         return $this->status === 'active'
-            ? __('pos.active') ?? 'نشط'
+            ? trans_or('pos.active', 'نشط')
             : trans_or('pos.inactive', 'غير نشط');
     }
 }

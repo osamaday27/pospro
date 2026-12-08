@@ -164,7 +164,7 @@
                             <input class="form-check-input" type="checkbox" id="prod_all" value="__ALL__"
                                    wire:model="product_ids" @disabled(!$hasCategories)>
                             <label class="form-check-label" for="prod_all">
-                                {{ collect($category_ids ?? [])->contains('__ALL__') ? __('pos.all_products') ?? 'كل المنتجات' : __('pos.products_all_selected_categories') }}
+                                {{ collect($category_ids ?? [])->contains('__ALL__') ? trans_or('pos.all_products', 'كل المنتجات') : __('pos.products_all_selected_categories') }}
                             </label>
                         </div>
                         <hr class="my-2">

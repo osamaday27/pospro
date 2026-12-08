@@ -37,6 +37,25 @@ class TemplatesIntegrityTest extends TestCase
         $this->assertSame([], $broken, "Templates with invalid PHP:\n".implode("\n", $broken));
     }
 
+    /** `__('key') ?? 'نص'` لا يعمل (__() تعيد المفتاح نفسه) ⇒ يظهر للمستخدم "pos.key". استخدم trans_or() */
+    public function test_no_dead_translation_fallbacks(): void
+    {
+        $offenders = [];
+        $re = '/(?:\btrans|__)\(\s*\'[^\']+\'\s*(?:,[^)]*)?\)\s*(?:\?\?|\?:)\s*[\'"]/s';
+
+        foreach ([app_path(), resource_path('views')] as $dir) {
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $file) {
+                if (str_ends_with($file->getFilename(), '.php') && $file->getFilename() !== 'helpers.php'
+                    && preg_match($re, file_get_contents($file->getPathname()))) {
+                    $offenders[] = $this->relative($file->getPathname());
+                }
+            }
+        }
+
+        $this->assertSame([], $offenders, "Use trans_or('key', 'fallback') instead of __('key') ?? 'fallback' in:\n".implode("\n", $offenders));
+    }
+
     public function test_livewire_actions_and_models_are_wired(): void
     {
         $problems = [];

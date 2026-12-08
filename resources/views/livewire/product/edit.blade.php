@@ -52,7 +52,7 @@
                 class="badge rounded-pill px-3 py-2 d-none d-sm-inline-flex
                 {{ ($status ?? 'active') === 'active' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary' }}">
                 <i class="mdi mdi-toggle-switch-outline me-1"></i>
-                {{ ($status ?? 'active') === 'active' ? __('pos.status_active') ?? 'نشط' : trans_or('pos.status_inactive', 'غير نشط') }}
+                {{ ($status ?? 'active') === 'active' ? trans_or('pos.status_active', 'نشط') : trans_or('pos.status_inactive', 'غير نشط') }}
             </span>
         </div>
 

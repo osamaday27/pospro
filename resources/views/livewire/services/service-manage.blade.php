@@ -151,6 +151,11 @@
             font-size: .95rem;
         }
 
+        .svc-form-sticky {
+            position: sticky;
+            top: calc(70px + 16px);
+        }
+
         .svc-barcode-card {
             border: 1px dashed #dde3ee;
             border-radius: 1.5rem;
@@ -243,7 +248,8 @@
 
         {{-- 🎯 نموذج الإضافة / التعديل --}}
         <div class="col-lg-4">
-            <div class="card svc-card shadow-sm h-100">
+            {{-- النموذج بطوله الطبيعي ومثبّت أثناء التمرير ⇒ زر الحفظ دائماً قريب من الحقول --}}
+            <div class="card svc-card shadow-sm svc-form-sticky">
                 <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
                     <span class="svc-section-title">
                         <i class="mdi mdi-form-select me-1"></i>
@@ -472,16 +478,12 @@
                                 </td>
                                 <td>
                                     @if ($srv->barcode)
-                                        <div class="svc-barcode-card">
-                                            <svg class="svc-barcode-svg js-svc-barcode"
-                                                 data-code="{{ $srv->barcode }}"></svg>
-
-                                            <div class="svc-barcode-text mt-2">
-                                                {{ $srv->barcode }}
-                                            </div>
+                                        {{-- مضغوط: الرقم + زر عرض (الباركود الكامل يفتح في النافذة) --}}
+                                        <div class="d-inline-flex align-items-center gap-2">
+                                            <span class="svc-barcode-text font-monospace">{{ $srv->barcode }}</span>
 
                                             <button type="button"
-                                                    class="btn btn-outline-primary btn-sm rounded-pill mt-2 barcode-btn"
+                                                    class="btn btn-outline-primary btn-sm rounded-pill barcode-btn"
                                                     onclick="viewBarcode('{{ $srv->barcode }}',
                                                         '{{ e(app()->getLocale() === 'ar' ? $srv->name_ar : $srv->name_en) }}')"
                                                     data-bs-toggle="tooltip"

@@ -180,7 +180,7 @@
                                 <td>{{ optional($row->movement_date)->format('Y-m-d') }}</td>
                                 <td>
                                     <span class="badge {{ $row->direction==='in'?'bg-success':'bg-danger' }} soft-badge">
-                                        {{ $row->direction==='in' ? __('pos.mov_in') ?? 'قبض' : trans_or('pos.mov_out', 'صرف') }}
+                                        {{ $row->direction==='in' ? trans_or('pos.mov_in', 'قبض') : trans_or('pos.mov_out', 'صرف') }}
                                     </span>
                                 </td>
                                 <td>{{ number_format($row->amount, 2) }}</td>

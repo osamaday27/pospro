@@ -108,7 +108,7 @@
                         <div class="d-flex flex-wrap gap-2 mt-3">
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-pencil-outline"></i>
-                                {{ $isEdit ? __('pos.mode_edit') ?? 'Edit mode' : trans_or('pos.mode_create', 'Create mode') }}
+                                {{ $isEdit ? trans_or('pos.mode_edit', 'Edit mode') : trans_or('pos.mode_create', 'Create mode') }}
                             </span>
                             <span class="customers-stat-chip">
                                 <i class="mdi mdi-toggle-switch"></i>
