@@ -32,6 +32,9 @@ class Index extends Component
 
     public ?string $status = null;
 
+    /** unpaid | partial | paid */
+    public ?string $payment_status = null;
+
     // تحكم الجدول
     public int $perPage = 10;
 
@@ -51,6 +54,7 @@ class Index extends Component
         'warehouse_id' => ['except' => null],
         'customer_id' => ['except' => null],
         'status' => ['except' => null],
+        'payment_status' => ['except' => null],
         'sortBy' => ['except' => 'pos_date'],
         'sortDir' => ['except' => 'desc'],
         'perPage' => ['except' => 10],
@@ -118,6 +122,11 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatingPaymentStatus()
+    {
+        $this->resetPage();
+    }
+
     public function updatingStatus()
     {
         $this->resetPage();
@@ -156,6 +165,7 @@ class Index extends Component
         $this->warehouse_id = null;
         $this->customer_id = null;
         $this->status = null;
+        $this->payment_status = null;
         $this->perPage = 10;
         $this->sortBy = 'pos_date';
         $this->sortDir = 'desc';
@@ -191,10 +201,13 @@ class Index extends Component
             ->when($this->date_to, fn ($qq) => $qq->whereDate('pos_date', '<=', $this->date_to))
             ->when($this->warehouse_id, fn ($qq) => $qq->where('warehouse_id', $this->warehouse_id))
             ->when($this->customer_id, fn ($qq) => $qq->where('customer_id', $this->customer_id))
-            ->when($this->status, fn ($qq) => $qq->where('status', $this->status));
+            ->when($this->status, fn ($qq) => $qq->where('status', $this->status))
+            ->when(in_array($this->payment_status, ['unpaid', 'partial', 'paid'], true), fn ($qq) => $qq
+                ->where('status', Pos::STATUS_POSTED)
+                ->where('payment_status', $this->payment_status));
     }
 
-    private const SORTABLE = ['pos_date', 'pos_no', 'grand_total', 'status', 'id'];
+    private const SORTABLE = ['pos_date', 'pos_no', 'grand_total', 'paid_total', 'due_total', 'status', 'id'];
 
     public function render()
     {

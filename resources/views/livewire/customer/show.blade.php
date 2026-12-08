@@ -184,7 +184,9 @@
                         <div class="val">{{ number_format($stats['sales_total'], 2) }}</div>
                     </div>
                 </div>
-                <div class="text-muted small mt-2">{{ __('pos.purchases_index_subtitle') }}</div>
+                <div class="small mt-2 {{ $stats['balance_due'] > 0 ? 'text-danger fw-semibold' : 'text-success' }}">
+                    {{ trans_or('pos.customer_balance_due', 'المتبقي على العميل') }}: {{ number_format($stats['balance_due'], 2) }}
+                </div>
             </div>
         </div>
         <div class="col-12 col-md-4">
@@ -192,7 +194,7 @@
                 <div class="kpi">
                     <div class="ico"><i class="mdi mdi-calendar-clock fs-4 text-info"></i></div>
                     <div>
-                        <div class="mini-title">{{ __('pos.delivery_date') }}</div>
+                        <div class="mini-title">{{ trans_or('pos.last_sale_date', 'آخر عملية بيع') }}</div>
                         <div class="val">
                             {{ $stats['last_sale_at'] ? \Illuminate\Support\Carbon::parse($stats['last_sale_at'])->format('Y-m-d') : '—' }}
                         </div>

@@ -18,6 +18,7 @@ class Show extends Component
         'sales_count' => 0,
         'sales_total' => 0.0,
         'last_sale_at' => null,
+        'balance_due'  => 0.0,
     ];
 
     // آخر فواتير للعرض
@@ -55,16 +56,17 @@ class Show extends Component
     {
         $base = Pos::query()
             ->where('customer_id', $this->row->id)
-            ->where('status', '!=', Pos::STATUS_CANCELLED);
+            ->where('status', Pos::STATUS_POSTED); // المؤكدة فقط (المسودات لا تُحتسب)
 
         $agg = (clone $base)
-            ->selectRaw('COUNT(*) AS cnt, COALESCE(SUM(grand_total), 0) AS total, MAX(pos_date) AS last_at')
+            ->selectRaw('COUNT(*) AS cnt, COALESCE(SUM(grand_total), 0) AS total, COALESCE(SUM(due_total), 0) AS due, MAX(pos_date) AS last_at')
             ->first();
 
         $this->stats = [
             'sales_count' => (int) ($agg->cnt ?? 0),
             'sales_total' => (float) ($agg->total ?? 0),
             'last_sale_at' => $agg->last_at ?? null,
+            'balance_due' => (float) ($agg->due ?? 0),
         ];
 
         $this->invoices = Pos::query()

@@ -224,6 +224,10 @@ body {
             font-weight: 800;
             color: #111827;
         }
+    
+        .payment-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed var(--pp-border); }
+        .payment-row.is-void { opacity:.55; text-decoration: line-through; }
+        .payment-form { background: var(--pp-surface-2); border:1px solid var(--pp-border-soft); border-radius: var(--pp-radius); padding:12px; }
     </style>
 
     @if (!$pos)

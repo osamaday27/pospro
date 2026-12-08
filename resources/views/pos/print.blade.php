@@ -475,6 +475,21 @@
                 <span>{{ __('pos.grand_total') }}</span>
                 <span>{{ number_format((float) $pos->grand_total, 2) }}</span>
             </div>
+
+            @if ($pos->isPosted())
+                <div class="totals-row">
+                    <span>{{ trans_or('pos.paid_total', 'إجمالي المدفوع') }}</span>
+                    <span>{{ number_format((float) $pos->paid_total, 2) }}</span>
+                </div>
+                <div class="totals-row">
+                    <span>{{ trans_or('pos.remaining_due', 'المتبقي على الفاتورة') }}</span>
+                    <span>{{ number_format((float) $pos->due_total, 2) }}</span>
+                </div>
+            @elseif ($pos->isDraft())
+                <div class="totals-row"><span>{{ trans_or('pos.draft_not_final', 'مسودة — غير نهائية') }}</span><span></span></div>
+            @elseif ($pos->isCancelled())
+                <div class="totals-row"><span>{{ enum_label('cancelled') }}</span><span></span></div>
+            @endif
         </div>
 
         {{-- =================== الفوتر =================== --}}

@@ -43,7 +43,12 @@ class DemoDataSeederTest extends TestCase
 
         $this->assertEqualsWithDelta((float) DB::table('product_store_balances')->sum('quantity'), (float) $net, 0.0001);
         $this->assertSame(10, DB::table('pos')->where('status', 'posted')->count());
-        $this->assertSame(10, DB::table('finance_movements')->where('reference', 'like', 'POS#%')->count());
+        // 9 فواتير عليها دفعة (واحدة آجل بالكامل)، وكل دفعة لها حركة خزينة واحدة
+        $this->assertSame(9, DB::table('pos_payments')->where('status', 'posted')->count());
+        $this->assertSame(9, DB::table('finance_movements')->where('reference', 'like', 'POS#%/PAY#%')->count());
+        $this->assertSame(['paid' => 7, 'partial' => 2, 'unpaid' => 1],
+            DB::table('pos')->selectRaw('payment_status, COUNT(*) c')->groupBy('payment_status')->pluck('c', 'payment_status')
+                ->map(fn ($c) => (int) $c)->sortKeys()->all() + ['paid' => 0, 'partial' => 0, 'unpaid' => 0]);
     }
 
     public function test_seeder_is_idempotent(): void

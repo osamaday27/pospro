@@ -494,7 +494,7 @@
             <div class="pos-hero-left d-flex align-items-center">
                 <div class="pos-hero-bubble"></div>
 
-                @can('pos.sales.manage')
+                @can('pos.sales.create')
                     <a href="{{ route('pos.create') }}" class="pos-hero-main-btn">
                         <i class="fa-solid fa-plus"></i>
                         {{ __('pos.btn_new_sale') }}
@@ -605,9 +605,18 @@
                 <select class="form-select" wire:model="status">
                     <option value="">{{ __('pos.all') }}</option>
                     <option value="draft">{{ __('pos.status_draft') }}</option>
-                    <option value="approved">{{ __('pos.status_approved') }}</option>
                     <option value="posted">{{ __('pos.status_posted') }}</option>
                     <option value="cancelled">{{ __('pos.status_cancelled') }}</option>
+                </select>
+            </div>
+
+            <div class="col-lg-2">
+                <label class="form-label mb-1">{{ trans_or('pos.payment_status', 'حالة السداد') }}</label>
+                <select class="form-select" wire:model="payment_status">
+                    <option value="">{{ __('pos.all') }}</option>
+                    <option value="unpaid">{{ trans_or('pos.pay_status_unpaid', 'غير مدفوعة') }}</option>
+                    <option value="partial">{{ trans_or('pos.pay_status_partial', 'مدفوعة جزئياً') }}</option>
+                    <option value="paid">{{ trans_or('pos.pay_status_paid', 'مدفوعة بالكامل') }}</option>
                 </select>
             </div>
 
@@ -647,6 +656,9 @@
                             <th class="text-end cursor-pointer" wire:click="sort('grand_total')">
                                 {{ __('pos.grand_total') }}
                             </th>
+                            <th class="text-end cursor-pointer" wire:click="sort('paid_total')">{{ trans_or('pos.paid_total', 'المدفوع') }}</th>
+                            <th class="text-end cursor-pointer" wire:click="sort('due_total')">{{ trans_or('pos.remaining_due', 'المتبقي') }}</th>
+                            <th>{{ trans_or('pos.payment_status', 'حالة السداد') }}</th>
                             <th class="text-end">{{ __('pos.actions') }}</th>
                         </tr>
                     </thead>
@@ -665,7 +677,7 @@
                             <tr>
                                 <td>{{ $r->id }}</td>
                                 <td>{{ $r->pos_no ?? '—' }}</td>
-                                <td>{{ $r->pos_date }}</td>
+                                <td>{{ $r->pos_date?->format('Y-m-d') }}</td>
                                 <td>{{ isset($r->customer) ? $loc($r->customer->name) : '—' }}</td>
                                 <td>{{ isset($r->warehouse) ? $loc($r->warehouse->name) : '—' }}</td>
                                 <td>
@@ -675,6 +687,17 @@
                                 </td>
                                 <td class="text-end">{{ number_format((float) $r->subtotal, 2) }}</td>
                                 <td class="text-end">{{ number_format((float) $r->grand_total, 2) }}</td>
+                                <td class="text-end text-success">{{ number_format((float) $r->paid_total, 2) }}</td>
+                                <td class="text-end {{ (float) $r->due_total > 0 ? 'text-danger fw-semibold' : '' }}">{{ number_format((float) $r->due_total, 2) }}</td>
+                                <td>
+                                    @if ($r->status === 'posted')
+                                        <span class="badge {{ ['paid' => 'badge-soft-success', 'partial' => 'badge-soft-warning', 'unpaid' => 'badge-soft-danger'][$r->payment_status] ?? '' }}">
+                                            {{ ['paid' => trans_or('pos.pay_status_paid', 'مدفوعة بالكامل'), 'partial' => trans_or('pos.pay_status_partial', 'مدفوعة جزئياً'), 'unpaid' => trans_or('pos.pay_status_unpaid', 'غير مدفوعة')][$r->payment_status] ?? '—' }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
                                 <td class="text-end">
                                     <div class="action-buttons">
 
@@ -686,27 +709,31 @@
                                             <span class="btn-label">{{ __('pos.btn_show') }}</span>
                                         </a>
 
-                                        @can('pos.sales.manage')
-                                            <a href="{{ route('pos.edit', $r->id) }}"
-                                               class="btn btn-sm shadow-sm btn-neo btn-neo-edit"
-                                               title="{{ __('pos.btn_edit') }}">
-                                                <i class="fa-regular fa-pen-to-square"></i>
-                                                <span class="btn-label">{{ __('pos.btn_edit') }}</span>
-                                            </a>
-                                            <button type="button"
-                                                    class="btn btn-sm shadow-sm btn-neo btn-neo-delete"
-                                                    onclick="confirmDelete({{ $r->id }})"
-                                                    title="{{ __('pos.btn_delete') }}">
-                                                <i class="fa-regular fa-trash-can"></i>
-                                                <span class="btn-label">{{ __('pos.btn_delete') }}</span>
-                                            </button>
-                                        @endcan
+                                        @if ($r->status !== 'cancelled')
+                                            @can('pos.sales.edit')
+                                                <a href="{{ route('pos.edit', $r->id) }}"
+                                                   class="btn btn-sm shadow-sm btn-neo btn-neo-edit"
+                                                   title="{{ __('pos.btn_edit') }}">
+                                                    <i class="fa-regular fa-pen-to-square"></i>
+                                                    <span class="btn-label">{{ __('pos.btn_edit') }}</span>
+                                                </a>
+                                            @endcan
+                                            @can('pos.sales.cancel')
+                                                <button type="button"
+                                                        class="btn btn-sm shadow-sm btn-neo btn-neo-delete"
+                                                        onclick="confirmDelete({{ $r->id }})"
+                                                        title="{{ __('pos.btn_delete') }}">
+                                                    <i class="fa-regular fa-trash-can"></i>
+                                                    <span class="btn-label">{{ __('pos.btn_delete') }}</span>
+                                                </button>
+                                            @endcan
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
+                                <td colspan="12" class="text-center text-muted py-4">{{ __('pos.no_data') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -751,7 +778,6 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 Livewire.emit('deleteConfirmed', id);
-                Swal.fire('{{ __('تم الحذف!') }}', '✅ {{ __('تم الحذف بنجاح.') }}', 'success');
             }
         });
     }

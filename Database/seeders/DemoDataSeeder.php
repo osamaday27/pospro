@@ -646,8 +646,18 @@ class DemoDataSeeder extends Seeder
                 'finance_settings_id' => $this->ids['cashbox'][0],
                 'currency_id' => $this->ids['egp'],
                 'payment_method' => ['cash', 'card', 'instapay', 'wallet'][$i % 4],
-            ], $lines);
+            ], $lines, null, PosSaleService::MODE_POST, $this->demoPayment($i, $subtotal - $discount));
         }
+    }
+
+    /** خليط واقعي: أغلب الفواتير مدفوعة بالكامل، اثنتان جزئياً، وواحدة آجل بالكامل */
+    private function demoPayment(int $i, float $total): float
+    {
+        return match ($i) {
+            3, 7 => round($total / 2),
+            9 => 0.0,
+            default => $total,
+        };
     }
 
     /* ======================== سندات القبض والصرف ======================== */
